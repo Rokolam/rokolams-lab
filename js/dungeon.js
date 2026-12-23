@@ -379,6 +379,8 @@
   function suggerisci(l) {
     const t = [l && l.tipo, l && l.descr, l && l.bioma, l && l.nome].filter(Boolean).join(' ').toLowerCase();
     if (l && l.tipo === 'cave') return /fium|lago|acqua|sorgent/.test(t) ? 'fluviale' : 'caverna'; if (l && l.tipo === 'ruin') return 'rovine';
+    // luoghi sotterranei dell'export: centri minerari (scavo grezzo) e insediamenti di galleria o di gente sotterranea (stanze e corridoi)
+    if (/minier|minerar/.test(t)) return 'caverna'; if (/galleri|sotterrane|scavat/.test(t) || (l && l.natura === 'sotterranea')) return 'chiuso';
     if (/porto|pesc|costa|mare|lagun|baia|approdo/.test(t)) return 'acqua'; if (/citt|capitale|fortezza|rocca|castell/.test(t) || (l && l.capitale)) return 'chiuso'; if (/forest|taiga|prater|savana|tundra|steppa/.test(t)) return 'aperto'; return 'avamposto';
   }
   const semeDa = (...parti) => String(hash(parti.join('|')) % 1000000);

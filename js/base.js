@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.3.0';
+  Lab.VERSIONE = '1.3.1';
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).

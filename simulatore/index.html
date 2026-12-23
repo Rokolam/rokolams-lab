@@ -8,6 +8,7 @@
 <style>
 :root{--bg:#070b14;--panel:#0f1626;--line:#1f2a40;--ink:#e6ecf5;--mute:#8a98b3;--acc:#ff8a3d;--sea:#3aa0ff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;overflow-x:clip}
 header{padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
 h1{margin:0;font-size:26px;line-height:1.1;font-weight:800}
@@ -33,7 +34,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 #thumb{position:absolute;top:2px;left:0;width:14px;height:24px;margin-left:-7px;border-radius:5px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
 body[data-sim=SCRUBBING] #thumb{background:var(--acc)}
 #stateLine{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.45}
-#civBox{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#civBox{margin-top:12px}
 #civBox.off .civctl{opacity:.45}
 #chips button{padding:6px 10px;min-height:36px;font-size:14px}
 #chips button:disabled,select:disabled{cursor:not-allowed}
@@ -61,7 +62,7 @@ details p{margin:6px 0}
 /* ---- comportamento da app su telefono: niente selezione del testo né menu del browser sulle parti interattive ---- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-input,textarea,select,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input,textarea,select,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo,#popDist{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #map{touch-action:pan-y;cursor:crosshair}
 #xImg{touch-action:manipulation}
@@ -76,6 +77,67 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
   summary{padding:11px 0}
   #track{height:44px}#thumb{height:38px;width:18px;margin-left:-9px}#trackFill{top:19px}
 }
+/* ---- schede da telefono (colonna unica): Vista, Pianeta & Clima, Popoli & Filtri, Export & Test ---- */
+#tabs{display:none}
+.hint{margin:0 0 8px;color:var(--mute);font-size:13.5px}
+.badge{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin-top:8px;font-size:14px;background:#121a2c}
+.badge::after{content:'▾';margin-left:auto;color:var(--mute)}
+.badge[aria-expanded=true]::after{content:'▴'}
+.badge[data-s=ok]{border-color:#2f7a52;color:#8fe5b3}.badge[data-s=ko]{border-color:#a8483f;color:#ff9a8f}.badge[data-s=att]{color:var(--mute)}
+#xValOut[hidden]{display:none}
+@media(max-width:980px){
+  header{padding-bottom:2px}header p{display:none}h1{font-size:19px}
+  main{display:flex;flex-direction:column;gap:10px;padding-top:6px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  main>section,main>aside.side{display:contents}
+  main [data-tab]{margin-top:0!important}
+  .tab-off{display:none!important}
+  #boxExport{order:-1}#boxStoria{order:9}
+  #map{width:auto;max-width:100%;max-height:62vh;margin:auto}
+  #globe{width:auto;max-width:min(420px,100%);max-height:62vh}
+  #boxVista.tab-mini{position:sticky;top:env(safe-area-inset-top);z-index:20;padding:6px 8px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+  #boxVista.tab-mini>:not(.views):not(#stateLine){display:none!important}
+  #boxVista.tab-mini #globe{display:none}
+  #boxVista.tab-mini .views{grid-template-columns:minmax(0,1fr)}
+  #boxVista.tab-mini #map{max-height:26vh}
+  #boxVista.tab-mini #stateLine{margin-top:4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #boxVista.tab-mini #stateLine br,#boxVista.tab-mini #stateLine br~*{display:none}
+  #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;gap:4px;background:rgba(9,14,25,.97);border-top:1px solid var(--line);
+    padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  #tabs button{flex:1 1 0;min-height:48px;padding:4px 2px;font-size:12.5px;line-height:1.15;background:transparent;border-color:transparent;color:var(--mute);position:relative}
+  #tabs button[aria-selected=true]{color:var(--ink);background:#18223a;border-color:#2c3a58;font-weight:700}
+  #tabBadge{position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;background:transparent}
+  #tabBadge[data-s=ok]{background:#5fd38a}#tabBadge[data-s=ko]{background:#ff6b5e}
+}
+/* ---- editor dei popoli ---- */
+#popTree details{border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+#popTree summary{display:flex;gap:8px;align-items:center;cursor:pointer;padding:8px 0;list-style:none}
+#popTree summary::-webkit-details-marker{display:none}
+#popTree summary::after{content:'▾';margin-left:auto;color:var(--mute)}
+#popTree details[open]>summary::after{content:'▴'}
+#popTree summary small{color:var(--mute);font-weight:400}
+.subrow{display:flex;gap:8px;align-items:center;padding:4px 0 4px 6px;border-radius:8px;touch-action:pan-y}
+.subrow.premuta{background:#18223a}
+.subrow>label{flex:1 1 auto;display:flex;gap:8px;align-items:center;min-height:36px}
+.subrow i,.popdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.subrow .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.subrow .more{min-height:36px;min-width:40px;padding:4px 8px;flex:none}
+.subed{margin:2px 0 10px 6px;padding:8px 10px;border-left:2px solid var(--acc);background:#0c1220;border-radius:0 8px 8px 0}
+.subed input[type=text],.subed textarea,#popName{width:100%;font:inherit;color:var(--ink);background:#121a2c;border:1px solid #2c3a58;border-radius:8px;padding:8px 10px}
+.subed textarea{min-height:58px;resize:vertical}
+#popSaved{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#popSaved button{font-size:13.5px;padding:6px 10px;min-height:36px;touch-action:pan-y}
+#popNote{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45}
+#popDist table td:last-child{text-align:left}
+/* ---- foglio d'azione in basso (menu rapido, conferme) e avviso con Annulla ---- */
+#sheet{position:fixed;inset:0;z-index:950;background:rgba(3,6,12,.6);display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+#sheet[hidden],#toast[hidden]{display:none}
+#sheetBox{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:12px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:8px}
+#sheetTitle{font-weight:700;font-size:15px}#sheetText{font-size:13.5px;color:var(--mute)}
+#sheetBox button{min-height:48px;text-align:left}
+#sheetBox button.danger{border-color:#a8483f;color:#ff9a8f}
+#sheetBox button.cancel{text-align:center;background:transparent}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:940;display:flex;gap:10px;align-items:center;background:rgba(24,34,58,.97);border:1px solid #2c3a58;border-radius:10px;padding:8px 10px 8px 14px;font-size:13.5px;width:max-content;max-width:94%}
+#toast button{min-height:36px;padding:4px 12px;color:var(--acc);font-weight:700}
 /* ---- visore a schermo intero ---- */
 html.visore-aperto,html.visore-aperto body{overflow:hidden}
 #visore{position:fixed;inset:0;z-index:1000;background:#05080f;touch-action:none;overscroll-behavior:contain}
@@ -102,7 +164,7 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
 </header>
 <main>
   <section>
-    <div class="box">
+    <div class="box" id="boxVista" data-tab="vista">
       <div class="views">
         <canvas id="map" width="1080" height="540"></canvas>
         <canvas id="globe" width="420" height="420"></canvas>
@@ -120,7 +182,10 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       </div>
       <div id="stateLine"></div>
       <div class="bar layers" id="layers"></div>
-      <div id="civBox">
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="showWorld" checked> Mostra il mondo (fiumi, regni, città, vie, guerre, rovine)</label>
+      <div id="legend"></div>
+    </div>
+    <div class="box" id="civBox" data-tab="popoli">
         <div style="font-size:14px"><b>Civiltà</b> · <span id="civState"></span></div>
         <div class="civctl">
           <div class="bar" style="margin-top:6px"><span style="font-size:14px">Strati di civiltà (fino a 3, il primo pesa di più)</span><div id="chips" class="bar" style="margin-top:0"></div></div>
@@ -129,27 +194,50 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
             <label style="font-size:14px;flex:1 1 260px;display:flex;gap:8px;align-items:center">Anno civile <b id="civYearV" style="color:var(--acc);min-width:3em">2400</b><input id="civYear" type="range" min="0" max="2400" step="10" value="2400" aria-label="Anno civile mostrato"></label></div>
           <div id="techLine"></div>
         </div>
-      </div>
-      <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="showWorld" checked> Mostra il mondo (fiumi, regni, città, vie, guerre, rovine)</label>
-      <div id="legend"></div>
     </div>
-    <img id="xImg" alt="Anteprima dell'esportazione dello stato attivo" title="Anteprima dell'esportazione: tocca per aprirla a schermo intero" role="button" tabindex="0" draggable="false" style="display:none;width:100%;margin-top:12px;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)">
-    <div class="box" style="margin-top:12px"><h2>Validazione e test</h2>
+    <img id="xImg" data-tab="export" alt="Anteprima dell'esportazione dello stato attivo" title="Anteprima dell'esportazione: tocca per aprirla a schermo intero" role="button" tabindex="0" draggable="false" style="display:none;width:100%;margin-top:12px;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)">
+    <div class="box" data-tab="export" style="margin-top:12px"><h2>Validazione e test</h2>
       <div class="bar" style="margin-top:0"><button id="xVal">Valida lo stato attivo</button><button id="xTest">Esegui i test</button></div>
-      <div id="xValOut" style="font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5;columns:2 340px;column-gap:28px"></div>
+      <button id="valBadge" type="button" class="badge" data-s="att" aria-expanded="false" aria-controls="xValOut">Validazione: non ancora eseguita</button>
+      <div id="xValOut" hidden style="font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5;columns:2 340px;column-gap:28px"></div>
       <div id="testOut"></div>
     </div>
-    <div class="box" style="margin-top:12px"><h2>Storia del mondo</h2><div id="wsum" style="font-size:13.5px;color:var(--mute);margin-bottom:6px"></div><ul id="wlog" style="max-height:320px;overflow:auto;font-size:13.5px;padding-left:0;margin:0;list-style:none"></ul></div>
+    <div class="box" id="boxStoria" data-tab="popoli" style="margin-top:12px"><h2>Storia del mondo</h2><div id="wsum" style="font-size:13.5px;color:var(--mute);margin-bottom:6px"></div><ul id="wlog" style="max-height:320px;overflow:auto;font-size:13.5px;padding-left:0;margin:0;list-style:none"></ul></div>
   </section>
   <aside class="side">
-    <div class="box">
+    <div class="box" data-tab="pianeta">
       <h2>Parametri del pianeta</h2>
       <label class="p"><span>Ambientazione geografica</span><span></span>
         <select id="envSel" style="grid-column:1/3"><option value="temperato">Temperato</option><option value="arido">Arido</option><option value="glaciale">Glaciale</option><option value="vulcanico">Vulcanico / giovane</option><option value="arcipelago">Arcipelago</option><option value="custom">Personalizzata (cursori liberi)</option></select></label>
       <div id="params"></div>
       <div class="bar"><button id="gen" class="on">Genera nuovo pianeta</button><button id="rnd">Seme casuale</button></div>
     </div>
-    <div class="box">
+    <div class="box" id="boxPopoli" data-tab="popoli">
+      <h2>Popoli: razze e sottorazze</h2>
+      <p class="hint">Ogni sottorazza attiva è una popolazione simulata, con la sua culla e la sua nicchia. Al massimo 8 insieme.</p>
+      <label class="p"><span>Preset</span><span></span><select id="popPreset" style="grid-column:1/3" aria-label="Preset dei popoli"></select></label>
+      <div id="popSaved" aria-label="Preset salvati: tocca per aprire, tieni premuto per il menu"></div>
+      <div id="popTree"></div>
+      <div class="bar"><button id="popApply" type="button">Applica e ricalcola la storia</button><button id="popSave" type="button">Salva come preset</button></div>
+      <div id="popSaveRow" hidden class="bar"><input id="popName" type="text" maxlength="40" placeholder="Nome del preset" aria-label="Nome del preset" style="flex:1 1 160px"><button id="popSaveOk" type="button" class="on">Salva</button><button id="popSaveNo" type="button">Annulla</button></div>
+      <div id="popNote"></div>
+      <details style="margin-top:8px"><summary>Distribuzione sulle masse di terra</summary><div id="popDist"></div></details>
+    </div>
+    <div class="box" id="boxFiltri" data-tab="popoli">
+      <h2>Filtri della carta</h2>
+      <p class="hint">Valgono per la mappa a schermo e per le immagini esportate. Il JSON contiene sempre tutti i popoli.</p>
+      <div id="popFilter" style="font-size:14px"></div>
+      <div style="font-size:14px;margin:8px 0 2px;font-weight:700">Mondo (all'anno civile scelto)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:2px 0 6px">
+        <label><input type="checkbox" id="wRivers" checked> Fiumi e laghi</label>
+        <label><input type="checkbox" id="wRealms" checked> Regni e confini</label>
+        <label><input type="checkbox" id="wSettle" checked> Insediamenti, strade, miniere</label>
+        <label><input type="checkbox" id="wHistory" checked> Storia: rovine, caverne, battaglie</label>
+      </div>
+      <label class="p"><span>Vista</span><span></span>
+        <select id="wView" style="grid-column:1/3"><option value="master">Master (tutto, anche i segreti)</option><option value="player">Giocatore (senza caverne e ingressi nascosti)</option></select></label>
+    </div>
+    <div class="box" id="boxExport" data-tab="export">
       <h2>Esporta mappa HD</h2>
       <p style="margin:0 0 8px;color:var(--mute);font-size:13.5px">Si esporta lo <b>stato attivo</b>: stessa epoca, stesso anno civile e stessi strati della mappa a schermo. La legenda e la scala stanno in un'area separata, mai sopra la carta. Proiezione equirettangolare 2:1.</p>
       <label class="p"><span>Stile grafico</span><span></span>
@@ -190,15 +278,6 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
         <label><input type="checkbox" id="xBound"> Margini di placca</label>
         <label title="Solo una velatura di colore in più: gli strati agiscono già su insediamenti, vie, guerre e simboli"><input type="checkbox" id="xTint"> Tinta d'atmosfera degli strati</label>
       </div>
-      <div style="font-size:14px;margin:8px 0 2px;font-weight:700">Mondo (all'anno civile scelto)</div>
-      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:2px 0 6px">
-        <label><input type="checkbox" id="wRivers" checked> Fiumi e laghi</label>
-        <label><input type="checkbox" id="wRealms" checked> Regni e confini</label>
-        <label><input type="checkbox" id="wSettle" checked> Insediamenti, strade, miniere</label>
-        <label><input type="checkbox" id="wHistory" checked> Storia: rovine, caverne, battaglie</label>
-      </div>
-      <label class="p"><span>Vista</span><span></span>
-        <select id="wView" style="grid-column:1/3"><option value="master">Master (tutto, anche i segreti)</option><option value="player">Giocatore (senza caverne e ingressi nascosti)</option></select></label>
       <label class="p"><span>Formato</span><span></span>
         <select id="xFmt" style="grid-column:1/3">
           <option value="png">PNG (lettura, stampa)</option>
@@ -213,10 +292,10 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       <div class="bar"><button id="xPrev">Anteprima</button><button id="xGo" class="on">Esporta</button></div>
       <div id="xInfo" style="font-size:13px;color:var(--mute);margin-top:6px"></div>
     </div>
-    <div class="box"><h2>Fisica calcolata</h2><table id="phys"></table></div>
-    <div class="box"><h2>Cronologia del pianeta</h2><ul id="log"></ul></div>
-    <div class="box"><details><summary>Modelli e semplificazioni dichiarate</summary><div id="modelli"></div></details></div>
-    <div class="box"><details><summary>Leggi usate</summary>
+    <div class="box" data-tab="pianeta"><h2>Fisica calcolata</h2><table id="phys"></table></div>
+    <div class="box" data-tab="pianeta"><h2>Cronologia del pianeta</h2><ul id="log"></ul></div>
+    <div class="box" data-tab="pianeta"><details><summary>Modelli e semplificazioni dichiarate</summary><div id="modelli"></div></details></div>
+    <div class="box" data-tab="pianeta"><details><summary>Leggi usate</summary>
       <p><b>Gravità e struttura:</b> R ∝ M<sup>0,27</sup> (pianeti rocciosi), g = GM/R², v<sub>fuga</sub> = √(2GM/R), nucleo di ferro al 32 % della massa.</p>
       <p><b>Accrescimento:</b> energia di legame U = 3GM²/5R; ΔT = U/(M·c<sub>p</sub>) → oceano di magma; il ferro affonda (differenziazione).</p>
       <p><b>Raffreddamento:</b> irraggiamento di Stefan-Boltzmann; la crosta si forma quando la superficie scende sotto il solidus, gli oceani si condensano sotto 100 °C (a 1 bar).</p>
@@ -228,8 +307,127 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
     </details></div>
   </aside>
 </main>
+<nav id="tabs" role="tablist" aria-label="Sezioni del simulatore">
+  <button type="button" role="tab" data-t="vista" aria-selected="true">Vista</button>
+  <button type="button" role="tab" data-t="pianeta" aria-selected="false">Pianeta<br>&amp; Clima</button>
+  <button type="button" role="tab" data-t="popoli" aria-selected="false">Popoli<br>&amp; Filtri</button>
+  <button type="button" role="tab" data-t="export" aria-selected="false">Export<br>&amp; Test<span id="tabBadge" aria-hidden="true"></span></button>
+</nav>
+<div id="sheet" hidden><div id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div id="sheetTitle"></div><div id="sheetText"></div><div id="sheetBtns" style="display:grid;gap:8px"></div></div></div>
+<div id="toast" hidden role="status"><span id="toastText"></span><button id="toastUndo" type="button">Annulla</button></div>
 <script>
 {
+// ---------- MATEMATICA DETERMINISTICA ----------
+// Lo standard del linguaggio lascia a ogni motore JavaScript la scelta di come approssimare seno, coseno, esponenziale,
+// logaritmo, potenza e simili: l'ultimo bit cambia tra iPhone, Android e PC, e il clima caotico (Lorenz 1984) amplifica
+// quello scarto fino a cambiare la storia del mondo. Qui tutte quelle funzioni sono ricalcolate con le sole operazioni
+// che lo standard IEEE 754 fissa bit per bit (+ − × ÷ e radice quadrata): stesso seme, stesso mondo su ogni dispositivo.
+// Metodi: riduzione dell'argomento (Cody e Waite 1980) e serie di Taylor/Maclaurin troncate sotto 1e-18;
+// errore entro 3 unità sull'ultima cifra. Il simulatore chiama `DM.sin`, `DM.exp`… al posto di `Math.sin`, `Math.exp`…;
+// restano native solo le funzioni che lo standard definisce esatte (sqrt, abs, floor, round, min, max, imul).
+const DM=(()=>{
+  const sqrt=Math.sqrt,round=Math.round,floor=Math.floor,abs=Math.abs;
+  const LN2_HI=6.93147180369123816490e-01,LN2_LO=1.90821492927058770002e-10,INV_LN2=1.44269504088896338700e+00,LN2=0.6931471805599453,LN10=2.302585092994046;
+  const PI=3.141592653589793,PIO2=1.5707963267948966,PIO6=0.5235987755982988,SQRT3=1.7320508075688772;
+  const PIO2_1=1.57079632673412561417e+00,PIO2_1T=6.07710050650619224932e-11,INV_PIO2=6.36619772367581382433e-01;
+  // potenze di due esatte (prodotti per 2 e per 0,5 non arrotondano)
+  const P2=new Float64Array(2200);{let v=1;for(let k=0;k<=1023;k++){P2[1100+k]=v;v*=2;}v=1;for(let k=0;k>=-1074;k--){P2[1100+k]=v;v*=0.5;}}
+  // 1/n! e 1/(2i+1): le divisioni sono arrotondate allo stesso modo ovunque
+  const IF=new Float64Array(18);{let f=1;IF[0]=1;for(let i=1;i<18;i++){f*=i;IF[i]=1/f;}}
+  const OD=new Float64Array(18),AT=new Float64Array(18);for(let i=0;i<18;i++){OD[i]=1/(2*i+1);AT[i]=(i%2?-1:1)*OD[i];}
+  const SC=new Float64Array(9),CC=new Float64Array(9);for(let i=0;i<9;i++){SC[i]=(i%2?-1:1)*IF[2*i+1];CC[i]=(i%2?-1:1)*IF[2*i];}
+  const f64=new Float64Array(1),u32=new Uint32Array(f64.buffer);f64[0]=1;const HI=u32[1]!==0?1:0;
+  // coefficienti in costanti locali e polinomi svolti a mano (schema di Horner): stessi conti, stesso ordine, più veloci
+  const [E0,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10,E11,E12,E13,E14,E15]=IF;
+  const [L0,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11]=OD;const [A0,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A13,A14,A15,A16,A17]=AT;
+  const [S0,S1,S2,S3,S4,S5,S6,S7,S8]=SC;const [C0,C1,C2,C3,C4,C5,C6,C7,C8]=CC;
+
+  function exp(x){
+    if(x!==x)return NaN;if(x>709.782712893384)return Infinity;if(x<-745.1332191019412)return 0;
+    const k=round(x*INV_LN2),r=(x-k*LN2_HI)-k*LN2_LO;
+    let p=E14;p=p*r+E13;p=p*r+E12;p=p*r+E11;p=p*r+E10;p=p*r+E9;p=p*r+E8;p=p*r+E7;p=p*r+E6;p=p*r+E5;p=p*r+E4;p=p*r+E3;p=p*r+E2;p=p*r+E1;p=p*r+E0;
+    return k>1000?p*P2[2100]*P2[100+k]:k<-1000?p*P2[100]*P2[2100+k]:p*P2[1100+k];}
+  function expm1(x){
+    if(abs(x)<0.3){let p=E15;p=p*x+E14;p=p*x+E13;p=p*x+E12;p=p*x+E11;p=p*x+E10;p=p*x+E9;p=p*x+E8;p=p*x+E7;p=p*x+E6;p=p*x+E5;p=p*x+E4;p=p*x+E3;p=p*x+E2;p=p*x+E1;return x*p;}
+    return exp(x)-1;}
+  function log(x){
+    if(x!==x||x<0)return NaN;if(x===0)return -Infinity;if(x===Infinity)return Infinity;
+    let e=0;if(x<2.2250738585072014e-308){x*=18014398509481984;e=-54;}
+    f64[0]=x;const hi=u32[HI];e+=(hi>>>20)-1023;u32[HI]=(hi&0xfffff)|0x3ff00000;let m=f64[0];
+    if(m>1.4142135623730951){m*=0.5;e++;}
+    const s=(m-1)/(m+1),z=s*s;let p=L11;p=p*z+L10;p=p*z+L9;p=p*z+L8;p=p*z+L7;p=p*z+L6;p=p*z+L5;p=p*z+L4;p=p*z+L3;p=p*z+L2;p=p*z+L1;p=p*z+L0;
+    return e*LN2_HI+(2*s*p+e*LN2_LO);}
+  function log1p(x){
+    if(x!==x||x<-1)return NaN;if(x===-1)return -Infinity;
+    if(abs(x)<0.25){const s=x/(2+x),z=s*s;let p=L11;p=p*z+L10;p=p*z+L9;p=p*z+L8;p=p*z+L7;p=p*z+L6;p=p*z+L5;p=p*z+L4;p=p*z+L3;p=p*z+L2;p=p*z+L1;p=p*z+L0;return 2*s*p;}
+    return log(1+x);}
+  function log2(x){const r=log(x)*INV_LN2,q=round(r);return q>=-1074&&q<=1023&&P2[1100+q]===x?q:r;}
+  function log10(x){const r=log(x)/LN10,q=round(r);if(abs(r-q)<1e-12&&q>=0&&q<=22){let v=1;for(let i=0;i<q;i++)v*=10;if(v===x)return q;}return r;}
+
+  const sinK=r=>{const z=r*r;let p=S8;p=p*z+S7;p=p*z+S6;p=p*z+S5;p=p*z+S4;p=p*z+S3;p=p*z+S2;p=p*z+S1;p=p*z+S0;return r*p;};
+  const cosK=r=>{const z=r*r;let p=C8;p=p*z+C7;p=p*z+C6;p=p*z+C5;p=p*z+C4;p=p*z+C3;p=p*z+C2;p=p*z+C1;p=p*z+C0;return p;};
+  function trig(x,q0){
+    if(x!==x||x===Infinity||x===-Infinity)return NaN;
+    const k=round(x*INV_PIO2),r=(x-k*PIO2_1)-k*PIO2_1T,q=(((k+q0)%4)+4)%4;
+    return q===0?sinK(r):q===1?cosK(r):q===2?-sinK(r):-cosK(r);}
+  const sin=x=>trig(x,0),cos=x=>trig(x,1),tan=x=>trig(x,0)/trig(x,1);
+
+  function atan(x){
+    if(x!==x)return NaN;const neg=x<0;if(neg)x=-x;let inv=false,add=0;
+    if(x>1){x=1/x;inv=true;}
+    if(x>0.2679491924311227){x=(x*SQRT3-1)/(SQRT3+x);add=PIO6;}
+    const z=x*x;let p=A17;p=p*z+A16;p=p*z+A15;p=p*z+A14;p=p*z+A13;p=p*z+A12;p=p*z+A11;p=p*z+A10;p=p*z+A9;p=p*z+A8;p=p*z+A7;p=p*z+A6;p=p*z+A5;p=p*z+A4;p=p*z+A3;p=p*z+A2;p=p*z+A1;p=p*z+A0;
+    let r=x*p+add;if(inv)r=PIO2-r;return neg?-r:r;}
+  function atan2(y,x){
+    if(x!==x||y!==y)return NaN;
+    if(x===Infinity||x===-Infinity||y===Infinity||y===-Infinity)return Math.atan2(y,x);
+    if(x>0)return atan(y/x);
+    if(x<0)return y>=0?atan(y/x)+PI:atan(y/x)-PI;
+    return y>0?PIO2:y<0?-PIO2:0;}
+  const asin=x=>atan2(x,sqrt((1-x)*(1+x))),acos=x=>atan2(sqrt((1-x)*(1+x)),x);
+
+  function pow(x,y){
+    if(y===0)return 1;if(x!==x||y!==y)return NaN;
+    if(y===1)return x;if(y===2)return x*x;if(y===0.5&&x>=0)return sqrt(x);if(y===-1)return 1/x;
+    if(floor(y)===y&&abs(y)<=1024){let n=abs(y),b=x,r=1;while(n>0){if(n%2===1)r*=b;b*=b;n=floor(n/2);}return y<0?1/r:r;}
+    if(x>0)return x===Infinity?(y>0?Infinity:0):exp(y*log(x));
+    if(x===0)return y>0?0:Infinity;
+    return NaN;}
+  const sinh=x=>{const a=abs(x),t=expm1(a),r=a<22?(t+t/(t+1))/2:exp(a)/2;return x<0?-r:r;};
+  const cosh=x=>{const t=exp(abs(x));return (t+1/t)/2;};
+  function tanh(x){
+    if(x!==x)return NaN;const a=abs(x);if(a>22)return x<0?-1:1;
+    const t=expm1(2*a),r=t/(t+2);return x<0?-r:r;}
+  const asinh=x=>{const a=abs(x),r=log1p(a+a*a/(1+sqrt(1+a*a)));return x<0?-r:r;};
+  const acosh=x=>x<1?NaN:log(x+sqrt((x-1)*(x+1)));
+  const atanh=x=>log1p(2*x/(1-x))/2;
+  function cbrt(x){
+    if(x===0||x!==x||x===Infinity||x===-Infinity)return x;
+    const a=abs(x);let y=exp(log(a)/3);y=y-(y*y*y-a)/(3*y*y);return x<0?-y:y;}
+  function hypot(a,b,c,d){
+    if(d===undefined){if(c===undefined)return b===undefined?abs(+a):sqrt(a*a+b*b);return sqrt(a*a+b*b+c*c);}
+    let s=0;for(let i=0;i<arguments.length;i++){const v=+arguments[i];s+=v*v;}return sqrt(s);}
+
+  return Object.freeze({exp,expm1,log,log1p,log2,log10,sin,cos,tan,atan,atan2,asin,acos,pow,sinh,cosh,tanh,asinh,acosh,atanh,cbrt,hypot});})();
+const sq=x=>x*x;
+
+// Impronta della matematica: le stesse 18 funzioni su ingressi fissi, somma di controllo bit per bit.
+// Il valore atteso è calcolato una volta (Node, 23/12/2026): se su un dispositivo l'impronta coincide,
+// quel dispositivo calcola il mondo con gli stessi identici numeri.
+const MATH_ATTESA='9ce8930a';
+function mathImpronta(){
+  const f=new Float64Array(1),u=new Uint32Array(f.buffer);let a=123456789;
+  const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const F=[x=>DM.sin(x*20-10),x=>DM.cos(x*20-10),x=>DM.tan(x*3-1.5),x=>DM.exp(x*20-10),x=>DM.expm1(x-0.5),x=>DM.log(x*1000+1e-9),x=>DM.log1p(x-0.5),x=>DM.log2(x*9+0.1),
+    x=>DM.pow(x*5+0.01,x*7-3),x=>DM.pow(x*3,4),x=>DM.pow(x*3,1.7),x=>DM.atan2(x-0.5,0.3-x*x),x=>DM.acos(x*2-1),x=>DM.asin(x*2-1),x=>DM.tanh(x*6-3),x=>DM.cbrt(x*9),x=>DM.hypot(x*3,1-x),x=>Math.sqrt(x*9)];
+  let h=2166136261>>>0;for(const fn of F)for(let i=0;i<4000;i++){f[0]=fn(rnd());h^=u[0];h=Math.imul(h,16777619)>>>0;h^=u[1];h=Math.imul(h,16777619)>>>0;}
+  return ('0000000'+h.toString(16)).slice(-8);}
+// scarto massimo rispetto alle funzioni native del dispositivo (in unità relative): misura l'accuratezza, non entra nei calcoli
+function mathProva(){const i=mathImpronta(),ok=i===MATH_ATTESA,sc=mathScarto();
+  return {ok,impronta:i,attesa:MATH_ATTESA,scarto_massimo_dal_nativo:sc,testo:`impronta delle funzioni matematiche ${i}${ok?' = ':' ≠ '}${MATH_ATTESA} attesa (18 funzioni × 4000 ingressi, confronto bit per bit); scarto massimo dalle funzioni native di questo dispositivo ${sc.toExponential(1).replace('.',',')} (relativo)`};}
+function mathScarto(){let mx=0,a=987654321;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  for(let i=0;i<4000;i++){const x=rnd();for(const [g,n] of [[DM.sin(x*20-10),Math.sin(x*20-10)],[DM.cos(x*20-10),Math.cos(x*20-10)],[DM.exp(x*20-10),Math.exp(x*20-10)],[DM.log(x*1000+1e-9),Math.log(x*1000+1e-9)],[DM.pow(x*3+0.01,1.7),Math.pow(x*3+0.01,1.7)],[DM.atan2(x-0.5,0.3-x*x),Math.atan2(x-0.5,0.3-x*x)],[DM.tanh(x*6-3),Math.tanh(x*6-3)],[DM.cbrt(x*9+0.1),Math.cbrt(x*9+0.1)]]){const d=Math.abs(g-n)/Math.max(1e-300,Math.abs(n));if(d>mx)mx=d;}}
+  return mx;}
 // ---------- costanti fisiche ----------
 const G=6.674e-11, ME=5.972e24, RE=6.371e6, SIGMA=5.670e-8;
 const W=360, H=180, N=W*H, DEG=Math.PI/180;
@@ -270,10 +468,10 @@ function fbm(x,y,z,o){let s=0,a=0.5,f=1;for(let i=0;i<o;i++){s+=a*noise3(x*f,y*f
 // ---------- griglia ----------
 const PX=new Float32Array(N),PY=new Float32Array(N),PZ=new Float32Array(N),COS=new Float32Array(N),LAT=new Float32Array(N);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,la=(90-(y+0.5))*DEG,lo=(-180+x+0.5)*DEG;
-  PX[i]=Math.cos(la)*Math.cos(lo);PY[i]=Math.cos(la)*Math.sin(lo);PZ[i]=Math.sin(la);COS[i]=Math.cos(la);LAT[i]=la/DEG;}
-function cellOf(x,y,z){let la=Math.asin(Math.max(-1,Math.min(1,z)))/DEG,lo=Math.atan2(y,x)/DEG;
+  PX[i]=DM.cos(la)*DM.cos(lo);PY[i]=DM.cos(la)*DM.sin(lo);PZ[i]=DM.sin(la);COS[i]=DM.cos(la);LAT[i]=la/DEG;}
+function cellOf(x,y,z){let la=DM.asin(Math.max(-1,Math.min(1,z)))/DEG,lo=DM.atan2(y,x)/DEG;
   let yi=Math.floor(90-la);if(yi<0)yi=0;if(yi>=H)yi=H-1;let xi=Math.floor(lo+180);xi=((xi%W)+W)%W;return yi*W+xi;}
-function rotM(ax,ay,az,a){const c=Math.cos(a),s=Math.sin(a),t=1-c;
+function rotM(ax,ay,az,a){const c=DM.cos(a),s=DM.sin(a),t=1-c;
   return [t*ax*ax+c,t*ax*ay-s*az,t*ax*az+s*ay, t*ax*ay+s*az,t*ay*ay+c,t*ay*az-s*ax, t*ax*az-s*ay,t*ay*az+s*ax,t*az*az+c];}
 
 // ---------- stato ----------
@@ -282,19 +480,19 @@ let plate,thick,age,oro,trench,plates,rng,snaps,logs,simT,running=false,phys={},
 let PERT=null;
 const DT=10, TEND=4500, SNAP=50;
 function physics(){
-  const m=par.mass, M=m*ME, R=RE*Math.pow(m,0.27), g=G*M/(R*R), ve=Math.sqrt(2*G*M/R);
-  const rho=M/(4/3*Math.PI*R**3), U=3*G*M*M/(5*R), dTacc=U/(M*1000);
-  const rcore=Math.cbrt(3*0.32*M/(4*Math.PI*11000));
-  const Teq=278.6*Math.pow(par.lum,0.25)*Math.pow(0.7,0.25)/Math.sqrt(par.dist);
+  const m=par.mass, M=m*ME, R=RE*DM.pow(m,0.27), g=G*M/(R*R), ve=Math.sqrt(2*G*M/R);
+  const rho=M/(4/3*Math.PI*R*R*R), U=3*G*M*M/(5*R), dTacc=U/(M*1000);
+  const rcore=DM.cbrt(3*0.32*M/(4*Math.PI*11000));
+  const Teq=278.6*DM.pow(par.lum,0.25)*DM.pow(0.7,0.25)/Math.sqrt(par.dist);
   const Ts=Teq+par.gh;
   const vth=Math.sqrt(2*1.381e-23*1000/(18*1.6605e-27)), jeans=ve/vth;
   const keepWater=jeans>6, liquid=keepWater&&par.water>0&&Ts>273-15&&Ts<373;
   const tect=m>=0.3&&keepWater&&par.water>0.05&&Ts<400;
   const tAcc=Math.round(20+15*m), tCrust=Math.round(tAcc+80*Math.sqrt(m)+par.gh*0.5), tOcean=tCrust+40, tPlates=Math.ceil((tCrust+120)/50)*50;
-  const lithoCool=4*SIGMA*Math.pow(1500,3); // solo per info
+  const lithoCool=4*SIGMA*DM.pow(1500,3); // solo per info
   const hmax=9*(9.81/g);
   phys={m,M,R,g,ve,rho,U,dTacc,rcore,Teq,Ts,jeans,keepWater,liquid,tect,tAcc,tCrust,tOcean,tPlates,hmax,
-    speed:tect?Math.sqrt(m):0.04, hadley:Math.min(85,30*Math.sqrt(par.rot/24)), grad:55*(1-0.6*Math.sin(par.tilt*DEG))};
+    speed:tect?Math.sqrt(m):0.04, hadley:Math.min(85,30*Math.sqrt(par.rot/24)), grad:55*(1-0.6*DM.sin(par.tilt*DEG))};
   const rows=[
     ['Raggio',(R/1000).toFixed(0)+' km'],['Gravità superficiale',g.toFixed(2)+' m/s²'],['Velocità di fuga',(ve/1000).toFixed(1)+' km/s'],
     ['Densità media',(rho/1000).toFixed(2)+' g/cm³'],['Raggio del nucleo',(rcore/1000).toFixed(0)+' km'],
@@ -309,7 +507,7 @@ function physics(){
 function addLog(t,s){logs.push([t,s]);}
 function renderLog(t){document.getElementById('log').innerHTML=logs.filter(l=>l[0]<=t).map(l=>`<li><b>${l[0]} Ma</b> · ${l[1]}</li>`).reverse().join('');}
 
-function newPlate(rng,sp){let ax=rng()*2-1,ay=rng()*2-1,az=rng()*2-1,l=Math.hypot(ax,ay,az)||1;
+function newPlate(rng,sp){let ax=rng()*2-1,ay=rng()*2-1,az=rng()*2-1,l=DM.hypot(ax,ay,az)||1;
   const v=(2+rng()*7)*sp; // cm/anno
   return {ax:ax/l,ay:ay/l,az:az/l,w:v/(0.1*phys.R/1000)*(rng()<0.5?-1:1),v,col:[60+rng()*170|0,60+rng()*170|0,60+rng()*170|0]};}
 
@@ -319,7 +517,7 @@ function init(){
   logs=[];snaps=[];simT=phys.tPlates;
   // placche: semi sulla sfera, confini irregolari con rumore
   plates=[];const seeds=[];
-  for(let k=0;k<par.plates;k++){plates.push(newPlate(rng,phys.speed));let a=rng()*2-1,b=rng()*2*Math.PI,r=Math.sqrt(1-a*a);seeds.push([r*Math.cos(b),r*Math.sin(b),a,0.6+rng()*0.8]);}
+  for(let k=0;k<par.plates;k++){plates.push(newPlate(rng,phys.speed));let a=rng()*2-1,b=rng()*2*Math.PI,r=Math.sqrt(1-a*a);seeds.push([r*DM.cos(b),r*DM.sin(b),a,0.6+rng()*0.8]);}
   // soglia continentale per area
   const nv=new Float32Array(N);
   for(let i=0;i<N;i++){const x=PX[i],y=PY[i],z=PZ[i];nv[i]=fbm(x*2+11,y*2+5,z*2+3,5);DETAIL[i]=fbm(x*9+1,y*9+2,z*9+3,4)-0.5;
@@ -370,7 +568,7 @@ function step(){
   // erosione, isostasia, età
   const hm=phys.hmax, maxT=7+(hm+2.5)/ISO;
   for(let i=0;i<N;i++){nAge[i]+=DT;nOro[i]*=0.85;
-    if(nThick[i]>35)nThick[i]=35+(nThick[i]-35)*Math.exp(-DT/ENVF.tau);
+    if(nThick[i]>35)nThick[i]=35+(nThick[i]-35)*DM.exp(-DT/ENVF.tau);
     if(nThick[i]>maxT)nThick[i]=maxT;}
   // diffusione laterale della crosta spessa (erosione e collasso gravitazionale)
   const t2=nThick.slice();
@@ -391,8 +589,8 @@ function step(){
     const c=plateCount();let big=-1,bs=0;for(let k=0;k<c.length;k++){let land=0;if(c[k]>bs){bs=c[k];big=k;}}
     if(plates.length<24&&big>=0&&bs>N*0.06){
       let cx=0,cy=0,cz=0;for(let i=0;i<N;i++)if(plate[i]===big){cx+=PX[i];cy+=PY[i];cz+=PZ[i];}
-      let a=rng()*2-1,b=rng()*2*Math.PI,r=Math.sqrt(1-a*a);let nx=r*Math.cos(b),ny=r*Math.sin(b),nz=a;
-      const cl=Math.hypot(cx,cy,cz)||1;cx/=cl;cy/=cl;cz/=cl;const d=nx*cx+ny*cy+nz*cz;nx-=d*cx;ny-=d*cy;nz-=d*cz;
+      let a=rng()*2-1,b=rng()*2*Math.PI,r=Math.sqrt(1-a*a);let nx=r*DM.cos(b),ny=r*DM.sin(b),nz=a;
+      const cl=DM.hypot(cx,cy,cz)||1;cx/=cl;cy/=cl;cz/=cl;const d=nx*cx+ny*cy+nz*cz;nx-=d*cx;ny-=d*cy;nz-=d*cz;
       const id=plates.length;plates.push(newPlate(rng,phys.speed));
       let land=0;for(let i=0;i<N;i++)if(plate[i]===big&&PX[i]*nx+PY[i]*ny+PZ[i]*nz>0){plate[i]=id;if(thick[i]>=20)land++;}
       addLog(simT,land>200?'Rift continentale: un continente si spacca, nasce un nuovo oceano.':'Una grande placca oceanica si divide.');}
@@ -431,7 +629,7 @@ function largestLand(e,sl){const vis=new Uint8Array(N);let tot=0,best=0;const st
 
 function seaLevel(e){ // m, riempie i bacini col volume d'acqua
   const Rk=phys.R/1000, cellA=(2*Math.PI*Rk/W)*(Math.PI*Rk/H); // km²
-  const target=par.water*1.335e9*(Rk/6371)**2; // km³ scalato con la superficie
+  const target=par.water*1.335e9*sq(Rk/6371); // km³ scalato con la superficie
   if(target<=0)return -1e5;
   let lo=-12000,hi=12000;
   for(let it=0;it<32;it++){const s=(lo+hi)/2;let V=0;for(let i=0;i<N;i++){const d=s-e[i];if(d>0)V+=d*COS[i];}
@@ -448,12 +646,12 @@ function climate(s){
   const q=[];for(let i=0;i<N;i++)if(e[i]<=sl){dist[i]=0;q.push(i);}
   for(let h=0;h<q.length;h++){const c=q[h],y=(c/W)|0,x=c%W;for(const j of [y*W+(x+1)%W,y*W+(x+W-1)%W,c-W,c+W])if(j>=0&&j<N&&dist[j]<0){dist[j]=dist[c]+1;q.push(j);}}
   const Tm=phys.Ts-273.15, hd=phys.hadley;
-  for(let i=0;i<N;i++){const la=LAT[i],al=Math.abs(la),s2=Math.sin(la*DEG)**2;
+  for(let i=0;i<N;i++){const la=LAT[i],al=Math.abs(la),s2=sq(DM.sin(la*DEG));
     const land=e[i]>sl, hk=land?Math.max(0,(e[i]-Math.max(sl,0))/1000):0;
     let t=Tm+phys.grad*(1/3-s2)-6.5*hk; if(!land)t=t*0.85+Tm*0.15; T[i]=t;
     // fasce di pioggia: ITCZ, deserti al bordo di Hadley, fronti polari
-    let p=900+1700*Math.exp(-((la/ (hd*0.35))**2))-750*Math.exp(-(((al-hd)/9)**2))+550*Math.exp(-(((al-Math.min(88,hd*1.9))/12)**2))-300*s2;
-    p*=Math.pow(1.07,Math.max(-30,Math.min(25,t-15)));
+    let p=900+1700*DM.exp(-sq(la/(hd*0.35)))-750*DM.exp(-sq((al-hd)/9))+550*DM.exp(-sq((al-Math.min(88,hd*1.9))/12))-300*s2;
+    p*=DM.pow(1.07,Math.max(-30,Math.min(25,t-15)));
     if(!wet)p=0; Pr[i]=Math.max(0,p);}
   // trasporto dell'umidità lungo i venti dominanti (alisei da est, venti occidentali, venti polari da est):
   // l'aria si ricarica sul mare, scarica pioggia avanzando sulla terra e soprattutto salendo sui rilievi; oltre la cresta resta secca
@@ -466,7 +664,7 @@ function climate(s){
         const rise=Math.max(0,e[i]-Math.max(sl,e[pv])),o=Math.min(m*0.55,m*rise/1600);
         M[i]=m;oro[i]=o;m=Math.max(0.08,m-(0.011+o*0.8));}}
     for(let i=0;i<N;i++){if(e[i]<=sl)continue;const y=(i/W)|0,x=i%W,la=LAT[i],al=Math.abs(la);
-      Pr[i]=Pr[i]*(0.35+0.75*M[i])+oro[i]*2600*Math.pow(1.07,Math.max(-30,Math.min(25,T[i]-15)));
+      Pr[i]=Pr[i]*(0.35+0.75*M[i])+oro[i]*2600*DM.pow(1.07,Math.max(-30,Math.min(25,T[i]-15)));
       // correnti oceaniche: coste occidentali subtropicali fredde e aride, coste orientali calde e umide; a medie latitudini la deriva calda scalda le coste occidentali
       let wSea=false,eSea=false;for(let k=1;k<=3;k++){if(e[y*W+((x-k)%W+W)%W]<=sl)wSea=true;if(e[y*W+(x+k)%W]<=sl)eSea=true;}
       if(wSea!==eSea){if(al>12&&al<38){if(wSea){T[i]-=2.5;Pr[i]*=0.7;}else{T[i]+=1.5;Pr[i]*=1.15;}}else if(al>=42&&al<65&&wSea)T[i]+=3;}}
@@ -555,10 +753,10 @@ function render(){
   // ---- mondo: si disegna solo ciò che il motore ha calcolato per lo stato attivo ----
   let V=null,note='';
   if(st.civ&&document.getElementById('showWorld').checked){const w=worldFor(st);
-    if(w&&w.ok)V=worldAt(w,civYear,document.getElementById('wView').value==='master');
+    if(w&&w.ok)V=popView(worldAt(w,civYear,document.getElementById('wView').value==='master'));
     else note=w?('Mondo non generato: '+w.reason):simState==='PAUSED'?'Calcolo della storia del mondo…':'Anteprima leggera: fiumi, regni e città si ridisegnano alla pausa o al rilascio della barra.';}
   else note=st.civ?'Mondo nascosto (casella «Mostra il mondo»).':st.why;
-  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:1,realms:1,settle:1,history:1,names:1},V):null;
+  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,names:1},V):null;
   // il globo usa la stessa immagine della mappa 2D (prima delle etichette): una sola fonte per le due viste
   // (in anteprima leggera non c'è altro che il terreno: il globo legge direttamente gli stessi colori di cella)
   gtex=null;if(V){try{gtex=mctx.getImageData(0,0,mapC.width,mapC.height).data;GTW=mapC.width;GTH=mapC.height;}catch(err){gtex=null;}}
@@ -576,20 +774,20 @@ function drawBounds(s,d){
       const a=s.plates[pl[i]],b=s.plates[pl[n]];
       // velocità ω×r di ciascuna placca nel punto
       const vx=(b.w*(b.ay*PZ[i]-b.az*PY[i]))-(a.w*(a.ay*PZ[i]-a.az*PY[i])),vy=(b.w*(b.az*PX[i]-b.ax*PZ[i]))-(a.w*(a.az*PX[i]-a.ax*PZ[i])),vz=(b.w*(b.ax*PY[i]-b.ay*PX[i]))-(a.w*(a.ax*PY[i]-a.ay*PX[i]));
-      let nx=PX[n]-PX[i],ny=PY[n]-PY[i],nz=PZ[n]-PZ[i];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
-      const rel=(vx*nx+vy*ny+vz*nz),sh=Math.hypot(vx,vy,vz);
+      let nx=PX[n]-PX[i],ny=PY[n]-PY[i],nz=PZ[n]-PZ[i];const l=DM.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      const rel=(vx*nx+vy*ny+vz*nz),sh=DM.hypot(vx,vy,vz);
       let c=Math.abs(rel)<0.35*sh?[255,230,60]:rel<0?[255,40,40]:[60,220,255];
       d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];}}
 }
 function drawGlobe(){
-  const d=gimg.data,r=GS/2-4,cx=GS/2,cy=GS/2,cl0=Math.cos(rotLat*DEG),sl0=Math.sin(rotLat*DEG),lo0=rotLon*DEG,tex=gtex,TW=tex?GTW:W,TH=tex?GTH:H;
+  const d=gimg.data,r=GS/2-4,cx=GS/2,cy=GS/2,cl0=DM.cos(rotLat*DEG),sl0=DM.sin(rotLat*DEG),lo0=rotLon*DEG,tex=gtex,TW=tex?GTW:W,TH=tex?GTH:H;
   for(let py=0;py<GS;py++)for(let px=0;px<GS;px++){const o=(py*GS+px)*4;const X=(px-cx)/r,Y=(cy-py)/r,q=X*X+Y*Y;
     if(q>1){d[o+3]=0;continue;}const Z=Math.sqrt(1-q);
     // ruota: inclinazione poi longitudine
     const y2=Y*cl0+Z*sl0,z2=-Y*sl0+Z*cl0;
-    const la=Math.asin(y2),lo=Math.atan2(X,z2)+lo0;
+    const la=DM.asin(y2),lo=DM.atan2(X,z2)+lo0;
     let yi=Math.floor((90-la/DEG)*TH/180);if(yi>=TH)yi=TH-1;const xi=Math.floor(((lo/DEG+180)%360+360)%360*TW/360)%TW;
-    const li=0.35+0.65*Math.max(0,X*-0.35+Y*0.35+Z*0.87),atm=Math.pow(q,6)*0.5;let cr,cg,cb;
+    const li=0.35+0.65*Math.max(0,X*-0.35+Y*0.35+Z*0.87),atm=DM.pow(q,6)*0.5;let cr,cg,cb;
     if(tex){const i=(yi*TW+xi)*4;cr=tex[i];cg=tex[i+1];cb=tex[i+2];}else{const i=(yi*W+xi)*3;cr=colors[i];cg=colors[i+1];cb=colors[i+2];}
     d[o]=cr*li*(1-atm)+90*atm;d[o+1]=cg*li*(1-atm)+150*atm;d[o+2]=cb*li*(1-atm)+255*atm;d[o+3]=255;}
   gctx.putImageData(gimg,0,0);}
@@ -723,8 +921,8 @@ function civBlend(){return civBlendOf(civLayers);}
 const TECH0={harvest:1,urban:0.07,r:1,med:0.1,road:1,sea:3,lan:0.15,mob:0.02,fort:2,scorch:0.5,annih:1,plague:1,mil:1,war:1};
 function techAt(B,frac,collapsed){
   const t={...TECH0},abs={};
-  B.keys.forEach((k,i)=>{const L=LAYERS_CIV[k],a=L.ramp?1/(1+Math.exp(-(frac-L.ramp[0])/L.ramp[1])):1,x=B.w[i]*a;
-    for(const p in L.mul)t[p]*=Math.pow(L.mul[p],x);
+  B.keys.forEach((k,i)=>{const L=LAYERS_CIV[k],a=L.ramp?1/(1+DM.exp(-(frac-L.ramp[0])/L.ramp[1])):1,x=B.w[i]*a;
+    for(const p in L.mul)t[p]*=DM.pow(L.mul[p],x);
     for(const p in L.add)t[p]+=L.add[p]*x;
     for(const p in L.abs){if(!abs[p])abs[p]=[0,0];abs[p][0]+=L.abs[p]*x;abs[p][1]+=x;}});
   for(const p in abs)t[p]=abs[p][0]+(1-Math.min(1,abs[p][1]))*TECH0[p];
@@ -752,29 +950,139 @@ function crand(seed,tag,a,b,c){
   h=Math.imul(h,0x9E3779B1);h^=h>>>15;h=Math.imul(h,0x85EBCA77);h^=h>>>13;
   return ((h>>>0)+0.5)/4294967296;}
 // legge di potenza troncata su [lo,hi] con esponente a (inversione della funzione di ripartizione)
-function paretoTrunc(u,a,lo,hi){const la=Math.pow(lo,-a),ha=Math.pow(hi,-a);return Math.pow(la-u*(la-ha),-1/a);}
+function paretoTrunc(u,a,lo,hi){const la=DM.pow(lo,-a),ha=DM.pow(hi,-a);return DM.pow(la-u*(la-ha),-1/a);}
 // normale standard da due uniformi (Box-Muller)
-function gaussU(u1,u2){return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);}
-// ---------- MOTORE DEL MONDO, parte 1: ambiente calcolato (idrologia, biomassa, rischi, attrito) ----------
-// Ogni livello legge solo i livelli precedenti; tutti gli stili e i formati leggono lo stesso oggetto "world".
-// Tratti di specie: NON sono leggi fisiche, sono i parametri dichiarati delle quattro razze (nicchia termica,
-// strategia di sussistenza, demografia). Tutto il resto discende dall'ambiente calcolato.
+function gaussU(u1,u2){return Math.sqrt(-2*DM.log(u1))*DM.cos(2*Math.PI*u2);}
+// ---------- POPOLI: razze, sottorazze, nature (archetipi) e scelta ecologica delle culle ----------
+// Gerarchia: RAZZA (base biologica e culturale, longevità) → SOTTORAZZA (natura, affinità ai biomi, soglia di conflitto, spinta all'espansione, tratti).
+// Le popolazioni simulate sono le sottorazze attive: ognuna ha la propria capacità portante, la propria culla e la propria demografia.
+// Nulla qui è una legge fisica: sono parametri dichiarati di specie e di cultura. Le leggi stanno nei modelli che li usano
+// (capacità portante, Fisher-KPP, Lotka-Volterra, distribuzione libera ideale), elencati in MODELLI.
+
+// biomi raggruppati per l'editor: 14 biomi di Whittaker → 6 famiglie
+const BIO_GRP=[0,0,1,2,1,3,2,1,4,3,5,5,2,4];
+const GRP_N=['Ghiacci e tundra','Foreste','Praterie e steppe','Deserti','Montagne','Coste, paludi e macchia'];
+// Nature (archetipi) di una sottorazza. aff = affinità per famiglia di biomi (0 = evita, 1,5 = casa); dT = spostamento dell'ottimo termico (°C);
+// sT, slope, urb, coast = moltiplicatori della base di razza; conf = soglia di conflitto (pressione N/K a cui la guerra si accende: più bassa = più bellicosa);
+// esp = spinta all'espansione (moltiplica la diffusività D); mare = celle di mare che la dispersione preistorica riesce a passare.
+const ARCH={
+  silvana:    {n:'Silvana',    aff:[0.3,1.5,0.6,0.2,0.6,0.8],dT:0,  sT:1,   slope:1.2,urb:0.8, coast:0.6,conf:1.15,esp:0.8,mare:2,ease:{foresta:1},tint:[40,140,70],  title:'Reame silvano di ',     nota:'enclave nella foresta antica', tratti:'custodi dei boschi, arcieri, costruiscono in legno vivo'},
+  montana:    {n:'Montana',    aff:[0.5,0.7,0.6,0.3,1.5,0.4],dT:-4, sT:1,   slope:1.9,urb:1,   coast:0.3,conf:1.05,esp:0.7,mare:2,ease:{montagna:1},tint:[132,112,96], title:'Valli di ',  nota:'villaggio d\'alta valle',      tratti:'pastori d\'alpeggio, minatori di superficie, difendono i valichi'},
+  marittima:  {n:'Marittima',  aff:[0.3,0.7,0.9,0.3,0.3,1.4],dT:1,  sT:1,   slope:0.9,urb:1.15,coast:1.8,conf:1,   esp:1.5,mare:5,ease:{guado:1},   tint:[40,130,172], title:'Repubblica di ',nota:'approdo di pescatori',        tratti:'navigatori e mercanti, cantieri navali, città sui porti naturali'},
+  desertica:  {n:'Desertica',  aff:[0.1,0.2,0.9,1.5,0.6,0.6],dT:8,  sT:1.1, slope:1.1,urb:0.8, coast:0.8,conf:0.9, esp:1.1,mare:2,ease:{deserto:1}, tint:[222,170,70], title:'Emirato di ',nota:'oasi fortificata',           tratti:'carovanieri, pozzi e canali sotterranei, resistono alla sete',dry:0.5},
+  glaciale:   {n:'Glaciale',   aff:[1.5,0.9,0.6,0.5,0.8,0.4],dT:-11,sT:1,   slope:1.1,urb:0.7, coast:1.2,conf:1,   esp:0.9,mare:3,ease:{ghiaccio:1},tint:[150,200,232],title:'Clan di ',     nota:'campo invernale',            tratti:'cacciatori di tundra, pesca sotto il ghiaccio, case interrate'},
+  sotterranea:{n:'Sotterranea',aff:[0.6,0.4,0.4,0.5,1.5,0.3],dT:-5, sT:1.5, slope:2.4,urb:1.3, coast:0,  conf:1.1, esp:0.6,mare:2,ease:{montagna:1},tint:[110,86,152], title:'Rocca di ',             nota:'insediamento di galleria',    tratti:'città scavate nella roccia, metallurgia, temperatura stabile in profondità',highland:true},
+  nomade:     {n:'Nomade',     aff:[0.5,0.2,1.5,0.9,0.7,0.3],dT:0,  sT:1.3, slope:1.5,urb:0.3, coast:0,  conf:0.8, esp:1.6,mare:2,ease:{deserto:1,steppa:1},tint:[204,142,40],title:'Orda di ',        nota:'accampamento stagionale',     tratti:'pastori a cavallo, niente città stabili, razzie sui confini',nomad:true},
+  industriale:{n:'Industriale',aff:[0.3,0.8,1.1,0.4,0.5,1.0],dT:0,  sT:1,   slope:1,  urb:1.5, coast:1.2,conf:0.9, esp:1.3,mare:2,ease:{guado:1},   tint:[152,72,72],  title:'Lega di ',              nota:'borgo agricolo',             tratti:'artigiani e ingegneri, strade e ponti, città dense'}};
+const ARCH_KEYS=Object.keys(ARCH);
+// Razze: base biologica e culturale, longevità e tempo di generazione. Il tasso di crescita è r = ln R₀ / T (approssimazione di Lotka):
+// R₀ = figli che arrivano all'età adulta per genitore, T = tempo di generazione. Allungando la longevità T cresce in proporzione e r scende.
 const RACES={
   umani:{n:'Mercantili / Umani',short:'Umani',art:'gli Umani',da:'dagli Umani',col:[196,58,48],title:'Regno di ',syl:['al','ber','dun','ford','gar','ham','ley','mor','ton','wick','bur','ston','val','ric','an','el','cas','ren'],
-    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,
+    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,irr:0.9,vis:1,long:75,gen:25,ease:{guado:1},
+    base:'umanoidi a vita breve e generazioni rapide; agricoltori e mercanti, si adattano a quasi ogni clima temperato',
     bio:[0,0.15,0.35,1,0.8,0.25,0.8,0.5,0.05,0.15,0.45,0.9,0.6,0.35]},
   elfi:{n:'Silvane / Elfi',short:'Elfi',art:'gli Elfi',da:'dagli Elfi',col:[46,140,72],title:'Reame silvano di ',syl:['ael','thal','lor','ien','sil','wen','dor','iel','ara','nae','las','mir','yth','ond','eri','lyn'],
-    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,
+    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,vis:0.45,long:750,gen:94,ease:{foresta:1},
+    base:'longevi, poche nascite per generazione; orticoltura di foresta e caccia, demografia lentissima',
     bio:[0,0.1,1,0.35,1.5,0.05,0.4,1.3,0.05,0.05,0.6,0.7,0.2,0.4]},
   nani:{n:'Sotterranee / Nani',short:'Nani',art:'i Nani',da:'dai Nani',col:[120,96,150],title:'Rocca di ',syl:['khaz','dum','bar','grim','thor','dun','mor','gol','drak','kar','zum','bek','rak','dol','gund'],
-    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,
+    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,vis:0.5,long:250,gen:62,ease:{montagna:1},
+    base:'robusti, vita lunga e crescita lenta; minatori e fabbri, vivono in quota e sotto la roccia',
     bio:[0,0.3,0.4,0.3,0.35,0.1,0.2,0.1,0.7,0.35,0.05,0.4,0.35,1]},
   nomadi:{n:'Nomadi / Dure',short:'Nomadi',art:'i Nomadi',da:'dai Nomadi',col:[214,140,30],title:'Orda di ',syl:['ka','shar','tu','mog','zan','qar','ul','bai','khan','tem','sa','ruk','dar','hun'],
-    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,
+    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,vis:0.2,long:60,gen:25,ease:{deserto:1,steppa:1},
+    base:'umanoidi resistenti, vita dura e mortalità alta; pastori mobili, sopportano grandi escursioni termiche',
     bio:[0,0.45,0.15,0.8,0.15,0.4,0.75,0.05,0.1,0.5,0.1,0.5,1,0.7]}};
-const RACE_KEYS=Object.keys(RACES);
+const RACE_KEYS=['umani','elfi','nani','nomadi'];
+const POP_MAX=8;      // tetto delle popolazioni simulate insieme: oltre, il tempo di calcolo e la leggibilità della carta crollano
+const SUB_PER_RACE=6; // tetto delle sottorazze definibili per razza nell'editor
 // competizione tra specie (Lotka-Volterra): quota di risorse contese; < 1 = nicchie in parte diverse, quindi convivenza possibile
 const RACE_ALPHA={'umani-elfi':0.5,'umani-nani':0.35,'umani-nomadi':0.6,'elfi-nani':0.25,'elfi-nomadi':0.3,'nani-nomadi':0.3};
+// Preset incorporati. Ogni sottorazza: id, nome, natura, attiva. Affinità, soglia di conflitto, spinta e tratti si ereditano dalla natura finché non li cambi.
+const sub=(id,n,arch,on)=>({id,n,arch,on:!!on});
+const POP_SUBS={
+  umani:[sub('citta','Umani delle città','industriale'),sub('coste','Umani delle coste','marittima'),sub('nord','Umani del nord','glaciale'),sub('sabbie','Umani delle sabbie','desertica')],
+  elfi:[sub('silvani','Elfi silvani','silvana'),sub('nevi','Elfi delle nevi','glaciale'),sub('mare','Elfi del mare','marittima')],
+  nani:[sub('profondita','Nani delle profondità','sotterranea'),sub('monti','Nani dei monti','montana'),sub('forge','Nani delle forge','industriale')],
+  nomadi:[sub('steppa','Nomadi della steppa','nomade'),sub('deserto','Nomadi del deserto','desertica'),sub('tundra','Nomadi della tundra','glaciale')]};
+const POP_PRESETS={
+  classico:{n:'Classico: 4 razze, 8 sottorazze',on:{umani:['citta','coste'],elfi:['silvani','nevi'],nani:['profondita','monti'],nomadi:['steppa','deserto']}},
+  essenziale:{n:'Essenziale: una sottorazza per razza',on:{umani:['citta'],elfi:['silvani'],nani:['profondita'],nomadi:['steppa']}},
+  frontiere:{n:'Frontiere: mari, ghiacci e sabbie',on:{umani:['coste','sabbie'],elfi:['mare','nevi'],nani:['monti','forge'],nomadi:['tundra','deserto']}},
+  umani:{n:'Solo umani: quattro culture',on:{umani:['citta','coste','nord','sabbie'],elfi:[],nani:[],nomadi:[]}}};
+function popFromPreset(id){const P=POP_PRESETS[id]||POP_PRESETS.classico,o={preset:POP_PRESETS[id]?id:'classico',razze:{}};
+  for(const rk of RACE_KEYS){const act=P.on[rk]||[];o.razze[rk]={on:act.length>0,long:RACES[rk].long,sub:POP_SUBS[rk].map(s=>({...s,on:act.includes(s.id)}))};}return o;}
+// configurazione attiva dei popoli (modificata dall'editor); è parte della chiave del mondo, quindi cambiarla rigenera la storia
+let POP=popFromPreset('classico');
+// popoli nascosti sulla carta (filtro di sola vista: la simulazione e il JSON non cambiano)
+const POP_HIDE=new Set();
+const mix3=(a,b,t)=>[0,1,2].map(q=>Math.round(a[q]+(b[q]-a[q])*t));
+const clampN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
+const subAff=s=>(Array.isArray(s.aff)&&s.aff.length===6?s.aff:ARCH[s.arch].aff).map(v=>clampN(v,0,1.5,1));
+const subConf=s=>clampN(s.conf??ARCH[s.arch].conf,0.6,1.5,1),subEsp=s=>clampN(s.esp??ARCH[s.arch].esp,0.4,2,1),subTratti=s=>(s.tratti!=null&&String(s.tratti).trim())||ARCH[s.arch].tratti;
+// rende valida una configurazione letta da un file o dalla memoria del browser: solo campi noti, valori nei limiti
+function popSanitize(raw){const o={preset:typeof raw?.preset==='string'?raw.preset.slice(0,40):'personale',razze:{}};
+  for(const rk of RACE_KEYS){const r=raw?.razze?.[rk]||{},seen=new Set(),subs=[];
+    for(const s of Array.isArray(r.sub)?r.sub.slice(0,SUB_PER_RACE):[]){if(!s||!ARCH[s.arch])continue;let id=String(s.id||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||'s'+subs.length;while(seen.has(id))id+='x';seen.add(id);
+      const t={id,n:String(s.n||id).replace(/[<>&"]/g,'').slice(0,40).trim()||id,arch:s.arch,on:!!s.on};
+      if(Array.isArray(s.aff)&&s.aff.length===6)t.aff=s.aff.map(v=>clampN(v,0,1.5,1));if(s.conf!=null)t.conf=clampN(s.conf,0.6,1.5,1);if(s.esp!=null)t.esp=clampN(s.esp,0.4,2,1);
+      if(s.tratti!=null)t.tratti=String(s.tratti).replace(/[<>&"]/g,'').slice(0,160);subs.push(t);}
+    o.razze[rk]={on:!!r.on&&subs.some(s=>s.on),long:clampN(r.long,RACES[rk].long/4,RACES[rk].long*4,RACES[rk].long),sub:subs.length?subs:POP_SUBS[rk].map(s=>({...s}))};}
+  return o;}
+// scheda compilata di una sottorazza: base di razza × natura. Affinità di bioma = media geometrica tra biologia (razza) e cultura (sottorazza).
+function popCompile(rk,s,long){const R=RACES[rk],A=ARCH[s.arch],aff=subAff(s),esp=subEsp(s),L=long||R.long,gen=R.gen*L/R.long,nm=R.nomad||!!A.nomad,q=s.n.startsWith(R.short+' ')?s.n.slice(R.short.length):null;
+  return {...R,key:rk+'.'+s.id,parent:rk,sub:s.id,arch:s.arch,short:s.n,n:`${s.n} (${R.short}, natura ${A.n.toLowerCase()})`,art:q?R.art+q:`${R.art} (${s.n})`,da:q?R.da+q:`${R.da} (${s.n})`,
+    col:mix3(R.col,A.tint,0.4),title:A.title,nota:A.nota,Topt:R.Topt+A.dT,sT:R.sT*A.sT,slopeTol:Math.min(3200,R.slopeTol*A.slope),r:R.r*R.gen/gen,long:L,gen,R0:DM.exp(R.r*R.gen),
+    D:Math.min(90,R.D*esp*(A.nomad&&!R.nomad?3:1)),urb:Math.min(1.6,R.urb*A.urb),coast:A.coast>1?Math.max(0.6,R.coast)*A.coast:R.coast*A.coast,farm:R.farm&&!A.nomad,nomad:nm,pastoral:nm?0.3:undefined,
+    highland:!!(R.highland||A.highland),dry:A.dry||0.15,mare:A.mare,ease:{...R.ease,...A.ease},conf:subConf(s),esp,tratti:subTratti(s),aff,bio:R.bio.map((v,b)=>Math.sqrt(v*aff[BIO_GRP[b]]))};}
+// registra nel dizionario RACES le sottorazze della configurazione (chiave «razza.sottorazza») e restituisce quelle attive, nell'ordine dell'editor
+function popActive(cfg){const out=[];for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(!r)continue;for(const s of r.sub){const c=popCompile(rk,s,r.long);RACES[c.key]=c;if(r.on&&s.on&&out.length<POP_MAX)out.push(c.key);}}return out;}
+function popCount(cfg){let n=0;for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(r&&r.on)for(const s of r.sub)if(s.on)n++;}return n;}
+const fnv8=t=>{let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);};
+// firma di ciò che entra nella simulazione (solo razze e sottorazze attive): è parte della chiave del mondo
+function popSig(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return r.on?[r.long,r.sub.filter(s=>s.on).map(s=>[s.id,s.n,s.arch,subAff(s),subConf(s),subEsp(s),subTratti(s)])]:0;})));}
+// firma dell'intera configurazione, comprese le sottorazze spente (serve all'editor per sapere se la bozza è cambiata)
+function popSigAll(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return [r.on?1:0,r.long,r.sub.map(s=>[s.id,s.n,s.arch,s.on?1:0,subAff(s),subConf(s),subEsp(s),subTratti(s)])];})));}
+const raceParent=rk=>(RACES[rk]&&RACES[rk].parent)||rk,raceVis=rk=>(RACES[rk]&&RACES[rk].vis)||1;
+// sovrapposizione di nicchia di Pianka (1973): O = Σ pᵢqᵢ / √(Σpᵢ² Σqᵢ²) sulle affinità ai 14 biomi; 1 = stessa nicchia
+function pianka(a,b){let s=0,sa=0,sb=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];sa+=a[i]*a[i];sb+=b[i]*b[i];}return sa>0&&sb>0?s/Math.sqrt(sa*sb):0;}
+// coefficiente di competizione tra due popolazioni: razze diverse → tabella di specie; stessa razza → sovrapposizione di nicchia delle due sottorazze
+function raceAlpha(a,b){if(a===b)return 0;const pa=raceParent(a),pb=raceParent(b);if(pa===pb)return pianka(RACES[a].bio,RACES[b].bio);return RACE_ALPHA[pa+'-'+pb]??RACE_ALPHA[pb+'-'+pa]??0.4;}
+popActive(POP);
+
+// ---------- scelta delle culle: distribuzione libera ideale (Fretwell e Lucas 1969) su masse di terra e micro-bioma ----------
+// Ogni popolazione sceglie la cella che massimizza  S = s(c) · C(m) · F(m) · V(c):
+//   s(c) = capacità di caccia e raccolta nell'intorno di due celle, in rapporto al massimo della popolazione (micro-bioma, 0–1);
+//   C(m) = 1 / (1 + Σ α) sulle popolazioni già insediate nella massa di terra m: è la quota di K che resta a un nuovo arrivato
+//          all'equilibrio di Lotka-Volterra (penalità di affollamento);
+//   F(m) = 1 + FRONTIERA se la massa è idonea e ancora libera (bonus «prima frontiera», parametro dichiarato);
+//   V(c) = Π (1 − α · e^−(d/CULLA_D)²) sulle culle già scelte: due popoli rivali non nascono nella stessa valle.
+// Una massa è idonea per una popolazione se la sua capacità agricola è almeno IDONEA_Q del continente migliore per quella popolazione e ha almeno IDONEA_CELLE celle.
+// Ordine di scelta: prima chi ha più capacità complessiva (priorità di residenza); a parità, ordine dell'editor. Nessun numero casuale: stesso seme, stesse culle.
+const FRONTIERA=0.25,IDONEA_Q=0.04,IDONEA_CELLE=25,CULLA_D=14;
+function chooseCradles(hy,keys,Ka,Kf,blurSum){
+  const {landIdx,comp,nComp,AREA}=hy,NR=keys.length,nL=landIdx.length;
+  const cells=new Int32Array(nComp),area=new Float64Array(nComp);for(let q=0;q<nL;q++){const i=landIdx[q];cells[comp[i]]++;area[comp[i]]+=AREA[i];}
+  const capM=keys.map((_,k)=>{const a=new Float64Array(nComp);for(let q=0;q<nL;q++){const i=landIdx[q];a[comp[i]]+=Ka[k][i]+Kf[k][i];}return a;});
+  const tot=capM.map(a=>a.reduce((x,y)=>x+y,0)),best=capM.map(a=>a.reduce((x,y)=>Math.max(x,y),0));
+  const ok=(k,m)=>cells[m]>=IDONEA_CELLE&&best[k]>0&&capM[k][m]>=IDONEA_Q*best[k];
+  const order=keys.map((_,k)=>k).sort((a,b)=>tot[b]-tot[a]||a-b),cradle=new Int32Array(NR).fill(-1),score=new Float64Array(NR),occ=[],table=[];
+  for(const k of order){const B=blurSum(Kf[k],2);let mx=0;for(let q=0;q<nL;q++){const v=B[landIdx[q]];if(v>mx)mx=v;}
+    const row={pop:keys[k],masse:[]};table[k]=row;if(!(mx>0)){continue;}
+    const crowd=new Float64Array(nComp),free=new Uint8Array(nComp).fill(1);for(const o of occ){crowd[o.m]+=raceAlpha(keys[k],keys[o.k]);free[o.m]=0;}
+    let bi=-1,bs=0;const bestM=new Float64Array(nComp),bestC=new Int32Array(nComp).fill(-1);
+    for(let q=0;q<nL;q++){const i=landIdx[q],m=comp[i];if(!(B[i]>0)||!ok(k,m))continue;let s=B[i]/mx/(1+crowd[m])*(free[m]?1+FRONTIERA:1);
+      if(s<=bestM[m]&&s<=bs)continue;for(const o of occ){if(o.m!==m)continue;const d=cdist(i,o.c);s*=1-raceAlpha(keys[k],keys[o.k])*DM.exp(-(d/CULLA_D)*(d/CULLA_D));}
+      if(s>bestM[m]){bestM[m]=s;bestC[m]=i;}if(s>bs){bs=s;bi=i;}}
+    cradle[k]=bi;score[k]=bs;if(bi>=0)occ.push({k,m:comp[bi],c:bi});
+    for(let m=0;m<nComp;m++)if(ok(k,m))row.masse.push({massa:m,quota_capacita:+(capM[k][m]/best[k]).toFixed(3),affollamento:+crowd[m].toFixed(2),libera:!!free[m],punteggio:+bestM[m].toFixed(3),scelta:bi>=0&&comp[bi]===m});
+    row.masse.sort((a,b)=>b.punteggio-a.punteggio);}
+  const idonee=[];for(let m=0;m<nComp;m++)if(keys.some((_,k)=>ok(k,m)))idonee.push(m);
+  return {cradle,score,table,cells,area,idonee,ok};}
+// ---------- MOTORE DEL MONDO, parte 1: ambiente calcolato (idrologia, biomassa, rischi, attrito) ----------
+// Ogni livello legge solo i livelli precedenti; tutti gli stili e i formati leggono lo stesso oggetto "world".
+// Razze, sottorazze e nature stanno in 49_popoli.js: qui si usano solo le schede compilate (RACES[chiave]).
 const TYPE_IT={city:'città',village:'borgo',outpost:'avamposto',ruin:'rovina',cave:'caverna'};
 const STATE_IT={active:'integro',besieged:'sotto assedio',damaged:'danneggiato',destroyed:'distrutto / rovina',conquered:'conquistato',reconquered:'riconquistato',hidden:'nascosto'};
 function raceName(r,race){const s=RACES[race].syl;let n=s[Math.floor(r()*s.length)]+s[Math.floor(r()*s.length)];if(r()<0.3)n+=s[Math.floor(r()*s.length)];return n[0].toUpperCase()+n.slice(1);}
@@ -785,7 +1093,7 @@ function nameAt(race,cell,salt){const r=mulberry((Math.imul(GEN.seed|0,224682251
 const NB8=new Int32Array(N*8),NBW=new Float32Array(N*8);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let k=0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const yy=y+dy;
-    if(yy<0||yy>=H){NB8[i*8+k]=-1;NBW[i*8+k]=0;k++;continue;}const j=yy*W+((x+dx)%W+W)%W;NB8[i*8+k]=j;NBW[i*8+k]=Math.hypot(dx*Math.max(0.05,COS[i]),dy);k++;}}
+    if(yy<0||yy>=H){NB8[i*8+k]=-1;NBW[i*8+k]=0;k++;continue;}const j=yy*W+((x+dx)%W+W)%W;NB8[i*8+k]=j;NBW[i*8+k]=DM.hypot(dx*Math.max(0.05,COS[i]),dy);k++;}}
 
 class Heap{constructor(n){this.k=new Float64Array(n);this.v=new Int32Array(n);this.n=0;}
   push(v,k){let i=this.n++;if(i>=this.k.length){const nk=new Float64Array(this.k.length*2),nv=new Int32Array(this.k.length*2);nk.set(this.k);nv.set(this.v);this.k=nk;this.v=nv;}
@@ -794,7 +1102,7 @@ class Heap{constructor(n){this.k=new Float64Array(n);this.v=new Int32Array(n);th
     while(true){let c=2*i+1;if(c>=this.n)break;if(c+1<this.n&&this.k[c+1]<this.k[c])c++;if(this.k[c]>=k)break;this.k[i]=this.k[c];this.v[i]=this.v[c];i=c;}
     this.k[i]=k;this.v[i]=v;return top;}}
 const cellLL=c=>[LAT[c],-180+(c%W)+0.5];
-const cdist=(a,b)=>Math.acos(Math.max(-1,Math.min(1,PX[a]*PX[b]+PY[a]*PY[b]+PZ[a]*PZ[b])))/DEG;
+const cdist=(a,b)=>DM.acos(Math.max(-1,Math.min(1,PX[a]*PX[b]+PY[a]*PY[b]+PZ[a]*PZ[b])))/DEG;
 
 // costanti dei modelli ambientali
 const KCAL=5.25;      // persone mantenute per (g/m²/anno di produttività primaria) per km², a resa 100 %: 1e6 m² × 4,2 kcal/g ÷ 0,8e6 kcal/persona/anno
@@ -802,7 +1110,7 @@ const H_AGR=4e-3;     // quota di produttività primaria che un'agricoltura pre-
 const H_FOR=2e-5;     // stessa quota per cacciatori-raccoglitori (≈ 0,1 ab/km²)
 const RIVER_PCT=0.90,RIVER_QMIN=150;
 const FISH=1.2;       // persone per km² mantenute dalla pesca costiera
-const miamiNPP=(t,p)=>Math.min(3000/(1+Math.exp(1.315-0.119*t)),3000*(1-Math.exp(-0.000664*p))); // modello Miami (Lieth 1975), g/m²/anno
+const miamiNPP=(t,p)=>Math.min(3000/(1+DM.exp(1.315-0.119*t)),3000*(1-DM.exp(-0.000664*p))); // modello Miami (Lieth 1975), g/m²/anno
 
 let HYDRO=null;
 function buildHydro(s){
@@ -822,8 +1130,8 @@ function buildHydro(s){
   while(hp.n){const c=hp.pop();for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n<0||vis[n])continue;vis[n]=1;filled[n]=Math.max(e[n],filled[c]+0.5);down[n]=c;hp.push(n,filled[n]);}}
   // b) bilancio idrico: evapotraspirazione potenziale (Holland 1978) e deflusso con la curva di Budyko (1974)
   const pet=new Float32Array(N),runoff=new Float32Array(N);
-  for(const i of landIdx){const pe=1.2e10*Math.exp(-4620/(T[i]+273.15));pet[i]=pe;const p=P[i];
-    if(p>1){const phi=pe/p,f=Math.sqrt(phi*Math.tanh(1/phi)*(1-Math.exp(-phi)));runoff[i]=p*Math.max(0,1-f);}}
+  for(const i of landIdx){const pe=1.2e10*DM.exp(-4620/(T[i]+273.15));pet[i]=pe;const p=P[i];
+    if(p>1){const phi=pe/p,f=Math.sqrt(phi*DM.tanh(1/phi)*(1-DM.exp(-phi)));runoff[i]=p*Math.max(0,1-f);}}
   // c) bacini lacustri: depressioni profonde più di 60 m; ogni bacino è un nodo con afflusso ed evaporazione
   const cand=new Uint8Array(N);for(const i of landIdx)if(filled[i]-e[i]>60&&T[i]>-12)cand[i]=1;
   for(const i of landIdx)if(cand[i]){let n=0;for(let k=0;k<8;k++){const j=NB8[i*8+k];if(j>=0&&cand[j])n++;}if(!n)cand[i]=2;}
@@ -896,7 +1204,7 @@ function buildHydro(s){
   for(const i of landIdx){if(Pirr[i]<0)Pirr[i]=-Pirr[i];
     NPPn[i]=Math.max(0,miamiNPP(T[i],P[i]));NPPa[i]=Math.max(0,miamiNPP(T[i],P[i]+Pirr[i]));
     // indice di malattia: caldo e umido favoriscono i patogeni trasmessi da vettori (proxy dichiarato, 0–1)
-    dis[i]=Math.min(1,(1/(1+Math.exp(-(T[i]-20)/3)))*Math.min(1,P[i]/1800)+(bioF[i]===10?0.2:0));
+    dis[i]=Math.min(1,(1/(1+DM.exp(-(T[i]-20)/3)))*Math.min(1,P[i]/1800)+(bioF[i]===10?0.2:0));
     // pericolo geologico: margini di placca e orogeni attivi (terremoti, vulcani)
     haz[i]=Math.min(1,(fault[i]?0.6:0)+s.oro[i]/255*0.6);
     if(hs(i)>700)mineral[i]=(fault[i]?0.8:0)+s.oro[i]/255+Math.min(0.6,hs(i)/5000);
@@ -922,11 +1230,11 @@ function buildHydro(s){
 function raceCapacity(hy,rk){
   const R=RACES[rk],Ka=new Float32Array(N),Kf=new Float32Array(N);
   for(const i of hy.landIdx){if(hy.lake[i])continue;
-    const h=hy.e[i]-hy.sl,b=hy.bioF[i],nT=Math.exp(-(((hy.T[i]-R.Topt)/R.sT)**2));
-    let bf=R.bio[b];if(R.farm&&hy.Pirr[i]>0)bf=Math.max(bf,rk==='umani'?0.9:0.6);   // valli irrigue coltivabili anche in clima arido
+    const h=hy.e[i]-hy.sl,b=hy.bioF[i],nT=DM.exp(-sq((hy.T[i]-R.Topt)/R.sT));
+    let bf=R.bio[b];if(R.farm&&hy.Pirr[i]>0)bf=Math.max(bf,R.irr||0.6);   // valli irrigue coltivabili anche in clima arido
     const arable=Math.max(0.04,1-hy.slope[i]/R.slopeTol);
     let alt=1;if(R.highland)alt=(h<400?0.25:h<1000?0.25+0.75*(h-400)/600:1)*(1+0.2*Math.min(1.5,hy.mineral[i]));else if(h>3200)alt=Math.max(0.1,1-(h-3200)/1800);
-    const dry=(hy.wdF[i]>3&&hy.P[i]<250)?0.15:1;   // senza acqua dolce a portata e sotto 250 mm la densità crolla
+    const dry=(hy.wdF[i]>3&&hy.P[i]<250)?(R.dry||0.15):1;   // senza acqua dolce a portata e sotto 250 mm la densità crolla
     let k=hy.AREA[i]*(R.farm?hy.NPPa[i]:hy.NPPn[i])*KCAL*H_AGR*(R.pastoral||1)*arable*bf*nT*alt*dry;
     if(R.coast&&hy.coastN[i]>0)k+=hy.AREA[i]*Math.min(1,hy.coastN[i]/4)*FISH*R.coast*nT;
     Ka[i]=k;Kf[i]=hy.AREA[i]*hy.NPPn[i]*KCAL*H_FOR*Math.sqrt(R.bio[b]||0)*nT*dry;}
@@ -941,8 +1249,8 @@ const DZ_MAX=1800;
 const TUN_TECH=2,TUN_COST=80;
 function makeMovers(hy){
   const {land,lake,e,sl,bio,river}=hy,hs=i=>e[i]-sl;
-  const stepCost=(race,a,b,w)=>{if(!land[b]||lake[b])return 1e9;const h=hs(b),bb=bio[b];let c=w*(1+Math.abs(e[b]-e[a])/400);
-    if(river[b]&&!river[a])c+=race==='umani'?3:6;if(h>2000)c+=race==='nani'?0.3:4;if(bb===2||bb===4||bb===7)c+=race==='elfi'?0.2:2.5;if(bb===5||bb===9)c+=race==='nomadi'?0.2:2.5;if(bb===0)c+=6;return c;};
+  const stepCost=(race,a,b,w)=>{if(!land[b]||lake[b])return 1e9;const h=hs(b),bb=bio[b],E=(RACES[race]&&RACES[race].ease)||{};let c=w*(1+Math.abs(e[b]-e[a])/400);
+    if(river[b]&&!river[a])c+=E.guado?3:6;if(h>2000)c+=E.montagna?0.3:4;if(bb===2||bb===4||bb===7)c+=E.foresta?0.2:2.5;if(bb===5||bb===9)c+=E.deserto?0.2:2.5;if(bb===0)c+=E.ghiaccio?2:6;return c;};
   const path=(a,b,maxIt,tun)=>{const g=new Map(),hh=new Heap(1024),prev=new Map();g.set(a,0);hh.push(a,0);let it=0;const lim=maxIt||60000;
     while(hh.n&&it++<lim){const c=hh.pop();if(c===b)break;const gc=g.get(c);
       for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n<0||!land[n]||lake[n])continue;const dz=Math.abs(e[n]-e[c]);if(dz>DZ_MAX&&!tun)continue;
@@ -967,7 +1275,6 @@ function makeMovers(hy){
 const T_AGR=8000,T_PRE=30000,IOTA_A=2e-9,IOTA_U=3.3e-10,V_URB=2.5,TAU_AD=120,PRIMACY=0.3,CATCH=9,CENSUS=50;
 const WAR0=1/250,EPI0=1/260,ERU0=1/1500,SEC0=1/150,EXH=0.05,BRK=0.3,V_FRONT=1.2,SPACE=2.6,SET_CAP=160,P_LOC=300,R_LOC=7,RHO0=2.5,GRAV0=60,SEA_LOW=120;
 const TAG={FARM:11,URB:12,WAR:21,MOB:22,WARY:23,SEC:24,EPI:31,EPIS:32,EPIT:33,ERU:41,ERUS:42,COL:61};
-const RACE_VIS={umani:1,elfi:0.45,nani:0.5,nomadi:0.2};   // soglia cartografica relativa: i centri delle razze meno numerose restano visibili
 // ---------- clima storico: caos deterministico, separato dai numeri casuali ----------
 // Modello a basso ordine della circolazione generale di Lorenz (1984) con forzante stagionale (Lorenz 1990):
 //   dX/dt = −Y² − Z² − aX + aF(t),   dY/dt = XY − bXZ − Y + G,   dZ/dt = bXY + XZ − Z,   a = 1/4, b = 4, G = 1, F(t) = 7 + 2·cos(2πt/73)
@@ -981,7 +1288,7 @@ function lorenz84(seed,years,eps,hs){
   const key=[seed,years,eps||0,hs||1].join('|');let out=L84CACHE.get(key);if(out)return out;
   const a=0.25,b=4,G=1,w=2*Math.PI/73;let h=0.1,t=0,X=1+crand(seed,71,0,0,0)*0.5,Y=crand(seed,72,0,0,0)-0.5,Z=crand(seed,73,0,0,0)-0.5;
   const k1=[0,0,0],k2=[0,0,0],k3=[0,0,0],k4=[0,0,0];
-  const f=(X,Y,Z,t,o)=>{const F=7+2*Math.cos(w*t);o[0]=-Y*Y-Z*Z-a*X+a*F;o[1]=X*Y-b*X*Z-Y+G;o[2]=b*X*Y+X*Z-Z;};
+  const f=(X,Y,Z,t,o)=>{const F=7+2*DM.cos(w*t);o[0]=-Y*Y-Z*Z-a*X+a*F;o[1]=X*Y-b*X*Z-Y+G;o[2]=b*X*Y+X*Z-Z;};
   out=new Float64Array(years);
   for(let y=-60;y<years;y++){if(y===0){Z+=eps||0;h=0.1*(hs||1);}   // la perturbazione entra all'anno 0, dopo l'avviamento
     let sm=0,n=0;for(let q=0;q<730;q++){
@@ -1003,12 +1310,14 @@ function simulateCiv(wld,hy,cfg){
   const SC=wld.scars;
 
   // ===== 2. RAZZE ATTIVE E CAPACITÀ PORTANTE =====
-  const capAll={};for(const rk of RACE_KEYS)capAll[rk]=raceCapacity(hy,rk);
-  const rank=RACE_KEYS.map((rk,k)=>{let a=0;for(let q=0;q<nL;q++)a+=capAll[rk].Ka[landIdx[q]];return [rk,a,k];});
-  const ACT=rank.slice().sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,Math.max(1,Math.min(4,cfg.races|0||4))).sort((a,b)=>a[2]-b[2]).map(x=>x[0]);
+  // popolazioni simulate = sottorazze attive della configurazione dei popoli; il cursore «razze» tiene le razze con più capacità portante
+  const PK=popActive(cfg.pop||POP),capAll={};for(const rk of PK)capAll[rk]=raceCapacity(hy,rk);
+  const parents=[...new Set(PK.map(raceParent))],rank=parents.map((pk,k)=>{let a=0;for(const rk of PK)if(raceParent(rk)===pk)for(let q=0;q<nL;q++)a+=capAll[rk].Ka[landIdx[q]];return [pk,a,k];});
+  const keepP=new Set(rank.slice().sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,Math.max(1,Math.min(4,cfg.races|0||4))).map(x=>x[0]));
+  const ACT=PK.filter(rk=>keepP.has(raceParent(rk)));
   const NR=ACT.length,RC=ACT.map(rk=>RACES[rk]),Ka=ACT.map(rk=>capAll[rk].Ka),Kf=ACT.map(rk=>capAll[rk].Kf);
-  const AL=ACT.map(a=>ACT.map(b=>a===b?0:(RACE_ALPHA[a+'-'+b]??RACE_ALPHA[b+'-'+a]??0.4)));
-  wld.races=ACT;
+  const AL=ACT.map(a=>ACT.map(b=>raceAlpha(a,b)));
+  wld.races=ACT;wld.popDefs=ACT.map(rk=>RACES[rk]);
   const blurSum=(src,pass)=>{let a=src;for(let p=0;p<pass;p++){const b=new Float32Array(N);for(let q=0;q<nL;q++){const i=landIdx[q];let s=a[i]*2;for(let k=0;k<8;k++){const n=NB8[i*8+k];if(n>=0)s+=a[n];}b[i]=s/10;}a=b;}return a;};
   // tempo di arrivo di un fronte che avanza a velocità speed(cella) km/anno (Dijkstra = soluzione dell'equazione eikonale)
   const costField=(srcs,speed,maxT)=>{const t=new Float64Array(N).fill(Infinity),hp=new Heap(8192);   // Float64: la chiave dell'heap deve coincidere col valore memorizzato
@@ -1020,22 +1329,22 @@ function simulateCiv(wld,hy,cfg){
   const demFric=(k,n)=>Math.min(1.15,Math.sqrt(raceFric(k,n)));
   // ai massimi glaciali il mare scende di circa 120 m: le piattaforme emerse fanno da ponti di terra per la dispersione preistorica
   const bridge=n=>e[n]>sl-SEA_LOW;
-  const raceFric=(k,n)=>{const b=bio[n],rk=ACT[k];let f=fric[n];
-    if(rk==='elfi'&&(b===2||b===4||b===7))f*=1.7;else if(rk==='nani'&&hs(n)>1500)f*=1.8;else if(rk==='nomadi'&&(b===5||b===9||b===3||b===6))f*=1.6;return Math.min(1.3,f);};
+  const raceFric=(k,n)=>{const b=bio[n],E=RC[k].ease;let f=fric[n];
+    if(E.foresta&&(b===2||b===4||b===7))f*=1.7;else if(E.montagna&&hs(n)>1500)f*=1.8;else if(E.steppa&&(b===5||b===9||b===3||b===6))f*=1.6;else if(E.deserto&&(b===5||b===9))f*=1.6;else if(E.ghiaccio&&(b===0||b===1))f*=1.6;return Math.min(1.3,f);};
 
   // ===== 2b. PREISTORIA: dispersione e fronte agricolo (condizione iniziale dell'anno 0) =====
-  const arrive=[],farmT=[],cradle=[];
-  for(let k=0;k<NR;k++){const v0=2*Math.sqrt(RC[k].r*RC[k].D),bK=blurSum(Kf[k],2);let best=-1,bv=0;
-    for(let q=0;q<nL;q++){const i=landIdx[q];if(bK[i]>bv){bv=bK[i];best=i;}}
-    cradle.push(best);
+  const arrive=[],farmT=[],CR=chooseCradles(hy,ACT,Ka,Kf,blurSum),cradle=Array.from(CR.cradle);
+  for(let k=0;k<NR;k++){const v0=2*Math.sqrt(RC[k].r*RC[k].D),best=cradle[k],reach=RC[k].mare||2;
     if(best<0){arrive.push(new Float64Array(N).fill(Infinity));farmT.push(new Float64Array(N).fill(Infinity));continue;}
-    const arr=costField([[best,0]],n=>land[n]?(lake[n]?v0*0.5:v0*demFric(k,n)):(bridge(n)?v0*0.5:dLand[n]<=2?0.25:0),T_PRE);arrive.push(arr);
+    const arr=costField([[best,0]],n=>land[n]?(lake[n]?v0*0.5:v0*demFric(k,n)):(bridge(n)?v0*0.5:dLand[n]<=reach?0.25:0),T_PRE);arrive.push(arr);
     // origini agricole indipendenti: una per massa continentale abitata; attesa esponenziale con tasso proporzionale alla popolazione
     const byC=new Map();for(let q=0;q<nL;q++){const i=landIdx[q];if(!(arr[i]<=T_PRE))continue;let o=byC.get(comp[i]);if(!o){o={pop:0,best:-1,bv:0};byC.set(comp[i],o);}o.pop+=Kf[k][i];}
     const bA=blurSum(Ka[k],2);for(let q=0;q<nL;q++){const i=landIdx[q];if(!(arr[i]<=T_PRE))continue;const o=byC.get(comp[i]);if(bA[i]>o.bv){o.bv=bA[i];o.best=i;}}
-    const src=[];for(const o of byC.values()){if(o.best<0||o.pop<1)continue;const wait=-Math.log(1-U(TAG.FARM,k,o.best,0))/(IOTA_A*o.pop);if(wait<T_AGR+span)src.push([o.best,wait]);}
+    const src=[];for(const o of byC.values()){if(o.best<0||o.pop<1)continue;const wait=-DM.log(1-U(TAG.FARM,k,o.best,0))/(IOTA_A*o.pop);if(wait<T_AGR+span)src.push([o.best,wait]);}
     farmT.push(costField(src,n=>land[n]?(arr[n]<=T_PRE?(Ka[k][n]>1?v0*demFric(k,n):v0*0.3):0):(dLand[n]<=2?0.25:0),T_AGR+span+dt));}
-  wld.cradles=cradle.map((c,k)=>({razza:ACT[k],cell:c}));
+  wld.cradles=cradle.map((c,k)=>({razza:raceParent(ACT[k]),sottorazza:ACT[k],cell:c,massa:c>=0?comp[c]:-1,punteggio:+CR.score[k].toFixed(3)}));
+  const MB=[];for(let m=0;m<hy.nComp;m++)if(CR.cells[m]>=IDONEA_CELLE)MB.push(m);MB.sort((a,b)=>CR.area[b]-CR.area[a]);const MBI=new Int32Array(hy.nComp).fill(-1);MB.forEach((m,q)=>MBI[m]=q);
+  wld.masse={celle:CR.cells,area:CR.area,idonee:CR.idonee,tabella:CR.table,grandi:MB};
 
   const Np=ACT.map(()=>new Float32Array(N)),dev=new Float32Array(N),conta=new Uint8Array(N),Ntot=new Float32Array(N);
   let tech=techAt(BL,0,false),clim=1,climX=0,collapsed=false;
@@ -1045,7 +1354,7 @@ function simulateCiv(wld,hy,cfg){
     for(let q=0;q<nL;q++){const i=landIdx[q];if(lake[i])continue;const dz=(1-0.8*dev[i])*clim*(1-0.35*dis[i]*dm),rz=tech.r*(1-0.3*dis[i]*dm);
       for(let k=0;k<NR;k++){const n=Np[k][i];if(!(n>0))continue;let cp=0;for(let j=0;j<NR;j++)if(j!==k)cp+=AL[k][j]*Np[j][i];
         const K=Kcell(k,i,y)*dz-cp,r=RC[k].r*rz;
-        Np[k][i]=K>1?K/(1+(K/n-1)*Math.exp(-r*dts)):n*Math.exp(-2*r*dts);}}};
+        Np[k][i]=K>1?K/(1+(K/n-1)*DM.exp(-r*dts)):n*DM.exp(-2*r*dts);}}};
   const totAt=()=>{for(let q=0;q<nL;q++){const i=landIdx[q];let s=0;for(let k=0;k<NR;k++)s+=Np[k][i];Ntot[i]=s;}};
   for(let k=0;k<NR;k++)for(let q=0;q<nL;q++){const i=landIdx[q];if(lake[i]||!(arrive[k][i]<=T_PRE))continue;const kf=Kf[k][i];if(kf>0.5)Np[k][i]=kf;else if(Ka[k][i]>1)Np[k][i]=Math.max(50,kf);}
   for(let y=-T_AGR;y<0;y+=100)demoStep(y,100);
@@ -1056,7 +1365,7 @@ function simulateCiv(wld,hy,cfg){
   totAt();const U0=blurSum(Ntot,2),usrc=[];
   for(let k=0;k<NR;k++){const byC=new Map();
     for(let q=0;q<nL;q++){const i=landIdx[q];if(!(farmT[k][i]<=T_AGR)||!(Np[k][i]>0))continue;let o=byC.get(comp[i]);if(!o){o={pop:0,best:-1,bv:0};byC.set(comp[i],o);}o.pop+=Np[k][i];if(freshOK[i]&&!lake[i]&&U0[i]>o.bv){o.bv=U0[i];o.best=i;}}
-    for(const o of byC.values()){if(o.best<0||o.pop<1e4)continue;const wait=-Math.log(1-U(TAG.URB,k,o.best,0))/(IOTA_U*o.pop*Math.max(0.3,RC[k].urb));if(wait<span)usrc.push([o.best,wait]);}}
+    for(const o of byC.values()){if(o.best<0||o.pop<1e4)continue;const wait=-DM.log(1-U(TAG.URB,k,o.best,0))/(IOTA_U*o.pop*Math.max(0.3,RC[k].urb));if(wait<span)usrc.push([o.best,wait]);}}
   const urbT=costField(usrc,n=>land[n]?(lake[n]?V_URB*0.6:V_URB*fric[n]*(Ntot[n]/AREA[n]>0.5?1:0.3)):(dLand[n]<=3?V_URB*0.5:0),span+dt);
   // popolazione della città più grande possibile a resa e quota urbana unitarie (serve a fissare le classi cartografiche)
   {const Kt=new Float32Array(N);for(let q=0;q<nL;q++){const i=landIdx[q];let m=0;for(let k=0;k<NR;k++)if(arrive[k][i]<=T_PRE&&Ka[k][i]>m)m=Ka[k][i];Kt[i]=m;}
@@ -1077,7 +1386,7 @@ function simulateCiv(wld,hy,cfg){
   const owner=new Int16Array(N).fill(-1),ocost=new Float64Array(N);
   const recomputeOwner=()=>{owner.fill(-1);ocost.fill(1e9);const hp=new Heap(4096);
     for(const st of sett){if(st.dead||st.type==='cave'||st.realm<0||!realms[st.realm].alive)continue;
-      const rho=RHO0*Math.sqrt(tech.road)*Math.log2(1+Math.max(st.pop/(RACE_VIS[st.race]||1),st.fort?Pvil:0)/Pvil)*(st.capital?1.25:1),k=-rho;
+      const rho=RHO0*Math.sqrt(tech.road)*DM.log2(1+Math.max(st.pop/raceVis(st.race),st.fort?Pvil:0)/Pvil)*(st.capital?1.25:1),k=-rho;
       if(k<ocost[st.cell]){ocost[st.cell]=k;owner[st.cell]=st.realm;hp.push(st.cell,k);}}
     while(hp.n){const c=hp.pop(),kc=hp.popKey;if(kc>ocost[c])continue;const race=realms[owner[c]].race;
       for(let q=0;q<8;q++){const n=NB8[c*8+q];if(n<0)continue;const nc=kc+stepCost(race,c,n,NBW[c*8+q]);if(nc<0&&nc<ocost[n]){ocost[n]=nc;owner[n]=owner[c];hp.push(n,nc);}}}};
@@ -1096,12 +1405,14 @@ function simulateCiv(wld,hy,cfg){
   const realmFall=(R,y,why)=>{if(!R.alive)return;R.alive=false;R.fell=y;log(y,`«${R.name}» ${why}`,'regno');
     for(const st of sett){if(st.realm!==R.id||st.dead)continue;if(st.fort){killS(st,y,'presidio abbandonato alla caduta del regno','forte in rovina');continue;}st.realm=-1;st.capital=false;st.state='active';slog(st,y,'resta senza sovrano');snapS(st,y);}};
   const siteNote=(c,rk)=>confl[c]?'città di confluenza':isDelta[c]?'sul delta del grande fiume':(coastN[c]>0&&hs(c)<300)?'porto naturale':mineral[c]>1.1?'centro minerario':river[c]?'sul fiume':
-    rk==='elfi'?'enclave nella foresta antica':rk==='nani'?'insediamento di galleria':rk==='nomadi'?'accampamento stagionale':'borgo agricolo';
+    (RACES[rk]&&RACES[rk].nota)||'borgo agricolo';
   const siteScore=c=>(confl[c]?3:0)+(isDelta[c]?2.5:0)+(river[c]?2:0)+(coastN[c]>=1&&coastN[c]<=4&&hs(c)<300?1.5:0)+(nearRiver[c]?0.5:0)-slope[c]/1500;
   const typeOf=st=>RACES[st.race]&&RACES[st.race].nomad?'outpost':(st.rank>=2?'city':'village');
   const ROM=['','II','III','IV','V','VI','VII','VIII'];
   const newRealm=(st,y,from)=>{if(realms.length>=120)return null;const id=realms.length,rk=st.race,prev=realms.filter(R=>R.cap0===st.cell).length,base=RACES[rk].col,
-      col=base.map((v,q)=>Math.max(20,Math.min(240,v+(U(TAG.COL,st.cell,q,prev)-0.5)*90))),nm=RACES[rk].title+st.name+(prev?' '+(ROM[prev]||prev+1):'');
+      col=base.map((v,q)=>Math.max(20,Math.min(240,v+(U(TAG.COL,st.cell,q,prev)-0.5)*90))),nm0=RACES[rk].title+st.name+(prev?' '+(ROM[prev]||prev+1):''),hom=realms.find(R=>R.name===nm0);
+    // due regni non portano lo stesso nome: il secondo prende un'indicazione geografica rispetto al primo
+    let nm=nm0;if(hom){const a=cellLL(st.cell),b=cellLL(hom.cap0),dl=a[0]-b[0],dn=((a[1]-b[1]+540)%360)-180;nm=nm0+(comp[st.cell]!==comp[hom.cap0]?' d\'Oltremare':Math.abs(dl)>=Math.abs(dn)?(dl>0?' del Nord':' del Sud'):(dn>0?' d\'Oriente':' d\'Occidente'));for(let q=2;realms.some(R=>R.name===nm);q++)nm=nm0+' '+(ROM[q-1]||q);}
     const R={id,race:rk,name:nm,base:st.name,color:col,capital:st.cell,cap0:st.cell,capId:st.id,born:y,fell:null,alive:true,pop:0,K:0,pres:0,disMean:0,urbShare:0,capHist:[{y,cell:st.cell,sid:st.id}]};
     realms.push(R);st.realm=id;st.capital=true;st.state='active';st.owners.add(id);slog(st,y,`diventa capitale di «${R.name}»`);
     log(y,from?`${st.name} si stacca da «${from.name}»: troppo lontana perché la capitale la tenga. Nasce «${R.name}».`:`Nasce «${R.name}» (${RACES[rk].n}), capitale ${st.name}.`,'regno');return R;};
@@ -1119,9 +1430,9 @@ function simulateCiv(wld,hy,cfg){
       for(let q=0;q<nL;q++){const i=landIdx[q];if(d[i])a[i]=Math.max(0,a[i]+d[i]);}}
     totAt();const Uf=blurSum(Ntot,2);tech=techAt(BL,y/span,collapsed);setClasses();
     const C=PRIMACY*CATCH,domRace=i=>{let k0=0,bn=-1;for(let k=0;k<NR;k++)if(Np[k][i]>bn){bn=Np[k][i];k0=k;}return k0;};
-    const popAt=i=>{const x=(y-urbT[i])/TAU_AD;if(!(x>-6))return 0;return tech.urban/(1+Math.exp(-x))*C*Uf[i]*RC[domRace(i)].urb;};
+    const popAt=i=>{const x=(y-urbT[i])/TAU_AD;if(!(x>-6))return 0;return tech.urban/(1+DM.exp(-x))*C*Uf[i]*RC[domRace(i)].urb;};
     // aggiornamento dei centri esistenti: rango, abbandono, rifondazione
-    for(const st of sett){if(st.type==='cave'||st.fort)continue;const vis=RACE_VIS[st.race]||1,p=popAt(st.cell)*(st.capital?1.3:1),pe=p/vis;
+    for(const st of sett){if(st.type==='cave'||st.fort)continue;const vis=raceVis(st.race),p=popAt(st.cell)*(st.capital?1.3:1),pe=p/vis;
       if(st.dead){if(st.cause&&pe>=Pvil*1.2&&y-st.deadY>=CENSUS&&!conta[st.cell]){st.dead=false;st.state='active';st.pop=p;st.rank=pe>=Pmet?3:pe>=Pcity?2:1;st.type=typeOf(st);st.realm=-1;st.note=siteNote(st.cell,st.race)+`, ricostruita su ${st.layers} ${st.layers===1?'strato':'strati'} di rovine`;
           slog(st,y,`rifondata sulle proprie rovine (${st.layers} ${st.layers===1?'strato':'strati'} di distruzione)`);if(st.layers>=2)log(y,`${st.name} risorge per la ${ORD[Math.min(9,st.layers)].toLowerCase()} volta sulle proprie rovine.`,'fondazione');}
         continue;}
@@ -1129,13 +1440,13 @@ function simulateCiv(wld,hy,cfg){
       if(st.local?p<P_LOC*0.4:pe<Pvil*0.4){killS(st,y,'abbandonata: la terra non la sostiene più','centro abbandonato');if(st.rank>=2)log(y,`${st.name} si spopola e viene abbandonata.`,'fondazione');}
       else{const rk=pe>=Pmet?3:pe>=Pcity?2:1;if(rk>st.rank&&rk>=2)slog(st,y,rk===3?'diventa una metropoli':'diventa una città');st.rank=rk;st.type=typeOf(st);}}
     // nuove fondazioni: massimi del potenziale, con acqua potabile e distanza minima
-    const cand=[];for(let q=0;q<nL;q++){const i=landIdx[q];if(lake[i]||!freshOK[i]||conta[i])continue;const p=popAt(i);if(p/(RACE_VIS[ACT[domRace(i)]]||1)>=Pvil)cand.push([i,p]);}
+    const cand=[];for(let q=0;q<nL;q++){const i=landIdx[q];if(lake[i]||!freshOK[i]||conta[i])continue;const p=popAt(i);if(p/raceVis(ACT[domRace(i)])>=Pvil)cand.push([i,p]);}
     cand.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
     let alive=0;for(const st of sett)if(!st.dead&&st.type!=='cave')alive++;
     for(const [c0,p] of cand){if(alive>=SET_CAP)break;let site=c0,bs=-1e9;
       for(let k=-1;k<8;k++){const n=k<0?c0:NB8[c0*8+k];if(n<0||!land[n]||lake[n]||!freshOK[n]||conta[n])continue;const sc=siteScore(n)+(k<0?0.4:0);if(sc>bs){bs=sc;site=n;}}
       let ok=true;for(const st of sett){const d=cdist(st.cell,site),lim=st.type==='cave'?1.2:st.fort?1.4:st.dead?1.6:SPACE;if(d<lim){ok=false;break;}}
-      if(!ok)continue;const rk=ACT[domRace(site)],pe=p/(RACE_VIS[rk]||1);
+      if(!ok)continue;const rk=ACT[domRace(site)],pe=p/raceVis(rk);
       const st=addS({name:nameAt(rk,site,0),race:rk,cell:site,pop:p,rank:pe>=Pmet?3:pe>=Pcity?2:1,note:siteNote(site,rk),port:coastN[site]>0},y);st.type=typeOf(st);alive++;
       slog(st,y,`fondata ${RACES[rk].da}`);if(st.rank>=2)log(y,`${RACES[rk].art[0].toUpperCase()+RACES[rk].art.slice(1)} fondano ${st.name} (${st.note}).`,'fondazione');}
     // centri regionali (generalizzazione cartografica per importanza locale): nelle regioni lontane dai grandi centri si riporta
@@ -1144,7 +1455,7 @@ function simulateCiv(wld,hy,cfg){
     {const c2=[];for(let q=0;q<nL;q++){const i=landIdx[q];if(lake[i]||!freshOK[i]||conta[i])continue;const p=popAt(i);if(p>=P_LOC)c2.push([i,p]);}
       c2.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
       for(const [c0,p] of c2){if(alive>=SET_CAP)break;let ok=true;for(const st of sett){if(st.type==='cave')continue;if(cdist(st.cell,c0)<(st.dead?1.6:R_LOC)){ok=false;break;}}
-        if(!ok)continue;const rk=ACT[domRace(c0)],pe=p/(RACE_VIS[rk]||1);
+        if(!ok)continue;const rk=ACT[domRace(c0)],pe=p/raceVis(rk);
         const st=addS({name:nameAt(rk,c0,0),race:rk,cell:c0,pop:p,rank:pe>=Pmet?3:pe>=Pcity?2:1,local:true,note:siteNote(c0,rk)+', centro principale di una regione poco popolata',port:coastN[c0]>0},y);st.type=typeOf(st);alive++;
         slog(st,y,`fondata ${RACES[rk].da} in una regione poco popolata`);}}
     // regni: capitale perduta, adesioni pacifiche, nuovi stati
@@ -1158,9 +1469,9 @@ function simulateCiv(wld,hy,cfg){
     // secessione (Boulding 1962): una città è vitale da sola quando la sua forza supera quella che la capitale riesce a proiettare fin lì;
     // da quel momento il distacco è un evento di Poisson
     for(const st of sett){if(st.dead||st.fort||st.type==='cave'||st.capital||st.rank<2||st.realm<0)continue;const R=realms[st.realm];if(!R.alive)continue;
-      const cap=sett[R.capId],d=cdist(st.cell,cap.cell)*KD;if(st.pop<=cap.pop*Math.exp(-d/tech.lsg))continue;
+      const cap=sett[R.capId],d=cdist(st.cell,cap.cell)*KD;if(st.pop<=cap.pop*DM.exp(-d/tech.lsg))continue;
       if(active.some(w=>w.a===R.id||w.b===R.id))continue;
-      if(U(TAG.SEC,y,st.cell,0)>=1-Math.exp(-SEC0*CENSUS))continue;
+      if(U(TAG.SEC,y,st.cell,0)>=1-DM.exp(-SEC0*CENSUS))continue;
       const NR_=newRealm(st,y,R);if(!NR_)break;
       for(const x of sett){if(x.dead||x.realm!==R.id||x.capital||x===st)continue;if(cdist(x.cell,st.cell)<cdist(x.cell,cap.cell)){x.realm=NR_.id;x.owners.add(NR_.id);x.state='active';slog(x,y,`segue ${st.name} nella secessione`);}}
       griev.set(Math.min(R.id,NR_.id)+'-'+Math.max(R.id,NR_.id),y);}
@@ -1173,7 +1484,7 @@ function simulateCiv(wld,hy,cfg){
     for(const [key,len] of adj){if(len<3)continue;const [a,b]=key.split('-').map(Number);if(!realms[a].alive||!realms[b].alive)continue;const A=sett[realms[a].capId],B=sett[realms[b].capId];
       if(cdist(A.cell,B.cell)<34)addRoad(A,B,'commerciale',y);}
     // potenziamenti tecnologici: ferrovie (industriale) e autostrade (moderno) tra le città
-    const aI=BL.has('industriale')?1/(1+Math.exp(-(y/span-0.72)/0.06)):0,aM=BL.has('moderno')?1/(1+Math.exp(-(y/span-0.82)/0.05)):0;
+    const aI=BL.has('industriale')?1/(1+DM.exp(-(y/span-0.72)/0.06)):0,aM=BL.has('moderno')?1/(1+DM.exp(-(y/span-0.82)/0.05)):0;
     if(!collapsed&&(aI>0.5||aM>0.5))for(const rd of wld.roads){if(rd.kind==='rotta')continue;const A=sett[rd.a],B=sett[rd.b];if(A.dead||B.dead||A.rank<2||B.rank<2)continue;const cur=rd.ups.length?rd.ups[rd.ups.length-1].kind:rd.kind;
       if(aM>0.5&&cur!=='autostrada')rd.ups.push({y,kind:'autostrada'});else if(aM<=0.5&&aI>0.5&&cur!=='ferrovia')rd.ups.push({y,kind:'ferrovia'});}
     // rotte marittime tra porti maggiori, entro il raggio di navigazione
@@ -1189,9 +1500,9 @@ function simulateCiv(wld,hy,cfg){
         const st=addS({name:'Forte '+nameAt(R.race,c,3),type:'outpost',fort:true,race:R.race,realm:rid,cell:c,pop:300,note:river[c]?'presidio sul guado':hs(c)>1300?'presidio sul valico':'presidio di confine'},y);
         st.owners.add(rid);slog(st,y,`eretto da «${R.name}» sulla via verso «${realms[rid===a?b:a].name}»`);}}
     recomputeOwner();computeAdj();pushOwner(y);
-    const d=new Uint16Array(nL),tot=new Array(NR).fill(0);
-    for(let q=0;q<nL;q++){const i=landIdx[q];d[q]=Math.min(65535,Math.round(Ntot[i]/AREA[i]*20));for(let k=0;k<NR;k++)tot[k]+=Np[k][i];}
-    wld.popHist.push({y,tot,d,Pvil,Pcity,Pmet,clim});
+    const d=new Uint16Array(nL),tot=new Array(NR).fill(0),byM=new Float32Array(MB.length*NR);
+    for(let q=0;q<nL;q++){const i=landIdx[q],mi=MBI[comp[i]];d[q]=Math.min(65535,Math.round(Ntot[i]/AREA[i]*20));for(let k=0;k<NR;k++){tot[k]+=Np[k][i];if(mi>=0)byM[mi*NR+k]+=Np[k][i];}}
+    wld.popHist.push({y,tot,d,Pvil,Pcity,Pmet,clim,byM});
     for(const st of sett)snapS(st,y);};
   const nearestPair=(a,b)=>{let best=null,bd=1e9;for(const A of sett){if(A.dead||A.type==='cave'||A.realm!==a)continue;for(const B of sett){if(B.dead||B.type==='cave'||B.realm!==b)continue;const d=cdist(A.cell,B.cell);if(d<bd){bd=d;best=[A,B];}}}return best;};
 
@@ -1239,15 +1550,15 @@ function simulateCiv(wld,hy,cfg){
     const p=nx?path(st.cell,nx.cell,40000):null;if(!p){warEnd(w,y,'stallo');return;}w.route=p;w.pos=Math.min(1,p.length-1);w.lo=0;w.naval=false;};
   const warYear=(w,y)=>{const A=realms[w.a],B=realms[w.b];if(!A.alive||!B.alive){warEnd(w,y,'estinzione');return;}
     const L=w.route.length,fi=Math.max(0,Math.min(L-1,Math.round(w.pos))),fc=w.route[fi],age=y-w.y0;
-    let ea=Math.exp(-fi*KD/tech.lsg)*(w.naval?0.6:1),eb=Math.exp(-(L-1-fi)*KD/tech.lsg*0.5);
+    let ea=DM.exp(-fi*KD/tech.lsg)*(w.naval?0.6:1),eb=DM.exp(-(L-1-fi)*KD/tech.lsg*0.5);
     const bb=bio[fc];if(hs(fc)>1800||bb===2||bb===4||bb===7)eb*=1.3;if(river[fc])eb*=1.2;if(w.siege)eb*=w.siege.F;
     // Lanchester generalizzato: esponente p = 0 legge lineare (mischia), p = 1 legge quadratica (fuoco mirato)
-    const p=tech.lan,c0=0.18*Math.sqrt(tech.mil),lA=Math.min(w.A,c0*eb*w.B*Math.pow(Math.max(1e-9,w.A/w.S),1-p)),lB=Math.min(w.B,c0*ea*w.A*Math.pow(Math.max(1e-9,w.B/w.S),1-p));
+    const p=tech.lan,c0=0.18*Math.sqrt(tech.mil),lA=Math.min(w.A,c0*eb*w.B*DM.pow(Math.max(1e-9,w.A/w.S),1-p)),lB=Math.min(w.B,c0*ea*w.A*DM.pow(Math.max(1e-9,w.B/w.S),1-p));
     w.A-=lA;w.B-=lB;w.lossA+=lA;w.lossB+=lB;lossR[w.a]=(lossR[w.a]||0)+lA;lossR[w.b]=(lossR[w.b]||0)+lB;
     w.A+=0.10*w.A0*Math.max(0,1-w.lossA/(EXH*Math.max(1,A.pop)));w.B+=0.14*w.B0*Math.max(0,1-w.lossB/(EXH*Math.max(1,B.pop)));
     if(w.A>w.Apk)w.Apk=w.A;if(w.B>w.Bpk)w.Bpk=w.B;
     const R=(ea*w.A)/(eb*w.B+1e-9);
-    if(!w.siege){const np=Math.max(w.lo,Math.min(L-1,w.pos+V_FRONT*tech.mobi*Math.tanh(Math.log(Math.max(1e-6,R))))),i0=Math.round(w.pos),i1=Math.round(np),sg=i1>=i0?1:-1;
+    if(!w.siege){const np=Math.max(w.lo,Math.min(L-1,w.pos+V_FRONT*tech.mobi*DM.tanh(DM.log(Math.max(1e-6,R))))),i0=Math.round(w.pos),i1=Math.round(np),sg=i1>=i0?1:-1;
       for(let q=i0+sg;sg>0?q<=i1:q>=i1;q+=sg){const c=w.route[q],pv=w.route[q-sg];if(c==null||pv==null)continue;
         if(river[c]&&!river[pv]){battle(w,c,y,'battaglia al guado');cutBridges(w,c,y);}
         else if(slope[c]>1100&&hs(c)>1400&&!w.passSeen.has(c)){w.passSeen.add(c);battle(w,c,y,'battaglia al valico');}}
@@ -1267,15 +1578,16 @@ function simulateCiv(wld,hy,cfg){
     if(y-w.y0+1>=150)return warEnd(w,y,'tregua');};
   const warOnsets=y=>{for(const [key,len] of adj){const [a,b]=key.split('-').map(Number),A=realms[a],B=realms[b];if(!A.alive||!B.alive||!(A.pop>0)||!(B.pop>0))continue;
       if(active.some(w=>w.key===key))continue;if((truce.get(key)||-1e9)>y)continue;
-      const g=griev.get(key),G=g!=null?1+2*Math.exp(-(y-g)/80):1,pr=Math.min(1.6,Math.max(A.pres,B.pres));
-      const rate=WAR0*tech.war*Math.min(1,len/10)*Math.pow(pr,4)*G;   // pressione demografica N/K alla quarta: gli anni magri accendono i confini
-      if(U(TAG.WAR,y,Math.min(A.cap0,B.cap0),Math.max(A.cap0,B.cap0))<1-Math.exp(-rate*dt))warStart(a,b,y+1+Math.floor(U(TAG.WARY,y,A.cap0,B.cap0)*dt*0.999),key);}};
+      const g=griev.get(key),G=g!=null?1+2*DM.exp(-(y-g)/80):1,pr=Math.min(1.6,Math.max(A.pres,B.pres));
+      const th=Math.min(RACES[A.race].conf||1,RACES[B.race].conf||1);   // soglia di conflitto: decide il popolo più bellicoso dei due
+      const rate=WAR0*tech.war*Math.min(1,len/10)*DM.pow(pr/th,4)*G;   // pressione demografica N/K alla quarta: gli anni magri accendono i confini
+      if(U(TAG.WAR,y,Math.min(A.cap0,B.cap0),Math.max(A.cap0,B.cap0))<1-DM.exp(-rate*dt))warStart(a,b,y+1+Math.floor(U(TAG.WARY,y,A.cap0,B.cap0)*dt*0.999),key);}};
   const applyLosses=()=>{for(let id=0;id<lossR.length;id++){const l=lossR[id];if(!(l>0))continue;const R=realms[id];if(R.pop>0){const f=Math.max(0.5,1-l/R.pop);for(let q=0;q<nL;q++){const i=landIdx[q];if(owner[i]===id)for(let k=0;k<NR;k++)Np[k][i]*=f;}}lossR[id]=0;}};
 
   // ===== 5. CATASTROFI: epidemie (Poisson + percolazione sulle rotte), terremoti ed eruzioni (Poisson, gravità a legge di potenza) =====
   const catastrophes=y=>{const hit=new Map();
     for(const R of realms){if(!R.alive||!(R.pop>0))continue;const rate=EPI0*(1+6*R.urbShare)*(1+R.disMean)*Math.max(0.1,1-tech.med)*tech.plague;
-      if(U(TAG.EPI,y,R.cap0,0)<1-Math.exp(-rate*dt))hit.set(R.id,paretoTrunc(U(TAG.EPIS,y,R.cap0,0),1.6,0.03,0.5)*(1-0.5*tech.med));}
+      if(U(TAG.EPI,y,R.cap0,0)<1-DM.exp(-rate*dt))hit.set(R.id,paretoTrunc(U(TAG.EPIS,y,R.cap0,0),1.6,0.03,0.5)*(1-0.5*tech.med));}
     if(hit.size){const qu=[...hit.keys()];
       while(qu.length){const a=qu.pop();for(const rd of wld.roads){if(rd.built>y||rd.cuts.some(c=>c.y1==null||c.y1>y))continue;const ra=sett[rd.a].realm,rb=sett[rd.b].realm;if(ra<0||rb<0||ra===rb)continue;
           const o=ra===a?rb:rb===a?ra:-1;if(o<0||hit.has(o)||!realms[o].alive)continue;if(U(TAG.EPIT,y,rd.cells[0],rd.cells[rd.cells.length-1])<0.6){hit.set(o,hit.get(a)*0.8);qu.push(o);}}}
@@ -1283,7 +1595,7 @@ function simulateCiv(wld,hy,cfg){
       for(const st of sett)if(!st.dead&&hit.has(st.realm)&&!st.fort&&st.type!=='cave'){st.plagueY=y;if(hit.get(st.realm)>=0.15)slog(st,y,`decimata dalla pestilenza (−${Math.round(hit.get(st.realm)*100)} %)`);}
       const lst=[...hit.entries()].sort((a,b)=>b[1]-a[1]);if(lst[0][1]>=0.06)log(y,`Pestilenza${lst.length>1?' lungo le rotte commerciali':''}: ${lst.slice(0,4).map(([id,s])=>`${realms[id].base} −${Math.round(s*100)} %`).join(', ')}${lst.length>4?' e altri':''}.`,'catastrofe');}
     for(const st of sett){if(st.dead||st.type==='cave'||st.fort||haz[st.cell]<0.5)continue;
-      if(U(TAG.ERU,y,st.cell,0)<1-Math.exp(-ERU0*haz[st.cell]*dt)){const s=paretoTrunc(U(TAG.ERUS,y,st.cell,0),1.4,0.1,0.95),vol=hs(st.cell)>1200&&hy.s.oro[st.cell]>90;depop(st.cell,1,s*0.8);
+      if(U(TAG.ERU,y,st.cell,0)<1-DM.exp(-ERU0*haz[st.cell]*dt)){const s=paretoTrunc(U(TAG.ERUS,y,st.cell,0),1.4,0.1,0.95),vol=hs(st.cell)>1200&&hy.s.oro[st.cell]>90;depop(st.cell,1,s*0.8);
         if(s>=0.6){killS(st,y,vol?'sepolta da un\'eruzione':'rasa al suolo da un terremoto',vol?'città sepolta dalla cenere':'città crollata in un terremoto');log(y,`${st.name} viene ${vol?'sepolta da un\'eruzione':'distrutta da un terremoto'}.`,'catastrofe');}
         else slog(st,y,`colpita da ${vol?'un\'eruzione':'un terremoto'} (−${Math.round(s*80)} %)`);}}};
   const doCollapse=y=>{const sev=BL.collapse.sev,dirty=BL.has('moderno')||BL.has('industriale');wld.collapseY=y;
@@ -1300,10 +1612,10 @@ function simulateCiv(wld,hy,cfg){
     if(y%CENSUS===0)census(y);
     if(y>=span)break;
     tech=techAt(BL,y/span,collapsed);
-    {let m=0;for(let q=0;q<dt;q++)m+=CLY[y+q];climX=(m/dt-L84_MEAN)/(L84_SD/Math.sqrt(dt));clim=Math.exp(0.07*climX);}   // anomalia del periodo, in deviazioni standard
+    {let m=0;for(let q=0;q<dt;q++)m+=CLY[y+q];climX=(m/dt-L84_MEAN)/(L84_SD/Math.sqrt(dt));clim=DM.exp(0.07*climX);}   // anomalia del periodo, in deviazioni standard
     if(climX<-1.8)log(y,`Anni di raccolti magri: venti occidentali deboli, rese giù del ${Math.round((1-clim)*100)} %.`,'clima');
     if(BL.collapse&&!collapsed&&y>=BL.collapse.at*span){collapsed=true;doCollapse(y);tech=techAt(BL,y/span,true);}
-    {const f=Math.exp(-dt/60),fc=Math.exp(-dt/400);for(let q=0;q<nL;q++){const i=landIdx[q];if(dev[i]>0)dev[i]=dev[i]<0.003?0:dev[i]*(conta[i]?fc:f);}}
+    {const f=DM.exp(-dt/60),fc=DM.exp(-dt/400);for(let q=0;q<nL;q++){const i=landIdx[q];if(dev[i]>0)dev[i]=dev[i]<0.003?0:dev[i]*(conta[i]?fc:f);}}
     demoStep(y,dt);realmStats(y);
     warOnsets(y);
     for(let yy=y+1;yy<=y+dt;yy++)for(const w of active.slice())if(w.y0<=yy&&w.y1==null)warYear(w,yy);
@@ -1316,7 +1628,7 @@ function simulateCiv(wld,hy,cfg){
   log(span,`Anno ${span}: ${fmt(lastPop.tot.reduce((a,b)=>a+b,0))} abitanti, ${aliveR} regni, ${aliveS} centri abitati, ${ruins} rovine, ${wld.wars.length} guerre in ${span} anni`+(durs.length?` (durata mediana ${durs[durs.length>>1]} anni, la più lunga ${durs[durs.length-1]})`:'')+'.','presente');
   H_.forEach((h,i)=>h.i=i);H_.sort((a,b)=>a.year-b.year||a.i-b.i);
   wld.tech=techSummary(BL,1,collapsed);wld.classes={Pvil,Pcity,Pmet};wld.collapsed=collapsed;wld.Np=Np;wld.urbT=urbT;wld.farmT=farmT;wld.arrive=arrive;
-  wld.totals={abitanti:lastPop.tot.reduce((a,b)=>a+b,0),per_razza:ACT.map((rk,k)=>({razza:RACES[rk].short,abitanti:Math.round(lastPop.tot[k])}))};
+  wld.totals={abitanti:lastPop.tot.reduce((a,b)=>a+b,0),per_razza:ACT.map((rk,k)=>({razza:RACES[raceParent(rk)].short,sottorazza:RACES[rk].short,abitanti:Math.round(lastPop.tot[k])}))};
   // controllo dell'integratore: la popolazione di ogni razza non può superare la capacità portante complessiva (senza concorrenti)
   wld.kcheck=ACT.map((rk,k)=>{let n=0,kk=0;const dm=1-tech.med;for(let q=0;q<nL;q++){const i=landIdx[q];n+=Np[k][i];kk+=Kcell(k,i,span)*(1-0.8*dev[i])*clim*(1-0.35*dis[i]*dm);}return {razza:RACES[rk].short,N:n,K:kk};});
   wld.hash=worldHash(wld);
@@ -1343,8 +1655,8 @@ function worldDiff(a,b){
 // ---------- costruzione e cache ----------
 let WORLD=null;const WCACHE=[];
 function climSig(){return [par.gh,par.tilt,par.rot,par.water,par.dist,par.lum,ENVF.rain].join(',');}
-function civConfig(over){const B=over&&over.blend?over.blend:civBlend(),c={races:par.races|0,span:civSpan,dt:10,eps:0,epsPop:0,hs:1,...(over||{}),blend:B};
-  c.key=[GEN.seed,c.races,c.span,B.key,c.dt,c.eps,c.epsPop,c.hs,climSig()].join('|');return c;}
+function civConfig(over){const B=over&&over.blend?over.blend:civBlend(),c={races:par.races|0,span:civSpan,dt:10,eps:0,epsPop:0,hs:1,pop:POP,...(over||{}),blend:B};
+  c.popSig=popSig(c.pop);c.key=[GEN.seed,c.races,c.span,B.key,c.dt,c.eps,c.epsPop,c.hs,climSig(),c.popSig].join('|');return c;}
 function buildWorld(s,over){
   const cfg=civConfig(over);let w=WCACHE.find(x=>x.s===s&&x.key===cfg.key);
   if(w){if(!cfg.nocache)WORLD=w;return w;}
@@ -1357,7 +1669,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-23d';
+const VERSIONE='2026-12-23e';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -1367,8 +1679,8 @@ function activeState(){
   const t=+timeEl.value,s=snaps&&snaps.length?snapAt(t):null,tect=!!s&&t>=phys.tPlates;let wet=false;if(tect)wet=climate(s).wet;
   const civ=tect&&wet,why=!s?'Nessun pianeta generato':!tect?`Inattivo prima di ${phys.tPlates} Ma`:!wet?'Inattivo: senza oceani di acqua liquida':'',B=civBlend();
   return {seed:GEN.seed,env:GEN.env,t,snapT:tect?s.t:null,s,phase:phaseName(t),tect,wet,civ,why,year:civ?civYear:null,span:civSpan,blend:B,races:par.races|0,dirty:paramsDirty(),done:simT>=TEND,
-    key:[GEN.seed,GEN.env,s?s.t:0,t<phys.tPlates?t:'',civ?civYear+'/'+civSpan+'/'+B.key+'/'+(par.races|0):'-',climSig()].join('|')};}
-function stateLine(st){return `seme ${st.seed} · ${ENVS[st.env]?ENVS[st.env].n:st.env} · ${st.t.toLocaleString('it')} Ma (${st.phase}${st.snapT!=null&&st.snapT!==st.t?', istantanea '+st.snapT+' Ma':''})`+(st.civ?` · anno civile ${st.year} di ${st.span} · strati: ${st.blend.label}`:` · civiltà e idrologia: ${st.why}`);}
+    key:[GEN.seed,GEN.env,s?s.t:0,t<phys.tPlates?t:'',civ?civYear+'/'+civSpan+'/'+B.key+'/'+(par.races|0)+'/'+popSig(POP)+'/'+[...POP_HIDE].sort().join('+'):'-',climSig()].join('|')};}
+function stateLine(st){return `seme ${st.seed} · ${ENVS[st.env]?ENVS[st.env].n:st.env} · ${st.t.toLocaleString('it')} Ma (${st.phase}${st.snapT!=null&&st.snapT!==st.t?', istantanea '+st.snapT+' Ma':''})`+(st.civ?` · anno civile ${st.year} di ${st.span} · strati: ${st.blend.label} · popoli: ${popCount(POP)} sottorazze (${POP.preset&&POP_PRESETS[POP.preset]?POP.preset:POP.preset||'personale'}, firma ${popSig(POP)}${POP_HIDE.size?', '+POP_HIDE.size+(POP_HIDE.size===1?' nascosto':' nascosti')+' sulla carta':''})`:` · civiltà e idrologia: ${st.why}`);}
 
 // ---------- modelli dichiarati e loro semplificazioni (pannello, metadati di esportazione) ----------
 const MODELLI=[
@@ -1380,9 +1692,12 @@ const MODELLI=[
  ['Erosione','rilassamento esponenziale del rilievo e diffusione dei versanti','nessuna incisione fluviale (legge della potenza del flusso)'],
  ['Idrologia','riempimento delle depressioni (priority-flood, Barnes 2014), deflusso D8, portata accumulata sulla rete; evapotraspirazione di Holland (1978) e curva di Budyko (1974); laghi con bilancio afflusso−evaporazione','griglia di 1°: sono cartografati i corsi con portata media ≥ 150 m³/s (al più il 10 % delle celle); nessuna falda'],
  ['Biomassa','produttività primaria netta con il modello Miami (Lieth 1975) da temperatura e piogge, più l\'acqua dei fiumi per l\'irrigazione','suoli e nutrienti non simulati'],
- ['Capacità portante','K = produttività × quota alimentare × arabilità (pendenza) × nicchia termica e di bioma della razza, più pesca costiera','quota alimentare 0,4 % (agricoltura) e 0,002 % (caccia e raccolta): parametri dichiarati; i tratti delle quattro razze sono parametri di specie, non leggi fisiche'],
- ['Popolamento','fronte di Fisher-KPP in approssimazione eikonale, velocità 2√(rD) frenata dal terreno; ponti di terra con il mare a −120 m (massimi glaciali)','un solo luogo d\'origine per razza; traversate di mare solo entro due celle dalla costa'],
- ['Demografia','crescita logistica (Verhulst) con soluzione esatta per passo; competizione di Lotka-Volterra tra razze; migrazione per diffusione di Fick','passo di 10 anni; struttura per età non simulata'],
+ ['Capacità portante','K = produttività × quota alimentare × arabilità (pendenza) × nicchia termica e di bioma della razza, più pesca costiera','quota alimentare 0,4 % (agricoltura) e 0,002 % (caccia e raccolta): parametri dichiarati; i tratti di razze e sottorazze sono parametri di specie e di cultura, non leggi fisiche'],
+ ['Razze e sottorazze','ogni sottorazza attiva è una popolazione simulata: affinità ai biomi = media geometrica tra biologia (razza) e natura (sottorazza); tasso di crescita r = ln R₀ / T (Lotka), con T proporzionale alla longevità; competizione tra sottorazze della stessa razza = sovrapposizione di nicchia di Pianka (1973)','otto nature con effetti fissi (ottimo termico, pendenza, costa, mobilità); al massimo 8 popolazioni insieme; soglia di conflitto e spinta all\'espansione sono cursori dichiarati'],
+ ['Matematica deterministica','seno, coseno, esponenziale, logaritmo, potenza e arcotangente sono ricalcolati con sole somme, prodotti, divisioni e radici quadrate (operazioni che lo standard IEEE 754 fissa bit per bit), con riduzione dell\'argomento di Cody e Waite (1980) e serie troncate sotto 10⁻¹⁸: lo stesso seme dà lo stesso mondo su iPhone, Android e PC','errore entro 3 unità sull\'ultima cifra rispetto al valore esatto; impronta di controllo verificata a ogni validazione; il disegno delle mappe (caratteri, sfumature) resta a carico del dispositivo'],
+ ['Culle dei popoli','distribuzione libera ideale (Fretwell e Lucas 1969): ogni popolazione nasce dove è massimo S = micro-bioma × 1/(1 + Σα) × bonus di prima frontiera × distanza dalle culle rivali; 1/(1 + Σα) è la quota di K che resta a un nuovo arrivato all\'equilibrio di Lotka-Volterra','bonus di prima frontiera +25 % e soglia di idoneità (4 % della capacità del continente migliore, almeno 25 celle): parametri dichiarati; ordine di scelta per capacità decrescente; una sola culla per sottorazza'],
+ ['Popolamento','fronte di Fisher-KPP in approssimazione eikonale, velocità 2√(rD) frenata dal terreno; ponti di terra con il mare a −120 m (massimi glaciali)','un solo luogo d\'origine per sottorazza; traversate di mare solo entro due celle dalla costa (cinque per le nature marittime, tre per le glaciali); nessuna colonizzazione oltremare in epoca storica'],
+ ['Demografia','crescita logistica (Verhulst) con soluzione esatta per passo; competizione di Lotka-Volterra tra popolazioni; migrazione per diffusione di Fick','passo di 10 anni; struttura per età non simulata'],
  ['Innovazioni','agricoltura e città come attese di Poisson con tasso proporzionale alla popolazione (Kremer 1993), poi diffusione a velocità costante e adozione logistica (Griliches 1957)','tassi per persona dichiarati: 2·10⁻⁹ e 3,3·10⁻¹⁰ per anno'],
  ['Insediamenti','massimi del potenziale di mercato (Harris 1954) con acqua dolce entro due celle o piogge ≥ 450 mm; classi relative alla città più grande possibile','distanza minima di 2,6° tra i centri cartografati (generalizzazione)'],
  ['Territori','diagramma di Voronoi pesato sul costo di viaggio; gradiente di perdita di forza (Boulding 1962); secessione come evento di Poisson quando una città è vitale da sola','nessuna diplomazia né alleanze'],
@@ -1439,7 +1754,7 @@ function worldAt(w,year,master){
   const fronts=[];for(const x of w.wars){if(x.y0>Y||(x.y1!=null&&x.y1<=Y))continue;let tr=null;for(const t of x.track){if(t.y<=Y)tr=t;else break;}if(tr)fronts.push({cell:tr.cell,band:tr.band,war:x.id,a:x.a,b:x.b});}
   const battles=w.battles.filter(b=>b.year<=Y&&Y-b.year<=MEMORIA_BATTAGLIE);
   const burn=new Float32Array(N),conta=new Uint8Array(N),SC=w.scars;let nb=0;
-  for(let q=0;q<SC.n;q++){const y=SC.y[q];if(y>Y)continue;const c=SC.c[q],k2=SC.k[q]===2;if(k2)conta[c]=1;const v=SC.a[q]/250*Math.exp(-(Y-y)/(k2?400:60));if(v>0.02)burn[c]=Math.min(1,burn[c]+v);}
+  for(let q=0;q<SC.n;q++){const y=SC.y[q];if(y>Y)continue;const c=SC.c[q],k2=SC.k[q]===2;if(k2)conta[c]=1;const v=SC.a[q]/250*DM.exp(-(Y-y)/(k2?400:60));if(v>0.02)burn[c]=Math.min(1,burn[c]+v);}
   for(let i=0;i<N;i++)if(burn[i]>0.06)nb++;
   const ph=last(w.popHist,x=>x.y),collapsed=w.collapseY!=null&&Y>=w.collapseY;
   const V={ok:true,key,w,hy,year:Y,span:w.span,master:!!master,races:w.races,realms,owner,settlements:sett,byId,roads,wars,battles,fronts,burn,conta,burnCells:nb,rivers:w.rivers,lake:hy.lake,salt:hy.salt,river:hy.river,resources:w.resources,
@@ -1455,6 +1770,32 @@ function worldFor(st){
   setTimeout(()=>{if(my!==worldJob||simState!=='PAUSED')return void(worldWait='');const now=activeState();if(!now.civ||now.s!==st.s||civConfig().key!==cfg.key)return void(worldWait='');
     try{buildWorld(st.s);}catch(err){console.error(err);window.__worldError=String(err&&err.stack||err);worldFail={tag,msg:String(err&&err.message||err)};}worldWait='';render();},40);
   return null;}
+
+// ---------- popoli all'anno mostrato: razze → sottorazze, masse di terra, idoneità (usato da pannelli, validazione e JSON) ----------
+function masseNomi(w){const hy=w.hy;if(hy._nomi)return hy._nomi;const nm=new Map();
+  try{for(const l of computeLabels(w.s,hy.sl))if((l.type==='continente'||l.type==='isola')&&l.cell!=null){const m=hy.comp[l.cell];if(m>=0&&!nm.has(m))nm.set(m,l.name);}}catch(err){}
+  hy._nomi=nm;return nm;}
+function popoliReport(V){V=V.raw||V;
+  const w=V.w,hy=w.hy,M=w.masse,keys=V.races,NR=keys.length,defs=w.popDefs||keys.map(k=>RACES[k]),ph=V.pop,nm=masseNomi(w),nome=m=>nm.get(m)||('Terra '+(m+1));
+  const ll=c=>{const q=cellLL(c);return {lat:+q[0].toFixed(2),lon:+q[1].toFixed(2)};},vivo=x=>x.type!=='ruin'&&x.type!=='cave';
+  const sub=keys.map((rk,q)=>{const D=defs[q],cr=w.cradles[q],aff={},bio={};GRP_N.forEach((g,i)=>aff[g]=+D.aff[i].toFixed(2));BIOMES.forEach((b,i)=>bio[b[0]]=+D.bio[i].toFixed(2));
+    return {chiave:rk,id:D.sub,nome:D.short,razza:D.parent,natura:D.arch,natura_nome:ARCH[D.arch].n,colore:D.col,popolazione:ph?Math.round(ph.tot[q]):null,
+      abitati:V.settlements.filter(x=>x.race===rk&&vivo(x)).length,regni_vivi:V.realms.filter(R=>R.race===rk&&R.alive).length,
+      ottimo_termico_C:+D.Topt.toFixed(1),affinita_famiglie:aff,affinita_biomi:bio,soglia_di_conflitto:+D.conf.toFixed(2),spinta_all_espansione:+D.esp.toFixed(2),tratti:D.tratti,
+      culla:cr&&cr.cell>=0?{...ll(cr.cell),massa:cr.massa,massa_nome:nome(cr.massa),punteggio:cr.punteggio}:null};});
+  const razze=[...new Set(defs.map(D=>D.parent))].map(pk=>{const R=RACES[pk],ss=sub.filter(s=>s.razza===pk),D=defs.find(d=>d.parent===pk);
+    return {razza:R.short,chiave:pk,profilo:R.n,base:R.base,longevita_anni:Math.round(D.long),tempo_di_generazione_anni:+D.gen.toFixed(1),figli_adulti_per_genitore_R0:+D.R0.toFixed(2),crescita_annua_r:+D.r.toFixed(4),
+      popolazione:ph?ss.reduce((a,s)=>a+s.popolazione,0):null,abitati:ss.reduce((a,s)=>a+s.abitati,0),regni_vivi:ss.reduce((a,s)=>a+s.regni_vivi,0),sottorazze:ss};});
+  const comp=hy.comp,masse=M.grandi.map((m,qi)=>{const pp=[];let tot=0;if(ph&&ph.byM)for(let k=0;k<NR;k++){const n=ph.byM[qi*NR+k];tot+=n;if(n>=1000)pp.push({sottorazza:keys[k],nome:defs[k].short,abitanti:Math.round(n)});}
+    return {id:m,nome:nome(m),celle:M.celle[m],area_km2:Math.round(M.area[m]),idonea:M.idonee.includes(m),abitanti:Math.round(tot),popoli:pp.sort((a,b)=>b.abitanti-a.abitanti),
+      centri:V.settlements.filter(x=>vivo(x)&&comp[x.cell]===m).length,regni_vivi:V.realms.filter(R=>R.alive&&comp[R.capital]===m).length,culle:w.cradles.filter(c=>c.massa===m).map(c=>c.sottorazza)};});
+  const idoneita=M.tabella.filter(Boolean).map(r=>({sottorazza:r.pop,masse:r.masse.map(x=>({...x,massa_nome:nome(x.massa)}))}));
+  const id=masse.filter(x=>x.idonea),ab=id.filter(x=>x.abitanti>=1000),culleM=new Set(w.cradles.filter(c=>c.cell>=0).map(c=>c.massa)),totP=masse.reduce((a,x)=>a+x.abitanti,0),top=masse.reduce((a,x)=>Math.max(a,x.abitanti),0);
+  return {razze,sottorazze:sub,masse,idoneita,sintesi:{popolazioni:NR,masse_idonee:id.length,masse_idonee_abitate:ab.length,masse_con_culla:culleM.size,culle_possibili:Math.min(NR,id.length),quota_massa_piu_popolosa:totP>0?+(top/totP).toFixed(3):null}};}
+// vista filtrata per il disegno: toglie regni e centri dei popoli nascosti (rovine e caverne restano, come le vie)
+function popView(V){if(!V||!V.ok||!POP_HIDE.size)return V;const hid=V.realms.map(R=>POP_HIDE.has(R.race)),own=V.owner.slice();
+  for(let i=0;i<own.length;i++){const a=own[i];if(a>=0&&hid[a])own[i]=-1;}
+  return {...V,raw:V,owner:own,settlements:V.settlements.filter(st=>st.type==='ruin'||st.type==='cave'||!POP_HIDE.has(st.race)),nascosti:[...POP_HIDE]};}
 // ---------- disegno del mondo (stesso dato, qualsiasi stile) ----------
 // Il disegno legge solo la vista worldAt(): quello che si vede è quello che il motore ha calcolato per quell'anno.
 const WTHEME={
@@ -1471,7 +1812,7 @@ const WTHEME={
   notturna:{water:'#4d7fb8',road:'#ffcf7a',ink:'#e6ecf8',paper:'rgba(8,12,24,0.88)',font:'system-ui,Segoe UI,sans-serif',panel:'#080c18',salt:'#6f9aa8'},
   _:{water:'#2f6fb0',road:'#7a3b16',ink:'#1b1b1b',paper:'rgba(255,255,255,0.88)',font:'Georgia,serif',panel:'#f4f2ea',salt:'#8fc0c8'}};
 // proiezione equirettangolare centrata su L0; con warp segue la stessa deformazione di dominio del terreno HD
-function makeProj(WX,L0,warp){const sc=WX/360;return (lat,lon)=>{let gx=wrapLon(lon-L0)+180,gy=90-lat;if(warp){let px=gx,py=gy;for(let it=0;it<2;it++){const la=(90-py)*DEG,lo=(px-180+L0)*DEG,c0=Math.cos(la),x=c0*Math.cos(lo),y=c0*Math.sin(lo),z=Math.sin(la);
+function makeProj(WX,L0,warp){const sc=WX/360;return (lat,lon)=>{let gx=wrapLon(lon-L0)+180,gy=90-lat;if(warp){let px=gx,py=gy;for(let it=0;it<2;it++){const la=(90-py)*DEG,lo=(px-180+L0)*DEG,c0=DM.cos(la),x=c0*DM.cos(lo),y=c0*DM.sin(lo),z=DM.sin(la);
       px=gx-(fbm(x*5+7,y*5,z*5,3)-0.5)*1.6/Math.max(0.15,c0);py=gy-(fbm(x*5,y*5+9,z*5,3)-0.5)*1.6;}gx=px;gy=py;}return [gx*sc,gy*sc];};}
 function themeOf(style){return WTHEME[style]||WTHEME._;}
 const hex3=h=>(h.match(/\w\w/g)||['30','60','b0']).map(v=>parseInt(v,16));
@@ -1506,10 +1847,10 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
       cx.setLineDash([]);if(segs[0].length)used.add('border');if(segs[1].length)used.add('limit');
       // nome del regno lungo l'asse maggiore del territorio (componenti principali)
       const A=V.realms.map(()=>[0,0,0,0,0,0,0]);for(let i=0;i<N;i++){const a=ow[i];if(a>=0){const q=A[a],cw=COS[i];q[0]+=PX[i]*cw;q[1]+=PY[i]*cw;q[2]+=PZ[i]*cw;q[3]+=cw;}}
-      for(const R of V.realms){const q=A[R.id];if(q[3]>0){const l=Math.hypot(q[0],q[1],q[2])||1;q.la=Math.asin(q[2]/l)/DEG;q.lo=Math.atan2(q[1],q[0])/DEG;}}
-      for(let i=0;i<N;i++){const a=ow[i];if(a<0)continue;const q=A[a];let dl=wrapLon((i%W)+0.5-180-q.lo)*Math.cos(q.la*DEG);const dy=LAT[i]-q.la;q[4]+=dl*dl*COS[i];q[5]+=dy*dy*COS[i];q[6]+=dl*dy*COS[i];}
+      for(const R of V.realms){const q=A[R.id];if(q[3]>0){const l=DM.hypot(q[0],q[1],q[2])||1;q.la=DM.asin(q[2]/l)/DEG;q.lo=DM.atan2(q[1],q[0])/DEG;}}
+      for(let i=0;i<N;i++){const a=ow[i];if(a<0)continue;const q=A[a];let dl=wrapLon((i%W)+0.5-180-q.lo)*DM.cos(q.la*DEG);const dy=LAT[i]-q.la;q[4]+=dl*dl*COS[i];q[5]+=dy*dy*COS[i];q[6]+=dl*dy*COS[i];}
       for(const R of V.realms){const q=A[R.id];if(!R.alive||q[3]<5)continue;const p=proj(q.la,q.lo);let ang=0;
-        if(Math.max(q[4],q[5])>1.6*Math.min(q[4],q[5])+0.5)ang=Math.max(-0.5,Math.min(0.5,-0.5*Math.atan2(2*q[6],q[4]-q[5])));
+        if(Math.max(q[4],q[5])>1.6*Math.min(q[4],q[5])+0.5)ang=Math.max(-0.5,Math.min(0.5,-0.5*DM.atan2(2*q[6],q[4]-q[5])));
         out.labels.push({text:R.name.toUpperCase(),font:'bold',fs:Math.round(Math.max(9.5,Math.min(16,7.5+Math.sqrt(q[3])*0.75))*k),sp:0.2,pri:5,x:p[0],y:p[1]+15*k,r:0,angle:ang,need:'land',color:mono||night?th.ink:rgba(R.color.map(v=>v*0.45),1)});}}}
   // ---- cicatrici di guerra: terra bruciata (intensità che sbiadisce con gli anni) e zone contaminate ----
   if(o.history){let anyB=false,anyC=false;
@@ -1525,10 +1866,10 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
       const q=Math.max(1,Math.round(WX/2048)),LW=Math.ceil(WX/q),LH=Math.ceil(HX/q),LF=new Float32Array(N),SF=new Float32Array(N);for(let i=0;i<N;i++){LF[i]=V.lake[i]===1?1:0;SF[i]=V.salt[i]?1:0;}
       const off=document.createElement('canvas');off.width=LW;off.height=LH;const oc=off.getContext('2d'),im=oc.createImageData(LW,LH),dd=im.data;
       const rows=new Uint8Array(H);for(let i=0;i<N;i++)if(LF[i]){const y=(i/W)|0;for(let d=-2;d<=2;d++)if(y+d>=0&&y+d<H)rows[y+d]=1;}
-      for(let py=0;py<LH;py++){const gy0=((py+0.5)*q/HX)*180,ry=Math.min(H-1,Math.floor(gy0));if(!rows[ry])continue;const lat=90-gy0,la=lat*DEG,c0=Math.cos(la);
+      for(let py=0;py<LH;py++){const gy0=((py+0.5)*q/HX)*180,ry=Math.min(H-1,Math.floor(gy0));if(!rows[ry])continue;const lat=90-gy0,la=lat*DEG,c0=DM.cos(la);
         for(let px=0;px<LW;px++){const lon=wrapLon(((px+0.5)*q/WX)*360-180+L0),lo=lon*DEG,gx=lon+180,gxi=Math.floor(gx);
           let nearL=false;for(let d=-2;d<=2&&!nearL;d++)for(let e2=-1;e2<=1;e2++){const yy=ry+e2;if(yy>=0&&yy<H&&LF[yy*W+(((gxi+d)%W)+W)%W]){nearL=true;break;}}if(!nearL)continue;
-          const X=c0*Math.cos(lo),Y=c0*Math.sin(lo),Z=Math.sin(la),fx=gx+(fbm(X*5+7,Y*5,Z*5,3)-0.5)*1.6/Math.max(0.15,c0),fy=gy0+(fbm(X*5,Y*5+9,Z*5,3)-0.5)*1.6;
+          const X=c0*DM.cos(lo),Y=c0*DM.sin(lo),Z=DM.sin(la),fx=gx+(fbm(X*5+7,Y*5,Z*5,3)-0.5)*1.6/Math.max(0.15,c0),fy=gy0+(fbm(X*5,Y*5+9,Z*5,3)-0.5)*1.6;
           const v=bil(LF,fx,fy)+(noise3(X*60,Y*60,Z*60)-0.5)*0.18,oo=(py*LW+px)*4;
           if(v>0.5){const c=bil(SF,fx,fy)>0.5?ws:wa,sh=v<0.62?0.86:1;dd[oo]=c[0]*sh;dd[oo+1]=c[1]*sh;dd[oo+2]=c[2]*sh;dd[oo+3]=255;}else if(v>0.4){dd[oo]=ink[0];dd[oo+1]=ink[1];dd[oo+2]=ink[2];dd[oo+3]=235;}}}
       oc.putImageData(im,0,0);cx.save();cx.imageSmoothingEnabled=true;cx.drawImage(off,0,0,WX,HX);cx.restore();}
@@ -1541,8 +1882,8 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
       P=chaikin(P);const w0=P[0][2],wd=j=>(1.1+3.4*Math.max(P[j-1][2],w0+(P[j-1][2]-w0)*j/P.length))*k;
       for(let pass=casing?0:1;pass<2;pass++){cx.strokeStyle=pass?th.water:'rgba(28,36,48,0.42)';
         for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j];if(Math.abs(a[0]-b[0])>WX/2)continue;const lw=wd(j);if(!pass&&lw<2.2*k)continue;cx.lineWidth=pass?lw:lw+1.5*k;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();}}
-      if(o.names&&rv.name&&P.length>8){const j=Math.floor(P.length*0.58),m=P[j],m2=P[Math.min(P.length-1,j+4)];if(Math.abs(m2[0]-m[0])<WX/4){let ang=Math.atan2(m2[1]-m[1],m2[0]-m[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ang=Math.max(-1.1,Math.min(1.1,ang));
-          const fs=Math.round(9.5*k),offp=fs*0.95;out.labels.push({text:rv.name,font:'italic',fs,sp:0.08,pri:6.4,x:m[0]+Math.sin(ang)*offp,y:m[1]-Math.cos(ang)*offp,r:0,angle:ang,need:null,color:mono||night?th.ink:th.water,river:true});}}}}
+      if(o.names&&rv.name&&P.length>8){const j=Math.floor(P.length*0.58),m=P[j],m2=P[Math.min(P.length-1,j+4)];if(Math.abs(m2[0]-m[0])<WX/4){let ang=DM.atan2(m2[1]-m[1],m2[0]-m[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;ang=Math.max(-1.1,Math.min(1.1,ang));
+          const fs=Math.round(9.5*k),offp=fs*0.95;out.labels.push({text:rv.name,font:'italic',fs,sp:0.08,pri:6.4,x:m[0]+DM.sin(ang)*offp,y:m[1]-DM.cos(ang)*offp,r:0,angle:ang,need:null,color:mono||night?th.ink:th.water,river:true});}}}}
   // ---- vie di terra e di mare, ponti, tagli ----
   if(o.settle){const ordK={rotta:0,interna:1,commerciale:2,ferrovia:3,autostrada:4};
     for(const rd of V.roads.slice().sort((a,b)=>ordK[a.kind]-ordK[b.kind])){const P=pathOf(rd.cells);if(P.length<2)continue;const ab=rd.state==='abandoned';
@@ -1551,11 +1892,11 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
       else if(ab){used.add('abandoned');cx.strokeStyle=th.road;cx.lineWidth=1.1*k;cx.setLineDash([2*k,5*k]);trace(P);cx.stroke();}
       else if(rd.kind==='autostrada'){used.add('highway');cx.strokeStyle=mono?th.ink:night?'#3a2c10':'#2a2420';cx.lineWidth=3.5*k;trace(P);cx.stroke();cx.strokeStyle=mono?(style==='blueprint'?'#163a76':'#fff'):night?'#ffd98a':'#f2c14a';cx.lineWidth=1.7*k;trace(P);cx.stroke();}
       else if(rd.kind==='ferrovia'){used.add('rail');cx.strokeStyle=mono||night?th.ink:'#2a2420';cx.lineWidth=1.5*k;trace(P);cx.stroke();
-        let acc2=0;const stp=8*k;cx.beginPath();for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l>WX/2||l===0)continue;let d=stp-acc2;while(d<l){const x=a[0]+dx*d/l,y=a[1]+dy*d/l,nx=-dy/l*2.6*k,ny=dx/l*2.6*k;cx.moveTo(x-nx,y-ny);cx.lineTo(x+nx,y+ny);d+=stp;}acc2=(acc2+l)%stp;}cx.lineWidth=1.1*k;cx.stroke();}
+        let acc2=0;const stp=8*k;cx.beginPath();for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j],dx=b[0]-a[0],dy=b[1]-a[1],l=DM.hypot(dx,dy);if(l>WX/2||l===0)continue;let d=stp-acc2;while(d<l){const x=a[0]+dx*d/l,y=a[1]+dy*d/l,nx=-dy/l*2.6*k,ny=dx/l*2.6*k;cx.moveTo(x-nx,y-ny);cx.lineTo(x+nx,y+ny);d+=stp;}acc2=(acc2+l)%stp;}cx.lineWidth=1.1*k;cx.stroke();}
       else{const tr=rd.kind==='commerciale';used.add(tr?'trade':'road');cx.strokeStyle=th.road;cx.lineWidth=(tr?1.9:1.2)*k;cx.setLineDash(tr?[7*k,3*k]:[4.5*k,3*k]);trace(P);cx.stroke();}
       cx.setLineDash([]);cx.globalAlpha=1;
       if(rd.kind!=='rotta')for(const b of rd.bridges){if(rd.cuts.includes(b))continue;const p=pc(b);used.add('bridge');cx.fillStyle=th.road;cx.fillRect(p[0]-2.6*k,p[1]-1.3*k,5.2*k,2.6*k);}
-      if(rd.kind!=='rotta'&&rd.tunnels)for(const tc of rd.tunnels){const q=rd.cells.indexOf(tc);if(q<1)continue;const a=pc(rd.cells[q-1]),b=pc(tc),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l||l>WX/2)continue;
+      if(rd.kind!=='rotta'&&rd.tunnels)for(const tc of rd.tunnels){const q=rd.cells.indexOf(tc);if(q<1)continue;const a=pc(rd.cells[q-1]),b=pc(tc),dx=b[0]-a[0],dy=b[1]-a[1],l=DM.hypot(dx,dy);if(!l||l>WX/2)continue;
         const ux=dx/l,uy=dy/l,nx=-uy,ny=ux,g=l*0.26,hw=3.4*k;used.add('tunnel');cx.strokeStyle=th.ink;cx.lineWidth=1.5*k;cx.lineCap='butt';
         for(const [f,sg] of [[0.5-g/l,1],[0.5+g/l,-1]]){const x=a[0]+dx*f,y=a[1]+dy*f;cx.beginPath();cx.moveTo(x+nx*hw-ux*sg*hw*0.6,y+ny*hw-uy*sg*hw*0.6);cx.lineTo(x+nx*hw,y+ny*hw);cx.lineTo(x-nx*hw,y-ny*hw);cx.lineTo(x-nx*hw-ux*sg*hw*0.6,y-ny*hw-uy*sg*hw*0.6);cx.stroke();}cx.lineCap='round';}
       if(rd.cuts.length)used.add('broken');for(const c of rd.cuts){const p=pc(c);drawIcon(cx,'destroyed',p[0],p[1],3.2*k,th.ink,th.ink,mono);}}
@@ -1567,7 +1908,7 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
   // ---- insediamenti: l'icona dipende dal rango, dalla razza e dallo strato di civiltà dell'epoca ----
   const set=V.settlements.filter(st=>(st.type==='ruin'||st.type==='cave')?o.history:o.settle).sort((a,b)=>a.rank-b.rank);
   // nelle conurbazioni i simboli si rimpiccioliscono fino a non toccarsi (metà della distanza dal centro più vicino)
-  const spts=set.map(st=>pc(st.cell)),snn=spts.map((p,i)=>{let m=1e9;for(let j=0;j<spts.length;j++){if(j===i)continue;let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=Math.hypot(dx,p[1]-spts[j][1]);if(d<m)m=d;}return m;});
+  const spts=set.map(st=>pc(st.cell)),snn=spts.map((p,i)=>{let m=1e9;for(let j=0;j<spts.length;j++){if(j===i)continue;let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=DM.hypot(dx,p[1]-spts[j][1]);if(d<m)m=d;}return m;});
   for(let si=0;si<set.length;si++){const st=set[si],p=spts[si],kind=st.icon,u=Math.max(2.3*k,Math.min((SYM_U[kind]||4.5)*k*0.78*(st.rank>=3?1.22:1),snn[si]*0.46));used.add(kind);
     const ruin=st.type==='ruin',col=ruin?[140,130,120]:(RACES[st.race]?RACES[st.race].col:[120,120,120]),fill=mono?(style==='blueprint'?'#163a76':'#fff'):rgba(col,1);
     if(st.hidden){used.add('hidden');cx.save();cx.setLineDash([2*k,2*k]);}
@@ -1588,13 +1929,14 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
 function worldJson(V){
   const w=V.w,ll=c=>{const q=cellLL(c);return {lat:+q[0].toFixed(2),lon:+q[1].toFixed(2)};},nameS=id=>{const s=w.settlements[id];return s?s.name:null;};
   const burned=[],conta=[];for(let i=0;i<N;i++){if(V.burn[i]>0.06)burned.push({...ll(i),intensita:+V.burn[i].toFixed(2)});if(V.conta[i])conta.push(ll(i));}
+  const PR=popoliReport(V),par0=k=>RACES[k]&&RACES[k].parent?RACES[k].parent:k,sub0=k=>RACES[k]&&RACES[k].parent?k:null;
   return {vista:V.master?'master':'giocatore',anno_civile:V.year,anni_simulati:V.span,
     strati:V.blend.keys.map((kk,i)=>({strato:LAYERS_CIV[kk].n,peso:V.blend.w[i]})),parametri_effettivi:V.tech,anno_del_collasso:w.collapseY??null,
-    razze:V.races.map((rk,q)=>({razza:RACES[rk].short,popolazione:V.pop?Math.round(V.pop.tot[q]):null,abitati:V.settlements.filter(x=>x.race===rk&&x.type!=='ruin'&&x.type!=='cave').length,regni_vivi:V.realms.filter(R=>R.race===rk&&R.alive).length})),
-    realms:V.realms.filter(R=>R.born<=V.year).map(R=>({id:R.id,nome:R.name,razza:R.race,profilo:RACES[R.race].n,colore:R.color.map(Math.round),nato_anno:R.born,caduto_anno:R.fell!=null&&R.fell<=V.year?R.fell:null,vivo:R.alive,capitale:R.alive?R.capId:null})),
+    razze:PR.razze,masse_di_terra:PR.masse,idoneita_delle_culle:PR.idoneita,distribuzione_dei_popoli:PR.sintesi,
+    realms:V.realms.filter(R=>R.born<=V.year).map(R=>({id:R.id,nome:R.name,razza:par0(R.race),sottorazza:sub0(R.race),sottorazza_nome:RACES[R.race].short,natura:RACES[R.race].arch||null,profilo:RACES[R.race].n,colore:R.color.map(Math.round),nato_anno:R.born,caduto_anno:R.fell!=null&&R.fell<=V.year?R.fell:null,vivo:R.alive,capitale:R.alive?R.capId:null})),
     rivers:V.rivers.map(rv=>({nome:rv.name||null,termina_in:rv.end,portata_m3s:Math.round(rv.q),punti:rv.pts.map(p=>({lat:+p[0].toFixed(2),lon:+p[1].toFixed(2),larghezza:+(0.5+2.8*p[2]).toFixed(2)}))})),
     lakes:Array.from(V.lake).map((x,i)=>x?i:-1).filter(i=>i>=0).map(i=>({...ll(i),salato:!!V.salt[i]})),
-    settlements:V.settlements.map(s=>({id:s.id,nome:s.name,tipo:s.type,icona:s.icon,architettura:s.arch,stato:s.state,popolazione:s.pop,rango:s.rank,strati_di_rovine:s.layers,fondato_anno:s.born,razza_proprietaria:s.race,razza_originaria:s.origRace,regno:s.realm,capitale:!!s.capital,fortezza:s.fort,porto:s.port,nascosto:s.hidden,descrizione:s.note,cronaca:s.log,...ll(s.cell)})),
+    settlements:V.settlements.map(s=>({id:s.id,nome:s.name,tipo:s.type,icona:s.icon,architettura:s.arch,stato:s.state,popolazione:s.pop,rango:s.rank,strati_di_rovine:s.layers,fondato_anno:s.born,razza_proprietaria:par0(s.race),sottorazza_proprietaria:sub0(s.race),razza_originaria:par0(s.origRace),sottorazza_originaria:sub0(s.origRace),regno:s.realm,capitale:!!s.capital,fortezza:s.fort,porto:s.port,nascosto:s.hidden,descrizione:s.note,cronaca:s.log,...ll(s.cell)})),
     roads:V.roads.map(r=>({da:r.a,a:r.b,tipo:r.kind,costruita_anno:r.built,stato:r.state==='active'?'attiva':r.state==='broken'?'interrotta':'abbandonata',ponti:r.bridges.map(ll),trafori:(r.tunnels||[]).map(ll),tagli:r.cuts.map(ll),percorso:r.cells.map(ll)})),
     conflicts:V.wars.map(c=>({nome:c.name,dal:c.y0,al:c.y1,in_corso:c.ongoing,durata_anni:c.dur,classe:c.cls,esito:c.outcome,attaccante:V.realms[c.a].name,difensore:V.realms[c.b].name,forze_iniziali:c.forze,caduti:c.caduti,mobilitazione:+(c.mob||0).toFixed(3),
       assedi:c.sieges.map(s=>({luogo:nameS(s.sid),dal:s.y0,al:s.y1,esito:s.result})),citta_prese:c.captured.map(x=>({luogo:nameS(x.sid),anno:x.y})),distrutte:c.destroyed,ponti_tagliati:c.bridges.map(b=>({anno:b.year,...ll(b.cell)})),
@@ -1620,25 +1962,25 @@ function computeLabels(s,sl){
       while(st.length){const c=st.pop();cells.push(c);const y=(c/W)|0,x=c%W;
         for(const j of [y*W+(x+1)%W,y*W+(x+W-1)%W,c-W,c+W])if(j>=0&&j<N&&!vis[j]&&test(j)){vis[j]=1;st.push(j);}}
       let a=0,cx=0,cy=0,cz=0;for(const c of cells){a+=COS[c];cx+=PX[c]*COS[c];cy+=PY[c]*COS[c];cz+=PZ[c]*COS[c];}
-      const l=Math.hypot(cx,cy,cz)||1;list.push({cells,area:a,lat:Math.asin(cz/l)/DEG,lon:Math.atan2(cy,cx)/DEG});}
+      const l=DM.hypot(cx,cy,cz)||1;list.push({cells,area:a,lat:DM.asin(cz/l)/DEG,lon:DM.atan2(cy,cx)/DEG});}
     return list.sort((a,b)=>b.area-a.area);};
   let tot=0;for(let i=0;i<N;i++)tot+=COS[i];
   if(sl>-1e4){
     const land=comps(i=>e[i]>sl);
-    land.forEach((c,k)=>{const f=c.area/tot;if(f>0.004)out.push({type:'continente',name:uniq(),lat:c.lat,lon:c.lon,size:Math.min(1.6,0.8+f*8)});
-      else if(f>0.0004&&k<40)out.push({type:'isola',name:'Isola '+uniq(),lat:c.lat,lon:c.lon,size:0.45});});
+    land.forEach((c,k)=>{const f=c.area/tot;if(f>0.004)out.push({type:'continente',name:uniq(),lat:c.lat,lon:c.lon,size:Math.min(1.6,0.8+f*8),cell:c.cells[0]});
+      else if(f>0.0004&&k<40)out.push({type:'isola',name:'Isola '+uniq(),lat:c.lat,lon:c.lon,size:0.45,cell:c.cells[0]});});
     // oceani e mari: punti più lontani dalla terra
     const d=new Int16Array(N).fill(-1),q=[];for(let i=0;i<N;i++)if(e[i]>sl){d[i]=0;q.push(i);}
     for(let h=0;h<q.length;h++){const c=q[h],y=(c/W)|0,x=c%W;for(const j of [y*W+(x+1)%W,y*W+(x+W-1)%W,c-W,c+W])if(j>=0&&j<N&&d[j]<0){d[j]=d[c]+1;q.push(j);}}
     const idx=[];for(let i=0;i<N;i++)if(d[i]>4&&Math.abs(LAT[i])<70)idx.push(i);idx.sort((a,b)=>d[b]-d[a]);
-    const picked=[];for(const i of idx){if(picked.length>=7)break;if(picked.every(j=>PX[i]*PX[j]+PY[i]*PY[j]+PZ[i]*PZ[j]<Math.cos(38*DEG)))picked.push(i);}
+    const picked=[];for(const i of idx){if(picked.length>=7)break;if(picked.every(j=>PX[i]*PX[j]+PY[i]*PY[j]+PZ[i]*PZ[j]<DM.cos(38*DEG)))picked.push(i);}
     picked.forEach((i,k)=>out.push({type:'oceano',name:(d[i]>14&&k<3?'Oceano ':'Mare ')+uniq(),lat:LAT[i],lon:-180+(i%W)+0.5,size:d[i]>14&&k<3?1.1:0.75}));
   }
   // catene montuose, orientate lungo il loro asse principale
   const mts=comps(i=>e[i]-Math.max(sl,0)>2300);
   mts.slice(0,10).forEach(c=>{if(c.area/tot<0.0006)return;let sxx=0,syy=0,sxy=0;
-    for(const i of c.cells){let dl=(-180+(i%W)+0.5)-c.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;dl*=Math.cos(c.lat*DEG);const dy=LAT[i]-c.lat;sxx+=dl*dl;syy+=dy*dy;sxy+=dl*dy;}
-    const ang=0.5*Math.atan2(2*sxy,sxx-syy);out.push({type:'monti',name:'Monti '+uniq(),lat:c.lat,lon:c.lon,size:0.6,angle:-ang});});
+    for(const i of c.cells){let dl=(-180+(i%W)+0.5)-c.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;dl*=DM.cos(c.lat*DEG);const dy=LAT[i]-c.lat;sxx+=dl*dl;syy+=dy*dy;sxy+=dl*dy;}
+    const ang=0.5*DM.atan2(2*sxy,sxx-syy);out.push({type:'monti',name:'Monti '+uniq(),lat:c.lat,lon:c.lon,size:0.6,angle:-ang});});
   return out;}
 
 // --- base dati ad alta risoluzione ---
@@ -1651,8 +1993,8 @@ function buildData(s,WX,onProg,onDone){
   const eF=Float32Array.from(s.e),agF=Float32Array.from(s.age),orF=Float32Array.from(s.oro,v=>v/255);
   let row=0;
   const work=()=>{const t0=performance.now();
-    while(row<HX&&performance.now()-t0<40){const py=row++,lat=90-(py+0.5)/HX*180,la=lat*DEG,c0=Math.cos(la);
-      for(let px=0;px<WX;px++){const lon=wrapLon((px+0.5)/WX*360-180+L0),lo=lon*DEG,x=c0*Math.cos(lo),y=c0*Math.sin(lo),z=Math.sin(la),o=py*WX+px;
+    while(row<HX&&performance.now()-t0<40){const py=row++,lat=90-(py+0.5)/HX*180,la=lat*DEG,c0=DM.cos(la);
+      for(let px=0;px<WX;px++){const lon=wrapLon((px+0.5)/WX*360-180+L0),lo=lon*DEG,x=c0*DM.cos(lo),y=c0*DM.sin(lo),z=DM.sin(la),o=py*WX+px;
         // deformazione di dominio: coste e confini naturali invece dei quadretti della griglia
         const wx=fbm(x*5+7,y*5,z*5,3)-0.5,wy=fbm(x*5,y*5+9,z*5,3)-0.5;
         const fx=lon+180+wx*1.6/Math.max(0.15,c0),fy=90-lat+wy*1.6;
@@ -1728,7 +2070,7 @@ function renderStyle(D,style,opt){
     for(let it=0;it<2;it++){const t=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx++){a+=ownM[yy*W+(x+dx+W)%W];n++;}}t[y*W+x]=a/n;}ownM=t;}}
   const ownAt=(px,py)=>{if(!ownM)return 0;const fx=px/WX*W+L0-0.5,fy=Math.max(0,Math.min(H-1,py/HX*H-0.5)),x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,xa=((x0%W)+W)%W,xb=(xa+1)%W,y1=Math.min(H-1,y0+1);
     return (ownM[y0*W+xa]*(1-tx)+ownM[y0*W+xb]*tx)*(1-ty)+(ownM[y1*W+xa]*(1-tx)+ownM[y1*W+xb]*tx)*ty;};
-  for(let py=0;py<HX;py++){const lat=90-(py+0.5)/HX*180,c0=Math.max(0.05,Math.cos(lat*DEG));
+  for(let py=0;py<HX;py++){const lat=90-(py+0.5)/HX*180,c0=Math.max(0.05,DM.cos(lat*DEG));
     for(let px=0;px<WX;px++){const o=py*WX+px,h=HF[o],hs=h-sl,sea=hs<=0;let c;
       if(style==='parchment'){
         const paper=0.94+0.06*noise3(px/(WX/60),py/(WX/60),3.3)+0.012*(hash3(px,py,1)-0.5),cd=D.CD[o]/k;
@@ -1769,13 +2111,13 @@ function renderStyle(D,style,opt){
       else if(style==='diorama'){
         const sh=shadeAt(px,py,c0),lit=1+(sh-1)*1.35,h0=Math.max(h,sl);let cast=1;   // ombra portata: luce da nord-ovest
         for(let q=1;q<=3;q++){const d=q*2*k,hh=HF[Math.max(0,py-d)*WX+(px-d+WX)%WX];if(Math.max(hh,sl)-h0>(sea?0.5:q*2*k*dioS)){cast=sea?0.78:0.72;break;}}
-        if(sea){c=mix([86,178,214],[18,60,128],Math.pow(Math.min(1,-hs/5000),0.6));const cd=D.CD[o]/k;if(cd<3)c=mix(c,[236,246,250],0.75*(1-cd/3));c=c.map(v=>v*cast*(0.96+0.04*sh));}
+        if(sea){c=mix([86,178,214],[18,60,128],DM.pow(Math.min(1,-hs/5000),0.6));const cd=D.CD[o]/k;if(cd<3)c=mix(c,[236,246,250],0.75*(1-cd/3));c=c.map(v=>v*cast*(0.96+0.04*sh));}
         else{const b=biomeAt(D,o);c=DIO_B(BIOMES[b][1]);if(b&&hs>2400)c=mix(c,[150,138,126],Math.min(1,(hs-2400)/1800));if(b&&D.TT[o]<-3&&hs>1500)c=mix(c,[246,248,252],0.85);
           c=c.map(v=>v*lit*cast);if(D.CD[o]/k<2.2&&b)c=mix(c,[232,220,180],0.5);}}
       else if(style==='nautica'){
         const paper=0.95+0.05*noise3(px/(WX/60),py/(WX/60),3.3)+0.012*(hash3(px,py,1)-0.5);
         if(sea){const hc=HC[o]-sl;c=hc>-200?NAU.shoal:hc>-1000?NAU.shelf:NAU.deep;let onR=false;
-          for(const R of roses){let dx=px-R[0];if(dx>WX/2)dx-=WX;if(dx<-WX/2)dx+=WX;const dy=py-R[1],dist=Math.hypot(dx,dy);if(dist<8*k||dist>WX*0.42)continue;const a=Math.atan2(dy,dx)/(Math.PI/8);if(Math.abs(a-Math.round(a))*(Math.PI/8)*dist<0.5*k){onR=true;break;}}
+          for(const R of roses){let dx=px-R[0];if(dx>WX/2)dx-=WX;if(dx<-WX/2)dx+=WX;const dy=py-R[1],dist=DM.hypot(dx,dy);if(dist<8*k||dist>WX*0.42)continue;const a=DM.atan2(dy,dx)/(Math.PI/8);if(Math.abs(a-Math.round(a))*(Math.PI/8)*dist<0.5*k){onR=true;break;}}
           if(onR)c=mix(c,[150,116,84],0.4);
           if(cross(px,py,-200)||cross(px,py,-1000)||cross(px,py,-2000)||cross(px,py,-4000))c=mix(c,[70,110,150],0.6);}
         else{c=mix(NAU.land,NAU.landHi,Math.min(1,hs/3000)).map(v=>v*(1+(shadeAt(px,py,c0)-1)*0.4));const cd=D.CD[o]/k;if(cd<5)c=mix(c,[150,130,96],0.35*(1-cd/5));}
@@ -1811,10 +2153,10 @@ function renderStyle(D,style,opt){
 function boundaryColor(D,px,py,lat){
   const {WX,HX,PL}=D,o=py*WX+px,lw=Math.max(1,Math.round(WX/2048));const n1=PL[py*WX+(px+lw)%WX],n2=PL[Math.min(HX-1,py+lw)*WX+px];
   const nb=n1!==PL[o]?n1:n2!==PL[o]?n2:-1;if(nb<0)return null;
-  const a=D.s.plates[PL[o]],b=D.s.plates[nb],la=lat*DEG,lo=((px+0.5)/WX*360-180+(D.lon0||0))*DEG,X=Math.cos(la)*Math.cos(lo),Y=Math.cos(la)*Math.sin(lo),Z=Math.sin(la);
+  const a=D.s.plates[PL[o]],b=D.s.plates[nb],la=lat*DEG,lo=((px+0.5)/WX*360-180+(D.lon0||0))*DEG,X=DM.cos(la)*DM.cos(lo),Y=DM.cos(la)*DM.sin(lo),Z=DM.sin(la);
   const vx=b.w*(b.ay*Z-b.az*Y)-a.w*(a.ay*Z-a.az*Y),vy=b.w*(b.az*X-b.ax*Z)-a.w*(a.az*X-a.ax*Z),vz=b.w*(b.ax*Y-b.ay*X)-a.w*(a.ax*Y-a.ay*X);
-  let nx,ny,nz;if(n1===nb){nx=-Math.sin(lo);ny=Math.cos(lo);nz=0;}else{nx=Math.sin(la)*Math.cos(lo);ny=Math.sin(la)*Math.sin(lo);nz=-Math.cos(la);}
-  const rel=vx*nx+vy*ny+vz*nz,shv=Math.hypot(vx,vy,vz);
+  let nx,ny,nz;if(n1===nb){nx=-DM.sin(lo);ny=DM.cos(lo);nz=0;}else{nx=DM.sin(la)*DM.cos(lo);ny=DM.sin(la)*DM.sin(lo);nz=-DM.cos(la);}
+  const rel=vx*nx+vy*ny+vz*nz,shv=DM.hypot(vx,vy,vz);
   return Math.abs(rel)<0.35*shv?[255,220,40]:rel<0?[225,25,35]:[30,200,255];}
 
 
@@ -1830,7 +2172,7 @@ function nightLights(D,cx,V){
   for(const rd of V.roads){if(rd.state!=='active'||rd.kind==='rotta')continue;const lit=rd.kind==='autostrada'?0.5:rd.kind==='ferrovia'?0.3:rd.kind==='commerciale'?0.1:0;if(!lit)continue;
     cx.strokeStyle=`rgba(255,196,120,${lit})`;cx.lineWidth=1.5*k;cx.beginPath();let pv=null;for(const c of rd.cells){const p=pc(c);if(pv&&Math.abs(p[0]-pv[0])<WX/2)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);pv=p;}cx.stroke();}
   for(const st of V.settlements){if(st.type==='ruin'||st.type==='cave'||!(st.pop>0))continue;const p=pc(st.cell),c=st.arch==='modern'?[255,238,196]:st.arch==='industrial'?[255,202,124]:st.arch==='shelter'?[255,120,60]:[255,170,92];
-    const R=k*(2.4+1.7*Math.log10(1+st.pop/2000))*(st.arch==='modern'?1.9:st.arch==='industrial'?1.4:1)*3.2,g=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],R);
+    const R=k*(2.4+1.7*DM.log10(1+st.pop/2000))*(st.arch==='modern'?1.9:st.arch==='industrial'?1.4:1)*3.2,g=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],R);
     g.addColorStop(0,`rgba(${c},0.95)`);g.addColorStop(0.22,`rgba(${c},0.5)`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(p[0],p[1],R,0,7);cx.fill();}
   cx.restore();}
 // pergamena: montagne, colline, foreste e dune disegnate a inchiostro
@@ -1867,12 +2209,12 @@ function drawIcon(cx,kind,x,y,u,ink,fill,mono){
   else if(kind==='shelter'){cx.moveTo(x-u*1.1,y+u*0.7);cx.lineTo(x-u*0.7,y-u*0.55);cx.lineTo(x+u*0.7,y-u*0.55);cx.lineTo(x+u*1.1,y+u*0.7);cx.closePath();cx.fill();cx.stroke();cx.beginPath();cx.fillStyle=ink;cx.rect(x-u*0.22,y,u*0.44,u*0.7);cx.fill();}
   else if(kind==='ruincity'){cx.moveTo(x-u*1.2,y+u);cx.lineTo(x-u*1.2,y-u*0.2);cx.lineTo(x-u*0.8,y-u*0.6);cx.lineTo(x-u*0.6,y+u*0.1);cx.lineTo(x-u*0.3,y-u*1.4);cx.lineTo(x+u*0.1,y-u*0.9);cx.lineTo(x+u*0.2,y);cx.lineTo(x+u*0.6,y-u*1.0);cx.lineTo(x+u*1.1,y-u*0.4);cx.lineTo(x+u*1.2,y+u);cx.closePath();cx.fillStyle=mono?fill:'#8c8278';cx.fill();cx.stroke();}
   else if(kind==='ruin2'){cx.moveTo(x-u,y-u*0.4);cx.lineTo(x-u,y+u*0.7);cx.lineTo(x+u*0.3,y+u*0.7);cx.moveTo(x+u,y);cx.lineTo(x+u,y-u*1.1);cx.lineTo(x-u*0.3,y-u*1.1);cx.moveTo(x-u*1.2,y+u*1.2);cx.lineTo(x+u*1.2,y+u*1.2);cx.moveTo(x-u*0.9,y+u*1.65);cx.lineTo(x+u*0.9,y+u*1.65);cx.stroke();}
-  else if(kind==='base'){for(let q=0;q<5;q++){const a=-Math.PI/2+q*2*Math.PI/5,px=x+u*1.15*Math.cos(a),py=y+u*1.15*Math.sin(a);q?cx.lineTo(px,py):cx.moveTo(px,py);}cx.closePath();cx.fill();cx.stroke();}
+  else if(kind==='base'){for(let q=0;q<5;q++){const a=-Math.PI/2+q*2*Math.PI/5,px=x+u*1.15*DM.cos(a),py=y+u*1.15*DM.sin(a);q?cx.lineTo(px,py):cx.moveTo(px,py);}cx.closePath();cx.fill();cx.stroke();}
   else if(kind==='port'){cx.arc(x,y-u*0.75,u*0.3,0,7);cx.moveTo(x,y-u*0.45);cx.lineTo(x,y+u);cx.moveTo(x-u*0.55,y-u*0.1);cx.lineTo(x+u*0.55,y-u*0.1);cx.moveTo(x-u*0.85,y+u*0.35);cx.quadraticCurveTo(x-u*0.6,y+u,x,y+u);cx.quadraticCurveTo(x+u*0.6,y+u,x+u*0.85,y+u*0.35);cx.stroke();}
   else if(kind==='besieged'){cx.strokeStyle=mono?ink:'#c01818';cx.setLineDash([u*0.5,u*0.4]);cx.arc(x,y,u*2.1,0,7);cx.stroke();}
   else if(kind==='capring'){cx.arc(x,y,u*1.75,0,7);cx.stroke();}
   else if(kind==='strata'){cx.moveTo(x-u*1.1,y+u*1.5);cx.lineTo(x+u*1.1,y+u*1.5);cx.moveTo(x-u*0.8,y+u*1.95);cx.lineTo(x+u*0.8,y+u*1.95);cx.stroke();}
-  else if(kind==='front'){cx.strokeStyle=mono?ink:'#c01818';cx.lineWidth=u*0.32;cx.arc(x,y,u*1.5,Math.PI*1.1,Math.PI*1.9);cx.stroke();for(let q=0;q<4;q++){const a=Math.PI*(1.2+q*0.2);cx.beginPath();cx.moveTo(x+u*1.5*Math.cos(a),y+u*1.5*Math.sin(a));cx.lineTo(x+u*2.1*Math.cos(a),y+u*2.1*Math.sin(a));cx.stroke();}
+  else if(kind==='front'){cx.strokeStyle=mono?ink:'#c01818';cx.lineWidth=u*0.32;cx.arc(x,y,u*1.5,Math.PI*1.1,Math.PI*1.9);cx.stroke();for(let q=0;q<4;q++){const a=Math.PI*(1.2+q*0.2);cx.beginPath();cx.moveTo(x+u*1.5*DM.cos(a),y+u*1.5*DM.sin(a));cx.lineTo(x+u*2.1*DM.cos(a),y+u*2.1*DM.sin(a));cx.stroke();}
     cx.beginPath();cx.moveTo(x-u*0.7,y-u*0.1);cx.lineTo(x+u*0.7,y+u*1.0);cx.moveTo(x+u*0.7,y-u*0.1);cx.lineTo(x-u*0.7,y+u*1.0);cx.stroke();}
   cx.restore();}
 // glifi del terreno (pergamena): stessi disegni nella mappa e nella legenda
@@ -1957,7 +2299,7 @@ function drawGrid(cx,WX,HX,style,opt){
   cx.save();cx.strokeStyle=col;cx.lineWidth=Math.max(1,k);cx.beginPath();
   if(opt.grid==='square'){for(let x=0;x<=WX;x+=S){cx.moveTo(x+0.5,0);cx.lineTo(x+0.5,HX);}for(let y=0;y<=HX;y+=S){cx.moveTo(0,y+0.5);cx.lineTo(WX,y+0.5);}}
   else{const r=S/Math.sqrt(3),dx=S,dy=1.5*r;
-    for(let row=0,y=0;y<HX+dy;row++,y+=dy)for(let x=(row%2)*dx/2;x<WX+dx;x+=dx)for(let q=0;q<6;q++){const a1=Math.PI/180*(60*q-30),a2=Math.PI/180*(60*(q+1)-30);cx.moveTo(x+r*Math.cos(a1),y+r*Math.sin(a1));cx.lineTo(x+r*Math.cos(a2),y+r*Math.sin(a2));}}
+    for(let row=0,y=0;y<HX+dy;row++,y+=dy)for(let x=(row%2)*dx/2;x<WX+dx;x+=dx)for(let q=0;q<6;q++){const a1=Math.PI/180*(60*q-30),a2=Math.PI/180*(60*(q+1)-30);cx.moveTo(x+r*DM.cos(a1),y+r*DM.sin(a1));cx.lineTo(x+r*DM.cos(a2),y+r*DM.sin(a2));}}
   cx.stroke();cx.restore();}
 // ---------- MOTORE DELLE ETICHETTE: priorità, ingombri, posizioni candidate, scarto ----------
 function placeLabels(cx,WX,HX,items,obst,D,th){
@@ -1967,7 +2309,7 @@ function placeLabels(cx,WX,HX,items,obst,D,th){
   cx.save();cx.textAlign='center';cx.textBaseline='middle';
   for(const it of items){
     cx.font=`${it.font} ${it.fs}px ${th.font}`;if('letterSpacing' in cx)cx.letterSpacing=(it.sp||0)*it.fs+'px';
-    const w=cx.measureText(it.text).width+(it.sp||0)*it.fs,h=it.fs*1.15,ang=it.angle||0,ca=Math.abs(Math.cos(ang)),sa=Math.abs(Math.sin(ang));
+    const w=cx.measureText(it.text).width+(it.sp||0)*it.fs,h=it.fs*1.15,ang=it.angle||0,ca=Math.abs(DM.cos(ang)),sa=Math.abs(DM.sin(ang));
     const bw=w*ca+h*sa,bh=w*sa+h*ca,gap=it.r+it.fs*0.35;
     const cands=it.r>0?[[gap+bw/2,0],[-(gap+bw/2),0],[0,-(gap+bh/2)],[0,gap+bh/2],[gap*0.8+bw/2,-gap*0.8],[-(gap*0.8+bw/2),-gap*0.8],[gap*0.8+bw/2,gap*0.8],[-(gap*0.8+bw/2),gap*0.8]]
       :[[0,0],[0,h*1.3],[0,-h*1.3],[bw*0.35,0],[-bw*0.35,0],[0,h*2.6],[0,-h*2.6]];
@@ -2032,7 +2374,7 @@ function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
   else if(t==='swamp')glyphSwamp(cx,sx,y+fs*0.15,g*0.42,P_INK);
   else if(t==='desert')glyphDunes(cx,sx-fs*0.5,y+fs*0.2,g*0.5,r,P_INK);
   else if(t==='grass')glyphGrass(cx,sx,y+fs*0.35,g*0.45,P_INK);
-  else if(t==='river'){cx.strokeStyle=th.water;for(let q=0;q<6;q++){cx.lineWidth=(1+q*0.6)*ks;cx.beginPath();cx.moveTo(sx-fs*0.9+q*fs*0.3,y+Math.sin(q)*fs*0.15);cx.lineTo(sx-fs*0.6+q*fs*0.3,y+Math.sin(q+1)*fs*0.15);cx.stroke();}}
+  else if(t==='river'){cx.strokeStyle=th.water;for(let q=0;q<6;q++){cx.lineWidth=(1+q*0.6)*ks;cx.beginPath();cx.moveTo(sx-fs*0.9+q*fs*0.3,y+DM.sin(q)*fs*0.15);cx.lineTo(sx-fs*0.6+q*fs*0.3,y+DM.sin(q+1)*fs*0.15);cx.stroke();}}
   else if(t==='lake'||t==='saltlake'){cx.fillStyle=t==='lake'?th.water:th.salt;cx.strokeStyle=th.ink;cx.lineWidth=ks;cx.beginPath();cx.ellipse(sx,y,fs*0.75,fs*0.42,0,0,7);cx.fill();cx.stroke();}
   else if(t==='road')line(th.road,1.2*ks,[4.5*ks,3*ks]);
   else if(t==='trade')line(th.road,1.9*ks,[7*ks,3*ks]);
@@ -2053,13 +2395,13 @@ function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
   else drawIcon(cx,t,sx,y,(SYM_U[t]||4.5)*ks*0.92,th.ink,t==='ruin'||t==='ruin2'||t==='ruincity'?(mono?fillI:'#8c8278'):fillI,mono);}
 // pannello della legenda nel rettangolo (x0,y0,pw,ph). mapW = larghezza in pixel della mappa (per la scala metrica).
 function drawLegendPanel(cx,x0,y0,pw,ph,style,opt,used,V,meta,mapW){
-  const th=themeOf(style),mono=style==='lineart'||style==='blueprint',wide=pw>ph*1.5,rows=legendRows(style,opt,used,V);
+  const th=themeOf(style),mono=style==='lineart'||style==='blueprint',wide=opt.legWide!=null?!!opt.legWide:pw>ph*1.5,rows=legendRows(style,opt,used,V);
   cx.save();cx.fillStyle=th.panel;cx.fillRect(x0,y0,pw,ph);
   if(style==='parchment'||style==='acquerello'||style==='nautica'){const im=cx.getImageData(x0,y0,pw,ph),d=im.data;for(let o=0;o<d.length;o+=4){const px=(o/4)%pw,py=((o/4)/pw)|0,f=0.95+0.05*noise3(px/(mapW/60),py/(mapW/60),9.3)+0.014*(hash3(px,py,2)-0.5);d[o]*=f;d[o+1]*=f;d[o+2]*=f;}cx.putImageData(im,x0,y0);}
-  const u=Math.min(pw,ph*(wide?1.6:0.62)),m=Math.round(u*0.055),bw=Math.max(1.2,mapW/1500);
+  const u=Math.min(pw,ph*(wide&&pw>=ph*1.5?1.6:0.62)),m=Math.round(u*0.055),bw=Math.max(1.2,mapW/1500);
   cx.strokeStyle=th.ink;cx.lineWidth=bw;cx.strokeRect(x0+m*0.4,y0+m*0.4,pw-m*0.8,ph-m*0.8);cx.lineWidth=bw*0.45;cx.strokeRect(x0+m*0.62,y0+m*0.62,pw-m*1.24,ph-m*1.24);
   // blocco A: titolo, rosa, scala, dati di stato. Blocco B: voci della legenda in colonne.
-  const aw=wide?Math.round(pw*0.24):pw-2*m,ax=x0+m,ay=y0+m,fsT=Math.round(wide?aw/11.5:Math.min(aw/11.5,ph/26));
+  const aw=wide?Math.round(pw*(pw<ph*1.5?0.34:0.24)):pw-2*m,ax=x0+m,ay=y0+m,fsT=Math.round(wide?aw/11.5:Math.min(aw/11.5,ph/26));
   cx.fillStyle=th.ink;cx.textAlign='left';cx.textBaseline='alphabetic';let y=ay+fsT*1.05;
   const roseR=Math.round(aw*(wide?0.115:0.075));
   cx.font=`bold ${fsT}px ${th.font}`;if('letterSpacing' in cx)cx.letterSpacing=(fsT*0.06)+'px';
@@ -2148,7 +2490,7 @@ function debugField(name,s,w,V){
   const put=(i,c)=>{col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];};const R=DBG_RAMP[name];
   let fert=null;if(name==='dbg_fert'&&w&&w.ok){fert=new Float32Array(N);let m=0;for(let i=0;i<N;i++)if(land(i)){fert[i]=w.NPPa[i];if(fert[i]>m)m=fert[i];}if(m)for(let i=0;i<N;i++)fert[i]/=m;}
   let dens=null;if(name==='dbg_dens'&&V&&V.ok){dens=new Float32Array(N);for(const st of V.settlements){if(st.type==='ruin'||st.type==='cave')continue;const wt=Math.max(1,st.rank)+(st.capital?1:0);
-    for(let i=0;i<N;i++){const d=cdist(st.cell,i);if(d<8)dens[i]+=wt*Math.exp(-d*d/12);}}let m=0;for(let i=0;i<N;i++)m=Math.max(m,dens[i]);if(m)for(let i=0;i<N;i++)dens[i]/=m;}
+    for(let i=0;i<N;i++){const d=cdist(st.cell,i);if(d<8)dens[i]+=wt*DM.exp(-d*d/12);}}let m=0;for(let i=0;i<N;i++)m=Math.max(m,dens[i]);if(m)for(let i=0;i<N;i++)dens[i]/=m;}
   let basin=null;if(name==='dbg_basins'&&w&&w.ok){basin=new Int32Array(N).fill(-1);for(let i=0;i<N;i++){if(!land(i))continue;let c=i,g=0;while(w.down[c]>=0&&land(w.down[c])&&g++<2000)c=w.down[c];basin[i]=c;}}
   for(let i=0;i<N;i++){const sea=!land(i);let c;
     switch(name){
@@ -2228,13 +2570,16 @@ function validateWorld(st,lazy){
     {const nt=V.roads.reduce((a,r)=>a+r.tunnels.length,0);add('Civiltà',CT[3],steep,rc,`dislivello oltre ${DZ_MAX} m tra due celle consecutive: vietato dal grafo di costo`+(nt?` · ${nt} ${nt===1?'traforo':'trafori'} dove non esiste deviazione`:' · nessun traforo necessario'));}
     add('Civiltà',CT[4],cross,rc,`${V.roads.reduce((a,r)=>a+r.bridges.length,0)} ponti, ${V.roads.reduce((a,r)=>a+r.cuts.length,0)} tagliati in quest'anno`);
     const kb=w.kcheck.filter(k=>k.N>k.K*1.05);info('Civiltà',CT[5],kb.length===0,'a fine storia: '+w.kcheck.map(k=>`${k.razza} ${(k.N/Math.max(1,k.K)*100).toFixed(0)} % di K`).join(', '));
+    {const S=popoliReport(V).sintesi,T='Popoli distribuiti sulle masse di terra idonee';
+      if(S.popolazioni<2)na('Civiltà',T,'una sola popolazione attiva');else if(S.masse_idonee<2)na('Civiltà',T,'una sola massa di terra idonea');
+      else info('Civiltà',T,S.masse_con_culla>=2,`culle su ${S.masse_con_culla} masse diverse (massimo possibile ${S.culle_possibili}: ${S.popolazioni} popolazioni, ${S.masse_idonee} masse idonee) · abitate ${S.masse_idonee_abitate} masse idonee su ${S.masse_idonee} · la massa più popolosa tiene il ${(S.quota_massa_piu_popolosa*100).toFixed(0)} % degli abitanti`);}
     const ws=w.wars,wbad=ws.filter(x=>x.y0<0||x.y0>w.span||(x.y1!=null&&(x.y1<x.y0||x.y1>w.span))).length,durs=ws.filter(x=>x.y1!=null).map(x=>x.y1-x.y0+1).sort((a,b)=>a-b),cls={};
     for(const x of ws)if(x.y1!=null){const d=x.y1-x.y0+1,c=d<=2?'scontri di confine':d<10?'guerre brevi':d<30?'guerre lunghe':'guerre generazionali';cls[c]=(cls[c]||0)+1;}
     if(!ws.length)na('Civiltà',CT[6],`nessuna guerra in ${w.span} anni`);
     else add('Civiltà',CT[6],wbad,ws.length,`${Object.entries(cls).map(q=>q[1]+' '+q[0]).join(', ')}; durata da ${durs[0]||0} a ${durs[durs.length-1]||0} anni, mediana ${durs[durs.length>>1]||0}`);
     const fin=ws.filter(x=>x.y1!=null);if(fin.length<5)na('Civiltà',CT[7],`servono almeno 5 guerre concluse (qui ${fin.length})`);
     else{const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=new Array(a.length);for(let i=0;i<o.length;){let j=i;while(j<o.length&&o[j][0]===o[i][0])j++;for(let q=i;q<j;q++)r[o[q][1]]=(i+j-1)/2;i=j;}return r;},
-        X=rk(fin.map(x=>x.y1-x.y0+1)),Y=rk(fin.map(x=>x.burn.size+3*x.sieges.length+2*x.bridges.length)),mx=X.reduce((a,b)=>a+b,0)/X.length;let sxy=0,sxx=0,syy=0;for(let i=0;i<X.length;i++){sxy+=(X[i]-mx)*(Y[i]-mx);sxx+=(X[i]-mx)**2;syy+=(Y[i]-mx)**2;}
+        X=rk(fin.map(x=>x.y1-x.y0+1)),Y=rk(fin.map(x=>x.burn.size+3*x.sieges.length+2*x.bridges.length)),mx=X.reduce((a,b)=>a+b,0)/X.length;let sxy=0,sxx=0,syy=0;for(let i=0;i<X.length;i++){sxy+=(X[i]-mx)*(Y[i]-mx);sxx+=sq(X[i]-mx);syy+=sq(Y[i]-mx);}
         const rho=sxy/Math.sqrt(Math.max(1e-9,sxx*syy));info('Civiltà',CT[8-1],rho>0,`correlazione di Spearman tra durata e danni (celle bruciate, assedi, ponti) ρ = ${rho.toFixed(2).replace('.',',')} su ${fin.length} guerre`);}
     const rb=V.realms.filter(R=>R.alive&&!(V.byId.get(R.capId)&&!V.byId.get(R.capId).dead));add('Civiltà',CT[8],rb.length,V.realms.filter(R=>R.alive).length,rb.length?rb.map(R=>R.name).slice(0,4).join(', '):`anno civile ${V.year}`);}
   // ---- esportazione ----
@@ -2244,12 +2589,13 @@ function validateWorld(st,lazy){
     if(im.layout==='none')na('Esportazione','Legenda e scala fuori dalla mappa','esportazione «solo mappa»: nessuna legenda');
     else{const a=im.mappa,b=im.legenda,ov=im.foglio===2?false:(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);info('Esportazione','Legenda e scala fuori dalla mappa',!ov&&im.complete,`${im.nome}: mappa ${a[2]-a[0]}×${a[3]-a[1]} px, legenda ${b[2]-b[0]}×${b[3]-b[1]} px, ${im.disegnate}/${im.voci} voci, corpo ${im.corpo_px} px`);}}
   // ---- test di verifica ----
+  {const mp=mathProva();info('Test','Matematica identica su ogni dispositivo (stesso seme, stesso mondo)',mp.ok,mp.testo);}
   const T=window.__tests,TT=['Riproducibilità (stesso seme, stessa storia)','Sensibilità alle condizioni iniziali (clima caotico)','Convergenza del passo demografico (5 contro 10 anni)','Invarianza del tempo nella riproduzione'];
   if(!T||T.key!==st.key)TT.forEach(t=>na('Test',t,T?'eseguiti su un altro stato: ripeti «Esegui i test»':'non ancora eseguiti: premi «Esegui i test»'));
   else{T.riproducibilita?info('Test',TT[0],T.riproducibilita.identici,`impronte ${T.riproducibilita.impronte.join(' = ')}`):na('Test',TT[0],T.motivo||'non eseguito');
     T.sensibilita?info('Test',TT[1],T.sensibilita.diverge,T.sensibilita.testo):na('Test',TT[1],T.motivo||'non eseguito');
     T.passo?info('Test',TT[2],T.passo.ok,T.passo.testo):na('Test',TT[2],T.motivo||'non eseguito');
-    T.tempo?info('Test',TT[3],T.tempo.ok,T.tempo.testo):na('Test',TT[3],'non eseguito');}
+    T.tempo?(T.tempo.ok==null?na('Test',TT[3],T.tempo.testo):info('Test',TT[3],T.tempo.ok,T.tempo.testo)):na('Test',TT[3],'non eseguito');}
   const ok=out.filter(v=>v.esito==='OK').length,ko=out.filter(v=>v.esito==='DA CONTROLLARE').length;
   return {ok:ko===0,controlli:out.length,superati:ok,falliti:ko,non_applicabili:out.length-ok-ko,stato:stateLine(st),chiave:st.key,voci:out};}
 function validationHtml(v){const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let g='';
@@ -2316,7 +2662,7 @@ function terrainJson(s,D){
     livello_mare_m:sl==null?null:Math.round(sl),quota_m:Array.from(s.e),placca:Array.from(s.plate),eta_crosta_Ma:Array.from(s.age),
     temperatura_C:Array.from(cl.T,v=>Math.round(v*10)/10),piogge_mm:Array.from(cl.Pr,v=>Math.round(v)),bioma:Array.from(bi),
     biomi:BIOMES.map(b=>b[0]).concat(),bioma_255:'mare',
-    placche:s.plates.map((p,i)=>({id:i,polo_eulero_lat:+(Math.asin(p.az)/DEG).toFixed(2),polo_eulero_lon:+(Math.atan2(p.ay,p.ax)/DEG).toFixed(2),velocita_cm_anno:+p.v.toFixed(2),rotazione_rad_Ma:+p.w.toFixed(5)})),
+    placche:s.plates.map((p,i)=>({id:i,polo_eulero_lat:+(DM.asin(p.az)/DEG).toFixed(2),polo_eulero_lon:+(DM.atan2(p.ay,p.ax)/DEG).toFixed(2),velocita_cm_anno:+p.v.toFixed(2),rotazione_rad_Ma:+p.w.toFixed(5)})),
     toponimi:(D?D.labels:computeLabels(s,sl??-1e5)).map(l=>({tipo:l.type,nome:l.name,lat:+l.lat.toFixed(2),lon:+l.lon.toFixed(2)}))});}
 // ---------- VISORE A SCHERMO INTERO ----------
 // La mappa non si apre mai in una finestra o in una pagina nuova: resta dentro l'app, in un riquadro modale.
@@ -2337,18 +2683,18 @@ function viewerBuild(){
   const loc=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;try{stage.setPointerCapture(e.pointerId);}catch(err){}
     VW.pts.set(e.pointerId,loc(e));if(VW.pts.size===1){VW.moved=false;VW.t0=performance.now();}
-    if(VW.pts.size===2){const [a,b]=[...VW.pts.values()];VW.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,s:VW.s,x:VW.x,y:VW.y};VW.moved=true;}});
+    if(VW.pts.size===2){const [a,b]=[...VW.pts.values()];VW.pinch={d:DM.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,s:VW.s,x:VW.x,y:VW.y};VW.moved=true;}});
   stage.addEventListener('pointermove',e=>{const p=VW.pts.get(e.pointerId);if(!p)return;const n=loc(e);
-    if(VW.pts.size===1){const dx=n[0]-p[0],dy=n[1]-p[1];if(Math.abs(dx)+Math.abs(dy)>0){VW.x+=dx;VW.y+=dy;if(Math.hypot(n[0]-VW.lastDown0,n[1]-VW.lastDown1)>8)VW.moved=true;}VW.pts.set(e.pointerId,n);viewerApply();}
-    else if(VW.pts.size===2&&VW.pinch){VW.pts.set(e.pointerId,n);const [a,b]=[...VW.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,P=VW.pinch;
+    if(VW.pts.size===1){const dx=n[0]-p[0],dy=n[1]-p[1];if(Math.abs(dx)+Math.abs(dy)>0){VW.x+=dx;VW.y+=dy;if(DM.hypot(n[0]-VW.lastDown0,n[1]-VW.lastDown1)>8)VW.moved=true;}VW.pts.set(e.pointerId,n);viewerApply();}
+    else if(VW.pts.size===2&&VW.pinch){VW.pts.set(e.pointerId,n);const [a,b]=[...VW.pts.values()],d=DM.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,P=VW.pinch;
       const s=Math.max(1,Math.min(viewerMax(),P.s*d/P.d));VW.x=mx-(P.mx-P.x)*(s/P.s);VW.y=my-(P.my-P.y)*(s/P.s);VW.s=s;viewerApply();}});
   const up=e=>{const p=VW.pts.get(e.pointerId);if(!p)return;VW.pts.delete(e.pointerId);VW.pinch=null;
     if(e.type==='pointerup'&&VW.pts.size===0&&!VW.moved&&performance.now()-VW.t0<350){const now=performance.now();
-      if(now-VW.lastTap<340&&Math.hypot(p[0]-VW.lastXY[0],p[1]-VW.lastXY[1])<36){VW.lastTap=0;if(VW.s>1.05)viewerReset();else viewerZoomAt(p[0],p[1],Math.min(viewerMax(),3));}
+      if(now-VW.lastTap<340&&DM.hypot(p[0]-VW.lastXY[0],p[1]-VW.lastXY[1])<36){VW.lastTap=0;if(VW.s>1.05)viewerReset();else viewerZoomAt(p[0],p[1],Math.min(viewerMax(),3));}
       else{VW.lastTap=now;VW.lastXY=p;}}};
   stage.addEventListener('pointerdown',e=>{if(VW.pts.size===1){const p=loc(e);VW.lastDown0=p[0];VW.lastDown1=p[1];}});
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',up);
-  stage.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);viewerZoomAt(p[0],p[1],VW.s*Math.exp(-e.deltaY*0.0016));},{passive:false});
+  stage.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);viewerZoomAt(p[0],p[1],VW.s*DM.exp(-e.deltaY*0.0016));},{passive:false});
   // tasti ascoltati sul documento: valgono anche quando il fuoco è finito fuori dal visore (per esempio su un pulsante appena disattivato)
   document.addEventListener('keydown',e=>{if(!VW.open)return;if(e.key==='Escape'){e.preventDefault();viewerClose();}else if(e.key==='+'||e.key==='='){const r=stage.getBoundingClientRect();viewerZoomAt(r.width/2,r.height/2,VW.s*1.4);}
     else if(e.key==='-'){const r=stage.getBoundingClientRect();viewerZoomAt(r.width/2,r.height/2,VW.s/1.4);}else if(e.key==='0')viewerReset();
@@ -2371,11 +2717,11 @@ function viewerSet(source,name,title,info){const cv=document.getElementById('vCv
   document.getElementById('vInfo').innerHTML=info.map(l=>`<p>${String(l).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`).join('')+`<p>Immagine ${cv.width} × ${cv.height} px · due dita per ingrandire, doppio tocco per tornare alla vista intera.</p>`;viewerFit(false);}
 // source: canvas o immagine già caricata. info: righe di stato (seme, epoca, anno civile, strati…)
 function viewerOpen(source,name,title,info){viewerBuild();const d=VW.el;
-  if(!VW.open){VW.prevFocus=document.activeElement;VW.open=true;d.hidden=false;document.documentElement.classList.add('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main'))el.inert=true;
+  if(!VW.open){VW.prevFocus=document.activeElement;VW.open=true;d.hidden=false;document.documentElement.classList.add('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main,body>nav'))el.inert=true;
     try{history.pushState({visore:1},'');VW.pushed=true;}catch(err){VW.pushed=false;}}
   document.getElementById('vInfo').hidden=true;document.getElementById('vInfoB').setAttribute('aria-expanded','false');document.getElementById('vHD').hidden=!activeState().tect;
   viewerSet(source,name,title,info);VW.pts.clear();VW.pinch=null;document.getElementById('vClose').focus();}
-function viewerHide(){if(!VW.open)return;VW.open=false;VW.el.hidden=true;document.documentElement.classList.remove('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main'))el.inert=false;
+function viewerHide(){if(!VW.open)return;VW.open=false;VW.el.hidden=true;document.documentElement.classList.remove('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main,body>nav'))el.inert=false;
   VW.pts.clear();VW.pinch=null;if(VW.prevFocus&&VW.prevFocus.focus)try{VW.prevFocus.focus({preventScroll:true});}catch(err){}}
 // Chiudi: se l'apertura ha aggiunto una voce di cronologia la si toglie con Indietro (così cronologia e schermo restano allineati);
 // dove la cronologia non è disponibile (pagina in un riquadro isolato) si chiude direttamente.
@@ -2405,7 +2751,10 @@ function openMapViewer(){const st=activeState();viewerOpen(mapC,'mappa_mondo_'+s
 // --- esportazione: stesso stato attivo della mappa a schermo, legenda in un'area separata, metadati dentro il file ---
 const xInfo=document.getElementById('xInfo'),xGo=document.getElementById('xGo'),xPrev=document.getElementById('xPrev'),xImg=document.getElementById('xImg');
 // larghezza della fascia laterale, in frazione della larghezza della mappa: tre colonne di voci a corpo leggibile in stampa
-const SIDE_BAND=0.35;
+// fascia laterale: larga il 35 % della mappa; se le voci sono tante e il corpo scenderebbe sotto SIDE_FS px (a 4096 px), la fascia si allarga
+// Se le voci sono tante e il corpo scenderebbe sotto SIDE_FS px (a 4096 px), la fascia si allarga e passa a due blocchi affiancati
+// (titolo, rosa e scala a sinistra; voci a tutta altezza a destra). Si tiene la prima impaginazione che raggiunge SIDE_FS, altrimenti quella col corpo più grande.
+const SIDE_BAND=0.35,SIDE_BANDS=[[0.35,false],[0.5,true],[0.62,true]],SIDE_FS=30;
 const LAYOUT_IT={side:'fascia laterale',bottom:'fascia in basso',sheet:'foglio separato',none:'solo mappa'};
 const opts=()=>({style:document.getElementById('xStyle').value,grid:document.getElementById('xGrid').value,cell:+document.getElementById('xCell').value,
   labels:document.getElementById('xLabels').checked,layout:document.getElementById('xLayout').value,bounds:document.getElementById('xBound').checked,tint:document.getElementById('xTint').checked,
@@ -2421,7 +2770,7 @@ function exportMeta(st,o,V,ls,im){
   const w=V?V.w:null,val=validateWorld(st,true),T=window.__tests&&window.__tests.key===st.key?window.__tests:null;
   return {generatore:'Simulatore planetario',versione_algoritmi:VERSIONE,seme:st.seed,ambientazione:st.env,epoca_Ma:st.t,istantanea_Ma:st.snapT,fase:st.phase,
     civilta_attiva:st.civ,motivo_inattiva:st.civ?null:st.why,anno_civile:V?V.year:null,anni_simulati:st.civ?st.span:null,
-    strati:st.civ?st.blend.keys.map((k,i)=>({strato:LAYERS_CIV[k].n,peso:st.blend.w[i]})):[],parametri_effettivi:V?V.tech:null,razze:V?V.races.map(r=>RACES[r].short):[],
+    strati:st.civ?st.blend.keys.map((k,i)=>({strato:LAYERS_CIV[k].n,peso:st.blend.w[i]})):[],parametri_effettivi:V?V.tech:null,razze:V?[...new Set(V.races.map(r=>RACES[raceParent(r)].short))]:[],sottorazze:V?V.races.map(r=>({chiave:r,nome:RACES[r].short,natura:RACES[r].arch})):[],popoli_firma:V?V.w.cfg.popSig:null,popoli_nascosti_sulla_carta:[...POP_HIDE],
     popolazione:V&&V.pop?Math.round(V.pop.tot.reduce((a,b)=>a+b,0)):null,regni_vivi:V?V.realms.filter(R=>R.alive).length:null,guerre:V?V.wars.length:null,impronta_mondo:w?w.hash:null,
     stile:o.style,vista:o.master?'master':'giocatore',impaginazione:im?{disposizione:im.layout,mappa_px:im.mappa,legenda_px:im.legenda,voci:im.voci,voci_disegnate:im.disegnate}:null,etichette:ls||null,
     parametri:effParams(),chiave_stato:st.key,validazione:{superati:val.superati,da_controllare:val.falliti,non_applicabili:val.non_applicabili},test:T?{riproducibilita:T.riproducibilita,sensibilita:T.sensibilita,passo:T.passo,tempo:T.tempo}:'non eseguiti su questo stato'};}
@@ -2437,15 +2786,17 @@ function composeSheet(map,style,o,used,V,meta){
   const WX=map.width,HX=map.height,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
   if(o.layout==='none')return {cvs:[map],info:{layout:'none',nome:LAYOUT_IT.none,mappa:[0,0,WX,HX],legenda:null,foglio:1,voci:0,disegnate:0,complete:true}};
   if(o.layout==='sheet'){const ph=Math.round(HX*0.5),cv=mk(WX,ph),L=drawLegendPanel(cv.getContext('2d'),0,0,WX,ph,style,o,used,V,meta,WX);return {cvs:[map,cv],info:{layout:'sheet',nome:LAYOUT_IT.sheet,mappa:[0,0,WX,HX],legenda:[0,0,WX,ph],foglio:2,...L}};}
-  const side=o.layout==='side',bw=side?Math.round(WX*SIDE_BAND):WX,bh=side?HX:Math.round(HX*0.36),cv=mk(side?WX+bw:WX,side?HX:HX+bh),cx=cv.getContext('2d');
-  cx.drawImage(map,0,0);const L=drawLegendPanel(cx,side?WX:0,side?0:HX,bw,bh,style,o,used,V,meta,WX);
-  return {cvs:[cv],info:{layout:o.layout,nome:LAYOUT_IT[o.layout],mappa:[0,0,WX,HX],legenda:L.rect,foglio:1,...L}};}
+  const side=o.layout==='side',bh=side?HX:Math.round(HX*0.36);let cv=null,L=null,band=0;
+  const lay=(f,wd)=>{const bw=side?Math.round(WX*f):WX,c=mk(side?WX+bw:WX,side?HX:HX+bh),cx=c.getContext('2d');cx.drawImage(map,0,0);return [c,drawLegendPanel(cx,side?WX:0,side?0:HX,bw,bh,style,side?{...o,legWide:wd}:o,used,V,meta,WX),f];};
+  if(!side)[cv,L]=lay(1,null);
+  else{let best=null;for(const [f,wd] of SIDE_BANDS){const t=lay(f,wd);if(!best||(t[1].complete&&t[1].corpo_px>best[1].corpo_px))best=t;if(t[1].complete&&t[1].corpo_px>=Math.floor(SIDE_FS*WX/4096))break;}[cv,L,band]=best;}
+  return {cvs:[cv],info:{layout:o.layout,nome:LAYOUT_IT[o.layout],mappa:[0,0,WX,HX],legenda:L.rect,foglio:1,...(side?{fascia_laterale:band}:{}),...L}};}
 let busy=false;
 function run(preview,done){
   if(busy)return;const st=activeState(),t=st.t,s=st.s;
   if(!s){xInfo.textContent='Prima genera il pianeta.';return;}
   if(!st.tect){xInfo.textContent=`Esportazione HD inattiva prima di ${phys.tPlates} Ma: la superficie è fusa o senza placche (a schermo c'è una resa schematica). Sposta il tempo.`;return;}
-  const o=opts(),tag=`pianeta_${st.seed}_${t}Ma`,getV=()=>{if(!st.civ)return null;const w=buildWorld(s);return w.ok?worldAt(w,civYear,o.master):null;};
+  const o=opts(),tag=`pianeta_${st.seed}_${t}Ma`,getV=img=>{if(!st.civ)return null;const w=buildWorld(s);if(!w.ok)return null;const V=worldAt(w,civYear,o.master);return img?popView(V):V;};
   if(!preview&&o.fmt==='json'){const js=JSON.parse(terrainJson(s,DATA&&DATA.s===s?DATA:null)),V=getV();if(V)js.mondo=worldJson(V);
     js.stato=exportMeta(st,o,V,null,null);js.validazione=validateWorld(st);js.modelli=MODELLI.map(m=>({ambito:m[0],modello:m[1],semplificazione_dichiarata:m[2]}));js.versione_algoritmi=VERSIONE;
     const name=tag+(V?'_civ-anno'+V.year:'')+'_dati_'+(o.master?'master':'giocatore')+'.json';download(new Blob([JSON.stringify(js)],{type:'application/json'}),name);window.__export={key:st.key,riga:stateLine(st),file:name,labels:{posizionate:0,scartate:0,tagliate:0,sovrapposte:0},impaginazione:{layout:'none'},meta:js.stato};
@@ -2464,7 +2815,7 @@ function run(preview,done){
           cv.toBlob(b=>{download(b,`${tag}_${WX}x${HX}_heightmap8.png`);end(`Grigio 0 = ${Math.round(mn)} m, 255 = ${Math.round(mx)} m, mare = ${Math.round((sea-mn)/(mx-mn)*255)}.`);});}
         return;}
       const ov={...o,cell:preview?Math.max(8,o.cell*WX/o.WX):o.cell},used=new Set();ov.used=used;
-      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV();D.view=V;
+      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
       const cv=isDbg?renderDebug(o.style,s,WX,V):renderStyle(D,o.style,ov),c2=cv.getContext('2d');
       drawGrid(c2,WX,HX,o.style,ov);
       let wout={obst:[],labels:[]};if(anyW&&!isDbg&&V)wout=drawWorld(c2,WX,HX,true,o.style,wo,V,used);
@@ -2495,6 +2846,9 @@ document.getElementById('mapFull').addEventListener('click',openMapViewer);
 const chipsEl=document.getElementById('chips'),chipNote=document.getElementById('chipNote'),civYearEl=document.getElementById('civYear'),civSpanEl=document.getElementById('civSpan'),
   civStateEl=document.getElementById('civState'),techLine=document.getElementById('techLine'),stateEl=document.getElementById('stateLine'),valOut=document.getElementById('xValOut');
 let chipWarn='',valOpen=false,valSig='';
+const valBadge=document.getElementById('valBadge'),tabBadge=document.getElementById('tabBadge');
+// badge sintetico: dice l'esito dell'ultima validazione dello stato attivo; il dettaglio si apre toccandolo
+function valBadgeSet(s,text){valBadge.dataset.s=s;valBadge.textContent=text;tabBadge.dataset.s=s;}
 function drawChips(){chipsEl.innerHTML=LAYER_KEYS.map(k=>{const i=civLayers.indexOf(k),wg=i>=0?LAYER_W[civLayers.length][i]:0;
   return `<button data-k="${k}" class="${i>=0?'on':''}" title="${LAYERS_CIV[k].desc}" aria-pressed="${i>=0}">${i>=0?(i+1)+'° ':''}${LAYERS_CIV[k].n}${i>=0?' · '+Math.round(wg*100)+' %':''}</button>`;}).join('');}
 chipsEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,i=civLayers.indexOf(k);
@@ -2512,16 +2866,19 @@ function renderWorldLog(V,note){
   const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),sum=document.getElementById('wsum'),lg=document.getElementById('wlog');
   if(!V){sum.textContent=note||'';lg.innerHTML='';return;}
   const pop=V.pop?V.pop.tot:[],tot=pop.reduce((a,b)=>a+b,0),fm=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M':Math.round(n).toLocaleString('it');
-  const rs=V.races.map((rk,q)=>{const ab=V.settlements.filter(x=>x.race===rk&&x.type!=='ruin'&&x.type!=='cave').length,al=V.realms.filter(R=>R.race===rk&&R.alive).length,fa=V.realms.filter(R=>R.race===rk&&!R.alive&&R.born<=V.year).length;
-    return `${RACES[rk].short}: ${fm(pop[q]||0)} ab., ${ab} centri, ${al?al+(al===1?' regno':' regni'):'nessun regno'}${fa?`, ${fa} ${fa===1?'caduto':'caduti'}`:''}`;});
+  const PR=popoliReport(V),dot=c=>`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:rgb(${c})"></i>`;
+  const rs=PR.razze.map(R=>`<div style="margin:2px 0"><b>${R.razza}</b> ${fm(R.popolazione||0)} ab. — `+R.sottorazze.map(s=>`${dot(s.colore)} ${esc(s.nome)} ${fm(s.popolazione||0)}, ${s.abitati} centri, ${s.regni_vivi?s.regni_vivi+(s.regni_vivi===1?' regno':' regni'):'nessun regno'}`).join(' · ')+'</div>');
+  window.__popoli=PR;if(typeof renderPopoliStato==='function')renderPopoliStato(PR);
   const ws=V.wars.slice().sort((a,b)=>b.dur-a.dur),on=V.wars.filter(x=>x.ongoing).length;
-  sum.innerHTML=`<div style="margin-bottom:6px"><b>Anno civile ${V.year} di ${V.span}</b> · ${fm(tot)} abitanti · ${V.blend.label}${V.collapsed?' · <b style="color:#ff6b5e">dopo il Collasso</b>':''}</div><div style="margin-bottom:6px">${rs.join(' · ')}</div>`+
+  sum.innerHTML=`<div style="margin-bottom:6px"><b>Anno civile ${V.year} di ${V.span}</b> · ${fm(tot)} abitanti · ${V.blend.label}${V.collapsed?' · <b style="color:#ff6b5e">dopo il Collasso</b>':''}</div><div style="margin-bottom:6px">${rs.join('')}</div>`+
     (ws.length?`<details style="margin-bottom:6px"><summary><b>${ws.length} guerre</b> fino a quest'anno${on?` (${on} in corso)`:''} · la più lunga dura ${ws[0].dur} anni</summary><table>${ws.slice(0,12).map(x=>`<tr><td>${esc(x.name)}<br><span style="opacity:.7">${x.cls} · ${x.outcome} · ${x.sieges.length} assedi, ${x.areas} celle bruciate, ${x.bridges.length} ponti tagliati</span></td><td>${x.y0}–${x.y1??'…'}<br>${x.dur} ${x.dur===1?'anno':'anni'}</td></tr>`).join('')}</table></details>`:'<div style="margin-bottom:6px">Nessuna guerra fino a quest\'anno.</div>')+
     V.realms.filter(R=>R.alive).map(R=>`<span style="display:inline-block;margin-right:10px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgb(${R.color.map(Math.round)})"></i> ${esc(R.name)}</span>`).join('');
   let era='';lg.innerHTML=V.history.map(h=>{const head=h.era!==era?`<li style="padding-top:6px;color:var(--acc);font-weight:700">${h.era}</li>`:'';era=h.era;return head+`<li style="padding:3px 0;border-bottom:1px solid var(--line)"><b>Anno ${h.year}</b> · ${esc(h.text)}</li>`;}).join('');
   if(lg.dataset.y!==String(V.year)){lg.dataset.y=String(V.year);lg.scrollTop=lg.scrollHeight;}}
 
-function runValidation(lazy){const st=activeState();try{const v=validateWorld(st,lazy);valOut.innerHTML=validationHtml(v);window.__val=v;}catch(err){valOut.textContent='Errore: '+err.message;console.error(err);}}
+function runValidation(lazy){const st=activeState();try{const v=validateWorld(st,lazy),tot=v.superati+v.falliti;valOut.innerHTML=validationHtml(v);window.__val=v;
+    valBadgeSet(v.falliti?'ko':'ok',(v.falliti?`✖ ${v.falliti} da controllare su ${tot} controlli`:`✔ ${v.superati} controlli superati su ${tot}`)+(v.non_applicabili?` · ${v.non_applicabili} N/A`:''));}
+  catch(err){valOut.textContent='Errore: '+err.message;valBadgeSet('ko','✖ Validazione non riuscita: '+err.message);console.error(err);}}
 // dopo ogni ridisegno: riga di stato, controlli della civiltà, parametri effettivi, storia, e scadenza di anteprima e validazione
 function syncPanels(st,V,note){
   stateEl.innerHTML=`<b>Stato attivo</b> · ${stateLine(st)}`+(simState!=='PAUSED'?' · <i>anteprima leggera</i>':'')+(st.dirty.length?`<br><span style="color:#ffb057">Cursori diversi dal pianeta mostrato (${st.dirty.join('; ')}): premi «Genera nuovo pianeta» per applicarli.</span>`:'');
@@ -2537,11 +2894,161 @@ function syncPanels(st,V,note){
   if(xImg.style.display!=='none'&&xImg.dataset.key&&xImg.dataset.key!==st.key){xImg.style.display='none';xInfo.textContent='Anteprima nascosta: lo stato è cambiato (epoca, anno civile, strati o parametri). Rifalla per lo stato attivo.';}
   // validazione: se il pannello è aperto segue lo stato, senza mai mostrare l'esito di uno stato precedente
   if(valOpen){const sig=st.key+'|'+(V?V.w.hash:'-')+'|'+simState+'|'+(window.__export?window.__export.file:'')+'|'+(window.__tests?window.__tests.quando:'');
-    if(sig!==valSig){valSig=sig;if(simState==='PAUSED')runValidation(true);else valOut.innerHTML=`<i>Stato in movimento (${st.t.toLocaleString('it')} Ma): la validazione si aggiorna alla pausa.</i>`;}}}
-document.getElementById('xVal').addEventListener('click',()=>{if(!snaps||!snaps.length){valOut.textContent='Prima genera il pianeta.';return;}valOpen=true;valSig='';runValidation(false);render();});
+    if(sig!==valSig){valSig=sig;if(simState==='PAUSED')runValidation(true);else{valOut.innerHTML=`<i>Stato in movimento (${st.t.toLocaleString('it')} Ma): la validazione si aggiorna alla pausa.</i>`;valBadgeSet('att','Validazione: in attesa della pausa');}}}}
+document.getElementById('xVal').addEventListener('click',()=>{if(!snaps||!snaps.length){valOut.textContent='Prima genera il pianeta.';valBadgeSet('att','Validazione: prima genera il pianeta');return;}valOpen=true;valSig='';runValidation(false);render();});
+valBadge.addEventListener('click',()=>{if(!valOpen)document.getElementById('xVal').click();const open=valOut.hidden;valOut.hidden=!open;valBadge.setAttribute('aria-expanded',String(open));});
 // modelli dichiarati
 document.getElementById('modelli').innerHTML=MODELLI.map(m=>`<p><b>${m[0]}:</b> ${m[1]}.<br><span style="opacity:.8">Semplificazione dichiarata: ${m[2]}.</span></p>`).join('');
 drawChips();
+// ---------- schede da telefono, foglio d'azione, avviso con Annulla, editor Razze → Sottorazze, filtri della carta ----------
+const escH=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=(v,d)=>(+v).toFixed(d==null?2:d).replace('.',',');
+
+// --- schede: sotto i 980 px ogni riquadro appartiene a una scheda; sopra, restano tutti visibili in due colonne ---
+const tabsEl=document.getElementById('tabs');let tabNow='vista';
+function setTab(t,keepScroll){if(!['vista','pianeta','popoli','export'].includes(t))return;tabNow=t;document.body.dataset.tab=t;
+  for(const el of document.querySelectorAll('main [data-tab]')){
+    if(el.id==='boxVista'){el.classList.toggle('tab-off',t==='export');el.classList.toggle('tab-mini',t==='pianeta'||t==='popoli');}else el.classList.toggle('tab-off',el.dataset.tab!==t);}
+  for(const b of tabsEl.querySelectorAll('button')){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;}
+  if(!keepScroll)window.scrollTo(0,0);}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t);});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const bs=[...tabsEl.querySelectorAll('button')],i=bs.findIndex(b=>b.dataset.t===tabNow),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];setTab(n.dataset.t);n.focus();e.preventDefault();});
+
+// --- foglio d'azione in basso: menu rapido e conferme. Si chiude con Annulla, tocco fuori, Esc o Indietro ---
+const sheetEl=document.getElementById('sheet'),SH={open:false,pushed:false,after:null,tok:0,prev:null};
+function sheetOpen(title,text,btns){SH.tok++;document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetText').textContent=text||'';
+  const box=document.getElementById('sheetBtns');box.innerHTML='';
+  for(const b of btns.concat([{t:'Annulla',cls:'cancel'}])){const el=document.createElement('button');el.type='button';el.textContent=b.t;if(b.cls)el.className=b.cls;el.addEventListener('click',()=>sheetClose(b.f));box.appendChild(el);}
+  if(!SH.open){SH.open=true;SH.prev=document.activeElement;sheetEl.hidden=false;try{history.pushState({foglio:1},'');SH.pushed=true;}catch(err){SH.pushed=false;}}
+  const f=box.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(err){}}
+function sheetHide(){if(!SH.open)return;SH.open=false;sheetEl.hidden=true;const cb=SH.after,pf=SH.prev;SH.after=null;SH.prev=null;if(pf&&pf.isConnected&&pf.focus)try{pf.focus({preventScroll:true});}catch(err){}if(cb)cb();}
+function sheetClose(after){if(!SH.open)return;SH.after=after||null;if(SH.pushed){SH.pushed=false;const tk=SH.tok;history.back();setTimeout(()=>{if(SH.open&&SH.tok===tk)sheetHide();},400);}else sheetHide();}
+window.addEventListener('popstate',()=>{if(SH.open){SH.pushed=false;sheetHide();}});
+sheetEl.addEventListener('click',e=>{if(e.target===sheetEl)sheetClose();});
+document.addEventListener('keydown',e=>{if(SH.open&&e.key==='Escape'){e.preventDefault();sheetClose();}});
+// conferma prima di un'azione che cancella qualcosa
+const confirmSheet=(title,text,label,fn)=>sheetOpen(title,text,[{t:label,cls:'danger',f:fn}]);
+// avviso breve con «Annulla» (ripristina ciò che è stato appena tolto)
+const toastEl=document.getElementById('toast');let toastTm=0,toastFn=null;
+function toastShow(text,undo,ms){document.getElementById('toastText').textContent=text;toastFn=undo||null;document.getElementById('toastUndo').hidden=!undo;toastEl.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{toastEl.hidden=true;toastFn=null;},ms||7000);}
+document.getElementById('toastUndo').addEventListener('click',()=>{const f=toastFn;toastFn=null;toastEl.hidden=true;clearTimeout(toastTm);if(f)f();});
+// pressione lunga (mezzo secondo senza muoversi) o tasto destro su un elemento che corrisponde al selettore
+function longPress(root,sel,fn){let tm=0,sx=0,sy=0,el=null,fired=false;
+  const clear=()=>{if(tm){clearTimeout(tm);tm=0;}if(el)el.classList.remove('premuta');};
+  root.addEventListener('pointerdown',e=>{clear();fired=false;el=e.target.closest(sel);if(!el||e.button||e.target.closest('input,select,textarea,.more'))return;sx=e.clientX;sy=e.clientY;el.classList.add('premuta');const t=el;
+    tm=setTimeout(()=>{tm=0;fired=true;t.classList.remove('premuta');try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(10);}catch(err){}fn(t);},520);});
+  root.addEventListener('pointermove',e=>{if(tm&&DM.hypot(e.clientX-sx,e.clientY-sy)>10)clear();});
+  for(const t of ['pointerup','pointercancel','pointerleave'])root.addEventListener(t,()=>{clear();if(fired)setTimeout(()=>{fired=false;},450);});
+  root.addEventListener('click',e=>{if(fired){fired=false;e.preventDefault();e.stopPropagation();}},true);
+  root.addEventListener('contextmenu',e=>{const t=e.target.closest(sel);if(!t||e.target.closest('input,textarea'))return;e.preventDefault();if(fired)return;clear();fn(t);});}
+
+// --- preset salvati dall'utente (memoria del browser; se non è permessa, valgono fino alla chiusura della pagina) ---
+const POP_LS='simulatore-planetario.popoli.v1';let popStore=[],popStoreOk=true;
+try{const a=JSON.parse(localStorage.getItem(POP_LS)||'[]');if(Array.isArray(a))popStore=a.slice(0,24).map((x,i)=>({id:String(x&&x.id||'p'+i).replace(/[^a-z0-9]/gi,'').slice(0,24)||'p'+i,nome:String(x&&x.nome||'Preset').replace(/[<>&"]/g,'').slice(0,40),cfg:popSanitize(x&&x.cfg)}));}catch(err){popStoreOk=false;}
+const popPersist=()=>{try{localStorage.setItem(POP_LS,JSON.stringify(popStore));popStoreOk=true;}catch(err){popStoreOk=false;}};
+
+// --- editor: si lavora su una bozza; «Applica» la rende attiva e ricalcola la storia ---
+const clone=o=>JSON.parse(JSON.stringify(o));
+let POP_DRAFT=clone(POP),popOpen='',popWarn='';const popRaceOpen=new Set();
+const popTree=document.getElementById('popTree'),popNote=document.getElementById('popNote'),popPresetEl=document.getElementById('popPreset'),popSavedEl=document.getElementById('popSaved'),popApplyB=document.getElementById('popApply');
+const popDirty=()=>popSigAll(POP_DRAFT)!==popSigAll(POP);
+const confWord=v=>v<0.85?'bellicosa':v<0.97?'pronta alle armi':v<=1.05?'nella media':v<1.2?'prudente':'pacifica';
+function drawPopTree(){
+  popTree.innerHTML=RACE_KEYS.map(rk=>{const r=POP_DRAFT.razze[rk],R=RACES[rk],act=r.sub.filter(s=>s.on).length,gen=R.gen*r.long/R.long,rr=R.r*R.gen/gen;
+    return `<details data-r="${rk}"${popRaceOpen.has(rk)?' open':''}><summary><input type="checkbox" class="rOn" data-r="${rk}"${r.on?' checked':''} aria-label="Attiva la razza ${R.short}"><i class="popdot" style="background:rgb(${R.col})"></i><b>${R.short}</b><small>${r.on?act+' di '+r.sub.length+' sottorazze attive':'razza spenta'}</small></summary>
+      <p class="hint">${escH(R.base)}.</p>
+      <label class="p"><span>Longevità</span><span class="vLong">${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(rr*100,2)} %/anno</span><input type="range" class="rLong" data-r="${rk}" min="${Math.round(R.long/4)}" max="${Math.round(R.long*4)}" step="${R.long>=200?10:5}" value="${Math.round(r.long)}" aria-label="Longevità: ${R.short}"></label>
+      ${r.sub.map(s=>{const key=rk+'.'+s.id,C=popCompile(rk,s,r.long),A=ARCH[s.arch];
+        return `<div class="subrow" data-r="${rk}" data-s="${s.id}"><label><input type="checkbox" class="sOn"${s.on?' checked':''} aria-label="Attiva ${escH(s.n)}"><i style="background:rgb(${C.col})"></i><span>${escH(s.n)}</span></label><span class="tag">${A.n}</span><button type="button" class="more" aria-label="Azioni per ${escH(s.n)}" aria-haspopup="dialog">⋯</button></div>`+
+          (popOpen===key?`<div class="subed" data-r="${rk}" data-s="${s.id}">
+            <label class="p"><span>Nome</span><span></span><input type="text" class="eName" maxlength="40" value="${escH(s.n)}"></label>
+            <label class="p"><span>Natura</span><span></span><select class="eArch" style="grid-column:1/3">${ARCH_KEYS.map(a=>`<option value="${a}"${a===s.arch?' selected':''}>${ARCH[a].n}</option>`).join('')}</select></label>
+            <div style="font-weight:700;margin-top:6px">Affinità ai biomi</div>
+            ${GRP_N.map((g,i)=>`<label class="p"><span>${g}</span><span>${num(C.aff[i])}</span><input type="range" class="eAff" data-i="${i}" min="0" max="1.5" step="0.05" value="${C.aff[i]}"></label>`).join('')}
+            <label class="p"><span>Soglia di conflitto (pressione N/K)</span><span>${num(C.conf)} · ${confWord(C.conf)}</span><input type="range" class="eConf" min="0.6" max="1.5" step="0.05" value="${C.conf}"></label>
+            <label class="p"><span>Spinta all'espansione (mobilità ×)</span><span>${num(C.esp)}</span><input type="range" class="eEsp" min="0.4" max="2" step="0.05" value="${C.esp}"></label>
+            <label class="p"><span>Tratti</span><span></span><textarea class="eTratti" maxlength="160">${escH(C.tratti)}</textarea></label>
+            <p class="hint eInfo" style="margin-top:6px">${popInfo(C)}</p>
+            <div class="bar"><button type="button" class="eReset">Torna ai valori della natura</button><button type="button" class="eClose">Chiudi</button></div></div>`:'');}).join('')}
+      <button type="button" class="addSub" data-r="${rk}" style="margin:6px 0 10px"${r.sub.length>=SUB_PER_RACE?' disabled':''}>+ Aggiungi sottorazza</button></details>`;}).join('');
+  drawPopNote();}
+const popInfo=C=>`Scheda compilata: ottimo termico ${num(C.Topt,0)} °C · pendenza coltivabile fino a ${Math.round(C.slopeTol)} m · diffusività ${num(C.D,1)} km²/anno · ${C.nomad?'nomade, senza agricoltura':C.highland?'vive in quota':'stanziale'} · attraversa ${C.mare} celle di mare`;
+function drawPopNote(){const n=popCount(POP_DRAFT),d=popDirty();popApplyB.classList.toggle('on',d);popApplyB.disabled=!d||n<1;
+  popNote.innerHTML=(popWarn?`<span style="color:#ffb057">${popWarn}</span><br>`:'')+(n<1?'<span style="color:#ffb057">Serve almeno una sottorazza attiva.</span>':d?`Bozza con ${n} sottorazze attive, non ancora applicata: la mappa mostra ancora i popoli di prima.`:`Popoli attivi: ${n} sottorazze. La mappa e l'esportazione usano questa configurazione.`)+
+    (popStoreOk?'':'<br>Questo browser non permette di salvare qui: i preset valgono fino alla chiusura della pagina.');}
+function drawPopPresets(){const cur=POP.preset&&POP_PRESETS[POP.preset]&&popSigAll(popFromPreset(POP.preset))===popSigAll(POP_DRAFT)?POP.preset:'';
+  popPresetEl.innerHTML=(cur?'':'<option value="" selected>Personalizzato</option>')+Object.keys(POP_PRESETS).map(k=>`<option value="${k}"${k===cur?' selected':''}>${POP_PRESETS[k].n}</option>`).join('');
+  popSavedEl.innerHTML=popStore.map(p=>`<button type="button" class="saved" data-id="${p.id}" title="Tocca per aprire, tieni premuto per il menu">${escH(p.nome)}</button>`).join('');}
+function popApply(){if(popCount(POP_DRAFT)<1)return;const pr=Object.keys(POP_PRESETS).find(k=>popSigAll(popFromPreset(k))===popSigAll(POP_DRAFT));POP_DRAFT.preset=pr||'personale';
+  POP=popSanitize(POP_DRAFT);POP.preset=POP_DRAFT.preset;const act=new Set(popActive(POP));for(const k of [...POP_HIDE])if(!act.has(k))POP_HIDE.delete(k);
+  popWarn='';drawPopTree();drawPopPresets();drawPopFilter();onConfigChange('popoli');}
+const subOf=el=>{const rk=el.dataset.r,r=POP_DRAFT.razze[rk],i=r.sub.findIndex(s=>s.id===el.dataset.s);return {rk,r,i,s:r.sub[i]};};
+// l'id di una sottorazza nuova: lettere e cifre dal nome, unico dentro la razza
+function subNewId(r,name){let b=name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(-10)||'nuova',id=b,q=2;while(r.sub.some(s=>s.id===id))id=b+(q++);return id;}
+function subMenu(row){const {rk,r,i,s}=subOf(row);if(!s)return;
+  sheetOpen(`«${s.n}»`,`${RACES[rk].short} · natura ${ARCH[s.arch].n.toLowerCase()} · ${s.on&&r.on?'attiva':'spenta'}`,[
+    {t:'Apri e modifica',f:()=>{popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();const ed=popTree.querySelector('.subed');if(ed)ed.scrollIntoView({block:'nearest'});}},
+    {t:'Duplica',f:()=>{if(r.sub.length>=SUB_PER_RACE){popWarn=`Al massimo ${SUB_PER_RACE} sottorazze per razza.`;drawPopNote();return;}const c=clone(s);c.n=(s.n+' (copia)').slice(0,40);c.id=subNewId(r,s.id+'b');c.on=false;r.sub.splice(i+1,0,c);popOpen=rk+'.'+c.id;drawPopTree();}},
+    {t:'Elimina',cls:'danger',f:()=>{if(r.sub.length<=1){popWarn=`${RACES[rk].short}: deve restare almeno una sottorazza. Per toglierla dal mondo spegni la razza.`;drawPopNote();return;}
+      confirmSheet(`Eliminare «${s.n}»?`,'La sottorazza esce dalla bozza. Subito dopo puoi ancora annullare.','Elimina',()=>{r.sub.splice(i,1);if(!r.sub.some(x=>x.on))r.on=false;if(popOpen===rk+'.'+s.id)popOpen='';drawPopTree();
+        toastShow(`«${s.n}» eliminata.`,()=>{r.sub.splice(Math.min(i,r.sub.length),0,s);drawPopTree();});});}}]);}
+popTree.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.r){if(d.open)popRaceOpen.add(d.dataset.r);else popRaceOpen.delete(d.dataset.r);}},true);
+popTree.addEventListener('click',e=>{const t=e.target;
+  if(t.classList.contains('more')){subMenu(t.closest('.subrow'));return;}
+  if(t.classList.contains('addSub')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk];if(r.sub.length>=SUB_PER_RACE)return;const n=RACES[rk].short+' nuovi',s={id:subNewId(r,'nuova'),n,arch:'industriale',on:false};r.sub.push(s);popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();return;}
+  if(t.classList.contains('eClose')){popOpen='';drawPopTree();return;}
+  if(t.classList.contains('eReset')){const {s}=subOf(t.closest('.subed'));delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();}});
+popTree.addEventListener('change',e=>{const t=e.target;
+  if(t.classList.contains('rOn')){const r=POP_DRAFT.razze[t.dataset.r];r.on=t.checked;if(r.on&&!r.sub.some(s=>s.on))r.sub[0].on=true;
+    if(popCount(POP_DRAFT)>POP_MAX){r.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una prima di accendere ${RACES[t.dataset.r].short}.`;}else popWarn='';popRaceOpen.add(t.dataset.r);drawPopTree();return;}
+  if(t.classList.contains('sOn')){const {rk,r,s}=subOf(t.closest('.subrow'));s.on=t.checked;if(s.on)r.on=true;
+    if(popCount(POP_DRAFT)>POP_MAX){s.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una per accendere «${s.n}».`;}else popWarn='';if(!r.sub.some(x=>x.on))r.on=false;drawPopTree();return;}
+  if(t.classList.contains('eArch')){const {s}=subOf(t.closest('.subed'));s.arch=t.value;delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();return;}
+  if(t.classList.contains('eName')){const {s}=subOf(t.closest('.subed'));s.n=t.value.replace(/[<>&"]/g,'').trim().slice(0,40)||s.n;drawPopTree();return;}
+  if(t.classList.contains('rLong')||t.closest('.subed'))drawPopNote();});
+popTree.addEventListener('input',e=>{const t=e.target,lab=t.closest('label'),out=lab&&lab.querySelector('span:nth-of-type(2)');
+  if(t.classList.contains('rLong')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk],R=RACES[rk];r.long=+t.value;const gen=R.gen*r.long/R.long;if(out)out.textContent=`${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(R.r*R.gen/gen*100,2)} %/anno`;return;}
+  const ed=t.closest('.subed');if(!ed)return;const {rk,r,s}=subOf(ed);
+  if(t.classList.contains('eAff')){const a=subAff(s);a[+t.dataset.i]=+t.value;s.aff=a;if(out)out.textContent=num(t.value);}
+  else if(t.classList.contains('eConf')){s.conf=+t.value;if(out)out.textContent=`${num(t.value)} · ${confWord(+t.value)}`;}
+  else if(t.classList.contains('eEsp')){s.esp=+t.value;if(out)out.textContent=num(t.value);}
+  else if(t.classList.contains('eTratti')){s.tratti=t.value.replace(/[<>&"]/g,'').slice(0,160);return;}
+  else return;
+  const inf=ed.querySelector('.eInfo');if(inf)inf.textContent=popInfo(popCompile(rk,s,r.long));});
+longPress(popTree,'.subrow',subMenu);
+popApplyB.addEventListener('click',popApply);
+popPresetEl.addEventListener('change',()=>{if(!POP_PRESETS[popPresetEl.value])return;POP_DRAFT=popFromPreset(popPresetEl.value);popOpen='';popApply();});
+// preset salvati: tocco = apri; pressione lunga o tasto destro = menu rapido Apri / Duplica / Elimina
+function savedOpen(p){POP_DRAFT=clone(p.cfg);POP_DRAFT.preset='personale';popOpen='';popApply();toastShow(`Preset «${p.nome}» aperto.`);}
+function savedMenu(btn){const i=popStore.findIndex(p=>p.id===btn.dataset.id),p=popStore[i];if(!p)return;
+  sheetOpen(`Preset «${p.nome}»`,`${popCount(p.cfg)} sottorazze attive`,[
+    {t:'Apri',f:()=>savedOpen(p)},
+    {t:'Duplica',f:()=>{if(popStore.length>=24){toastShow('Al massimo 24 preset salvati.');return;}popStore.splice(i+1,0,{id:'p'+Date.now().toString(36),nome:(p.nome+' (copia)').slice(0,40),cfg:clone(p.cfg)});popPersist();drawPopPresets();drawPopNote();}},
+    {t:'Elimina',cls:'danger',f:()=>confirmSheet(`Eliminare il preset «${p.nome}»?`,'I popoli attivi sulla mappa non cambiano. Subito dopo puoi ancora annullare.','Elimina',()=>{popStore.splice(i,1);popPersist();drawPopPresets();
+      toastShow(`Preset «${p.nome}» eliminato.`,()=>{popStore.splice(Math.min(i,popStore.length),0,p);popPersist();drawPopPresets();});})}]);}
+popSavedEl.addEventListener('click',e=>{const b=e.target.closest('.saved');if(!b)return;const p=popStore.find(x=>x.id===b.dataset.id);if(p)savedOpen(p);});
+longPress(popSavedEl,'.saved',savedMenu);
+const popSaveRow=document.getElementById('popSaveRow'),popNameEl=document.getElementById('popName');
+document.getElementById('popSave').addEventListener('click',()=>{popSaveRow.hidden=false;popNameEl.value='';popNameEl.focus();});
+document.getElementById('popSaveNo').addEventListener('click',()=>{popSaveRow.hidden=true;});
+const popSaveDo=()=>{const nome=popNameEl.value.replace(/[<>&"]/g,'').trim().slice(0,40);if(!nome){popNameEl.focus();return;}if(popStore.length>=24){toastShow('Al massimo 24 preset salvati: eliminane uno.');return;}
+  popStore.push({id:'p'+Date.now().toString(36),nome,cfg:popSanitize(POP_DRAFT)});popPersist();popSaveRow.hidden=true;drawPopPresets();drawPopNote();toastShow(`Preset «${nome}» salvato.`);};
+document.getElementById('popSaveOk').addEventListener('click',popSaveDo);popNameEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();popSaveDo();}});
+
+// --- filtri della carta: quali popoli disegnare (non cambia la simulazione) ---
+const popFilterEl=document.getElementById('popFilter');
+function drawPopFilter(){const act=popActive(POP);
+  popFilterEl.innerHTML='<div style="font-weight:700;margin-bottom:2px">Popoli mostrati</div>'+RACE_KEYS.map(rk=>{const ss=act.filter(k=>raceParent(k)===rk);if(!ss.length)return '';
+    return `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0"><b style="min-width:4.5em">${RACES[rk].short}</b>`+ss.map(k=>`<label><input type="checkbox" class="fPop" data-k="${k}"${POP_HIDE.has(k)?'':' checked'}> <i class="popdot" style="background:rgb(${RACES[k].col})"></i> ${escH(RACES[k].short)}</label>`).join('')+'</div>';}).join('');}
+popFilterEl.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('fPop'))return;if(t.checked)POP_HIDE.delete(t.dataset.k);else POP_HIDE.add(t.dataset.k);render();});
+for(const id of ['wRivers','wRealms','wSettle','wHistory'])document.getElementById(id).addEventListener('change',()=>render());
+
+// --- distribuzione dei popoli sulle masse di terra, all'anno mostrato (chiamata a ogni ridisegno del mondo) ---
+function renderPopoliStato(PR){const el=document.getElementById('popDist');if(!el)return;if(!PR){el.textContent='';return;}
+  const fm=n=>n>=1e6?num(n/1e6,1)+' M':n>=1e3?Math.round(n/1e3)+' mila':String(Math.round(n)),S=PR.sintesi;
+  el.innerHTML=`<p>Culle su <b>${S.masse_con_culla}</b> masse diverse (massimo possibile ${S.culle_possibili}) · abitate <b>${S.masse_idonee_abitate}</b> masse idonee su ${S.masse_idonee} · la più popolosa tiene il ${S.quota_massa_piu_popolosa!=null?Math.round(S.quota_massa_piu_popolosa*100):'—'} % degli abitanti.</p>`+
+    '<table>'+PR.masse.map(m=>`<tr><td><b>${escH(m.nome)}</b><br><span style="opacity:.75">${num(m.area_km2/1e6,1)} M km² · ${m.idonea?'idonea':'non idonea'}${m.culle.length?' · culla di '+m.culle.map(k=>escH(RACES[k]?RACES[k].short:k)).join(', '):''}</span></td><td>${m.abitanti>=1000?fm(m.abitanti)+' ab. · '+m.centri+' centri · '+m.regni_vivi+' regni<br><span style="opacity:.75">'+m.popoli.slice(0,4).map(p=>escH(p.nome)+' '+fm(p.abitanti)).join(', ')+'</span>':'disabitata'}</td></tr>`).join('')+'</table>';}
+
+drawPopTree();drawPopPresets();drawPopFilter();setTab('vista',true);
 // ---------- interazione ----------
 let drag=null;
 globeC.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];globeC.setPointerCapture(e.pointerId);});
@@ -2562,7 +3069,7 @@ const mapInfo=e=>{
   document.getElementById('hover').textContent=txt;};
 mapC.addEventListener('pointermove',mapInfo);mapC.addEventListener('pointerdown',mapInfo);
 // niente menu contestuale del browser né trascinamento di immagini sulle parti interattive; restano liberi campi di testo e riquadri copiabili
-const COPIABILE='input,textarea,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo';
+const COPIABILE='input,textarea,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo,#popDist';
 document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest(COPIABILE)))e.preventDefault();});
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('img,canvas,button,a'))e.preventDefault();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -2580,14 +3087,15 @@ function timeTest(done){
   const saved=+timeEl.value,start=Math.max(0,Math.min(simT,TEND)-1500),seq=[],hold=[];
   worldHold=true;timeEl.value=start;playEpoch=start;lastTick=performance.now();setState('PLAYING','test del tempo: riproduzione di prova');const t0=performance.now();
   const fin=()=>{const reg=seq.filter((v,i)=>i&&v<seq[i-1]).length,mv=hold.filter(v=>v!==hold[0]).length;worldHold=false;timeEl.value=saved;playEpoch=saved;holdTime();updTrack();render();
-    done({ok:reg===0&&mv===0&&seq.length>5&&seq[seq.length-1]>seq[0],fotogrammi:seq.length,regressi:reg,avanzamento_Ma:seq[seq.length-1]-seq[0],pausa_fotogrammi:hold.length,pausa_spostamenti:mv,epoca_alla_pausa:hold[0],
-      testo:`riproduzione di prova: ${seq.length} fotogrammi, da ${seq[0]} a ${seq[seq.length-1]} Ma, ${reg} regressi; poi pausa col pulsante: ${hold.length} fotogrammi fermi a ${hold[0]} Ma, ${mv} spostamenti`});};
+    const pochi=seq.length<=5; // scheda in secondo piano o risparmio energetico: il browser concede circa un fotogramma al secondo, la prova non dice nulla
+    done({ok:reg>0||mv>0?false:pochi?null:seq[seq.length-1]>seq[0],fotogrammi:seq.length,regressi:reg,avanzamento_Ma:seq[seq.length-1]-seq[0],pausa_fotogrammi:hold.length,pausa_spostamenti:mv,epoca_alla_pausa:hold[0],
+      testo:`riproduzione di prova: ${seq.length} fotogrammi, da ${seq[0]} a ${seq[seq.length-1]} Ma, ${reg} regressi; poi pausa col pulsante: ${hold.length} fotogrammi fermi a ${hold[0]} Ma, ${mv} spostamenti`+(pochi&&!reg&&!mv?' · prova non conclusiva: il browser ha concesso troppo pochi fotogrammi (pagina in secondo piano o risparmio energetico); ripetila con la pagina in primo piano':'')});};
   const pa=()=>{hold.push(+timeEl.value);if(performance.now()-t0<1500)requestAnimationFrame(pa);else fin();};
   const pl=()=>{seq.push(+timeEl.value);if(performance.now()-t0<800&&simState==='PLAYING')requestAnimationFrame(pl);else{if(simState==='PLAYING')playB.click();requestAnimationFrame(pa);}};
   requestAnimationFrame(pl);}
 function runTests(done){
   if(testBusy)return;const st=activeState();if(simState!=='PAUSED'){testOut.textContent='Metti in pausa prima di eseguire i test.';return;}
-  testBusy=true;testB.disabled=true;const R={key:st.key,quando:new Date().toISOString(),stato:stateLine(st),pianeta_gemello:PIANETA_TEST},say=t=>testOut.innerHTML='<i>'+t+'</i>';
+  testBusy=true;testB.disabled=true;const R={key:st.key,quando:new Date().toISOString(),stato:stateLine(st),matematica:mathProva(),pianeta_gemello:PIANETA_TEST},say=t=>testOut.innerHTML='<i>'+t+'</i>';
   const fmtP=v=>(v*100).toFixed(v<0.001?4:2).replace('.',',')+' %',steps=[];
   const finish=()=>{timeTest(tr=>{R.tempo=tr;window.__tests=R;testBusy=false;testB.disabled=false;testOut.innerHTML=testsHtml(R);render();if(done)done(R);});};
   if(!st.civ){R.motivo=st.why;say('Civiltà inattiva ('+st.why+'): eseguo solo il test del tempo…');setTimeout(finish,60);return;}
@@ -2612,6 +3120,7 @@ function testsHtml(R){const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','
     (R.sensibilita?row(R.sensibilita.diverge,'Sensibilità alle condizioni iniziali',R.sensibilita.testo):row(null,'Sensibilità',R.motivo||''))+
     (R.dissipazione?row(true,'Perturbazione demografica',R.dissipazione.testo):'')+
     (R.passo?row(R.passo.ok,'Passo demografico',R.passo.testo):row(null,'Passo demografico',R.motivo||''))+
+    (R.matematica?row(R.matematica.ok,'Matematica deterministica',R.matematica.testo):'')+
     row(R.tempo.ok,'Invarianza del tempo',R.tempo.testo)+
     `<details style="margin-top:4px"><summary>Pianeta gemello (seme ${PIANETA_TEST.seme}, ${PIANETA_TEST.dove})</summary><p>${PIANETA_TEST.riproducibilita}.</p>${PIANETA_TEST.perturbazioni.map(p=>`<p>ε = ${p.eps}: ${p.esito}.</p>`).join('')}<p>${PIANETA_TEST.lettura}.</p></details>`;}
 testB.addEventListener('click',()=>runTests());
@@ -2623,7 +3132,8 @@ window.__sim={get state(){return simState},get stateLog(){return stateLog},get s
   get active(){const a=activeState();return {seed:a.seed,env:a.env,t:a.t,snapT:a.snapT,phase:a.phase,tect:a.tect,wet:a.wet,civ:a.civ,why:a.why,year:a.year,span:a.span,layers:a.blend.keys.slice(),key:a.key,dirty:a.dirty};},
   get timemon(){return TIMEMON},get layers(){return civLayers.slice()},get civYear(){return civYear},get tPlates(){return phys.tPlates},
   setLayers(a){civLayers=a.filter(k=>LAYERS_CIV[k]).slice(0,LAYER_MAX);drawChips();onConfigChange('layers');},setEpoch(v){if(simState!=='PAUSED')setState('PAUSED','impostazione diretta');timeEl.value=Math.max(0,Math.min(TEND,Math.round(v)));playEpoch=clampTime();holdTime();updTrack();render();},setYear(y){civYear=Math.max(0,Math.min(civSpan,y|0));civYearEl.value=civYear;render();},
-  validate(lazy){return validateWorld(activeState(),lazy);},runTests,exportRun:run,step,init,render,stop(){genToken++}};
+  validate(lazy){return validateWorld(activeState(),lazy);},setTab,get tab(){return tabNow},get popoli(){return {attivi:popActive(POP),preset:POP.preset,firma:popSig(POP),nascosti:[...POP_HIDE],salvati:popStore.map(p=>p.nome)};},setPopoli(id){if(POP_PRESETS[id]){POP_DRAFT=popFromPreset(id);popApply();}},
+runTests,exportRun:run,step,init,render,stop(){genToken++}};
 }
 </script>
 </body>
