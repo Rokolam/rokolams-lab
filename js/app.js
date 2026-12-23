@@ -57,7 +57,7 @@
       if (r[0] === 'p') { const p = await caricaProgetto(r[1]); if (mio !== giro) return; pagina = p ? Viste.progetto(p, r.slice(2)) : await paginaStory('Progetto non trovato su questo dispositivo.'); }
       else if (r[0] === 'story') pagina = await paginaStory();
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
-      else if (r[0] === 'simulatore') pagina = paginaSimulatore();
+      else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(); }
       else pagina = await paginaHub();
     } catch (e) { console.error(e); pagina = { barra: barra({ titolo: "Rokolam's Lab", indietro: () => vai('') }), main: h('main', h('div.vuoto', h('h2', 'Qualcosa non ha funzionato'), h('p', String(e && e.message || e)), h('div.fila', h('a.btn', { href: '#/' }, 'Torna alla Home')))) }; }
     if (mio !== giro) return;
@@ -78,7 +78,7 @@
   async function statoSim() {
     if (S.sim !== null) return S.sim;
     if (location.protocol === 'file:') { S.sim = { ok: true, url: '../Simulatore%20Planetario/simulatore-planetario.html', incornicia: false }; return S.sim; }
-    try { const r = await fetch('__lab/stato', { cache: 'no-store' }); const j = await r.json(); S.sim = { ok: !!j.simulatore, url: '/simulatore/', incornicia: true }; }
+    try { const r = await fetch('__lab/stato', { cache: 'no-store' }); const j = await r.json(); S.sim = { ok: !!j.simulatore, url: 'simulatore/', incornicia: true }; }
     catch { S.sim = { ok: false, url: null, incornicia: false }; }
     return S.sim;
   }
@@ -93,7 +93,7 @@
       h('div.filo'),
       h('div.moduli',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
-          h('span.stato', sim.ok ? 'Pronto su questo computer' : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
+          h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
         h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Story & Sceneggiatura'), h('p', 'Lore, scene a tre strade e continuità, agganciate alla mappa vera.'),
           h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia'))))),
       h('div.piede',
@@ -142,11 +142,12 @@
   async function paginaStory(errore) {
     const prog = await elenca();
     const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
-    const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + '/scene'); };
+    const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + (S.cattura ? '/mappa' : '/scene')); };
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Progetti'), h('p.sotto', 'Ogni progetto ha la sua Lore, la sua mappa e le sue scene.')),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
-      prog.length ? h('div.lista', prog.map(p => h('a.riga', { href: '#/p/' + p.id + '/scene' },
+      S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri il progetto che deve riceverla.' : '. Crea un progetto qui sotto: la trovi subito nella sua scheda Mappa.')) : null,
+      prog.length ? h('div.lista', prog.map(p => h('a.riga', { href: '#/p/' + p.id + (S.cattura ? '/mappa' : '/scene') },
         h('div.corpo', h('b', p.titolo), h('small', [(p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene'), (p.lore || []).length + ' schede', p.mappa ? 'mappa del seme ' + p.mappa.fonte.seme : 'senza mappa', Lab.dataBreve(p.aggiornato)].join(' · '))),
         h('span.fine', icona('freccia')))))
         : h('div.vuoto', h('h2', 'Ancora nessun progetto'), h('p', 'Crea il tuo, oppure apri l\'esempio: una piccola campagna già agganciata a una mappa vera, per vedere come funziona.')),
@@ -168,7 +169,7 @@
   function paginaSimulatore() {
     const sim = S.sim || { ok: false };
     const b = barra({ titolo: 'Simulatore di Mappe', sotto: "Rokolam's Lab", indietro: () => vai('') });
-    if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore vive sul tuo computer'), h('p', 'Per scelta non è pubblicato in rete. Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai a Story')))) };
+    if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore qui non c\'è'), h('p', 'Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai a Story')))) };
     if (!sim.incornicia) { // aperto da file: niente cornice, si apre in una nuova scheda
       return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Apri il simulatore'), h('p', 'Si apre in una nuova scheda. Quando hai il mondo che ti serve, esporta in formato JSON (vista Master) e caricalo nella scheda Mappa del tuo progetto.'), h('div.fila', h('a.btn.pri', { href: sim.url, target: '_blank', rel: 'noopener' }, 'Apri il Simulatore di Mappe', icona('freccia'))))) };
     }
