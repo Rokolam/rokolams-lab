@@ -1,0 +1,129 @@
+/* Rokolam's Lab: impaginazione del documento (anteprima a schermo + regole di stampa).
+   Il PDF nasce da qui: testo che scorre, interruzioni di pagina pulite, niente tagli. */
+
+/* ---------- anteprima a schermo ---------- */
+body.in-stampa { background: oklch(0.13 0.006 95); }
+body.in-stampa main.foglio-area { max-width: 900px; padding: 18px calc(10px + env(safe-area-inset-right, 0px)) 60px calc(10px + env(safe-area-inset-left, 0px)); }
+.foglio { background: #fdfcf9; color: #1c1b18; border-radius: 4px; box-shadow: 0 18px 50px -20px #000; padding: clamp(20px, 6vw, 62px); overflow-wrap: anywhere; color-scheme: light; }
+
+.doc { --inchiostro: #1c1b18; --grigio: #5d5a52; --filo: #cfc9bb; --acc: #17685a; --ris: #8a5600; --ris-fondo: #fbf2dc; --ris-filo: #e2c98e;
+  font: 11pt/1.55 ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--inchiostro); text-align: left; hyphens: auto; -webkit-hyphens: auto; }
+.doc * { box-sizing: border-box; }
+.doc p { margin: 0 0 0.62em; orphans: 3; widows: 3; }
+.doc h1, .doc h2, .doc h3, .doc h4, .doc h5 { margin: 0; font-weight: 600; line-height: 1.15; break-after: avoid; page-break-after: avoid; hyphens: manual; -webkit-hyphens: manual; }
+.doc .eti, .doc .eti-r, .doc .cop-marchio, .doc th, .doc .cop-sopra, .doc dt, .doc .marca, .doc .cop-vista, .doc .i-n, .doc .cap-n { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+
+/* copertina */
+.copertina { display: block; padding-bottom: 8mm; border-bottom: 1px solid var(--filo); margin-bottom: 14mm; }
+.cop-marchio { display: flex; justify-content: space-between; gap: 12px; font-size: 8.5pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; padding-bottom: 4mm; border-bottom: 2.5pt solid var(--inchiostro); }
+.cop-marchio span:last-child { color: var(--grigio); font-weight: 500; }
+.cop-centro { margin-top: 46mm; }
+.cop-sopra { font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--acc); font-weight: 600; margin-bottom: 5mm !important; }
+.copertina h1 { font-size: 40pt; font-weight: 500; letter-spacing: -0.02em; line-height: 1.02; max-width: 15ch; }
+.cop-sotto { font-size: 15pt; font-style: italic; color: var(--grigio); margin-top: 6mm !important; max-width: 34ch; line-height: 1.3; }
+.cop-piede { margin-top: 62mm; }
+.cop-vista { display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 2mm 3.4mm; border: 1.2pt solid var(--acc); color: var(--acc); }
+.cop-vista.m { border-color: var(--ris); color: var(--ris); background: var(--ris-fondo); }
+.cop-piede dl { display: grid; grid-template-columns: 26mm 1fr; gap: 1.6mm 4mm; margin: 7mm 0 0; font-size: 10pt; }
+.cop-piede dt { font-size: 7.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grigio); padding-top: 0.5mm; }
+.cop-piede dd { margin: 0; }
+
+/* indice */
+.indice { margin-bottom: 14mm; }
+.indice h2 { font-size: 22pt; font-weight: 500; margin-bottom: 7mm; }
+.indice ol { list-style: none; margin: 0; padding: 0; }
+.indice ol > li { padding: 3.2mm 0; border-top: 1px solid var(--filo); break-inside: avoid; }
+.indice ol > li:last-child { border-bottom: 1px solid var(--filo); }
+.indice a { display: flex; gap: 6mm; align-items: baseline; color: inherit; text-decoration: none; }
+.indice .i-n { font-size: 8.5pt; font-weight: 600; letter-spacing: 0.1em; color: var(--acc); width: 8mm; flex: none; }
+.indice .i-t { font-size: 15pt; }
+.indice ul { list-style: none; margin: 1.6mm 0 0; padding: 0 0 0 14mm; columns: 2; column-gap: 8mm; font-size: 9.5pt; color: var(--grigio); }
+.indice ul li { break-inside: avoid; padding: 0.4mm 0; white-space: pre-wrap; }
+
+/* capitoli */
+.cap { margin-top: 14mm; }
+.cap-testa { display: flex; align-items: baseline; gap: 5mm; padding-bottom: 3mm; border-bottom: 2.5pt solid var(--inchiostro); margin-bottom: 7mm; break-after: avoid; }
+.cap-n { font-size: 9pt; font-weight: 600; letter-spacing: 0.12em; color: var(--acc); }
+.cap-testa h2 { font-size: 26pt; font-weight: 500; letter-spacing: -0.015em; }
+.gruppo { margin-top: 8mm; }
+.gruppo > h3 { font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grigio); font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; padding-bottom: 1.6mm; border-bottom: 1px solid var(--filo); margin-bottom: 4mm; }
+.voce { break-inside: avoid; page-break-inside: avoid; padding: 0 0 4.5mm; margin-bottom: 4.5mm; border-bottom: 1px solid var(--filo); }
+.voce:last-child { border-bottom: 0; }
+.voce h4 { font-size: 14.5pt; margin-bottom: 1.4mm; }
+.sommario { font-size: 11.5pt; font-style: italic; color: #3a3832; }
+.marca { display: inline-block; font-size: 6.6pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ris); border: 0.8pt solid var(--ris-filo); padding: 0.4mm 1.6mm; margin-left: 2.4mm; vertical-align: middle; white-space: nowrap; }
+.dati { display: grid; grid-template-columns: 24mm 1fr; gap: 1mm 4mm; margin: 2mm 0 2.6mm; font-size: 10pt; }
+.dati dt { font-size: 7.4pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grigio); padding-top: 0.7mm; }
+.dati dd { margin: 0; }
+.legami { font-size: 9pt; color: var(--grigio); margin-top: 1.6mm !important; }
+.cronaca { margin: 1mm 0 0; padding-left: 5mm; font-size: 9.6pt; color: #3a3832; }
+.cronaca li { margin-bottom: 0.8mm; }
+
+.riservato { break-inside: avoid; page-break-inside: avoid; background: var(--ris-fondo); border: 0.8pt solid var(--ris-filo); padding: 2.6mm 3.4mm 2mm; margin: 3mm 0; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.riservato .eti-r { font-size: 7pt; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ris); margin-bottom: 1.2mm; }
+.riservato p:last-child { margin-bottom: 0.6mm; }
+.riservato .tab { margin-top: 1mm; }
+
+.tab { width: 100%; border-collapse: collapse; font-size: 9.4pt; line-height: 1.35; overflow-wrap: break-word; hyphens: manual; -webkit-hyphens: manual; }
+.tab th { text-align: left; font-size: 7.2pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grigio); font-weight: 600; padding: 0 3mm 1.6mm 0; border-bottom: 1pt solid var(--inchiostro); }
+.tab td { padding: 1.7mm 3mm 1.7mm 0; border-bottom: 1px solid var(--filo); vertical-align: top; }
+.tab tr { break-inside: avoid; page-break-inside: avoid; }
+.tab thead { display: table-header-group; }
+.tab td.nome { font-weight: 600; font-size: 10pt; white-space: normal; min-width: 27mm; }
+.tab td.stretta { white-space: nowrap; }
+
+/* scene */
+.scena { padding-bottom: 8mm; margin-bottom: 8mm; border-bottom: 1px solid var(--filo); }
+.scena:last-child { border-bottom: 0; }
+.scena-testa { display: flex; gap: 5mm; align-items: flex-start; break-inside: avoid; break-after: avoid; margin-bottom: 3mm; }
+.scena-n { font-size: 26pt; line-height: 0.95; color: var(--acc); font-weight: 400; min-width: 12mm; }
+.scena-testa h3 { font-size: 18pt; font-weight: 500; }
+.meta { font-size: 9.4pt; color: var(--grigio); margin-top: 1mm !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.momento { font-size: 12pt; line-height: 1.5; margin: 3mm 0 4mm; }
+.momento p:first-child::first-letter { font-size: 1.05em; }
+.flag-riga { font-size: 9pt; margin: 2mm 0 !important; line-height: 2; break-inside: avoid; }
+.flag-riga .eti, .bivio .eti { font-size: 7.2pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grigio); margin-right: 1mm; }
+.flag { display: inline-block; border: 0.8pt solid var(--inchiostro); padding: 0 2mm; margin: 0 1.2mm 1mm 0; line-height: 1.55; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 8.4pt; break-inside: avoid; }
+.flag.m { border-color: var(--ris-filo); color: var(--ris); background: var(--ris-fondo); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.flag.chiuso { text-decoration: line-through; color: var(--grigio); border-color: var(--filo); }
+h4.sotto { font-size: 8.4pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grigio); font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; margin: 5mm 0 3mm; }
+.bivio { break-inside: avoid; page-break-inside: avoid; border: 0.8pt solid var(--filo); padding: 3.4mm 4mm 2.4mm; margin-bottom: 3mm; }
+.bivio.scelto { border: 1.4pt solid var(--acc); }
+.bivio-testa { display: flex; gap: 4mm; align-items: center; margin-bottom: 2mm; }
+.bivio .lettera { font-size: 24pt; line-height: 1; color: var(--acc); min-width: 8mm; }
+.bivio.scelto .lettera { background: var(--acc); color: #fff; padding: 1mm 2.4mm 0; min-width: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bivio h5 { font-size: 13pt; }
+.bivio p { font-size: 10.4pt; }
+.esito p { font-size: 11pt; }
+.figure { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; margin: 3mm 0 4mm; }
+.figure figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+.figure img { display: block; width: 100%; max-height: 78mm; object-fit: contain; object-position: left top; border: 1px solid var(--filo); }
+.figure figcaption { font-size: 8.6pt; color: var(--grigio); margin-top: 1.4mm; font-style: italic; }
+.flag-tab td:nth-child(n+2) { white-space: nowrap; color: var(--grigio); }
+.colofone { margin-top: 12mm; padding-top: 3mm; border-top: 1px solid var(--filo); font: 7.6pt/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grigio); }
+
+@media (max-width: 560px) { .copertina h1 { font-size: 30pt; } .cop-centro { margin-top: 22mm; } .cop-piede { margin-top: 26mm; } .figure { grid-template-columns: 1fr; } .indice ul { columns: 1; } .doc { font-size: 10.4pt; } }
+
+/* ---------- stampa ---------- */
+@page { size: A4; margin: 18mm 17mm 20mm; background: #fff; @bottom-center { content: counter(page); font: 8pt -apple-system, "Segoe UI", system-ui, sans-serif; color: #5d5a52; } }
+@page :first { @bottom-center { content: none; } }
+@media print {
+  :root { color-scheme: light !important; }
+  html, body { background: #fff !important; }
+  body { color: #1c1b18; }
+  .barra, .schede, #avviso { display: none !important; }
+  #app { display: block; min-height: 0; padding: 0 !important; }
+  body.in-stampa main.foglio-area { max-width: none; padding: 0; margin: 0; }
+  .foglio { box-shadow: none; padding: 0; border-radius: 0; background: #fff; }
+  .doc { font-size: 10.6pt; }
+  .copertina { break-after: page; page-break-after: always; border-bottom: 0; margin-bottom: 0; }
+  .copertina h1 { font-size: 44pt; }
+  .cop-centro { margin-top: 58mm; }
+  .cop-piede { margin-top: 70mm; }
+  .indice { break-after: page; page-break-after: always; }
+  .cap { break-before: page; page-break-before: always; margin-top: 0; }
+  .indice + .cap { break-before: auto; page-break-before: auto; }
+  .indice a { color: inherit; }
+  body:not(.in-stampa) #app::before { content: "Per stampare un progetto apri Esporta e poi l'anteprima di stampa."; display: block; padding: 20mm; font: 12pt serif; }
+  body:not(.in-stampa) #app > * { display: none !important; }
+}
