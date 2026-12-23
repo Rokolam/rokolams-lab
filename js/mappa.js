@@ -137,7 +137,7 @@
     const conflitti = (m.conflicts || []).map((c, k) => ({ id: 'c' + k, nome: c.nome, anno: c.anno, att: c.attaccante, dif: c.difensore,
       assedi: (c.assedi || []).map(x => 's' + x).filter(x => perSid.has(+x.slice(1))), battaglie: (c.battaglie || []).map(b => ({ tipo: b.tipo, lat: b.lat, lon: b.lon })),
       effetti: c.effetti || [] }));
-    const strade = (m.roads || []).map(r => ({ da: 's' + r.da, a: 's' + r.a, stato: r.stato, ponti: (r.ponti || []).length }));
+    const strade = (m.roads || []).map(r => ({ da: 's' + r.da, a: 's' + r.a, stato: r.stato, ponti: (r.ponti || []).length, trafori: (r.trafori || []).length }));
     const risorse = (m.resources || []).map((r, k) => { let v = null, vd = 1e9; for (const l of visibili) { const d = distKm(r, l, R); if (d < vd) { vd = d; v = l; } }
       return { id: 'r' + k, tipo: r.tipo, nota: r.nota, lat: r.lat, lon: r.lon, vicino: v && vd < 900 ? v.id : null, dist: Math.round(vd) }; });
     const storia = (m.history || []).map(h => ({ era: h.era, anno: h.year, testo: h.text }));
@@ -179,7 +179,7 @@
     const rg = regno(M, l.regno);
     const guerre = M.conflitti.filter(c => c.assedi.includes(l.id) || (rg && (c.att === rg.id || c.dif === rg.id)))
       .map(c => ({ c, nemico: rg ? regno(M, c.att === rg.id ? c.dif : c.att) : null, aggressore: !!rg && c.att === rg.id, assediato: c.assedi.includes(l.id) }));
-    const strade = M.strade.filter(s => s.da === l.id || s.a === l.id).map(s => ({ verso: M.luoghi.find(x => x.id === (s.da === l.id ? s.a : s.da)), stato: s.stato, ponti: s.ponti })).filter(s => s.verso && vede(s.verso));
+    const strade = M.strade.filter(s => s.da === l.id || s.a === l.id).map(s => ({ verso: M.luoghi.find(x => x.id === (s.da === l.id ? s.a : s.da)), stato: s.stato, ponti: s.ponti, trafori: s.trafori || 0 })).filter(s => s.verso && vede(s.verso));
     const fiume = M.fiumi.find(f => f.tocca.includes(l.id)) || null;
     const risorse = M.risorse.map(r => ({ r, km: Math.round(distKm(l, r, R)), dir: direzione(l, r) })).filter(x => x.km < 700).sort((a, b) => a.km - b.km).slice(0, 3);
     return { luogo: l, regno: rg, vicini: altri.filter(x => x.l.tipo !== 'ruin' && x.l.tipo !== 'cave').slice(0, 4),
@@ -200,7 +200,7 @@
       if (l.terra || l.bioma) righe.push(['Territorio', [l.terra, l.monti, l.bioma, l.temp != null ? Math.round(l.temp) + ' °C di media' : null].filter(Boolean).join(' · ')]);
       if (a.fiume) righe.push(['Acqua', a.fiume.nome + (a.fiume.mare ? ', che sfocia in mare' : ', che finisce in un lago')]);
       for (const g of a.guerre) righe.push(['Guerra', g.c.nome + ' (dall\'anno ' + g.c.anno + ')' + (g.assediato ? ': questo luogo è stato assediato' : '')]);
-      for (const s of a.strade) righe.push(['Strada', 'verso ' + s.verso.nome + (s.stato === 'attiva' ? '' : ' (INTERROTTA)') + (s.ponti ? ', ' + s.ponti + (s.ponti === 1 ? ' ponte' : ' ponti') : '')]);
+      for (const s of a.strade) righe.push(['Strada', 'verso ' + s.verso.nome + (s.stato === 'attiva' ? '' : ' (INTERROTTA)') + (s.ponti ? ', ' + s.ponti + (s.ponti === 1 ? ' ponte' : ' ponti') : '') + (s.trafori ? ', ' + s.trafori + (s.trafori === 1 ? ' traforo' : ' trafori') : '')]);
       for (const v of a.vicini.slice(0, 3)) righe.push(['Vicino', v.l.nome + ': ' + kmTesto(v.km) + ' verso ' + v.dir]);
       for (const v of a.rovine.slice(0, 2)) righe.push(['Rovine', v.l.nome + ': ' + kmTesto(v.km) + ' verso ' + v.dir + ' (' + v.l.descr + ')']);
       for (const v of a.caverne) righe.push(['Segreto', v.l.nome + ': ' + kmTesto(v.km) + ' verso ' + v.dir + ' (' + v.l.descr + ')']);

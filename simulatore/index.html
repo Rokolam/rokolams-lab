@@ -896,14 +896,20 @@ function raceCapacity(hy,rk){
   return {Ka,Kf};}
 
 // movimento: costo di passo per i territori (dipende dalla razza), percorso a costo minimo per strade e marce, rotte in mare
+// Vincolo del grafo di costo: tra due celle consecutive nessuna via né marcia supera DZ_MAX metri di dislivello.
+// È un divieto, non una penalità: se l'unico collegamento passa da una parete, il tracciato devia o la via non nasce.
+const DZ_MAX=1800;
+// Traforo: solo dove nessun tracciato rispetta il vincolo e solo con trasporti di livello ferroviario (parametro «trasporti» ≥ TUN_TECH).
+// Costa quanto TUN_COST celle di pianura; la cella d'imbocco è registrata nella via (rd.tunnels) e disegnata sulla carta.
+const TUN_TECH=2,TUN_COST=80;
 function makeMovers(hy){
   const {land,lake,e,sl,bio,river}=hy,hs=i=>e[i]-sl;
   const stepCost=(race,a,b,w)=>{if(!land[b]||lake[b])return 1e9;const h=hs(b),bb=bio[b];let c=w*(1+Math.abs(e[b]-e[a])/400);
     if(river[b]&&!river[a])c+=race==='umani'?3:6;if(h>2000)c+=race==='nani'?0.3:4;if(bb===2||bb===4||bb===7)c+=race==='elfi'?0.2:2.5;if(bb===5||bb===9)c+=race==='nomadi'?0.2:2.5;if(bb===0)c+=6;return c;};
-  const path=(a,b,maxIt)=>{const g=new Map(),hh=new Heap(1024),prev=new Map();g.set(a,0);hh.push(a,0);let it=0;const lim=maxIt||60000;
+  const path=(a,b,maxIt,tun)=>{const g=new Map(),hh=new Heap(1024),prev=new Map();g.set(a,0);hh.push(a,0);let it=0;const lim=maxIt||60000;
     while(hh.n&&it++<lim){const c=hh.pop();if(c===b)break;const gc=g.get(c);
-      for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n<0||!land[n]||lake[n])continue;const dz=Math.abs(e[n]-e[c]);
-        const w=NBW[c*8+k]*(1+dz/300)+(hs(n)>2500?5:0)+(dz>1800?80:0)+(river[n]&&!river[c]?1.5:0)+(bio[n]===0?8:0);
+      for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n<0||!land[n]||lake[n])continue;const dz=Math.abs(e[n]-e[c]);if(dz>DZ_MAX&&!tun)continue;
+        const w=NBW[c*8+k]*(1+Math.min(dz,DZ_MAX)/300)+(dz>DZ_MAX?TUN_COST:0)+(hs(n)>2500?5:0)+(river[n]&&!river[c]?1.5:0)+(bio[n]===0?8:0);
         const ng=gc+w;if(ng<(g.has(n)?g.get(n):1e9)){g.set(n,ng);prev.set(n,c);hh.push(n,ng+cdist(n,b)*0.9);}}}
     if(!prev.has(b))return null;const out=[b];let c=b;while(c!==a){c=prev.get(c);out.push(c);}return out.reverse();};
   const seaPath=(a,b)=>{const g=new Map(),hh=new Heap(1024),prev=new Map();g.set(a,0);hh.push(a,0);let it=0;
@@ -1064,8 +1070,8 @@ function simulateCiv(wld,hy,cfg){
     log(y,from?`${st.name} si stacca da «${from.name}»: troppo lontana perché la capitale la tenga. Nasce «${R.name}».`:`Nasce «${R.name}» (${RACES[rk].n}), capitale ${st.name}.`,'regno');return R;};
 
   const roadKey=new Set(),pairFort=new Set();let seaRoutes=0;
-  const addRoad=(A,B,kind,y,cells)=>{const key=Math.min(A.id,B.id)+'-'+Math.max(A.id,B.id);if(roadKey.has(key))return null;const p=cells||path(A.cell,B.cell,40000);if(!p)return null;roadKey.add(key);
-    const rd={id:wld.roads.length,a:A.id,b:B.id,cells:p,bridges:kind==='rotta'?[]:p.filter((c,q)=>q>0&&river[c]&&!river[p[q-1]]),kind,built:y,cuts:[],ups:[]};wld.roads.push(rd);return rd;};
+  const addRoad=(A,B,kind,y,cells)=>{const key=Math.min(A.id,B.id)+'-'+Math.max(A.id,B.id);if(roadKey.has(key))return null;let p=cells||path(A.cell,B.cell,40000);if(!p&&tech.road>=TUN_TECH)p=path(A.cell,B.cell,40000,true);if(!p)return null;roadKey.add(key);
+    const rd={id:wld.roads.length,a:A.id,b:B.id,cells:p,tunnels:kind==='rotta'?[]:p.filter((c,q)=>q>0&&Math.abs(hy.e[c]-hy.e[p[q-1]])>DZ_MAX),bridges:kind==='rotta'?[]:p.filter((c,q)=>q>0&&river[c]&&!river[p[q-1]]),kind,built:y,cuts:[],ups:[]};wld.roads.push(rd);return rd;};
 
   const census=y=>{
     // migrazione: diffusione di Fick tra celle adiacenti (coefficiente D della razza, attrito del terreno)
@@ -1314,7 +1320,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-23c';
+const VERSIONE='2026-12-23d';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -1343,7 +1349,7 @@ const MODELLI=[
  ['Innovazioni','agricoltura e città come attese di Poisson con tasso proporzionale alla popolazione (Kremer 1993), poi diffusione a velocità costante e adozione logistica (Griliches 1957)','tassi per persona dichiarati: 2·10⁻⁹ e 3,3·10⁻¹⁰ per anno'],
  ['Insediamenti','massimi del potenziale di mercato (Harris 1954) con acqua dolce entro due celle o piogge ≥ 450 mm; classi relative alla città più grande possibile','distanza minima di 2,6° tra i centri cartografati (generalizzazione)'],
  ['Territori','diagramma di Voronoi pesato sul costo di viaggio; gradiente di perdita di forza (Boulding 1962); secessione come evento di Poisson quando una città è vitale da sola','nessuna diplomazia né alleanze'],
- ['Strade','modello gravitazionale (soglia su P₁·P₂/d²) e percorso a costo minimo su pendenza, quota e guadi (A*)','una strada per coppia di centri; rotte di mare tra porti entro il raggio di navigazione'],
+ ['Strade','modello gravitazionale (soglia su P₁·P₂/d²) e percorso a costo minimo su pendenza, quota e guadi (A*)','una strada per coppia di centri; rotte di mare tra porti entro il raggio di navigazione; tra due celle il dislivello oltre 1800 m è vietato: il tracciato devia, e solo con trasporti di livello ferroviario e senza alternative si scava un traforo (segnato sulla carta)'],
  ['Guerre','scoppio di Poisson con tasso ∝ lunghezza del confine × (N/K)⁴ × rancore; mobilitazione a legge di potenza troncata (Richardson 1948); attrito di Lanchester con rinforzi; fronte lungo la via di costo minimo','due contendenti per guerra; la durata emerge dall\'attrito, non è estratta a sorte'],
  ['Epidemie e catastrofi','epidemie di Poisson con gravità a legge di potenza e contagio per percolazione lungo le rotte; terremoti ed eruzioni di Poisson sui margini di placca','nessun modello epidemiologico per compartimenti'],
  ['Clima storico','modello a basso ordine della circolazione generale di Lorenz (1984) con forzante stagionale (Lorenz 1990), integrato con Runge-Kutta 4: l\'intensità estiva dei venti occidentali dà l\'anomalia delle rese (7 % per deviazione standard)','tre variabili al posto dell\'atmosfera; legame lineare tra anomalia e rese; nessuna tendenza di lungo periodo'],
@@ -1388,7 +1394,7 @@ function worldAt(w,year,master){
       realm:h.realm>=0&&realms[h.realm]&&realms[h.realm].alive?h.realm:-1,pop:h.pop,rank:h.rank,layers:h.layers,dead:h.dead,note:h.note||st.note||'',cause:h.dead?st.cause:'',since,log:st.log.filter(l=>l.y<=Y)};
     v.arch=archOf(w,st,h,Y);v.icon=iconOf(v);if(!master&&v.hidden)continue;sett.push(v);byId.set(v.id,v);}
   const roads=[];for(const rd of w.roads){if(rd.built>Y)continue;const A=byId.get(rd.a),B=byId.get(rd.b);if(!A||!B)continue;let kind=rd.kind;for(const u of rd.ups)if(u.y<=Y)kind=u.kind;
-    const cuts=rd.cuts.filter(c=>c.y0<=Y&&(c.y1==null||c.y1>Y));roads.push({id:rd.id,a:rd.a,b:rd.b,cells:rd.cells,bridges:rd.bridges,kind,base:rd.kind,built:rd.built,
+    const cuts=rd.cuts.filter(c=>c.y0<=Y&&(c.y1==null||c.y1>Y));roads.push({id:rd.id,a:rd.a,b:rd.b,cells:rd.cells,bridges:rd.bridges,tunnels:rd.tunnels||[],kind,base:rd.kind,built:rd.built,
       state:cuts.length?'broken':(A.dead||B.dead)?'abandoned':'active',cuts:cuts.map(c=>c.cell)});}
   const wars=w.wars.filter(x=>x.y0<=Y).map(x=>{const ended=x.y1!=null&&x.y1<=Y,to=ended?x.y1:Y,dur=to-x.y0+1;return {id:x.id,name:ended?x.name:`${ORD[x.nth-1]||x.nth+'ª'} guerra tra ${w.realms[x.a].base} e ${w.realms[x.b].base}`,a:x.a,b:x.b,y0:x.y0,y1:ended?x.y1:null,ongoing:!ended,dur,
       cls:dur<=2?'scontro di confine':dur<10?'guerra breve':dur<30?'guerra lunga':'guerra generazionale',outcome:ended?x.outcome:'in corso',mob:x.mob,forze:[Math.round(x.A0),Math.round(x.B0)],
@@ -1512,6 +1518,9 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
       else{const tr=rd.kind==='commerciale';used.add(tr?'trade':'road');cx.strokeStyle=th.road;cx.lineWidth=(tr?1.9:1.2)*k;cx.setLineDash(tr?[7*k,3*k]:[4.5*k,3*k]);trace(P);cx.stroke();}
       cx.setLineDash([]);cx.globalAlpha=1;
       if(rd.kind!=='rotta')for(const b of rd.bridges){if(rd.cuts.includes(b))continue;const p=pc(b);used.add('bridge');cx.fillStyle=th.road;cx.fillRect(p[0]-2.6*k,p[1]-1.3*k,5.2*k,2.6*k);}
+      if(rd.kind!=='rotta'&&rd.tunnels)for(const tc of rd.tunnels){const q=rd.cells.indexOf(tc);if(q<1)continue;const a=pc(rd.cells[q-1]),b=pc(tc),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l||l>WX/2)continue;
+        const ux=dx/l,uy=dy/l,nx=-uy,ny=ux,g=l*0.26,hw=3.4*k;used.add('tunnel');cx.strokeStyle=th.ink;cx.lineWidth=1.5*k;cx.lineCap='butt';
+        for(const [f,sg] of [[0.5-g/l,1],[0.5+g/l,-1]]){const x=a[0]+dx*f,y=a[1]+dy*f;cx.beginPath();cx.moveTo(x+nx*hw-ux*sg*hw*0.6,y+ny*hw-uy*sg*hw*0.6);cx.lineTo(x+nx*hw,y+ny*hw);cx.lineTo(x-nx*hw,y-ny*hw);cx.lineTo(x-nx*hw-ux*sg*hw*0.6,y-ny*hw-uy*sg*hw*0.6);cx.stroke();}cx.lineCap='round';}
       if(rd.cuts.length)used.add('broken');for(const c of rd.cuts){const p=pc(c);drawIcon(cx,'destroyed',p[0],p[1],3.2*k,th.ink,th.ink,mono);}}
     for(const rs of V.resources)if(rs.type==='mine'){const p=pc(rs.cell),u=SYM_U.mine*k;used.add('mine');drawIcon(cx,'mine',p[0],p[1],u,th.ink,th.ink,mono);out.obst.push([p[0]-u*1.3,p[1]-u*1.3,p[0]+u*1.3,p[1]+u*1.3]);}}
   // ---- battaglie (più sbiadite se antiche) e fronti attivi ----
@@ -1549,7 +1558,7 @@ function worldJson(V){
     rivers:V.rivers.map(rv=>({nome:rv.name||null,termina_in:rv.end,portata_m3s:Math.round(rv.q),punti:rv.pts.map(p=>({lat:+p[0].toFixed(2),lon:+p[1].toFixed(2),larghezza:+(0.5+2.8*p[2]).toFixed(2)}))})),
     lakes:Array.from(V.lake).map((x,i)=>x?i:-1).filter(i=>i>=0).map(i=>({...ll(i),salato:!!V.salt[i]})),
     settlements:V.settlements.map(s=>({id:s.id,nome:s.name,tipo:s.type,icona:s.icon,architettura:s.arch,stato:s.state,popolazione:s.pop,rango:s.rank,strati_di_rovine:s.layers,fondato_anno:s.born,razza_proprietaria:s.race,razza_originaria:s.origRace,regno:s.realm,capitale:!!s.capital,fortezza:s.fort,porto:s.port,nascosto:s.hidden,descrizione:s.note,cronaca:s.log,...ll(s.cell)})),
-    roads:V.roads.map(r=>({da:r.a,a:r.b,tipo:r.kind,costruita_anno:r.built,stato:r.state==='active'?'attiva':r.state==='broken'?'interrotta':'abbandonata',ponti:r.bridges.map(ll),tagli:r.cuts.map(ll),percorso:r.cells.map(ll)})),
+    roads:V.roads.map(r=>({da:r.a,a:r.b,tipo:r.kind,costruita_anno:r.built,stato:r.state==='active'?'attiva':r.state==='broken'?'interrotta':'abbandonata',ponti:r.bridges.map(ll),trafori:(r.tunnels||[]).map(ll),tagli:r.cuts.map(ll),percorso:r.cells.map(ll)})),
     conflicts:V.wars.map(c=>({nome:c.name,dal:c.y0,al:c.y1,in_corso:c.ongoing,durata_anni:c.dur,classe:c.cls,esito:c.outcome,attaccante:V.realms[c.a].name,difensore:V.realms[c.b].name,forze_iniziali:c.forze,caduti:c.caduti,mobilitazione:+(c.mob||0).toFixed(3),
       assedi:c.sieges.map(s=>({luogo:nameS(s.sid),dal:s.y0,al:s.y1,esito:s.result})),citta_prese:c.captured.map(x=>({luogo:nameS(x.sid),anno:x.y})),distrutte:c.destroyed,ponti_tagliati:c.bridges.map(b=>({anno:b.year,...ll(b.cell)})),
       battaglie:c.battles.map(b=>({tipo:b.kind,anno:b.year,...ll(b.cell)})),celle_bruciate:c.areas})),
@@ -1675,14 +1684,23 @@ function renderStyle(D,style,opt){
   const cross=(px,py,lv)=>{const o=py*WX+px,a=HC[o]-sl>lv;return (HC[py*WX+(px+k)%WX]-sl>lv)!==a||(HC[Math.min(HX-1,py+k)*WX+px]-sl>lv)!==a;};
   const dioS=mPerPx*0.012,L0=D.lon0||0;
   const roses=style==='nautica'?D.labels.filter(l=>l.type==='oceano').slice(0,4).map(l=>[(wrapLon(l.lon-L0)+180)/360*WX,(90-l.lat)/180*HX+HX*0.06]):[];D.roses=roses;
+  // pergamena: campiture dei biomi. Fuori dai regni la tinta è piena (foreste, steppe, altopiani e catene si leggono a colpo d'occhio);
+  // dentro i regni si attenua (maschera sfumata delle terre rivendicate), così la velatura dei regni resta leggibile.
+  const P_TINT=[[206,222,236],[178,180,150],[108,138,100],[186,192,112],[118,152,88],[232,196,128],[214,182,104],[84,136,84],[158,138,118],[200,186,160],[120,146,122],[170,168,104],[206,190,120],[168,178,128]];
+  let ownM=null;if(style==='parchment'&&D.view&&D.view.ok&&!(opt&&opt.w&&opt.w.realms===false)){ownM=new Float32Array(N);const ow=D.view.owner;for(let i=0;i<N;i++)ownM[i]=ow[i]>=0?1:0;
+    for(let it=0;it<2;it++){const t=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx++){a+=ownM[yy*W+(x+dx+W)%W];n++;}}t[y*W+x]=a/n;}ownM=t;}}
+  const ownAt=(px,py)=>{if(!ownM)return 0;const fx=px/WX*W+L0-0.5,fy=Math.max(0,Math.min(H-1,py/HX*H-0.5)),x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,xa=((x0%W)+W)%W,xb=(xa+1)%W,y1=Math.min(H-1,y0+1);
+    return (ownM[y0*W+xa]*(1-tx)+ownM[y0*W+xb]*tx)*(1-ty)+(ownM[y1*W+xa]*(1-tx)+ownM[y1*W+xb]*tx)*ty;};
   for(let py=0;py<HX;py++){const lat=90-(py+0.5)/HX*180,c0=Math.max(0.05,Math.cos(lat*DEG));
     for(let px=0;px<WX;px++){const o=py*WX+px,h=HF[o],hs=h-sl,sea=hs<=0;let c;
       if(style==='parchment'){
         const paper=0.94+0.06*noise3(px/(WX/60),py/(WX/60),3.3)+0.012*(hash3(px,py,1)-0.5),cd=D.CD[o]/k;
         if(sea){c=mix([214,208,178],[170,184,174],Math.min(1,-hs/4500));if(cd<14)c=mix(c,[226,218,184],0.35*(1-cd/14));
           const wob=noise3(px/(WX/300),py/(WX/300),8.1)*3;for(const [rr,al] of [[5,0.42],[10,0.28],[17,0.16]])if(Math.abs(cd+wob-rr)<0.55)c=mix(c,[70,58,46],al);}
-        else{const b=biomeAt(D,o),t=[[250,250,250],[200,195,160],[150,165,120],[205,200,140],[160,175,115],[225,195,140],[215,190,130],[130,160,100],[175,150,120],[205,195,170],[150,165,135],[195,190,135],[215,205,155],[200,200,165]][b];
-          c=mix([232,214,172],t,0.32).map(v=>v*(1+(shadeAt(px,py,c0)-1)*0.55));}
+        else{const b=biomeAt(D,o),om=ownAt(px,py),sh=shadeAt(px,py,c0);
+          c=mix([232,214,172],P_TINT[b],0.62-0.3*om);
+          if(b&&hs>1100)c=mix(c,[176,148,112],Math.min(0.5,(hs-1100)/2800)*(1-0.4*om));   // altopiani e catene: tinta ipsometrica bruna
+          c=c.map(v=>v*(1+(sh-1)*(0.85-0.25*om)));}
         c=c.map(v=>v*paper);if(D.CD[o]<k*(0.9+0.9*noise3(px/(WX/200),py/(WX/200),4.4)))c=[58,40,26];}
       else if(style==='blueprint'||style==='lineart'){
         const bp=style==='blueprint',bg=bp?[22,58,118]:[255,255,255],ink=bp?[225,238,255]:[20,20,20];c=bg;
@@ -1781,12 +1799,12 @@ function nightLights(D,cx,V){
 // pergamena: montagne, colline, foreste e dune disegnate a inchiostro
 // ---------- SIMBOLI CONDIVISI (mappa e legenda usano le stesse funzioni) ----------
 const SYM_U={port:4,capital:6.5,city:5,village:3.4,outpost:4.2,camp:5.2,ruin:4.2,ruin2:4.2,cave:4.4,battle:5,mine:4,castle:5.6,tower:4.4,citadel:5.6,factory:5.2,metro:6,modern:5,shelter:4,ruincity:5.4,base:4.6,front:6};
-const SYM_NAME={capital:'Capitale',camp:'Capitale nomade (accampamento)',city:'Città',village:'Villaggio',outpost:'Avamposto / forte',ruin:'Rovina',ruin2:'Rovina a più strati (distrutta più volte)',cave:'Caverna',battle:'Campo di battaglia',mine:'Miniera',
-  castle:'Città-castello (fantasy)',tower:'Torre di guardia',citadel:'Cittadella nera (dark)',factory:'Città industriale',metro:'Metropoli',modern:'Città moderna',shelter:'Rifugio dei sopravvissuti',ruincity:'Città in rovina dopo il Collasso',base:'Base militare',
-  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle proprie rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Limite delle terre rivendicate',border:'Confine tra regni',
+const SYM_NAME={capital:'Capitale',camp:'Capitale nomade',city:'Città',village:'Villaggio',outpost:'Avamposto / forte',ruin:'Rovina',ruin2:'Rovina a più strati',cave:'Caverna',battle:'Campo di battaglia',mine:'Miniera',
+  castle:'Città-castello (fantasy)',tower:'Torre di guardia',citadel:'Cittadella nera (dark)',factory:'Città industriale',metro:'Metropoli',modern:'Città moderna',shelter:'Rifugio dei sopravvissuti',ruincity:'Città in rovina (Collasso)',base:'Base militare',
+  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Terre rivendicate (limite)',border:'Confine tra regni',
 
-  river:'Fiume (larghezza = portata)',lake:'Lago',saltlake:'Lago salato (bacino chiuso)',port:'Porto',road:'Strada',trade:'Via commerciale',broken:'Via interrotta, ponte crollato',bridge:'Ponte',burned:'Terre bruciate (più scure = più recenti)',
-  damaged:'Insediamento danneggiato',destroyed:'Distrutto in guerra',reconquered:'Conquistato o riconquistato di recente',hidden:'Luogo segreto (solo Master)',
+  river:'Fiume (larghezza = portata)',lake:'Lago',saltlake:'Lago salato (chiuso)',port:'Porto',road:'Strada',trade:'Via commerciale',broken:'Ponte o via interrotti',bridge:'Ponte',tunnel:'Traforo (oltre 1800 m)',burned:'Terre bruciate',
+  damaged:'Insediamento danneggiato',destroyed:'Distrutto in guerra',reconquered:'Conquistato di recente',hidden:'Luogo segreto (Master)',
   mountain:'Catena montuosa',swamp:'Palude',shrub:'Macchia mediterranea',hill:'Colline',forest:'Foresta',conifer:'Foresta boreale',jungle:'Giungla',desert:'Deserto e dune',grass:'Prateria / steppa'};
 function drawIcon(cx,kind,x,y,u,ink,fill,mono){
   cx.save();cx.lineWidth=Math.max(1,u*0.26);cx.strokeStyle=ink;cx.fillStyle=fill;cx.lineJoin='round';cx.lineCap='round';cx.beginPath();
@@ -1858,13 +1876,13 @@ function parchmentGlyphs(D,cx,used){
     const cell=Math.min(H-1,Math.floor(py/HX*H))*W+((Math.floor(px/WX*W+(D.lon0||0))%W)+W)%W;if(busy[cell])continue;
     const onRiver=w.ok&&w.river[cell]&&r()<0.7,b=biomeAt(D,o),hb=D.HB[o]-sl;
     if(hb>mtT&&!onRiver){if(r()<0.9)items.push({t:'m',x,y,sz:g*Math.min(1.55,0.55+0.9*(hb-mtT)/(q(0.98)-mtT+1)),snow:D.TT[o]<-1});}
-    else if(hb>hillT){if(r()<0.4)items.push({t:'h',x,y,sz:g*(0.3+r()*0.18)});}
-    else if([2,4,7].includes(b)&&!onRiver){const dens=Math.min(1,D.PP[o]/1600);if(r()<0.25+0.6*dens)items.push({t:'f',x,y,b,n:1+Math.floor(r()*(2+3*dens))});}
+    else if(hb>hillT){if(r()<0.55)items.push({t:'h',x,y,sz:g*(0.3+r()*0.18)});}
+    else if([2,4,7].includes(b)&&!onRiver){const dens=Math.min(1,D.PP[o]/1600);if(r()<0.4+0.55*dens)items.push({t:'f',x,y,b,n:2+Math.floor(r()*(2+3*dens))});}
     else if(b===10){if(r()<0.7)items.push({t:'s',x,y,sz:g*0.34});}
     else if(b===11){if(r()<0.5)items.push({t:'f',x,y,b:11,n:1+Math.floor(r()*2)});}
     else if(b===5||b===9){if(r()<0.55)items.push({t:'d',x,y,sz:g*0.38});}
-    else if(b===12||b===13){if(r()<0.3)items.push({t:'g',x,y,sz:g*0.3});}
-    else if(b===3||b===6){if(r()<0.22)items.push({t:'g',x,y,sz:g*0.3});}}
+    else if(b===12||b===13){if(r()<0.5)items.push({t:'g',x,y,sz:g*0.3});}
+    else if(b===3||b===6){if(r()<0.34)items.push({t:'g',x,y,sz:g*0.3});}}
   items.sort((a,b)=>a.y-b.y); // da nord a sud: i glifi più vicini coprono quelli dietro
   for(const it of items){
     if(it.t==='m'){glyphMountain(cx,it.x,it.y,it.sz,r,it.snow,P_INK,P_PAPER);used.add('mountain');}
@@ -1951,10 +1969,12 @@ const STYLE_IT={parchment:'Pergamena e inchiostro',blueprint:'Blueprint',lineart
 function legendRows(style,opt,used,V){
   const rows=[],sec=t=>rows.push({sec:t}),grp=(title,list)=>{const l=list.filter(t=>used.has(t));if(l.length){sec(title);l.forEach(t=>rows.push({kind:t}));}};
   const terr=['mountain','hill','forest','conifer','jungle','shrub','swamp','desert','grass'].filter(t=>used.has(t));
-  if(style==='parchment'&&terr.length){sec('Terreno');terr.forEach(t=>rows.push({kind:t}));}
+  if(style==='parchment'&&terr.length){sec('Terreno');terr.forEach(t=>rows.push({kind:t}));
+    // campiture della pergamena (stesse tinte del disegno: carta mescolata al 62 % col colore del bioma)
+    [['Ghiacci e nevi',[216,219,212]],['Foreste',[157,173,119]],['Praterie e steppe',[207,200,140]],['Deserti',[232,203,145]],['Altopiani (oltre 1100 m)',[196,172,134]]].forEach(x=>rows.push({sw:`rgb(${x[1]})`,label:x[0]}));}
   else if(style!=='parchment'){const it=legendItems(style);if(it.length){sec(style==='notturna'?'Luci e terreno':'Colori del terreno');it.forEach(i=>rows.push({sw:i[1],label:i[0]}));}}
   grp('Insediamenti',['capital','camp','metro','modern','factory','castle','citadel','city','village','outpost','tower','base','shelter','capring','port','mine']);
-  grp('Acque e vie',['river','lake','saltlake','road','trade','rail','highway','searoute','bridge','broken','abandoned']);
+  grp('Acque e vie',['river','lake','saltlake','road','trade','rail','highway','searoute','bridge','tunnel','broken','abandoned']);
   grp('Storia e guerra',['ruin','ruin2','ruincity','cave','battle','front','besieged','burned','conta','damaged','destroyed','reconquered','strata','hidden']);
   if(used.has('realm')&&V&&V.ok){sec('Regni');if(used.has('border'))rows.push({kind:'border'});if(used.has('limit'))rows.push({kind:'limit'});
     const own=new Set();for(let i=0;i<N;i++)if(V.owner[i]>=0)own.add(V.owner[i]);V.realms.filter(R=>R.alive&&own.has(R.id)).forEach(R=>rows.push({sw:`rgb(${R.color.map(Math.round)})`,label:R.name}));}
@@ -1966,15 +1986,15 @@ function drawRose(cx,X,Y,R,th){cx.save();cx.translate(X,Y);cx.fillStyle=th.ink;c
 function wrapText(cx,text,maxW){const out=[];let line='';for(const w of String(text).split(' ')){const t=line?line+' '+w:w;if(cx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}if(line)out.push(line);return out;}
 // campione grafico di una voce: stessi simboli, colori e tratti usati sulla mappa
 function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
-  const g=WX/150,r=mulberry(7),night=style==='notturna'||style==='holo',fillI=mono?(style==='blueprint'?'#163a76':'#fff'):'#c43a30';cx.lineWidth=Math.max(1,WX/2400);cx.setLineDash([]);cx.lineCap='round';
+  const g=fs*1.3,r=mulberry(7),night=style==='notturna'||style==='holo',fillI=mono?(style==='blueprint'?'#163a76':'#fff'):'#c43a30';cx.lineWidth=Math.max(1,WX/2400);cx.setLineDash([]);cx.lineCap='round';
   const line=(col,lw,dash)=>{cx.strokeStyle=col;cx.lineWidth=lw;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(sx-fs*1.1,y);cx.lineTo(sx+fs*1.1,y);cx.stroke();cx.setLineDash([]);};
-  if(t==='mountain')glyphMountain(cx,sx,y+fs*0.55,g*0.75,r,false,P_INK,P_PAPER);
-  else if(t==='hill')glyphHill(cx,sx-fs*0.3,y+fs*0.3,g*0.35,P_INK);
-  else if(t==='forest'||t==='conifer'||t==='jungle')glyphTree(cx,sx,y-fs*0.1,g*0.2,t==='forest'?'broad':t,P_INK,P_PAPER);
-  else if(t==='shrub'){glyphTree(cx,sx-fs*0.3,y,g*0.11,'broad',P_INK,P_PAPER);glyphTree(cx,sx+fs*0.3,y+fs*0.1,g*0.11,'broad',P_INK,P_PAPER);}
-  else if(t==='swamp')glyphSwamp(cx,sx,y+fs*0.1,g*0.3,P_INK);
-  else if(t==='desert')glyphDunes(cx,sx-fs*0.4,y+fs*0.15,g*0.38,r,P_INK);
-  else if(t==='grass')glyphGrass(cx,sx,y+fs*0.3,g*0.3,P_INK);
+  if(t==='mountain')glyphMountain(cx,sx,y+fs*0.6,g*0.85,r,false,P_INK,P_PAPER);
+  else if(t==='hill')glyphHill(cx,sx-fs*0.4,y+fs*0.35,g*0.5,P_INK);
+  else if(t==='forest'||t==='conifer'||t==='jungle')glyphTree(cx,sx,y-fs*0.15,g*0.42,t==='forest'?'broad':t,P_INK,P_PAPER);
+  else if(t==='shrub'){glyphTree(cx,sx-fs*0.4,y,g*0.24,'broad',P_INK,P_PAPER);glyphTree(cx,sx+fs*0.4,y+fs*0.1,g*0.24,'broad',P_INK,P_PAPER);}
+  else if(t==='swamp')glyphSwamp(cx,sx,y+fs*0.15,g*0.42,P_INK);
+  else if(t==='desert')glyphDunes(cx,sx-fs*0.5,y+fs*0.2,g*0.5,r,P_INK);
+  else if(t==='grass')glyphGrass(cx,sx,y+fs*0.35,g*0.45,P_INK);
   else if(t==='river'){cx.strokeStyle=th.water;for(let q=0;q<6;q++){cx.lineWidth=(1+q*0.6)*ks;cx.beginPath();cx.moveTo(sx-fs*0.9+q*fs*0.3,y+Math.sin(q)*fs*0.15);cx.lineTo(sx-fs*0.6+q*fs*0.3,y+Math.sin(q+1)*fs*0.15);cx.stroke();}}
   else if(t==='lake'||t==='saltlake'){cx.fillStyle=t==='lake'?th.water:th.salt;cx.strokeStyle=th.ink;cx.lineWidth=ks;cx.beginPath();cx.ellipse(sx,y,fs*0.75,fs*0.42,0,0,7);cx.fill();cx.stroke();}
   else if(t==='road')line(th.road,1.2*ks,[4.5*ks,3*ks]);
@@ -1985,6 +2005,7 @@ function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
   else if(t==='highway'){line(mono?th.ink:night?'#3a2c10':'#2a2420',3.5*ks);line(mono?(style==='blueprint'?'#163a76':'#fff'):night?'#ffd98a':'#f2c14a',1.7*ks);}
   else if(t==='broken'){line(th.road,1.5*ks,[4.5*ks,3*ks]);drawIcon(cx,'destroyed',sx,y,3.2*ks,th.ink,th.ink,mono);}
   else if(t==='bridge'){cx.strokeStyle=th.water;cx.lineWidth=2.5*ks;cx.beginPath();cx.moveTo(sx,y-fs*0.6);cx.lineTo(sx,y+fs*0.6);cx.stroke();cx.fillStyle=th.road;cx.fillRect(sx-2.6*ks,y-1.3*ks,5.2*ks,2.6*ks);}
+  else if(t==='tunnel'){line(th.road,1.9*ks,[7*ks,3*ks]);cx.strokeStyle=th.ink;cx.lineWidth=1.5*ks;cx.lineCap='butt';const hw=3.4*ks;for(const sg of [1,-1]){const x=sx-sg*fs*0.4;cx.beginPath();cx.moveTo(x-sg*hw*0.6,y-hw);cx.lineTo(x,y-hw);cx.lineTo(x,y+hw);cx.lineTo(x-sg*hw*0.6,y+hw);cx.stroke();}cx.lineCap='round';}
   else if(t==='border')line(th.ink,1.7*ks,[5*ks,3*ks]);
   else if(t==='limit')line(th.ink,1.1*ks,[1.2*ks,3.4*ks]);
   else if(t==='burned'){for(let q=0;q<3;q++){cx.fillStyle=mono?`rgba(0,0,0,${0.12+q*0.1})`:night?`rgba(255,90,30,${0.2+q*0.17})`:`rgba(60,25,10,${0.18+q*0.17})`;cx.beginPath();cx.arc(sx-fs*0.7+q*fs*0.7,y,fs*0.42,0,7);cx.fill();}}
@@ -2003,7 +2024,7 @@ function drawLegendPanel(cx,x0,y0,pw,ph,style,opt,used,V,meta,mapW){
   // blocco A: titolo, rosa, scala, dati di stato. Blocco B: voci della legenda in colonne.
   const aw=wide?Math.round(pw*0.24):pw-2*m,ax=x0+m,ay=y0+m,fsT=Math.round(wide?aw/11.5:Math.min(aw/11.5,ph/26));
   cx.fillStyle=th.ink;cx.textAlign='left';cx.textBaseline='alphabetic';let y=ay+fsT*1.05;
-  const roseR=Math.round(aw*0.115);
+  const roseR=Math.round(aw*(wide?0.115:0.075));
   cx.font=`bold ${fsT}px ${th.font}`;if('letterSpacing' in cx)cx.letterSpacing=(fsT*0.06)+'px';
   for(const ln of wrapText(cx,meta.titolo.toUpperCase(),aw-roseR*2.9)){cx.fillText(ln,ax,y);y+=fsT*1.1;}if('letterSpacing' in cx)cx.letterSpacing='0px';
   const fsS=Math.round(fsT*0.4);cx.font=`italic ${fsS}px ${th.font}`;y-=fsT*0.35;
@@ -2027,10 +2048,12 @@ function drawLegendPanel(cx,x0,y0,pw,ph,style,opt,used,V,meta,mapW){
   const fsMax=Math.round(Math.min(aw/(wide?17:20),bhei/9)),maxCols=Math.max(1,Math.min(8,Math.floor(bwid/(wide?aw*0.5:bwid/3))));let fs=fsMax,cols=1,per=rows.length,fit=false;
   const label=r=>r.sec||r.label||SYM_NAME[r.kind]||r.kind;
   const fsMin=Math.max(3,Math.min(7,pw/70)); // il minimo scala con il foglio: l'anteprima resta la riduzione fedele dell'esportazione
-  for(fs=fsMax;fs>=fsMin&&!fit;fs-=fs>14?1:0.5){const lh=fs*1.62,cap=Math.floor(bhei/lh);cx.font=`${fs}px ${th.font}`;let tw=0;for(const r of rows)tw=Math.max(tw,cx.measureText(label(r)).width);
-    for(cols=1;cols<=maxCols;cols++){if(cap*cols<rows.length)continue;if((tw+fs*3.6)>bwid/cols)break;per=Math.ceil(rows.length/cols);fit=true;break;}if(fit)break;}
+  // interlinea tra LSP e LSPX corpi; il campione grafico occupa 3,3 corpi. Si prova ogni numero di colonne e si tiene il corpo più grande.
+  const LSP=1.8,LSPX=2.15,colsFor=p=>{let c=0,n=0;for(const r of rows){if(n>=p||(r.sec&&n===p-1)){c++;n=0;}n++;}return c+1;};
+  for(fs=fsMax;fs>=fsMin&&!fit;fs-=fs>14?1:0.5){const cap=Math.floor(bhei/(fs*LSP));cx.font=`${fs}px ${th.font}`;let tw=0;for(const r of rows)tw=Math.max(tw,cx.measureText(label(r)).width*(r.sec?1.12:1));
+    for(cols=1;cols<=maxCols&&!fit;cols++){if(cap*cols<rows.length)continue;if((tw+fs*3.7)>bwid/cols)break;for(let p=Math.ceil(rows.length/cols);p<=cap;p++)if(colsFor(p)<=cols){per=p;fit=true;break;}if(fit)break;}if(fit)break;}
   if(!fit){fs=fsMin;cols=maxCols;per=Math.ceil(rows.length/cols);}
-  const lh=fs*1.62,colW=bwid/cols,ks=fs/12.5;let col=0,ry=by+lh*0.7,n=0,drawn=0;
+  const lh=fit?Math.max(fs*LSP,Math.min(fs*LSPX,bhei/per)):fs*1.62,colW=bwid/cols,ks=fs/9.5;let col=0,ry=by+lh*0.7,n=0,drawn=0;
   cx.textBaseline='middle';cx.textAlign='left';
   for(let q=0;q<rows.length;q++){const row=rows[q];if(n>=per||(row.sec&&n===per-1)){col++;n=0;ry=by+lh*0.7;}if(col>=cols||ry>by+bhei)break;
     const cxl=bx+col*colW,sx=cxl+fs*1.5,tx=cxl+fs*3.3;
@@ -2163,9 +2186,9 @@ function validateWorld(st,lazy){
     let wet=0;for(const x of V.settlements)if(!land[x.cell])wet++;add('Civiltà',CT[1],wet,V.settlements.length,`anno civile ${V.year}`);
     let rsea=0,rc=0,steep=0,cross=0;for(const rd of V.roads){const sea=rd.kind==='rotta';for(let j=0;j<rd.cells.length;j++){const c=rd.cells[j];rc++;
         if(sea){if(land[c]&&j>1&&j<rd.cells.length-2)rsea++;continue;}if(!land[c])rsea++;
-        if(j){const p=rd.cells[j-1];if(Math.abs(e[c]-e[p])>1800)steep++;if(hy.river[c]&&!hy.river[p]&&!rd.bridges.includes(c)&&!rd.bridges.includes(p))cross++;}}}
+        if(j){const p=rd.cells[j-1];if(Math.abs(e[c]-e[p])>DZ_MAX&&!rd.tunnels.includes(c))steep++;if(hy.river[c]&&!hy.river[p]&&!rd.bridges.includes(c)&&!rd.bridges.includes(p))cross++;}}}
     add('Civiltà',CT[2],rsea,rc,`${V.roads.length} vie, di cui ${V.roads.filter(r=>r.kind==='rotta').length} rotte marittime`);
-    add('Civiltà',CT[3],steep,rc,'dislivello oltre 1800 m tra due celle consecutive');
+    {const nt=V.roads.reduce((a,r)=>a+r.tunnels.length,0);add('Civiltà',CT[3],steep,rc,`dislivello oltre ${DZ_MAX} m tra due celle consecutive: vietato dal grafo di costo`+(nt?` · ${nt} ${nt===1?'traforo':'trafori'} dove non esiste deviazione`:' · nessun traforo necessario'));}
     add('Civiltà',CT[4],cross,rc,`${V.roads.reduce((a,r)=>a+r.bridges.length,0)} ponti, ${V.roads.reduce((a,r)=>a+r.cuts.length,0)} tagliati in quest'anno`);
     const kb=w.kcheck.filter(k=>k.N>k.K*1.05);info('Civiltà',CT[5],kb.length===0,'a fine storia: '+w.kcheck.map(k=>`${k.razza} ${(k.N/Math.max(1,k.K)*100).toFixed(0)} % di K`).join(', '));
     const ws=w.wars,wbad=ws.filter(x=>x.y0<0||x.y0>w.span||(x.y1!=null&&(x.y1<x.y0||x.y1>w.span))).length,durs=ws.filter(x=>x.y1!=null).map(x=>x.y1-x.y0+1).sort((a,b)=>a-b),cls={};
@@ -2260,6 +2283,8 @@ function terrainJson(s,D){
     toponimi:(D?D.labels:computeLabels(s,sl??-1e5)).map(l=>({tipo:l.type,nome:l.name,lat:+l.lat.toFixed(2),lon:+l.lon.toFixed(2)}))});}
 // --- esportazione: stesso stato attivo della mappa a schermo, legenda in un'area separata, metadati dentro il file ---
 const xInfo=document.getElementById('xInfo'),xGo=document.getElementById('xGo'),xPrev=document.getElementById('xPrev'),xImg=document.getElementById('xImg');
+// larghezza della fascia laterale, in frazione della larghezza della mappa: tre colonne di voci a corpo leggibile in stampa
+const SIDE_BAND=0.35;
 const LAYOUT_IT={side:'fascia laterale',bottom:'fascia in basso',sheet:'foglio separato',none:'solo mappa'};
 const opts=()=>({style:document.getElementById('xStyle').value,grid:document.getElementById('xGrid').value,cell:+document.getElementById('xCell').value,
   labels:document.getElementById('xLabels').checked,layout:document.getElementById('xLayout').value,bounds:document.getElementById('xBound').checked,tint:document.getElementById('xTint').checked,
@@ -2291,7 +2316,7 @@ function composeSheet(map,style,o,used,V,meta){
   const WX=map.width,HX=map.height,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
   if(o.layout==='none')return {cvs:[map],info:{layout:'none',nome:LAYOUT_IT.none,mappa:[0,0,WX,HX],legenda:null,foglio:1,voci:0,disegnate:0,complete:true}};
   if(o.layout==='sheet'){const ph=Math.round(HX*0.5),cv=mk(WX,ph),L=drawLegendPanel(cv.getContext('2d'),0,0,WX,ph,style,o,used,V,meta,WX);return {cvs:[map,cv],info:{layout:'sheet',nome:LAYOUT_IT.sheet,mappa:[0,0,WX,HX],legenda:[0,0,WX,ph],foglio:2,...L}};}
-  const side=o.layout==='side',bw=side?Math.round(WX*0.24):WX,bh=side?HX:Math.round(HX*0.36),cv=mk(side?WX+bw:WX,side?HX:HX+bh),cx=cv.getContext('2d');
+  const side=o.layout==='side',bw=side?Math.round(WX*SIDE_BAND):WX,bh=side?HX:Math.round(HX*0.36),cv=mk(side?WX+bw:WX,side?HX:HX+bh),cx=cv.getContext('2d');
   cx.drawImage(map,0,0);const L=drawLegendPanel(cx,side?WX:0,side?0:HX,bw,bh,style,o,used,V,meta,WX);
   return {cvs:[cv],info:{layout:o.layout,nome:LAYOUT_IT[o.layout],mappa:[0,0,WX,HX],legenda:L.rect,foglio:1,...L}};}
 let busy=false;
