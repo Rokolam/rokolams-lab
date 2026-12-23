@@ -161,17 +161,19 @@
 
     const topo = (j.toponimi || []).map(t => ({ tipo: t.tipo, nome: t.nome, lat: t.lat, lon: t.lon }));
     // Quando il file elenca le masse di terra, le terre si ritrovano dalla griglia: cosi' ogni luogo sa su quale terra sta dalla sua cella, non dal baricentro piu' vicino.
-    // Il JSON Master non porta i toponimi: li' continenti e isole nascono da qui.
-    let terreG = null; const masse = X.masse || m.masse_di_terra || [];
+    // Il JSON Master fino alla build 23f non porta i toponimi: li' continenti e isole nascono da qui. Dalla 23g li porta: allora fanno da ancora (il punto del toponimo dice quale massa e')
+    // e, dove la griglia non distingue una terra, vale il toponimo piu' vicino come nei file di sempre.
+    let terreG = null; const masse = X.masse || m.masse_di_terra || [], topoFile = topo.some(t => t.tipo === 'continente' || t.tipo === 'isola');
     if (masse.length && q && q.length === W * H && mare != null) {
-      terreG = terreDaGriglia(q, W, H, mare, masse, (m.razze || []).flatMap(r => (r.sottorazze || []).map(x => x && x.culla)), 360 / W);
+      terreG = terreDaGriglia(q, W, H, mare, masse, topo.filter(t => t.tipo === 'continente' || t.tipo === 'isola').map(t => ({ lat: t.lat, lon: t.lon, massa_nome: t.nome })).concat((m.razze || []).flatMap(r => (r.sottorazze || []).map(x => x && x.culla))), 360 / W);
       if (!topo.length) for (const c of terreG.comp) if (c.nome) topo.push({ tipo: /^isol[ae]\b/i.test(c.nome) ? 'isola' : 'continente', nome: c.nome, lat: +c.lat.toFixed(2), lon: +c.lon.toFixed(2) });
+      if (rilievo && topoFile) rilievo.tf = 1; // terre anche dai toponimi del file
       if (rilievo && rilievo.w === W) { const nomi = terreG.comp.filter(c => c.nome).map(c => c.nome); let dt = ''; for (let i = 0; i < W * H; i++) { const k = terreG.lab[i]; dt += String.fromCharCode(65 + (k >= 0 && terreG.comp[k].nome ? 1 + nomi.indexOf(terreG.comp[k].nome) : 0)); } rilievo.t = dt; rilievo.terre = nomi; }
-      if (X.master && masse.some(k => !terreG.comp.some(c => c.nome === k.nome))) avvisi.push('A questa risoluzione qualche terra minore non si distingue: i luoghi che ci stanno sopra restano senza il nome della terra. Esporta il JSON Master a 1° o 2° per averle tutte.');
+      if (X.master && !topoFile && masse.some(k => !terreG.comp.some(c => c.nome === k.nome))) avvisi.push('A questa risoluzione qualche terra minore non si distingue: i luoghi che ci stanno sopra restano senza il nome della terra. Esporta il JSON Master a 1° o 2° per averle tutte.');
     }
     const terre = topo.filter(t => t.tipo === 'continente' || t.tipo === 'isola');
     // un luogo di costa puo' cadere in una cella che la griglia conta come mare: vale la terra della cella accanto
-    const terraDi = p => { if (terreG) { const i = cella(p.lat, p.lon), x0 = i % W, y0 = (i - x0) / W; for (let r = 0; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || y0 + dy < 0 || y0 + dy >= H) continue; const k = terreG.lab[(y0 + dy) * W + ((x0 + dx + W) % W)]; if (k >= 0) return terreG.comp[k].nome; } return null; }
+    const terraDi = p => { if (terreG) { const i = cella(p.lat, p.lon), x0 = i % W, y0 = (i - x0) / W; for (let r = 0; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || y0 + dy < 0 || y0 + dy >= H) continue; const k = terreG.lab[(y0 + dy) * W + ((x0 + dx + W) % W)]; if (k >= 0 && (terreG.comp[k].nome || !topoFile)) return terreG.comp[k].nome; } if (!topoFile) return null; }
       let best = null, bd = 1e9; for (const t of terre) { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 4500 ? best.nome : null; };
     const montiDi = p => { let best = null, bd = 1e9; for (const t of topo) if (t.tipo === 'monti') { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 900 ? best.nome : null; };
 
@@ -235,7 +237,10 @@
     const punti = (X.punti || []).filter(p => p && p.lat != null && !['miniera', 'campi', 'grotta', 'rovina', 'battaglia'].includes(p.tipo)).map(p => { const o = { tipo: p.tipo, lat: p.lat, lon: p.lon }; if (p.nome) o.nome = p.nome; if (p.quota_m != null && mare != null) o.quota = Math.round(p.quota_m - mare); if (p.nascosto) o.segreto = true; return o; });
 
     const vistaFile = m.vista === 'player' ? 'giocatore' : m.vista;
-    const vista = vistaFile || (luoghi.some(l => l.nascosto) ? 'master' : 'giocatore');
+    // Un JSON Master preso prima che il simulatore abbia finito di calcolare il mondo porta solo pianeta e griglia: va detto, non scambiato per un file «Giocatore».
+    const vuoto = !!X.master && !luoghi.length && !regni.length;
+    if (vuoto) avvisi.push('Questo file ha solo il pianeta: nessun regno e nessun luogo. Nel simulatore porta il tempo al presente, accendi «Mostra il mondo», aspetta che compaiano gli insediamenti e poi esporta di nuovo.');
+    const vista = vistaFile || (vuoto || luoghi.some(l => l.nascosto) ? 'master' : 'giocatore');
     if (vista !== 'master' && j.mondo) avvisi.push('Questo file è stato esportato in vista Giocatore: caverne e luoghi segreti non ci sono. Per averli, nel simulatore scegli «Master» prima di esportare.');
 
     const fuori = {}; if (X.master) { fuori.regioni = regioni; fuori.fazioni = fazioni; fuori.punti = punti; }
@@ -281,7 +286,7 @@
     const rel = (l, d) => l ? { id: l.id, nome: l.nome, tipo: l.tipo, km: Math.round(d), dir: direzione(l, p), segreto: !!l.nascosto } : null;
     const bio = !mare && M.rilievo && M.rilievo.b ? M.rilievo.biomi[M.rilievo.b.charCodeAt(cellaDi(M.rilievo, lat, lon)) - 65] || null : null;
     return { lat, lon, quota: qm == null ? null : Math.round(qm / 10) * 10, mare, costa, classe: cl, bioma: mare ? null : bio || (cl > 0 ? CLASSE_IT[cl] : mare === false ? 'costa' : null), stimato: !M.rilievo,
-      terra: mare ? null : terraG !== undefined ? terraG : terra && td < 4500 ? terra.nome : null, monti: !mare && monti && md < 900 ? monti.nome : null, vicino: rel(vicino, vd), noto: rel(noto, nd), abitato: rel(abitato, ad),
+      terra: mare ? null : terraG || (terraG !== undefined && !rl.tf) ? terraG || null : terra && td < 4500 ? terra.nome : null, monti: !mare && monti && md < 900 ? monti.nome : null, vicino: rel(vicino, vd), noto: rel(noto, nd), abitato: rel(abitato, ad),
       regno: rg ? { id: rg.id, nome: rg.nome, sottorazza: rg.sottorazza || null, razza: rg.razza || null, tinta: rg.tinta || (!esatto && abitato ? abitato.tinta : null) || null, esatto } : null, confini: esatto, regione: regione ? regione.nome : null,
       punto: pdi && pd < 60 ? { tipo: pdi.tipo, nome: pdi.nome || null, km: Math.round(pd), dir: direzione(pdi, p) } : null, fiume: fiume && fd < 80 ? { id: fiume.id, nome: fiume.nome, km: Math.round(fd) } : null };
   }
