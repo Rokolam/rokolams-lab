@@ -43,7 +43,7 @@
   const LEGENDA = [[T.PAV, 'Pavimento, radura'], [T.CORR, 'Corridoio, sentiero'], [T.PORTA, 'Porta, cancello'], [T.SEGRETA, 'Passaggio segreto'], [T.ERBA, 'Erba'], [T.BOSCO, 'Bosco: copre e rallenta'], [T.CRESTA, 'Cresta: domina'], [T.ROCCIA, 'Roccia: non si passa'],
     [T.ACQUA, 'Acqua profonda: a nuoto'], [T.SECCA, 'Secca, guado'], [T.CORRENTE, 'Corrente'], [T.MACERIE, 'Macerie'], [T.RELITTO, 'Relitto'], [T.BANCHINA, 'Banchina'], [T.COPERTURA, 'Riparo'], [T.MURO, 'Muro, roccia piena']];
 
-  // Tinta della civiltà: gli stessi colori che il Simulatore dà alle razze sulla mappa; per un nome qualunque, una tinta stabile ricavata dal nome.
+  // Tinta della civiltà: se il JSON del Simulatore porta il colore del popolo vale quello (par.tinta); altrimenti i colori delle quattro razze di base e, per un nome qualunque, una tinta stabile ricavata dal nome.
   const RAZZE = [['uman', '#c43a30'], ['elf', '#2e8c48'], ['nan', '#786096'], ['noma', '#d68c1e']];
   const tintaDi = civ => { const n = norm(civ); if (!n) return null; const r = RAZZE.find(x => n.split(/[^a-z]+/).some(w => w.startsWith(x[0]))); return r ? r[1] : 'hsl(' + (D.hash(n) % 360) + ', 52%, 50%)'; };
 
@@ -52,7 +52,7 @@
   // o.stampa: lo stile sceglie la sua versione per la carta; o.carta: carta chiara comunque
   function risolvi(x, o) {
     o = o || {}; let id = idDi(x); if (o.carta) id = 'carta'; else if (o.stampa && STILI[id].stampa) id = STILI[id].stampa;
-    const s = STILI[id], strato = x && x.par ? x.par.strato : 'fantasy', tinta = tintaDi(x && x.par && x.par.civilta);
+    const s = STILI[id], strato = x && x.par ? x.par.strato : 'fantasy', tinta = (x && x.par && /^#[0-9a-f]{6}$/i.test(x.par.tinta || '') ? x.par.tinta : null) || tintaDi(x && x.par && x.par.civilta);
     return Object.assign({ id }, s, { carattere: s.carattere || CARATTERE[strato] || SANS, portaTipo: PORTA[strato] || 'asse', tinta, porta: tinta || s.porta, esagoni: s.forma === 'esagoni' });
   }
   const scurisci = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = 1 - k, r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f); return 'rgb(' + r + ',' + g + ',' + b + ')'; };

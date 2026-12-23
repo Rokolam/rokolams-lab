@@ -140,6 +140,16 @@
     return { card: r, madre, nome: r.nome, razza: (madre || r).nome, sottorazza: madre ? r.nome : null, natura: nat ? nat[0] : '', naturaNome: nat ? nat[1] : '', gente: nat ? nat[3] : '', casa: nat ? nat[4] : '', re: nat ? nat[2] : null,
       vita, longevita: lt, tratti: String(r.tratti || (madre && madre.tratti) || '').trim().replace(/[.\s]+$/, ''), forme: formeP(r.nome) };
   }
+  // Senza razza scelta nella scheda, il popolo si legge da come il personaggio è descritto: la parentesi dopo il suo nome nel testo della scena, o il sommario della scheda,
+  // confrontati con le schede razza del progetto. Vale per qualunque razza creata dall'utente; una razza nominata altrove nella scena (il villaggio degli altri) non conta.
+  function popoloDaTesto(lore, card, testoScena) {
+    const razze = (lore || []).filter(c => c.tipo === 'razza' && c.nome); if (!razze.length || !card || card.razza) return null;
+    const m = card.nome ? String(testoScena || '').match(new RegExp(String(card.nome).replace(/[^\p{L}\p{N} ]/gu, '.') + '\\s*\\(([^)]*)\\)', 'iu')) : null;
+    const t = ' ' + norm([m ? m[1] : '', card.virtuale ? '' : card.sommario || ''].join(' , ')).replace(/[^a-z0-9]+/g, ' ') + ' '; if (!t.trim()) return null;
+    const radici = n => norm(n).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(del|dei|degli|delle|della|dello|dell|con|per|dal|dai)$/.test(w)).map(w => w.replace(/[aeiou]+$/, '')).filter(w => w.length >= 3);
+    const trovata = razze.map(c => ({ c, r: radici(c.nome) })).filter(o => o.r.length && o.r.every(w => t.includes(' ' + w))).sort((x, y) => y.r.length - x.r.length || y.c.nome.length - x.c.nome.length)[0];
+    return trovata ? popolo(lore, { razza: trovata.c.id }) : null;
+  }
   function profilo(card, testoScena, pop) {
     const blob = [card.eta, card.sommario, card.ruolo, card.testo, testoScena].filter(Boolean).join(' . '), nb = norm(blob);
     const mEta = String(card.eta || '').match(/(\d{1,4})/) || blob.match(/(\d{1,4})\s*ann[io]\b/i), eta = mEta ? +mEta[1] : null;
@@ -233,7 +243,7 @@
     // Chi accoglie non e' chi arriva: «Mara accoglie Ludwig» mette Ludwig alla soglia e Mara a riceverlo.
     { const m = nt.match(/\b(accoglie|accolgono|riceve|ricevono|fa entrare|fanno entrare|lascia entrare|lasciano entrare|ospita|ospitano|apr(?:e|ono) (?:la porta|il cancello|le porte) a)\b/);
       if (m && lead && posiz(lead) < m.index) { const chi = pg.filter(p => p !== lead && posiz(p) > m.index && posiz(p) < 1e9).sort((a, b) => posiz(a) - posiz(b))[0]; if (chi) { ospite = lead; lead = chi; } } }
-    const prof = lead ? profilo(lead, scena.momento, popolo(progetto.lore || [], lead)) : null;
+    const prof = lead ? profilo(lead, scena.momento, popolo(progetto.lore || [], lead) || popoloDaTesto(progetto.lore || [], lead, scena.momento)) : null;
 
     // Luogo
     let luogo = { nome: '', il: 'questo luogo', di: 'di questo luogo', a: 'in questo luogo', loc: 'qui', map: null, card: null, descr: '' };

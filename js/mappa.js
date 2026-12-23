@@ -1,11 +1,12 @@
 // Rokolam's Lab: lettura del JSON esportato dal Simulatore di Mappe.
-// Tiene solo cio' che serve alla narrazione (luoghi, regni, fiumi, guerre, storia) e scarta le griglie pesanti.
+// Tiene cio' che serve alla narrazione (luoghi, regni, fiumi, guerre, storia) e, delle griglie, solo un rilievo compatto per leggere quota e bioma di un punto.
 // Funziona nel browser (Lab.Mappa) e in Node (require).
 (function (root) {
   'use strict';
   const DEG = Math.PI / 180;
 
   // ---------- geografia ----------
+  const tinta = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c.trim()) ? c.trim().toLowerCase() : null;
   function distKm(a, b, R) {
     const p1 = a.lat * DEG, p2 = b.lat * DEG, dl = (b.lon - a.lon) * DEG;
     const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
@@ -78,7 +79,7 @@
     return !!j && typeof j === 'object' && (j.generatore === 'Simulatore planetario' || (j.griglia && j.quota_m) || (j.mondo && j.mondo.settlements));
   }
 
-  function importa(j, nomeFile) {
+  function importa(j, nomeFile, opz) {
     if (!eMappaSimulatore(j)) throw new Error('Questo file non sembra un JSON esportato dal Simulatore di Mappe.');
     const W = j.griglia?.larghezza || 360, H = j.griglia?.altezza || 180, R = j.pianeta?.raggio_km || 6371;
     const mare = j.livello_mare_m ?? null, q = j.quota_m, bio = j.bioma, biomi = j.biomi || [], T = j.temperatura_C, Pr = j.piogge_mm;
@@ -100,20 +101,30 @@
       maschera = { w: mw, h: mh, d };
     }
 
+    // Rilievo compatto: un carattere per cella (quota in decine di metri sul mare, bioma come indice). Serve a leggere un punto qualunque, non solo i luoghi.
+    let rilievo = null;
+    if (q && q.length === W * H && mare != null) {
+      const lim = (opz && opz.rilievo) || 360, rw = Math.min(W, lim), rh = Math.min(H, lim / 2), fx = W / rw, fy = H / rh; let dq = '', db = '';
+      for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) { const i = Math.floor(y * fy) * W + Math.floor(x * fx), b = bio ? bio[i] : -1;
+        dq += String.fromCharCode(1456 + Math.max(-1200, Math.min(1200, Math.round((q[i] - mare) / 10)))); db += String.fromCharCode(65 + (b >= 0 && b < 26 ? b : 26)); }
+      rilievo = { w: rw, h: rh, q: dq, b: bio ? db : null, biomi: biomi.slice(0, 26) };
+    }
+
     const topo = (j.toponimi || []).map(t => ({ tipo: t.tipo, nome: t.nome, lat: t.lat, lon: t.lon }));
     const terre = topo.filter(t => t.tipo === 'continente' || t.tipo === 'isola');
     const terraDi = p => { let best = null, bd = 1e9; for (const t of terre) { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 4500 ? best.nome : null; };
     const montiDi = p => { let best = null, bd = 1e9; for (const t of topo) if (t.tipo === 'monti') { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 900 ? best.nome : null; };
 
     // Sottorazze (export del simulatore dalla versione con i popoli): tutto facoltativo, i file vecchi restano leggibili.
-    const sub = new Map(); for (const r of m.razze || []) for (const s of r.sottorazze || []) if (s && s.chiave) sub.set(s.chiave, { nome: s.nome || s.chiave, natura: s.natura || null });
+    const sub = new Map(); for (const r of m.razze || []) for (const s of r.sottorazze || []) if (s && s.chiave) sub.set(s.chiave, { nome: s.nome || s.chiave, natura: s.natura || null, colore: tinta(s.colore) || tinta(r.colore) });
+    const colRazza = new Map(); for (const r of m.razze || []) if (tinta(r.colore)) { colRazza.set(r.razza, tinta(r.colore)); if (r.chiave) colRazza.set(r.chiave, tinta(r.colore)); }
     const subDi = k => (k && sub.get(k)) || null;
     const regni = (m.realms || []).map(r => ({ id: r.id, nome: r.nome, razza: r.razza, sottorazza: r.sottorazza_nome && r.sottorazza ? r.sottorazza_nome : (subDi(r.sottorazza) || {}).nome || null, natura: r.natura || (subDi(r.sottorazza) || {}).natura || null, profilo: r.profilo, colore: r.colore, capitale: r.capitale }));
     const nomeRegno = id => regni.find(r => r.id === id)?.nome || null;
 
     const luoghi = (m.settlements || []).map(s => {
       const p = { lat: s.lat, lon: s.lon }, i = cella(s.lat, s.lon);
-      return { id: 's' + s.id, sid: s.id, nome: s.nome, tipo: s.tipo, stato: s.stato, razza: s.razza_proprietaria, razzaOrig: s.razza_originaria, sottorazza: (subDi(s.sottorazza_proprietaria) || {}).nome || null, natura: (subDi(s.sottorazza_proprietaria) || {}).natura || null, sottorazzaOrig: (subDi(s.sottorazza_originaria) || {}).nome || null,
+      return { id: 's' + s.id, sid: s.id, nome: s.nome, tipo: s.tipo, stato: s.stato, razza: s.razza_proprietaria, razzaOrig: s.razza_originaria, sottorazza: (subDi(s.sottorazza_proprietaria) || {}).nome || null, natura: (subDi(s.sottorazza_proprietaria) || {}).natura || null, sottorazzaOrig: (subDi(s.sottorazza_originaria) || {}).nome || null, tinta: (subDi(s.sottorazza_proprietaria) || {}).colore || colRazza.get(s.razza_proprietaria) || null,
         regno: s.regno >= 0 ? s.regno : null, capitale: !!s.capitale, nascosto: !!s.nascosto, descr: String(s.descrizione || '').replace(/\s+—\s+/g, ', '),
         cronaca: s.cronaca || [], lat: s.lat, lon: s.lon, terra: terraDi(p), monti: montiDi(p),
         bioma: bio && biomi[bio[i]] ? biomi[bio[i]] : null, temp: T ? T[i] : null, pioggia: Pr ? Pr[i] : null };
@@ -149,10 +160,43 @@
     if (vista !== 'master' && j.mondo) avvisi.push('Questo file è stato esportato in vista Giocatore: caverne e luoghi segreti non ci sono. Per averli, nel simulatore scegli «Master» prima di esportare.');
 
     return { fonte: { file: nomeFile || 'mappa.json', seme: j.seme ?? null, eta: j.eta_Ma ?? null, versione: j.versione_algoritmi || null, vista, importata: new Date().toISOString() },
-      pianeta: { raggio: R, gravita: j.pianeta?.gravita ?? null, temp: j.pianeta?.temperatura_media_C ?? null }, maschera, toponimi: topo,
-      razze: (m.razze || []).map(r => ({ razza: r.razza, abitati: r.abitati, regni: r.regni != null ? r.regni : r.regni_vivi != null ? r.regni_vivi : 0, longevita: r.longevita_anni != null ? Math.round(r.longevita_anni) : null, profilo: r.profilo || null,
+      pianeta: { raggio: R, gravita: j.pianeta?.gravita ?? null, temp: j.pianeta?.temperatura_media_C ?? null }, maschera, rilievo, toponimi: topo,
+      razze: (m.razze || []).map(r => ({ razza: r.razza, abitati: r.abitati, regni: r.regni != null ? r.regni : r.regni_vivi != null ? r.regni_vivi : 0, longevita: r.longevita_anni != null ? Math.round(r.longevita_anni) : null, profilo: r.profilo || null, colore: tinta(r.colore),
         sottorazze: (r.sottorazze || []).filter(s => s && s.nome).map(s => ({ chiave: s.chiave || null, nome: s.nome, natura: s.natura || null, tratti: s.tratti || '', abitati: s.abitati != null ? s.abitati : null, regni: s.regni_vivi != null ? s.regni_vivi : null, culla: s.culla && s.culla.massa_nome ? s.culla.massa_nome : null })) })), regni, luoghi, fiumi, conflitti, strade, risorse, storia,
       bruciate: (m.burned || []).length, avvisi };
+  }
+
+  // ---------- un punto qualunque ----------
+  const cellaDi = (g, lat, lon) => Math.min(g.h - 1, Math.max(0, Math.floor((90 - lat) * g.h / 180))) * g.w + ((Math.floor((lon + 180) * g.w / 360) % g.w) + g.w) % g.w;
+  const quotaCella = (rl, x, y) => (rl.q.charCodeAt(Math.max(0, Math.min(rl.h - 1, y)) * rl.w + ((x % rl.w) + rl.w) % rl.w) - 1456) * 10;
+  const classe = (M, lat, lon) => M && M.maschera ? M.maschera.d.charCodeAt(cellaDi(M.maschera, lat, lon)) - 48 : null;
+  // Quota in metri sul mare, interpolata fra i centri delle celle: il simulatore lavora a celle, sotto quella misura e' una stima.
+  function quota(M, lat, lon) {
+    const rl = M && M.rilievo; if (!rl) return null;
+    const fx = (lon + 180) / 360 * rl.w - 0.5, fy = (90 - lat) / 180 * rl.h - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+    return (quotaCella(rl, x0, y0) * (1 - tx) + quotaCella(rl, x0 + 1, y0) * tx) * (1 - ty) + (quotaCella(rl, x0, y0 + 1) * (1 - tx) + quotaCella(rl, x0 + 1, y0 + 1) * tx) * ty;
+  }
+  // [quota, classe di terreno] per disegnare: senza rilievo (mappe importate prima) la quota e' un segnaposto ricavato dalla classe.
+  function campo(M, lat, lon) { const c = classe(M, lat, lon) || 0, v = quota(M, lat, lon); return v == null ? [c === 0 ? -1500 : c === 2 ? 2600 : 300, c] : [v, v > 0 && c === 0 ? 1 : c]; }
+  const CLASSE_IT = ['mare', 'pianura', 'montagna', 'ghiaccio', 'deserto', 'foresta'];
+  const gradi = (lat, lon) => Math.abs(lat).toFixed(2).replace('.', ',') + '° ' + (lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(lon).toFixed(2).replace('.', ',') + '° ' + (lon >= 0 ? 'E' : 'O');
+  // Tutto cio' che la mappa sa di un punto: quota, terreno, costa, fiume, terra, luogo e regno piu' vicini. `noto` e' il luogo non segreto piu' vicino (per i nomi).
+  function punto(M, lat, lon, master) {
+    if (!M) return null;
+    lat = Math.max(-89.5, Math.min(89.5, +lat || 0)); lon = (((+lon || 0) + 540) % 360) - 180;
+    const R = M.pianeta.raggio, p = { lat, lon }, qm = quota(M, lat, lon), cl = classe(M, lat, lon), mare = qm != null ? qm <= 0 : cl != null ? cl === 0 : null, g = M.rilievo || M.maschera;
+    let costa = false; if (mare != null && g) { const dLat = 72 / g.h, dLon = 144 / g.w / Math.max(0.3, Math.cos(lat * DEG)); // mare (o terra) entro 0,4 celle: una quarantina di km con la griglia del simulatore
+      for (const [a, b] of [[dLat, 0], [-dLat, 0], [0, dLon], [0, -dLon]]) { const la = Math.max(-89.5, Math.min(89.5, lat + a)), m2 = M.rilievo ? quota(M, la, lon + b) <= 0 : classe(M, la, lon + b) === 0; if (m2 !== mare) { costa = true; break; } } }
+    let vicino = null, vd = 1e9, noto = null, nd = 1e9, abitato = null, ad = 1e9;
+    for (const l of M.luoghi) { if (l.nascosto && !master) continue; const d = distKm(p, l, R); if (d < vd) { vd = d; vicino = l; } if (!l.nascosto && d < nd) { nd = d; noto = l; }
+      if (l.tipo !== 'ruin' && l.tipo !== 'cave' && l.stato !== 'destroyed' && !l.nascosto && d < ad) { ad = d; abitato = l; } }
+    let fiume = null, fd = 1e9; for (const f of M.fiumi) for (const pt of f.pts || []) { const d = distKm(p, { lat: pt[0], lon: pt[1] }, R); if (d < fd) { fd = d; fiume = f; } }
+    let terra = null, td = 1e9, monti = null, md = 1e9; for (const t of M.toponimi || []) { const d = distKm(p, t, R); if ((t.tipo === 'continente' || t.tipo === 'isola') && d < td) { td = d; terra = t; } if (t.tipo === 'monti' && d < md) { md = d; monti = t; } }
+    const rg = abitato ? regno(M, abitato.regno) : null, rel = (l, d) => l ? { id: l.id, nome: l.nome, tipo: l.tipo, km: Math.round(d), dir: direzione(l, p), segreto: !!l.nascosto } : null;
+    const bio = !mare && M.rilievo && M.rilievo.b ? M.rilievo.biomi[M.rilievo.b.charCodeAt(cellaDi(M.rilievo, lat, lon)) - 65] || null : null;
+    return { lat, lon, quota: qm == null ? null : Math.round(qm / 10) * 10, mare, costa, classe: cl, bioma: mare ? null : bio || (cl > 0 ? CLASSE_IT[cl] : mare === false ? 'costa' : null), stimato: !M.rilievo,
+      terra: !mare && terra && td < 4500 ? terra.nome : null, monti: !mare && monti && md < 900 ? monti.nome : null, vicino: rel(vicino, vd), noto: rel(noto, nd), abitato: rel(abitato, ad),
+      regno: rg ? { id: rg.id, nome: rg.nome, sottorazza: rg.sottorazza || null, razza: rg.razza || null, tinta: abitato.tinta || null } : null, fiume: fiume && fd < 80 ? { id: fiume.id, nome: fiume.nome, km: Math.round(fd) } : null };
   }
 
   // ---------- interrogazione ----------
@@ -234,7 +278,7 @@
       interrotte: M.strade.filter(s => s.stato !== 'attiva').length, toponimi: M.toponimi.length };
   }
 
-  const api = { importa, eMappaSimulatore, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT };
+  const api = { importa, eMappaSimulatore, punto, quota, campo, gradi, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT };
   root.Lab = root.Lab || {}; root.Lab.Mappa = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -11,6 +11,7 @@
   const TIPO_ZONA = { sommersa: 'sala sommersa' };
   const DA_EPOCA = { antica: 'fantasy', industriale: 'industriale', moderna: 'moderno', futura: 'moderno', dopo: 'postapo' };
   const maiuscola = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const pezziOr = or => (or.tipo === 'punto' ? [or.bioma, or.quota == null ? null : or.quota <= 0 ? 'fondale a ' + (-or.quota) + ' m' : or.quota + ' m di quota', or.vicino, or.regno, or.terra] : [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra]).filter(Boolean);
   const semeACaso = () => String(100000 + Math.floor(Math.random() * 900000));
   const ora = () => new Date().toISOString();
 
@@ -89,29 +90,48 @@
     if (gia) { Lab.vai('dungeon/' + gia.id); avviso('Questo luogo ha già il suo dungeon'); return gia; }
     const M = p.mappa, rg = Lab.Mappa.regno(M, l.regno), abitato = l.tipo !== 'ruin' && l.tipo !== 'cave' && l.stato !== 'destroyed';
     const par = { seme: D.semeDa(M.fonte.seme, l.id), ambiente: D.suggerisci(l), taglia: l.capitale || l.tipo === 'city' ? 'grande' : l.tipo === 'village' || l.tipo === 'outpost' ? 'piccolo' : 'medio', strato: stratoDi(p), pericolo: l.tipo === 'cave' || l.tipo === 'ruin' ? 3 : 2 };
-    if (abitato && (l.sottorazza || l.razza)) par.civilta = l.sottorazza || maiuscola(l.razza);
+    if (abitato && (l.sottorazza || l.razza)) { par.civilta = l.sottorazza || maiuscola(l.razza); if (l.tinta) par.tinta = l.tinta; }
     return crea(l.nome, par, { progetto: p.id, titolo: p.titolo, luogo: l.id, nome: l.nome, tipo: l.tipo, regno: rg ? rg.nome : null, terra: l.terra || null, bioma: l.bioma || null, razza: l.razza || null, popolo: l.sottorazza || null, natura: l.natura || null, costruttori: l.sottorazzaOrig || l.razzaOrig || null, semeMappa: M.fonte.seme, segreto: !!l.nascosto });
+  }
+  // Un punto qualunque della mappa: il seme viene dal mondo e dalle coordinate (a passi di 0,05 gradi, circa 5 km), l'ambiente da mare, costa, quota e luoghi vicini.
+  const chiavePunto = pt => (Math.round(pt.lat * 20) / 20).toFixed(2) + ',' + (Math.round(pt.lon * 20) / 20).toFixed(2);
+  const nomePunto = pt => (pt.mare ? (pt.costa ? 'Bassofondo' : 'Fondale') : maiuscola(pt.bioma || 'Terra')) + (pt.noto && pt.noto.km < 400 ? ' presso ' + pt.noto.nome : pt.terra ? ' di ' + pt.terra : '');
+  function parDaPunto(p, pt) {
+    const selvaggio = !pt.abitato || pt.abitato.km > 400, estremo = /rocc|calotta|ghiacc/i.test(pt.bioma || '') || (pt.mare && pt.quota != null && pt.quota < -3000);
+    const par = { seme: D.semeDa(p.mappa.fonte.seme, 'punto', chiavePunto(pt)), ambiente: D.suggerisciPunto(pt), taglia: 'medio', strato: stratoDi(p), pericolo: selvaggio || estremo ? 3 : pt.abitato.km < 60 ? 1 : 2 };
+    if (pt.regno && pt.abitato.km < 150 && (pt.regno.sottorazza || pt.regno.razza)) { par.civilta = pt.regno.sottorazza || maiuscola(pt.regno.razza); if (pt.regno.tinta) par.tinta = pt.regno.tinta; }
+    return par;
+  }
+  async function daPunto(p, pt) {
+    const k = chiavePunto(pt), gia = (await tutti()).find(x => x.origine && x.origine.progetto === p.id && x.origine.punto === k);
+    if (gia) { Lab.vai('dungeon/' + gia.id); avviso('Questo punto ha già il suo dungeon'); return gia; }
+    return crea(nomePunto(pt), parDaPunto(p, pt), { progetto: p.id, titolo: p.titolo, punto: k, lat: pt.lat, lon: pt.lon, nome: Lab.Mappa.gradi(pt.lat, pt.lon), tipo: 'punto', bioma: pt.mare ? (pt.costa ? 'mare sotto costa' : 'mare aperto') : pt.bioma || null, quota: pt.quota,
+      vicino: pt.noto && pt.noto.km < 400 ? 'a ' + pt.noto.km + ' km da ' + pt.noto.nome : null, regno: pt.regno && pt.abitato.km < 150 ? pt.regno.nome : null, terra: pt.terra || null, semeMappa: p.mappa.fonte.seme, segreto: false });
   }
   async function sezMappa(ui) {
     const progetti = (await Archivio.progetti()).filter(p => p.mappa && p.mappa.luoghi && p.mappa.luoghi.length).sort((a, b) => (b.aggiornato || '').localeCompare(a.aggiornato || ''));
     if (!progetti.length) return Lab.sez('Da un luogo della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Quando un progetto di Story ha una mappa del Simulatore, qui scegli una caverna, una rovina o un insediamento e il dungeon nasce da lì: stesso luogo, stessa pianta.'),
       h('div.fila', { style: 'margin-top:12px' }, h('a.btn.piccolo', { href: '#/story' }, icona('scene', 'p'), 'Apri Story'), h('a.btn.piccolo', { href: '#/simulatore' }, icona('mappa', 'p'), 'Apri il simulatore')));
     const p = progetti.find(q => q.id === ui.prog) || progetti[0], M = p.mappa, voci = Lab.Mappa.voci(M, S.master).filter(v => v.id[0] === 's');
-    const GR = [['caverne', 'Caverne'], ['rovine', 'Rovine'], ['insediamenti', 'Insediamenti']].filter(g => voci.some(v => v.gruppo === g[0]));
-    if (!GR.some(g => g[0] === ui.gr)) ui.gr = GR.length ? GR[0][0] : null;
-    const lista = h('div.lista'), piu = h('p.nota');
+    const GR = [['caverne', 'Caverne'], ['rovine', 'Rovine'], ['insediamenti', 'Insediamenti']].filter(g => voci.some(v => v.gruppo === g[0])).concat([['punto', 'Un punto']]);
+    if (!GR.some(g => g[0] === ui.gr)) ui.gr = GR[0][0];
+    if (!ui.pt || ui.pt.prog !== p.id) ui.pt = { prog: p.id, lat: null, lon: null, km: 0 };
+    const lista = h('div.lista'), piu = h('p.nota'), corpo = h('div');
     const dis = () => { const t = (ui.q || '').trim().toLowerCase(), el = voci.filter(v => t ? (v.nome + ' ' + v.sotto).toLowerCase().includes(t) : v.gruppo === ui.gr), mostrati = el.slice(0, 24);
       lista.replaceChildren(...(mostrati.length ? mostrati.map(v => { const l = Lab.Mappa.perId(M, v.id), amb = D.suggerisci(l);
         return h('button.riga', { 'aria-label': 'Genera il dungeon di ' + v.nome, onclick: () => daLuogo(p, l) }, h('div.corpo', h('b', v.nome), h('small', v.sotto)), h('span.fine', v.segreto ? h('span.tag.m', icona('lucchetto'), 'segreto') : null, h('span.tag', AMB[amb][1]), icona('freccia'))); })
         : [h('p.nota', { style: 'padding:14px 0' }, 'Nessun luogo con questo nome.')]));
       piu.textContent = el.length > mostrati.length ? 'Altri ' + (el.length - mostrati.length) + ': scrivi un nome per trovarli.' : ''; };
     const q = h('input', { type: 'search', placeholder: 'Cerca un luogo', 'aria-label': 'Cerca un luogo della mappa', autocomplete: 'off', oninput: () => { ui.q = q.value; dis(); } }); q.value = ui.q || '';
-    const gruppi = h('div.chips', { role: 'radiogroup', 'aria-label': 'Tipo di luogo' }, GR.map(([id, n]) => h('button.chip', { role: 'radio', 'aria-pressed': String(ui.gr === id), onclick: e => { ui.gr = id; ui.q = q.value = ''; gruppi.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, n)));
+    const gruppi = h('div.chips', { role: 'radiogroup', 'aria-label': 'Tipo di luogo' }, GR.map(([id, n]) => h('button.chip', { role: 'radio', 'aria-pressed': String(ui.gr === id), onclick: e => { ui.gr = id; ui.q = q.value = ''; gruppi.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); mostra(); } }, n)));
     const scegliP = progetti.length > 1 ? h('label.campo', { style: 'margin-top:0' }, h('span', 'Progetto'), (() => { const s = h('select', { 'aria-label': 'Progetto', onchange: () => { ui.prog = s.value; ui.q = ''; Lab.ridisegna(); } }, progetti.map(q2 => h('option', { value: q2.id, selected: q2.id === p.id }, q2.titolo))); return s; })()) : null;
-    dis();
+    const scegli = () => Lab.Punto.scelta({ M, master: S.master, stato: ui.pt, azioni: pt => { const amb = D.suggerisciPunto(pt), qui = pt.vicino && pt.vicino.km < 30 ? Lab.Mappa.perId(M, pt.vicino.id) : null;
+      return [h('button.btn.pri', { 'data-punto': '', onclick: () => daPunto(p, pt) }, icona('piu', 'p'), 'Dungeon qui'), h('span.tag', AMB[amb][1]), qui ? h('button.btn.piccolo', { onclick: () => daLuogo(p, qui) }, 'Dungeon di ' + qui.nome) : null]; } });
+    const mostra = () => { if (ui.gr === 'punto') corpo.replaceChildren(scegli()); else { corpo.replaceChildren(h('div.cerca', { style: 'margin:12px 0 4px' }, icona('cerca'), q), lista, piu); dis(); } };
+    mostra();
     return Lab.sez('Da un luogo della mappa', null,
       h('p.nota', { style: 'margin-top:0' }, progetti.length > 1 ? 'Il seme viene dal mondo e dal luogo: lo stesso posto dà sempre la stessa pianta.' : '«' + p.titolo + '», mondo del seme ' + M.fonte.seme + '. Lo stesso posto dà sempre la stessa pianta; epoca e civiltà vengono dal progetto e dal luogo.'),
-      scegliP, h('div', { style: 'margin-top:12px' }, gruppi), h('div.cerca', { style: 'margin:12px 0 4px' }, icona('cerca'), q), lista, piu,
+      scegliP, h('div', { style: 'margin-top:12px' }, gruppi), corpo,
       S.master ? null : h('p.nota', 'Vista Giocatore: caverne e luoghi segreti non compaiono.'));
   }
 
@@ -164,10 +184,11 @@
   }
 
   // ---------- un dungeon ----------
+  // La tavola del visore è già quella in alta definizione (circa 3000 px di lato lungo): Salva e Condividi danno il PNG HD.
   function apriVisore(x, d, master) {
-    const st = St.risolvi(x), cv = St.tavola(d, x, st, { cella: d.W > 64 ? 24 : 30, master });
+    const st = St.risolvi(x), cv = St.tavola(d, x, st, { cella: Math.round(3000 / d.W), master });
     Lab.visore({ titolo: x.nome, sotto: (master ? 'Vista Master' : 'Vista Giocatore') + ' · seme ' + x.par.seme, elemento: cv, nomeFile: Lab.nomeFile(x.nome) + '-' + (master ? 'master' : 'giocatore') + '.png',
-      info: [['Seme', x.par.seme], ['Ambiente', AMB[x.par.ambiente][1]], ['Griglia', d.W + ' × ' + d.H + ' quadretti da ' + String(d.metri).replace('.', ',') + ' m'], ['Epoca', STRATO[x.par.strato]], ['Civiltà', x.par.civilta || null], ['Pericolo', PERICOLI[x.par.pericolo - 1][1]], ['Stile', st.nome + (x.stile ? '' : ' (dall\'epoca)')],
+      info: [['Seme', x.par.seme], ['Ambiente', AMB[x.par.ambiente][1]], ['Griglia', d.W + ' × ' + d.H + ' quadretti da ' + String(d.metri).replace('.', ',') + ' m'], ['Immagine', 'PNG ' + cv.width + ' × ' + cv.height + ' px'], ['Epoca', STRATO[x.par.strato]], ['Civiltà', x.par.civilta || null], ['Pericolo', PERICOLI[x.par.pericolo - 1][1]], ['Stile', st.nome + (x.stile ? '' : ' (dall\'epoca)')],
         ['Zone', d.zone.length + (master && d.rapporto.segrete ? ' (' + d.rapporto.segrete + (d.rapporto.segrete === 1 ? ' segreta)' : ' segrete)') : '')], ['Passaggi', d.archi.length], ['Vista', master ? 'Master: segreti visibili' : 'Giocatore: segreti nascosti'],
         ['Origine', x.origine && (master || !x.origine.segreto) ? x.origine.nome + ', mondo del seme ' + x.origine.semeMappa : null]] });
   }
@@ -205,7 +226,7 @@
     const main = h('main.dg',
       h('div.chips.dg-dati', h('span.tag.a', AMB[x.par.ambiente][1]), h('span.tag', d.W + '×' + d.H + ' · ' + Math.round(d.W * d.metri) + '×' + Math.round(d.H * d.metri) + ' m'), h('span.tag', STRATO[x.par.strato]), x.par.civilta ? h('span.tag', x.par.civilta) : null, h('span.tag', 'pericolo ' + PERICOLI[x.par.pericolo - 1][1].toLowerCase()),
         h('button.tag.seme', { 'aria-label': 'Copia il seme ' + x.par.seme, onclick: copiaSeme }, icona('copia'), 'seme ' + x.par.seme)),
-      or ? h('p.nota.dg-origine', icona('mappa', 'p'), h('span', 'Da ', h('b', or.nome), [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra].filter(Boolean).length ? ' (' + [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra].filter(Boolean).join(', ') + ')' : '', ', mondo del seme ' + or.semeMappa + '.', or.costruttori && or.tipo === 'ruin' ? ' Costruito da: ' + or.costruttori + '.' : '')) : null,
+      or ? h('p.nota.dg-origine', icona('mappa', 'p'), h('span', or.tipo === 'punto' ? 'Da un punto a ' : 'Da ', h('b', or.nome), pezziOr(or).length ? ' (' + pezziOr(or).join(', ') + ')' : '', ', mondo del seme ' + or.semeMappa + '.', or.costruttori && or.tipo === 'ruin' ? ' Costruito da: ' + or.costruttori + '.' : '')) : null,
       h('button.dg-mappa', { 'aria-label': 'Apri la pianta a tutto schermo', style: 'background:' + st.carta, onclick: () => apriVisore(x, d, master) }, cv, h('span.apri', icona('cerca', 'p'), 'Ingrandisci')),
       h('p.dg-verifica' + (connesso ? '' : '.no'), icona(connesso ? 'spunta' : 'avviso', 'p'), connesso
         ? h('span', h('b', 'Connesso.'), ' ' + d.zone.length + ' zone e ' + d.archi.length + ' passaggi: dall\'ingresso si arriva a piedi o a nuoto in tutte' + (master ? (d.rapporto.segrete ? '; ' + d.rapporto.segrete + (d.rapporto.segrete === 1 ? ' zona segreta' : ' zone segrete') + ' dietro un passaggio nascosto' : '') + (d.rapporto.trappole ? ', ' + d.rapporto.trappole + (d.rapporto.trappole === 1 ? ' trappola' : ' trappole') : '') + '.' : ', senza passaggi segreti.'))
@@ -213,7 +234,7 @@
       chiave(d, st), stili,
       Lab.sez('Zone', h('span.eti-n', master ? 'Vista Master' : 'Vista Giocatore'), zone),
       h('div.fila.dg-azioni', h('button.btn', { onclick: nuovoSeme }, icona('rigenera'), 'Nuova pianta'), h('button.btn', { onclick: parametri }, icona('ingranaggio'), 'Parametri'),
-        h('button.btn', { onclick: () => scaricaJson(x, master) }, icona('esporta'), 'JSON'), h('button.btn', { onclick: stampa }, icona('stampa'), 'Stampa o PDF')),
+        h('button.btn', { onclick: () => scaricaJson(x, master) }, icona('esporta'), 'JSON'), h('button.btn', { 'data-hd': '', onclick: () => apriVisore(x, d, master) }, icona('cerca'), 'PNG HD'), h('button.btn', { onclick: stampa }, icona('stampa'), 'Stampa o PDF')),
       h('p.nota', master ? 'Stai guardando tutto: zone segrete, trappole, presenze e bottino. Passa a Giocatore (in alto) per la pianta da mostrare al tavolo.' : 'Vista da mostrare ai giocatori: niente zone segrete, trappole, presenze né bottino. Anche JSON e stampa escono così.'));
     return { barra: Lab.barra({ titolo: x.nome, sotto: 'Dungeon · ' + AMB[x.par.ambiente][1], indietro: tornaElenco, vista: true, azioni: Lab.tastoAltro(x.nome, menuDg) }), main,
       dopo: () => { if (oss) oss.disconnect(); const ch = main.querySelector('.dg-chiave'), misura = () => { if (cv.clientWidth) ch.style.setProperty('--larg', cv.clientWidth + 'px'); };
@@ -235,7 +256,7 @@
         h('div.cop-vista' + (master ? '.m' : ''), master ? 'Versione Master · riservata' : 'Versione Giocatore'),
         h('dl.dati', h('dt', 'Seme'), h('dd', String(x.par.seme)), h('dt', 'Griglia'), h('dd', d.W + ' × ' + d.H + ' quadretti da ' + String(d.metri).replace('.', ',') + ' m (' + Math.round(d.W * d.metri) + ' × ' + Math.round(d.H * d.metri) + ' m)'),
           h('dt', 'Epoca'), h('dd', STRATO[x.par.strato] + (x.par.civilta ? ' · presidiato da: ' + x.par.civilta : '')), master ? [h('dt', 'Pericolo'), h('dd', PERICOLI[x.par.pericolo - 1][1])] : null, h('dt', 'Stile'), h('dd', st.nome),
-          or ? [h('dt', 'Origine'), h('dd', or.nome + [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra].filter(Boolean).map(t => ', ' + t).join('') + ' · mondo del seme ' + or.semeMappa)] : null,
+          or ? [h('dt', 'Origine'), h('dd', or.nome + pezziOr(or).map(t => ', ' + t).join('') + ' · mondo del seme ' + or.semeMappa)] : null,
           h('dt', 'Verifica'), h('dd', connesso ? 'Connesso: ' + d.zone.length + ' zone, ' + d.archi.length + ' passaggi, tutte raggiungibili dall\'ingresso' : 'Non connesso: zone isolate ' + ver.fuori.join(', ')))),
       h('figure.dg-fig', img, h('figcaption', { style: 'font-family:' + st.carattere + (st.tinta ? ';border-top-color:' + st.tinta : '') }, St.scala(d, st), St.legenda(d, st))),
       h('section.dg-sez', h('h2', 'Zone'),
@@ -272,5 +293,5 @@
     return r[1] === 'stampa' ? paginaStampa(x, r[2] !== 'giocatore') : paginaDungeon(x);
   }
   const conta = async () => (await tutti()).length;
-  Lab.DungeonViste = { pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, svuotaCache: () => { cache = null; } };
+  Lab.DungeonViste = { pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, daPunto, parDaPunto, apriPunto: (p, pt) => { S.ui.dg = Object.assign(S.ui.dg || { ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2, seme: '', civilta: '', q: '' }, { gr: 'punto', prog: p.id, pt: Object.assign({ prog: p.id, lat: null, lon: null, km: 0 }, pt || {}) }); Lab.vai('dungeon'); }, svuotaCache: () => { cache = null; } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

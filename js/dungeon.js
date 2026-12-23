@@ -383,7 +383,16 @@
     if (/minier|minerar/.test(t)) return 'caverna'; if (/galleri|sotterrane|scavat/.test(t) || (l && l.natura === 'sotterranea')) return 'chiuso';
     if (/porto|pesc|costa|mare|lagun|baia|approdo/.test(t)) return 'acqua'; if (/citt|capitale|fortezza|rocca|castell/.test(t) || (l && l.capitale)) return 'chiuso'; if (/forest|taiga|prater|savana|tundra|steppa/.test(t)) return 'aperto'; return 'avamposto';
   }
+  // Che ambiente suggerire per un punto qualunque della mappa: mare, costa, quota, fiume e luoghi vicini.
+  function suggerisciPunto(pt) {
+    if (!pt) return 'aperto'; const v = pt.vicino, b = String(pt.bioma || '').toLowerCase(), fiume = pt.fiume && pt.fiume.km < 40;
+    if (pt.mare) return 'acqua';
+    if (v && v.km < 45 && v.tipo === 'ruin') return 'rovine'; if (v && v.km < 45 && v.tipo === 'cave') return fiume ? 'fluviale' : 'caverna';
+    // montagna: lo dice il bioma del simulatore (la quota da sola inganna: ci sono mondi con i continenti molto alti); senza bioma, la classe della maschera
+    if (/montagn|alpin|rocc/.test(b) || (pt.stimato && pt.classe === 2)) return fiume ? 'fluviale' : 'caverna';
+    if (pt.costa) return 'acqua'; if (pt.abitato && pt.abitato.km < 45) return 'avamposto'; return 'aperto';
+  }
   const semeDa = (...parti) => String(hash(parti.join('|')) % 1000000);
 
-  Lab.Dungeon = { VERSIONE, T, COSTO, AMBIENTI, TAGLIE, STRATI, METRI, prng, hash, genera, vista, verifica, suggerisci, semeDa };
+  Lab.Dungeon = { VERSIONE, T, COSTO, AMBIENTI, TAGLIE, STRATI, METRI, prng, hash, genera, vista, verifica, suggerisci, suggerisciPunto, semeDa };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
