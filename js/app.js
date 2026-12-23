@@ -209,7 +209,8 @@
   function agganciaCattura(frame, mostra) {
     try { const w = frame.contentWindow; if (!w || w.__labAgganciato) return; w.__labAgganciato = true;
       const orig = w.URL.createObjectURL.bind(w.URL);
-      w.URL.createObjectURL = function (b) { try { if (b && b.type === 'application/json') b.text().then(t => { try { const j = JSON.parse(t); if (Lab.Mappa.eMappaSimulatore(j)) { S.cattura = { json: j, quando: Date.now(), nome: 'seme ' + j.seme + (j.mondo ? ' (' + (j.mondo.vista || '') + ')' : '') }; mostra(); } } catch { /* non e' una mappa */ } }); } catch { /* lascia fare al simulatore */ } return orig(b); };
+      w.URL.createObjectURL = function (b) { try { if (b && b.type === 'application/json') b.text().then(t => { try { const j = JSON.parse(t); if (Lab.Mappa.eZona(j)) { S.zona = { json: j, quando: Date.now(), nome: Lab.Mappa.gradi(+j.centro.lat, +j.centro.lon) + ', seme ' + j.seme }; mostra('zona'); }
+        else if (Lab.Mappa.eMappaSimulatore(j)) { const vista = v => v === 'player' ? 'giocatore' : v || ''; S.cattura = { json: j, quando: Date.now(), nome: 'seme ' + j.seme + (j.formato === 'rokolam-master' ? ' (JSON Master' + (j.vista ? ', ' + vista(j.vista) : '') + ')' : j.mondo ? ' (' + vista(j.mondo.vista) + ')' : '') }; mostra('mappa'); } } catch { /* non e' una mappa */ } }); } catch { /* lascia fare al simulatore */ } return orig(b); };
     } catch { /* origine diversa: resta il caricamento a mano del file */ }
   }
   // Margini di sicurezza (alto, destra, basso, sinistra) come li vede un documento: quello dell'hub o quello dentro la cornice.
@@ -226,7 +227,9 @@
       return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Apri il simulatore'), h('p', 'Si apre in una nuova scheda. Quando hai il mondo che ti serve, esporta in formato JSON (vista Master) e caricalo nella scheda Mappa del tuo progetto.'), h('div.fila', h('a.btn.pri', { href: sim.url, target: '_blank', rel: 'noopener' }, 'Apri il Simulatore di Mappe', icona('freccia'))))) };
     }
     const striscia = h('div.cattura', { hidden: true, role: 'status' });
-    const mostra = () => { if (!S.cattura) return; striscia.hidden = false; striscia.replaceChildren(h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa'),
+    const mostra = cosa => { const zona = S.zona && (cosa === 'zona' || !S.cattura || (cosa !== 'mappa' && S.zona.quando > S.cattura.quando)); if (!zona && !S.cattura) return; striscia.hidden = false;
+      striscia.replaceChildren(...(zona ? [h('span', 'Zona esportata: ', h('b', S.zona.nome), '. È pronta per un dungeon.'), h('button.btn.piccolo.pri', { 'data-zona': '', onclick: async () => { const c = S.zona; S.zona = null; striscia.hidden = true; await Lab.DungeonViste.daZona(c.json); } }, 'Crea il dungeon')]
+        : [h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')]),
       h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: () => { striscia.hidden = true; } }, icona('chiudi'))); };
     // web-share: il «Condividi» del visore del simulatore funziona anche dentro la cornice.
     const frame = h('iframe.sim-cornice', { src: sim.url, title: 'Simulatore di Mappe', allow: 'web-share; fullscreen; clipboard-write', onload: () => { agganciaCattura(frame, mostra); adatta(); try { frame.contentWindow.addEventListener('resize', adatta); } catch { /* origine diversa */ } } });

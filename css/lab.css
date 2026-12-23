@@ -576,6 +576,9 @@ html.visore-aperto, html.visore-aperto body { overflow: hidden; }
 .pt-scala { display: flex; align-items: center; gap: 10px; width: var(--larg, 100%); margin: 8px auto 0; font: 600 12px/1 var(--sans); color: var(--testo-3); -webkit-user-select: none; user-select: none; }
 .pt-barra { flex: none; width: calc(var(--larg, 100%) * var(--k, 0.2)); height: 7px; min-width: 6px; border: 1.5px solid var(--testo); border-top: 0; border-radius: 0 0 2px 2px; }
 .pt-fin { margin-left: auto; }
+.pt-rapidi { margin-top: 12px; }
+.pt-eti { display: block; font: 600 12px/1 var(--sans); color: var(--testo-3); margin-bottom: 6px; }
+.pt-rapidi .chip small { font-weight: 500; opacity: 0.72; }
 .pt-dati { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 12px 0 0; font-size: 14px; }
 .pt-dati dt { color: var(--testo-3); }
 .pt-dati dd { margin: 0; overflow-wrap: anywhere; }

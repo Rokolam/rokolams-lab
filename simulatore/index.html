@@ -124,6 +124,18 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 .subed{margin:2px 0 10px 6px;padding:8px 10px;border-left:2px solid var(--acc);background:#0c1220;border-radius:0 8px 8px 0}
 .subed input[type=text],.subed textarea,#popName{width:100%;font:inherit;color:var(--ink);background:#121a2c;border:1px solid #2c3a58;border-radius:8px;padding:8px 10px}
 .subed textarea{min-height:58px;resize:vertical}
+#popTree summary.racerow.premuta{background:#18223a;border-radius:8px}
+#popTree summary.racerow::after{display:none}
+#popTree summary.racerow .more{margin-left:auto;min-height:36px;min-width:40px;padding:4px 8px;flex:none}
+#popTree details.racedef{border-top:0;margin:0 0 6px 6px}
+#popTree details.racedef>summary{padding:4px 0;color:var(--acc);font-size:13px}
+#popTree details.racedef>.subed{margin-left:0}
+.subed select{width:100%}
+.affrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;margin:8px 0;align-items:center}
+.affrow .av{color:var(--acc);font-variant-numeric:tabular-nums}
+.affrow .seg3{grid-column:1/3;display:flex;gap:4px}
+.affrow .seg3 button{flex:1 1 0;min-height:36px;padding:4px 6px;font-size:13px}
+.affrow input{grid-column:1/3}
 #popSaved{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #popSaved button{font-size:13.5px;padding:6px 10px;min-height:36px;touch-action:pan-y}
 #popNote{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45}
@@ -142,6 +154,40 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 html.visore-aperto,html.visore-aperto body{overflow:hidden}
 #visore{position:fixed;inset:0;z-index:1000;background:#05080f;touch-action:none;overscroll-behavior:contain}
 #visore[hidden],#vInfo[hidden],#vToast[hidden],#vBar button[hidden]{display:none}
+#esplora{position:fixed;inset:0;z-index:920;background:#070b14;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#e8eefc;font-size:13px}
+#esplora[hidden],#eLayBox[hidden],#eGl[hidden],#e3dBox[hidden],#eAdj[hidden]{display:none}
+#eGl{position:absolute;inset:0;display:block;pointer-events:none;background:#b0c4dc}
+#e3d{display:flex;gap:6px;flex-wrap:wrap}
+#e3d button{min-height:40px;min-width:44px;background:#121a2ce6;color:#e8eefc;border:1px solid #2c3a58;border-radius:10px;font:inherit;font-size:13px;padding:4px 10px}
+#e3d button[aria-pressed=true],#e3d button[aria-expanded=true]{background:#2a61c8;border-color:#7fb0ff}
+#e3dBox{width:min(320px,100%);background:#0e1524eb;border:1px solid #2c3a58;border-radius:12px;padding:6px 10px;display:grid;gap:2px;font-size:13px}
+#e3dBox label{display:grid;grid-template-columns:84px 1fr 46px;gap:6px;align-items:center;min-height:38px}
+#e3dBox input{width:100%;min-height:30px}
+#e3dBox output{text-align:right;font-variant-numeric:tabular-nums}
+#eComp{padding:0;display:grid;place-items:center}
+#eCv{position:absolute;inset:0;display:block;touch-action:none;cursor:grab;background:transparent}
+#eDock{position:absolute;left:calc(8px + env(safe-area-inset-left));right:calc(64px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#eDock>*{pointer-events:auto}
+#eTop{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));background:linear-gradient(#070b14e6,#070b1400)}
+#eTop button,#eZoom button,#eBands button{min-height:44px;min-width:44px;background:#121a2ce6;color:#e8eefc;border:1px solid #2c3a58;border-radius:10px;font:inherit;font-size:14px;padding:6px 10px}
+#eTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-shadow:0 1px 3px #000}
+#eLayBox{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));width:min(300px,calc(100vw - 16px));background:#0e1524f2;border:1px solid #2c3a58;border-radius:12px;padding:10px 12px;display:grid;gap:8px;font-size:14px}
+#eLayBox label{display:flex;gap:8px;align-items:center;min-height:36px}
+#eLayBox select{flex:1;min-height:36px}
+#eLayBox p{margin:0;font-size:12px;color:#9fb0d0}
+#eBands{display:flex;gap:6px;flex-wrap:wrap}
+#eBands button{min-height:40px;font-size:13px;padding:4px 10px}
+#eBands button[aria-pressed=true]{background:#2a61c8;border-color:#7fb0ff}
+#eDock>#eHud{pointer-events:none;align-self:stretch}
+#eHud{background:#0e1524d9;border:1px solid #2c3a58;border-radius:10px;padding:6px 10px;pointer-events:none;line-height:1.35}
+/* telefono in orizzontale: pulsanti su una riga sola e riquadro della quota stretto, per lasciare terreno libero */
+@media (orientation:landscape) and (max-height:540px){#eDock{flex-direction:row;flex-wrap:wrap;align-items:flex-end;right:calc(114px + env(safe-area-inset-right))}#eDock>#e3dBox{flex:0 0 100%;max-width:320px}#eDock>#eHud{align-self:auto;flex:0 1 440px;padding:4px 10px}#eZoom{grid-template-columns:1fr 1fr}}
+#eAlt{font-weight:700;font-size:14px}
+#eScale{display:flex;gap:8px;align-items:center;margin:2px 0}
+#eBar{display:block;height:6px;border:2px solid #e8eefc;border-top:0;min-width:10px}
+#ePos{color:#9fb0d0;font-size:12px}
+#eZoom{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
+#eZoom button{font-size:20px;line-height:1}
 #vStage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 #vCv{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;background:#000;max-width:none;will-change:transform}
 #vTop{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none;
@@ -179,6 +225,7 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
         <input id="time" type="range" min="0" max="0" value="0" step="1" hidden aria-hidden="true" tabindex="-1">
         <span id="phase"></span>
         <button id="mapFull" type="button" title="Apri la mappa a schermo intero, con zoom">⤢ Schermo intero</button>
+        <button id="mapExplore" type="button" class="on" title="Carta multi-scala: dal globo fino a 50 km di quota">🔭 Esplora fino a 50 km</button>
       </div>
       <div id="stateLine"></div>
       <div class="bar layers" id="layers"></div>
@@ -214,7 +261,7 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
     </div>
     <div class="box" id="boxPopoli" data-tab="popoli">
       <h2>Popoli: razze e sottorazze</h2>
-      <p class="hint">Ogni sottorazza attiva è una popolazione simulata, con la sua culla e la sua nicchia. Al massimo 8 insieme.</p>
+      <p class="hint">Il registro è libero: aggiungi, duplica, modifica o elimina razze e sottorazze (tieni premuto su una riga, o tocca ⋯). Ogni sottorazza attiva è una popolazione simulata, con la sua culla e la sua nicchia. Al massimo 8 insieme.</p>
       <label class="p"><span>Preset</span><span></span><select id="popPreset" style="grid-column:1/3" aria-label="Preset dei popoli"></select></label>
       <div id="popSaved" aria-label="Preset salvati: tocca per aprire, tieni premuto per il menu"></div>
       <div id="popTree"></div>
@@ -230,10 +277,14 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       <div style="font-size:14px;margin:8px 0 2px;font-weight:700">Mondo (all'anno civile scelto)</div>
       <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:2px 0 6px">
         <label><input type="checkbox" id="wRivers" checked> Fiumi e laghi</label>
-        <label><input type="checkbox" id="wRealms" checked> Regni e confini</label>
+        <label><input type="checkbox" id="wRealms" checked> Nazioni e confini</label>
+        <label><input type="checkbox" id="wRegions" checked> Regioni (province)</label>
+        <label><input type="checkbox" id="wNames" checked> Toponimi</label>
         <label><input type="checkbox" id="wSettle" checked> Insediamenti, strade, miniere</label>
         <label><input type="checkbox" id="wHistory" checked> Storia: rovine, caverne, battaglie</label>
       </div>
+      <label class="p"><span>Scala dei simboli</span><span></span>
+        <select id="wIcon" style="grid-column:1/3" aria-label="Scala dei simboli degli insediamenti"><option value="compatto">Compatto (carta d'insieme)</option><option value="standard" selected>Standard</option><option value="tattico">Tattico (simboli grandi)</option></select></label>
       <label class="p"><span>Vista</span><span></span>
         <select id="wView" style="grid-column:1/3"><option value="master">Master (tutto, anche i segreti)</option><option value="player">Giocatore (senza caverne e ingressi nascosti)</option></select></label>
     </div>
@@ -284,11 +335,18 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
           <option value="pdf">PDF (stampa)</option>
           <option value="uvtt">UVTT .dd2vtt (tavoli virtuali)</option>
           <option value="json">JSON – base dati del terreno</option>
+          <option value="master">JSON Master – semantico e leggero (Story, Dungeon)</option>
           <option value="hpng">Heightmap PNG 8 bit</option>
           <option value="hraw">Heightmap RAW 16 bit (Unreal, Godot)</option>
         </select></label>
       <label class="p"><span>Risoluzione</span><span></span>
         <select id="xRes" style="grid-column:1/3"><option value="2048">2048 × 1024</option><option value="4096" selected>4096 × 2048</option><option value="8192">8192 × 4096</option></select></label>
+      <div id="xMasterBox" hidden>
+        <label class="p"><span>Griglia del JSON Master</span><span></span>
+          <select id="xDs" style="grid-column:1/3"><option value="1">1° · 360 × 180 (completa)</option><option value="2" selected>2° · 180 × 90 (leggera)</option><option value="4">4° · 90 × 45 (minima, per telefono)</option></select></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" id="xTile"> Griglia a tessere di 45° (si carica solo quella che serve)</label>
+        <p class="hint" style="margin:4px 0">Un solo file per Story e Dungeon: razze, sottorazze, nazioni, regioni, insediamenti, fazioni, guerre ed eventi, più quota, placca e livello del mare.</p>
+      </div>
       <div class="bar"><button id="xPrev">Anteprima</button><button id="xGo" class="on">Esporta</button></div>
       <div id="xInfo" style="font-size:13px;color:var(--mute);margin-top:6px"></div>
     </div>
@@ -444,10 +502,9 @@ const P=[
   {id:'rot',   n:'Durata del giorno (ore)', min:6, max:240, st:1, v:24},
   {id:'plates',n:'Numero di placche iniziali', min:4, max:18, st:1, v:10},
   {id:'cont',  n:'Crosta continentale iniziale (%)', min:5, max:45, st:1, v:22},
-  {id:'races', n:'Razze che abitano il mondo', min:1, max:4, st:1, v:4},
   {id:'seed',  n:'Seme', min:1, max:99999, st:1, v:4242},
 ];
-const par={}; P.forEach(p=>par[p.id]=p.v);
+const par={}; P.forEach(p=>par[p.id]=p.v);par.races=0;   // il numero di razze non è più un cursore: lo decide il registro dei popoli
 // GEN: fotografia dei parametri con cui il pianeta mostrato è stato generato (i cursori possono cambiare dopo)
 let GEN={...par,env:'temperato'};
 const pbox=document.getElementById('params');
@@ -689,6 +746,7 @@ const mapC=document.getElementById('map'),mctx=mapC.getContext('2d',{willReadFre
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bctx=buf.getContext('2d');const img=bctx.createImageData(W,H);
 const globeC=document.getElementById('globe'),gctx=globeC.getContext('2d');const GS=420;const gimg=gctx.createImageData(GS,GS);
 let layer='sat', curIdx=0, rotLon=0, rotLat=15;
+let onRendered=null;   // chiamata dopo ogni ridisegno (la usa l'esploratore per restare allineato allo stato attivo)
 let VIEW=null,gtex=null,GTW=0,GTH=0;   // vista del mondo disegnata e immagine della mappa 2D usata come pelle del globo
 const LAYERS=[['sat','Satellite'],['geo','Geologica'],['relief','Rilievo'],['plates','Placche'],['age','Età fondali'],['temp','Temperatura'],['rain','Piogge'],['biome','Biomi']];
 document.getElementById('layers').innerHTML=LAYERS.map(l=>`<button data-l="${l[0]}" class="${l[0]===layer?'on':''}">${l[1]}</button>`).join('');
@@ -756,13 +814,13 @@ function render(){
     if(w&&w.ok)V=popView(worldAt(w,civYear,document.getElementById('wView').value==='master'));
     else note=w?('Mondo non generato: '+w.reason):simState==='PAUSED'?'Calcolo della storia del mondo…':'Anteprima leggera: fiumi, regni e città si ridisegnano alla pausa o al rilascio della barra.';}
   else note=st.civ?'Mondo nascosto (casella «Mostra il mondo»).':st.why;
-  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,names:1},V):null;
+  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,regions:document.getElementById('wRegions').checked&&document.getElementById('wRealms').checked,names:document.getElementById('wNames').checked,icon:document.getElementById('wIcon').value},V):null;
   // il globo usa la stessa immagine della mappa 2D (prima delle etichette): una sola fonte per le due viste
   // (in anteprima leggera non c'è altro che il terreno: il globo legge direttamente gli stessi colori di cella)
   gtex=null;if(V){try{gtex=mctx.getImageData(0,0,mapC.width,mapC.height).data;GTW=mapC.width;GTH=mapC.height;}catch(err){gtex=null;}}
   if(wo)placeLabels(mctx,mapC.width,mapC.height,wo.labels,wo.obst,null,{ink:'#1b1b1b',paper:'rgba(255,255,255,0.88)',font:'Georgia,serif'});
-  VIEW=V;window.__drawn={key:st.key,mappa:st.key,globo:st.key,mondo:V?V.w.hash:null,anno:V?V.year:null,leggera:simState!=='PAUSED'};
-  drawGlobe();
+  VIEW=V;window.__drawn={key:st.key,mappa:st.key,globo:st.key,mondo:V?V.w.hash:null,anno:V?V.year:null,leggera:simState!=='PAUSED',icone:wo&&wo.icone?wo.icone:null};
+  drawGlobe();if(onRendered)onRendered();
   document.getElementById('tlabel').textContent=t.toLocaleString('it')+' Ma';
   document.getElementById('phase').textContent=phaseName(t);
   renderLog(t);legend(cl);updTrack();syncPanels(st,V,note);
@@ -975,80 +1033,130 @@ const ARCH={
   nomade:     {n:'Nomade',     aff:[0.5,0.2,1.5,0.9,0.7,0.3],dT:0,  sT:1.3, slope:1.5,urb:0.3, coast:0,  conf:0.8, esp:1.6,mare:2,ease:{deserto:1,steppa:1},tint:[204,142,40],title:'Orda di ',        nota:'accampamento stagionale',     tratti:'pastori a cavallo, niente città stabili, razzie sui confini',nomad:true},
   industriale:{n:'Industriale',aff:[0.3,0.8,1.1,0.4,0.5,1.0],dT:0,  sT:1,   slope:1,  urb:1.5, coast:1.2,conf:0.9, esp:1.3,mare:2,ease:{guado:1},   tint:[152,72,72],  title:'Lega di ',              nota:'borgo agricolo',             tratti:'artigiani e ingegneri, strade e ponti, città dense'}};
 const ARCH_KEYS=Object.keys(ARCH);
-// Razze: base biologica e culturale, longevità e tempo di generazione. Il tasso di crescita è r = ln R₀ / T (approssimazione di Lotka):
-// R₀ = figli che arrivano all'età adulta per genitore, T = tempo di generazione. Allungando la longevità T cresce in proporzione e r scende.
-const RACES={
-  umani:{n:'Mercantili / Umani',short:'Umani',art:'gli Umani',da:'dagli Umani',col:[196,58,48],title:'Regno di ',syl:['al','ber','dun','ford','gar','ham','ley','mor','ton','wick','bur','ston','val','ric','an','el','cas','ren'],
-    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,irr:0.9,vis:1,long:75,gen:25,ease:{guado:1},
+// Modelli biologici: la parte di una razza che non si sceglie (fisiologia, demografia di base, nicchia). Il tasso di crescita è r = ln R₀ / T
+// (approssimazione di Lotka): R₀ = figli che arrivano all'età adulta per genitore, T = tempo di generazione. Allungando la longevità T cresce in proporzione e r scende.
+// Una RAZZA del registro = un modello biologico + nome, longevità, stile di vita (etichetta separata) e bioma preferito. Il registro è libero:
+// nessuna razza è obbligatoria, tutte si possono aggiungere, duplicare, modificare ed eliminare.
+const BIO_MOD={
+  umani:{n:'Mercantili / Umani',short:'Umani',mn:'Umanoide a vita breve',art:'gli Umani',da:'dagli Umani',col:[196,58,48],title:'Regno di ',syl:['al','ber','dun','ford','gar','ham','ley','mor','ton','wick','bur','ston','val','ric','an','el','cas','ren'],
+    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,irr:0.9,vis:1,long:75,gen:25,ease:{guado:1},vita:'sedentario',
     base:'umanoidi a vita breve e generazioni rapide; agricoltori e mercanti, si adattano a quasi ogni clima temperato',
     bio:[0,0.15,0.35,1,0.8,0.25,0.8,0.5,0.05,0.15,0.45,0.9,0.6,0.35]},
-  elfi:{n:'Silvane / Elfi',short:'Elfi',art:'gli Elfi',da:'dagli Elfi',col:[46,140,72],title:'Reame silvano di ',syl:['ael','thal','lor','ien','sil','wen','dor','iel','ara','nae','las','mir','yth','ond','eri','lyn'],
-    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,vis:0.45,long:750,gen:94,ease:{foresta:1},
+  elfi:{n:'Silvane / Elfi',short:'Elfi',mn:'Longevo di foresta',art:'gli Elfi',da:'dagli Elfi',col:[46,140,72],title:'Reame silvano di ',syl:['ael','thal','lor','ien','sil','wen','dor','iel','ara','nae','las','mir','yth','ond','eri','lyn'],
+    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,vis:0.45,long:750,gen:94,ease:{foresta:1},vita:'sedentario',
     base:'longevi, poche nascite per generazione; orticoltura di foresta e caccia, demografia lentissima',
     bio:[0,0.1,1,0.35,1.5,0.05,0.4,1.3,0.05,0.05,0.6,0.7,0.2,0.4]},
-  nani:{n:'Sotterranee / Nani',short:'Nani',art:'i Nani',da:'dai Nani',col:[120,96,150],title:'Rocca di ',syl:['khaz','dum','bar','grim','thor','dun','mor','gol','drak','kar','zum','bek','rak','dol','gund'],
-    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,vis:0.5,long:250,gen:62,ease:{montagna:1},
+  nani:{n:'Sotterranee / Nani',short:'Nani',mn:'Robusto di montagna',art:'i Nani',da:'dai Nani',col:[120,96,150],title:'Rocca di ',syl:['khaz','dum','bar','grim','thor','dun','mor','gol','drak','kar','zum','bek','rak','dol','gund'],
+    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,vis:0.5,long:250,gen:62,ease:{montagna:1},vita:'sedentario',
     base:'robusti, vita lunga e crescita lenta; minatori e fabbri, vivono in quota e sotto la roccia',
     bio:[0,0.3,0.4,0.3,0.35,0.1,0.2,0.1,0.7,0.35,0.05,0.4,0.35,1]},
-  nomadi:{n:'Nomadi / Dure',short:'Nomadi',art:'i Nomadi',da:'dai Nomadi',col:[214,140,30],title:'Orda di ',syl:['ka','shar','tu','mog','zan','qar','ul','bai','khan','tem','sa','ruk','dar','hun'],
-    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,vis:0.2,long:60,gen:25,ease:{deserto:1,steppa:1},
-    base:'umanoidi resistenti, vita dura e mortalità alta; pastori mobili, sopportano grandi escursioni termiche',
+  orchi:{n:'Dure / Orchi',short:'Orchi',mn:'Resistente delle terre aspre',art:'gli Orchi',da:'dagli Orchi',col:[214,140,30],title:'Orda di ',syl:['ka','shar','tu','mog','zan','qar','ul','bai','khan','tem','sa','ruk','dar','hun'],
+    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,vis:0.2,long:60,gen:25,ease:{deserto:1,steppa:1},vita:'nomade',
+    sed:{D:15,urb:0.8,coast:0.5,farm:true,nomad:false,pastoral:undefined,vis:0.8},   // gli stessi corpi, ma con campi e città (base per gli stili di vita non nomadi)
+    base:'umanoidi resistenti, vita dura e mortalità alta; sopportano grandi escursioni termiche e terre povere',
     bio:[0,0.45,0.15,0.8,0.15,0.4,0.75,0.05,0.1,0.5,0.1,0.5,1,0.7]}};
-const RACE_KEYS=['umani','elfi','nani','nomadi'];
+const MOD_KEYS=Object.keys(BIO_MOD);
+// Stile di vita: etichetta culturale separata dalla razza. Parametri dichiarati: non sono leggi, dicono come un popolo usa il territorio.
+// Si applica alla base stanziale del modello biologico (campi e città); «nomade» toglie l'agricoltura e moltiplica la mobilità.
+const VITA={
+  sedentario:{n:'Sedentario',d:'campi, villaggi stabili e città'},
+  seminomade:{n:'Seminomade',d:'campi e pascoli stagionali: mobilità doppia, città più piccole'},
+  nomade:{n:'Nomade',d:'pastori mobili: niente agricoltura, accampamenti, mobilità quadrupla'},
+  marittimo:{n:'Marittimo',d:'vive di costa e di mare: porti, pesca, attraversa bracci di mare più larghi'}};
+const VITA_KEYS=Object.keys(VITA);
+const RACE_MAX=8;     // tetto delle razze nel registro
 const POP_MAX=8;      // tetto delle popolazioni simulate insieme: oltre, il tempo di calcolo e la leggibilità della carta crollano
 const SUB_PER_RACE=6; // tetto delle sottorazze definibili per razza nell'editor
-// competizione tra specie (Lotka-Volterra): quota di risorse contese; < 1 = nicchie in parte diverse, quindi convivenza possibile
-const RACE_ALPHA={'umani-elfi':0.5,'umani-nani':0.35,'umani-nomadi':0.6,'elfi-nani':0.25,'elfi-nomadi':0.3,'nani-nomadi':0.3};
+const PREF_UP=1.3,PREF_DOWN=0.85;   // bioma preferito della razza: affinità ×1,3 (almeno 0,9) nella famiglia scelta, ×0,85 nelle altre (parametro dichiarato)
+// competizione tra specie (Lotka-Volterra): quota di risorse contese tra modelli biologici diversi; < 1 = nicchie in parte diverse, quindi convivenza possibile.
+// Due razze diverse con lo stesso modello biologico: SPECIE_ALPHA × sovrapposizione di nicchia di Pianka.
+const RACE_ALPHA={'umani-elfi':0.5,'umani-nani':0.35,'umani-orchi':0.6,'elfi-nani':0.25,'elfi-orchi':0.3,'nani-orchi':0.3},SPECIE_ALPHA=0.8;
+// dizionario delle schede compilate: razze («chiave») e sottorazze («chiave.id»). Lo riempie popActive() dalla configurazione attiva.
+const RACES={};
+const mix3=(a,b,t)=>[0,1,2].map(q=>Math.round(a[q]+(b[q]-a[q])*t));
+const clampN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
+// articoli italiani per un nome di popolo al plurale (regola ortografica; femminile se finisce in -e)
+function gramm(n){const w=n.trim().toLowerCase(),fem=/e$/.test(w),gli=/^([aeiouàèéìòùh]|s[^aeiou]|z|gn|ps|x|y)/.test(w);
+  return fem?{art:'le '+n,da:'dalle '+n}:gli?{art:'gli '+n,da:'dagli '+n}:{art:'i '+n,da:'dai '+n};}
+const cleanTxt=(t,n)=>String(t==null?'':t).replace(/[<>&"]/g,'').slice(0,n).trim();
+// definizione di una razza dentro la configurazione: nome, modello biologico, stile di vita, bioma preferito (−1 = dal modello), colore
+function raceDefOf(rk,r){const d=(r&&r.def)||{},mod=BIO_MOD[d.mod]?d.mod:(BIO_MOD[rk]?rk:'umani'),M=BIO_MOD[mod],pf=+d.pref;
+  return {n:cleanTxt(d.n,24)||M.short,mod,vita:VITA[d.vita]?d.vita:M.vita,pref:Number.isInteger(pf)&&pf>=0&&pf<6?pf:-1,
+    col:Array.isArray(d.col)&&d.col.length===3?d.col.map(v=>clampN(v,0,255,128)|0):M.col.slice(),base:cleanTxt(d.base,160)};}
+// scheda compilata di una razza: modello biologico + stile di vita + bioma preferito
+function raceCompile(rk,r){const d=raceDefOf(rk,r),M=BIO_MOD[d.mod],same=d.n===M.short,g=same?M:gramm(d.n);
+  const R={...M,key:rk,mod:d.mod,short:d.n,n:same?M.n:`${d.n} (modello: ${M.mn.toLowerCase()})`,art:g.art,da:g.da,col:d.col,vita:d.vita,pref:d.pref,base:d.base||M.base,custom:!(BIO_MOD[rk]&&same&&d.mod===rk)};
+  if(d.vita!==M.vita){Object.assign(R,M.sed||{});const b=M.sed?{...M,...M.sed}:M;
+    if(d.vita==='nomade')Object.assign(R,{nomad:true,farm:false,pastoral:0.3,urb:b.urb*0.3,coast:0,D:Math.min(90,b.D*4),vis:Math.max(0.2,b.vis*0.3),ease:{...b.ease,steppa:1}});
+    else if(d.vita==='seminomade')Object.assign(R,{nomad:false,farm:true,pastoral:0.3,urb:b.urb*0.6,D:Math.min(90,b.D*2),vis:Math.max(0.3,b.vis*0.6)});
+    else if(d.vita==='marittimo')Object.assign(R,{nomad:false,coast:Math.max(1,b.coast)*1.6,D:Math.min(90,b.D*1.3),mare0:5,ease:{...b.ease,guado:1}});}
+  else if(d.vita==='marittimo')R.mare0=5;
+  if(d.pref>=0)R.bio=M.bio.map((v,b)=>BIO_GRP[b]===d.pref?Math.min(1.5,Math.max(v,0.9)*PREF_UP):v*PREF_DOWN);
+  return R;}
 // Preset incorporati. Ogni sottorazza: id, nome, natura, attiva. Affinità, soglia di conflitto, spinta e tratti si ereditano dalla natura finché non li cambi.
 const sub=(id,n,arch,on)=>({id,n,arch,on:!!on});
 const POP_SUBS={
   umani:[sub('citta','Umani delle città','industriale'),sub('coste','Umani delle coste','marittima'),sub('nord','Umani del nord','glaciale'),sub('sabbie','Umani delle sabbie','desertica')],
   elfi:[sub('silvani','Elfi silvani','silvana'),sub('nevi','Elfi delle nevi','glaciale'),sub('mare','Elfi del mare','marittima')],
   nani:[sub('profondita','Nani delle profondità','sotterranea'),sub('monti','Nani dei monti','montana'),sub('forge','Nani delle forge','industriale')],
-  nomadi:[sub('steppa','Nomadi della steppa','nomade'),sub('deserto','Nomadi del deserto','desertica'),sub('tundra','Nomadi della tundra','glaciale')]};
+  orchi:[sub('steppa','Orchi della steppa','nomade'),sub('deserto','Orchi del deserto','desertica'),sub('tundra','Orchi della tundra','glaciale')]};
 const POP_PRESETS={
-  classico:{n:'Classico: 4 razze, 8 sottorazze',on:{umani:['citta','coste'],elfi:['silvani','nevi'],nani:['profondita','monti'],nomadi:['steppa','deserto']}},
-  essenziale:{n:'Essenziale: una sottorazza per razza',on:{umani:['citta'],elfi:['silvani'],nani:['profondita'],nomadi:['steppa']}},
-  frontiere:{n:'Frontiere: mari, ghiacci e sabbie',on:{umani:['coste','sabbie'],elfi:['mare','nevi'],nani:['monti','forge'],nomadi:['tundra','deserto']}},
-  umani:{n:'Solo umani: quattro culture',on:{umani:['citta','coste','nord','sabbie'],elfi:[],nani:[],nomadi:[]}}};
+  classico:{n:'Classico: 4 razze, 8 sottorazze',on:{umani:['citta','coste'],elfi:['silvani','nevi'],nani:['profondita','monti'],orchi:['steppa','deserto']}},
+  essenziale:{n:'Essenziale: una sottorazza per razza',on:{umani:['citta'],elfi:['silvani'],nani:['profondita'],orchi:['steppa']}},
+  frontiere:{n:'Frontiere: mari, ghiacci e sabbie',on:{umani:['coste','sabbie'],elfi:['mare','nevi'],nani:['monti','forge'],orchi:['tundra','deserto']}},
+  tre:{n:'Tre razze: Umani, Elfi, Nani',only:['umani','elfi','nani'],on:{umani:['citta','coste','nord'],elfi:['silvani','nevi','mare'],nani:['profondita','monti']}},
+  umani:{n:'Solo umani: quattro culture',only:['umani'],on:{umani:['citta','coste','nord','sabbie']}}};
 function popFromPreset(id){const P=POP_PRESETS[id]||POP_PRESETS.classico,o={preset:POP_PRESETS[id]?id:'classico',razze:{}};
-  for(const rk of RACE_KEYS){const act=P.on[rk]||[];o.razze[rk]={on:act.length>0,long:RACES[rk].long,sub:POP_SUBS[rk].map(s=>({...s,on:act.includes(s.id)}))};}return o;}
+  for(const rk of P.only||MOD_KEYS){const act=P.on[rk]||[];o.razze[rk]={on:act.length>0,long:BIO_MOD[rk].long,def:raceDefOf(rk,null),sub:POP_SUBS[rk].map(s=>({...s,on:act.includes(s.id)}))};}return o;}
 // configurazione attiva dei popoli (modificata dall'editor); è parte della chiave del mondo, quindi cambiarla rigenera la storia
 let POP=popFromPreset('classico');
 // popoli nascosti sulla carta (filtro di sola vista: la simulazione e il JSON non cambiano)
 const POP_HIDE=new Set();
-const mix3=(a,b,t)=>[0,1,2].map(q=>Math.round(a[q]+(b[q]-a[q])*t));
-const clampN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
+const raceKeys=cfg=>Object.keys(cfg.razze);
 const subAff=s=>(Array.isArray(s.aff)&&s.aff.length===6?s.aff:ARCH[s.arch].aff).map(v=>clampN(v,0,1.5,1));
 const subConf=s=>clampN(s.conf??ARCH[s.arch].conf,0.6,1.5,1),subEsp=s=>clampN(s.esp??ARCH[s.arch].esp,0.4,2,1),subTratti=s=>(s.tratti!=null&&String(s.tratti).trim())||ARCH[s.arch].tratti;
-// rende valida una configurazione letta da un file o dalla memoria del browser: solo campi noti, valori nei limiti
-function popSanitize(raw){const o={preset:typeof raw?.preset==='string'?raw.preset.slice(0,40):'personale',razze:{}};
-  for(const rk of RACE_KEYS){const r=raw?.razze?.[rk]||{},seen=new Set(),subs=[];
+// affinità di una sottorazza a una famiglia di biomi, in tre classi leggibili: preferito (≥ 1,1), tollerato, ostile (≤ 0,35)
+const AFF_CLS=[['ostile',0.1],['tollerato',0.7],['preferito',1.5]],affClass=v=>v>=1.1?2:v<=0.35?0:1;
+// rende valida una configurazione letta da un file o dalla memoria del browser: solo campi noti, valori nei limiti.
+// Le configurazioni salvate prima del registro libero avevano la razza fissa «nomadi»: diventa la razza «orchi» con stile di vita nomade.
+function popSanitize(raw){const o={preset:typeof raw?.preset==='string'?raw.preset.slice(0,40):'personale',razze:{}},src=raw&&raw.razze&&typeof raw.razze==='object'?raw.razze:{};
+  for(const k0 of Object.keys(src).slice(0,RACE_MAX)){const r=src[k0]||{};let rk=String(k0).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);if(rk==='nomadi'&&!r.def)rk='orchi';if(!rk||/^[0-9]/.test(rk))rk='r'+rk;while(o.razze[rk])rk+='x';
+    const def=raceDefOf(rk,r),M=BIO_MOD[def.mod],seen=new Set(),subs=[];
     for(const s of Array.isArray(r.sub)?r.sub.slice(0,SUB_PER_RACE):[]){if(!s||!ARCH[s.arch])continue;let id=String(s.id||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||'s'+subs.length;while(seen.has(id))id+='x';seen.add(id);
-      const t={id,n:String(s.n||id).replace(/[<>&"]/g,'').slice(0,40).trim()||id,arch:s.arch,on:!!s.on};
+      const t={id,n:cleanTxt(s.n||id,40)||id,arch:s.arch,on:!!s.on};
       if(Array.isArray(s.aff)&&s.aff.length===6)t.aff=s.aff.map(v=>clampN(v,0,1.5,1));if(s.conf!=null)t.conf=clampN(s.conf,0.6,1.5,1);if(s.esp!=null)t.esp=clampN(s.esp,0.4,2,1);
       if(s.tratti!=null)t.tratti=String(s.tratti).replace(/[<>&"]/g,'').slice(0,160);subs.push(t);}
-    o.razze[rk]={on:!!r.on&&subs.some(s=>s.on),long:clampN(r.long,RACES[rk].long/4,RACES[rk].long*4,RACES[rk].long),sub:subs.length?subs:POP_SUBS[rk].map(s=>({...s}))};}
+    if(!subs.length)subs.push(...(POP_SUBS[rk]||[sub('comuni',def.n+' comuni','industriale')]).map(s=>({...s})));
+    o.razze[rk]={on:!!r.on&&subs.some(s=>s.on),long:clampN(r.long,M.long/4,M.long*4,M.long),def,sub:subs};}
+  if(!Object.keys(o.razze).length)return popFromPreset('classico');
   return o;}
 // scheda compilata di una sottorazza: base di razza × natura. Affinità di bioma = media geometrica tra biologia (razza) e cultura (sottorazza).
-function popCompile(rk,s,long){const R=RACES[rk],A=ARCH[s.arch],aff=subAff(s),esp=subEsp(s),L=long||R.long,gen=R.gen*L/R.long,nm=R.nomad||!!A.nomad,q=s.n.startsWith(R.short+' ')?s.n.slice(R.short.length):null;
+// r = configurazione della razza (definizione e longevità).
+function popCompile(rk,s,r){const R=raceCompile(rk,r),A=ARCH[s.arch],aff=subAff(s),esp=subEsp(s),L=(r&&r.long)||R.long,gen=R.gen*L/R.long,nm=R.nomad||!!A.nomad,q=s.n.startsWith(R.short+' ')?s.n.slice(R.short.length):null;
   return {...R,key:rk+'.'+s.id,parent:rk,sub:s.id,arch:s.arch,short:s.n,n:`${s.n} (${R.short}, natura ${A.n.toLowerCase()})`,art:q?R.art+q:`${R.art} (${s.n})`,da:q?R.da+q:`${R.da} (${s.n})`,
     col:mix3(R.col,A.tint,0.4),title:A.title,nota:A.nota,Topt:R.Topt+A.dT,sT:R.sT*A.sT,slopeTol:Math.min(3200,R.slopeTol*A.slope),r:R.r*R.gen/gen,long:L,gen,R0:DM.exp(R.r*R.gen),
-    D:Math.min(90,R.D*esp*(A.nomad&&!R.nomad?3:1)),urb:Math.min(1.6,R.urb*A.urb),coast:A.coast>1?Math.max(0.6,R.coast)*A.coast:R.coast*A.coast,farm:R.farm&&!A.nomad,nomad:nm,pastoral:nm?0.3:undefined,
-    highland:!!(R.highland||A.highland),dry:A.dry||0.15,mare:A.mare,ease:{...R.ease,...A.ease},conf:subConf(s),esp,tratti:subTratti(s),aff,bio:R.bio.map((v,b)=>Math.sqrt(v*aff[BIO_GRP[b]]))};}
-// registra nel dizionario RACES le sottorazze della configurazione (chiave «razza.sottorazza») e restituisce quelle attive, nell'ordine dell'editor
-function popActive(cfg){const out=[];for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(!r)continue;for(const s of r.sub){const c=popCompile(rk,s,r.long);RACES[c.key]=c;if(r.on&&s.on&&out.length<POP_MAX)out.push(c.key);}}return out;}
-function popCount(cfg){let n=0;for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(r&&r.on)for(const s of r.sub)if(s.on)n++;}return n;}
+    D:Math.min(90,R.D*esp*(A.nomad&&!R.nomad?3:1)),urb:Math.min(1.6,R.urb*A.urb),coast:A.coast>1?Math.max(0.6,R.coast)*A.coast:R.coast*A.coast,farm:R.farm&&!A.nomad,nomad:nm,pastoral:nm?0.3:R.pastoral,
+    highland:!!(R.highland||A.highland),dry:A.dry||0.15,mare:Math.max(A.mare,R.mare0||0),ease:{...R.ease,...A.ease},conf:subConf(s),esp,tratti:subTratti(s),aff,bio:R.bio.map((v,b)=>Math.sqrt(v*aff[BIO_GRP[b]]))};}
+// registra nel dizionario RACES razze e sottorazze della configurazione (chiavi «razza» e «razza.sottorazza») e restituisce le sottorazze attive, nell'ordine dell'editor
+function popActive(cfg){const all=[];for(const rk of raceKeys(cfg)){const r=cfg.razze[rk];if(!r)continue;RACES[rk]=raceCompile(rk,r);let j=0;
+    for(const s of r.sub){const c=popCompile(rk,s,r);RACES[c.key]=c;if(r.on&&s.on)all.push([c.key,j++]);}}
+  if(all.length<=POP_MAX)return all.map(x=>x[0]);
+  // oltre il tetto nessuna razza resta fuori per intero: prima una sottorazza per razza, poi le seconde, e così via. L'ordine d'uscita resta quello del registro.
+  const keep=new Set(all.map((x,i)=>[x[1],i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,POP_MAX).map(x=>x[1]));return all.filter((x,i)=>keep.has(i)).map(x=>x[0]);}
+function popCount(cfg){let n=0;for(const rk of raceKeys(cfg)){const r=cfg.razze[rk];if(r&&r.on)for(const s of r.sub)if(s.on)n++;}return n;}
 const fnv8=t=>{let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);};
+const defSig=(rk,r)=>{const d=raceDefOf(rk,r);return [rk,d.n,d.mod,d.vita,d.pref,d.col.join('.'),d.base];};
 // firma di ciò che entra nella simulazione (solo razze e sottorazze attive): è parte della chiave del mondo
-function popSig(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return r.on?[r.long,r.sub.filter(s=>s.on).map(s=>[s.id,s.n,s.arch,subAff(s),subConf(s),subEsp(s),subTratti(s)])]:0;})));}
-// firma dell'intera configurazione, comprese le sottorazze spente (serve all'editor per sapere se la bozza è cambiata)
-function popSigAll(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return [r.on?1:0,r.long,r.sub.map(s=>[s.id,s.n,s.arch,s.on?1:0,subAff(s),subConf(s),subEsp(s),subTratti(s)])];})));}
+function popSig(cfg){return fnv8(JSON.stringify(raceKeys(cfg).map(rk=>{const r=cfg.razze[rk];return r.on?[defSig(rk,r),r.long,r.sub.filter(s=>s.on).map(s=>[s.id,s.n,s.arch,subAff(s),subConf(s),subEsp(s),subTratti(s)])]:0;})));}
+// firma dell'intera configurazione, comprese razze e sottorazze spente (serve all'editor per sapere se la bozza è cambiata)
+function popSigAll(cfg){return fnv8(JSON.stringify(raceKeys(cfg).map(rk=>{const r=cfg.razze[rk];return [defSig(rk,r),r.on?1:0,r.long,r.sub.map(s=>[s.id,s.n,s.arch,s.on?1:0,subAff(s),subConf(s),subEsp(s),subTratti(s)])];})));}
 const raceParent=rk=>(RACES[rk]&&RACES[rk].parent)||rk,raceVis=rk=>(RACES[rk]&&RACES[rk].vis)||1;
 // sovrapposizione di nicchia di Pianka (1973): O = Σ pᵢqᵢ / √(Σpᵢ² Σqᵢ²) sulle affinità ai 14 biomi; 1 = stessa nicchia
 function pianka(a,b){let s=0,sa=0,sb=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];sa+=a[i]*a[i];sb+=b[i]*b[i];}return sa>0&&sb>0?s/Math.sqrt(sa*sb):0;}
-// coefficiente di competizione tra due popolazioni: razze diverse → tabella di specie; stessa razza → sovrapposizione di nicchia delle due sottorazze
-function raceAlpha(a,b){if(a===b)return 0;const pa=raceParent(a),pb=raceParent(b);if(pa===pb)return pianka(RACES[a].bio,RACES[b].bio);return RACE_ALPHA[pa+'-'+pb]??RACE_ALPHA[pb+'-'+pa]??0.4;}
+// coefficiente di competizione tra due popolazioni: stessa razza → sovrapposizione di nicchia delle due sottorazze;
+// razze con modelli biologici diversi → tabella di specie; razze diverse con lo stesso modello → SPECIE_ALPHA × sovrapposizione di nicchia
+function raceAlpha(a,b){if(a===b)return 0;const pa=raceParent(a),pb=raceParent(b);if(pa===pb)return pianka(RACES[a].bio,RACES[b].bio);
+  const ma=RACES[pa]?RACES[pa].mod:pa,mb=RACES[pb]?RACES[pb].mod:pb;if(ma===mb)return SPECIE_ALPHA*pianka(RACES[a].bio,RACES[b].bio);return RACE_ALPHA[ma+'-'+mb]??RACE_ALPHA[mb+'-'+ma]??0.4;}
 popActive(POP);
 
 // ---------- scelta delle culle: distribuzione libera ideale (Fretwell e Lucas 1969) su masse di terra e micro-bioma ----------
@@ -1085,7 +1193,7 @@ function chooseCradles(hy,keys,Ka,Kf,blurSum){
 // Razze, sottorazze e nature stanno in 49_popoli.js: qui si usano solo le schede compilate (RACES[chiave]).
 const TYPE_IT={city:'città',village:'borgo',outpost:'avamposto',ruin:'rovina',cave:'caverna'};
 const STATE_IT={active:'integro',besieged:'sotto assedio',damaged:'danneggiato',destroyed:'distrutto / rovina',conquered:'conquistato',reconquered:'riconquistato',hidden:'nascosto'};
-function raceName(r,race){const s=RACES[race].syl;let n=s[Math.floor(r()*s.length)]+s[Math.floor(r()*s.length)];if(r()<0.3)n+=s[Math.floor(r()*s.length)];return n[0].toUpperCase()+n.slice(1);}
+function raceName(r,race){const s=(RACES[race]||BIO_MOD[race]||BIO_MOD.umani).syl;let n=s[Math.floor(r()*s.length)]+s[Math.floor(r()*s.length)];if(r()<0.3)n+=s[Math.floor(r()*s.length)];return n[0].toUpperCase()+n.slice(1);}
 // nome legato al luogo (seme + cella): non dipende dall'ordine in cui i luoghi nascono
 function nameAt(race,cell,salt){const r=mulberry((Math.imul(GEN.seed|0,2246822519)^Math.imul(cell+1,3266489917)^Math.imul((salt|0)+7,668265263))|0);r();return raceName(r,race);}
 
@@ -1313,7 +1421,7 @@ function simulateCiv(wld,hy,cfg){
   // popolazioni simulate = sottorazze attive della configurazione dei popoli; il cursore «razze» tiene le razze con più capacità portante
   const PK=popActive(cfg.pop||POP),capAll={};for(const rk of PK)capAll[rk]=raceCapacity(hy,rk);
   const parents=[...new Set(PK.map(raceParent))],rank=parents.map((pk,k)=>{let a=0;for(const rk of PK)if(raceParent(rk)===pk)for(let q=0;q<nL;q++)a+=capAll[rk].Ka[landIdx[q]];return [pk,a,k];});
-  const keepP=new Set(rank.slice().sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,Math.max(1,Math.min(4,cfg.races|0||4))).map(x=>x[0]));
+  const keepP=new Set(rank.map(x=>x[0]));   // il registro delle razze decide chi c'è: nessun tetto fisso a quattro
   const ACT=PK.filter(rk=>keepP.has(raceParent(rk)));
   const NR=ACT.length,RC=ACT.map(rk=>RACES[rk]),Ka=ACT.map(rk=>capAll[rk].Ka),Kf=ACT.map(rk=>capAll[rk].Kf);
   const AL=ACT.map(a=>ACT.map(b=>raceAlpha(a,b)));
@@ -1669,7 +1777,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-23e';
+const VERSIONE='2026-12-23f';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -1684,6 +1792,11 @@ function stateLine(st){return `seme ${st.seed} · ${ENVS[st.env]?ENVS[st.env].n:
 
 // ---------- modelli dichiarati e loro semplificazioni (pannello, metadati di esportazione) ----------
 const MODELLI=[
+ ['Regioni di una nazione','diagramma di Voronoi geodetico a più sorgenti dentro i confini: ogni cella va al capoluogo più vicino (capitale e città di rango ≥ 2, al massimo 10); le parti staccate diventano «marche»','suddivisione geometrica: non c\'è una storia amministrativa simulata, i confini di regione seguono le distanze e non fiumi o crinali'],
+ ['Carta multi-scala (Esplora)','quota di camera = lato corto a terra / (2·tan 30°), campo visivo 60°, minimo 50 km; tessere plate carrée calcolate a fette di 9 ms e tenute in memoria; a bassa quota un grado di longitudine è compresso di cos(latitudine)','sotto la cella del motore (1° ≈ 111 km) il rilievo è rumore frattale a banda limitata sullo stesso seme, non erosione simulata; fiumi e strade sono quelli del motore, ammorbiditi; le soglie tra biomi sono sfumate da un rumore (±0,8 °C, ±11 % di pioggia) e i confini di nazione da uno spostamento di ±0,45 celle, per non seguire la griglia; frazioni, sentieri, grotte e toponimi locali sono procedurali e non entrano nella storia'],
+ ['Rilievo 3D (Esplora)','camera prospettica con campo visivo di 60°, inclinazione 0–70°, rotazione 360°; maglia di 65 × 65 vertici per tessera sulle stesse quote della carta, esagerazione verticale 1×–3× dichiarata; dettaglio per distanza (albero a quattro rami) e foschia oltre 3,2 volte la distanza dal punto','Terra piatta locale: sotto i 400 km la curvatura non è resa; linee, fiumi e nomi di nazione stanno sopra il rilievo senza essere nascosti dai versanti; le ombre sono quelle dipinte sulla carta, non ricalcolate con l\'inclinazione'],
+ ['Perimetri urbani','area = abitanti / densità urbana (9.000 ab/km² per la città murata, 3.500 per quella moderna, 1.500 per gli accampamenti); raggio del cerchio equivalente','densità fisse per epoca; la forma è un contorno irregolare, non una pianta della città'],
+ ['Razze e stile di vita','modello biologico (longevità, fecondità, sillabe dei nomi) separato dallo stile di vita (sedentario, seminomade, nomade, marittimo), che agisce su mobilità, densità urbana e uso della costa; il bioma preferito moltiplica l\'affinità per 1,3 (0,85 sugli altri)','moltiplicatori fissi dichiarati: non derivano da una simulazione culturale'],
  ['Struttura del pianeta','R ∝ M^0,27 per pianeti rocciosi; g = GM/R²; velocità di fuga √(2GM/R); nucleo di ferro al 32 % della massa','legge di scala empirica: l\'interno non è integrato strato per strato'],
  ['Bilancio radiativo','temperatura di equilibrio di Stefan-Boltzmann, T = 278,6·L^¼·(1−A)^¼/√d','albedo fissa; l\'effetto serra è un parametro in kelvin, non calcolato dalla composizione dell\'atmosfera'],
  ['Circolazione atmosferica','celle di Hadley, Ferrel e polari come fasce di venti e di pioggia per latitudine; ampiezza di Hadley ∝ √(durata del giorno)','fasce prescritte: non è un modello di circolazione generale, non risolve le equazioni del moto'],
@@ -1781,10 +1894,10 @@ function popoliReport(V){V=V.raw||V;
   const sub=keys.map((rk,q)=>{const D=defs[q],cr=w.cradles[q],aff={},bio={};GRP_N.forEach((g,i)=>aff[g]=+D.aff[i].toFixed(2));BIOMES.forEach((b,i)=>bio[b[0]]=+D.bio[i].toFixed(2));
     return {chiave:rk,id:D.sub,nome:D.short,razza:D.parent,natura:D.arch,natura_nome:ARCH[D.arch].n,colore:D.col,popolazione:ph?Math.round(ph.tot[q]):null,
       abitati:V.settlements.filter(x=>x.race===rk&&vivo(x)).length,regni_vivi:V.realms.filter(R=>R.race===rk&&R.alive).length,
-      ottimo_termico_C:+D.Topt.toFixed(1),affinita_famiglie:aff,affinita_biomi:bio,soglia_di_conflitto:+D.conf.toFixed(2),spinta_all_espansione:+D.esp.toFixed(2),tratti:D.tratti,
+      ottimo_termico_C:+D.Topt.toFixed(1),affinita_famiglie:aff,biomi_preferiti:GRP_N.filter((g,i)=>affClass(D.aff[i])===2),biomi_tollerati:GRP_N.filter((g,i)=>affClass(D.aff[i])===1),biomi_ostili:GRP_N.filter((g,i)=>affClass(D.aff[i])===0),affinita_biomi:bio,soglia_di_conflitto:+D.conf.toFixed(2),spinta_all_espansione:+D.esp.toFixed(2),tratti:D.tratti,
       culla:cr&&cr.cell>=0?{...ll(cr.cell),massa:cr.massa,massa_nome:nome(cr.massa),punteggio:cr.punteggio}:null};});
   const razze=[...new Set(defs.map(D=>D.parent))].map(pk=>{const R=RACES[pk],ss=sub.filter(s=>s.razza===pk),D=defs.find(d=>d.parent===pk);
-    return {razza:R.short,chiave:pk,profilo:R.n,base:R.base,longevita_anni:Math.round(D.long),tempo_di_generazione_anni:+D.gen.toFixed(1),figli_adulti_per_genitore_R0:+D.R0.toFixed(2),crescita_annua_r:+D.r.toFixed(4),
+    return {razza:R.short,chiave:pk,profilo:R.n,base:R.base,modello_biologico:BIO_MOD[R.mod].mn,stile_di_vita:R.vita,stile_di_vita_nome:VITA[R.vita].n,bioma_preferito:R.pref>=0?GRP_N[R.pref]:null,personalizzata:!!R.custom,colore:R.col,longevita_anni:Math.round(D.long),tempo_di_generazione_anni:+D.gen.toFixed(1),figli_adulti_per_genitore_R0:+D.R0.toFixed(2),crescita_annua_r:+D.r.toFixed(4),
       popolazione:ph?ss.reduce((a,s)=>a+s.popolazione,0):null,abitati:ss.reduce((a,s)=>a+s.abitati,0),regni_vivi:ss.reduce((a,s)=>a+s.regni_vivi,0),sottorazze:ss};});
   const comp=hy.comp,masse=M.grandi.map((m,qi)=>{const pp=[];let tot=0;if(ph&&ph.byM)for(let k=0;k<NR;k++){const n=ph.byM[qi*NR+k];tot+=n;if(n>=1000)pp.push({sottorazza:keys[k],nome:defs[k].short,abitanti:Math.round(n)});}
     return {id:m,nome:nome(m),celle:M.celle[m],area_km2:Math.round(M.area[m]),idonea:M.idonee.includes(m),abitanti:Math.round(tot),popoli:pp.sort((a,b)=>b.abitanti-a.abitanti),
@@ -1796,6 +1909,30 @@ function popoliReport(V){V=V.raw||V;
 function popView(V){if(!V||!V.ok||!POP_HIDE.size)return V;const hid=V.realms.map(R=>POP_HIDE.has(R.race)),own=V.owner.slice();
   for(let i=0;i<own.length;i++){const a=own[i];if(a>=0&&hid[a])own[i]=-1;}
   return {...V,raw:V,owner:own,settlements:V.settlements.filter(st=>st.type==='ruin'||st.type==='cave'||!POP_HIDE.has(st.race)),nascosti:[...POP_HIDE]};}
+// ---------- regioni (province) dentro le nazioni, all'anno mostrato ----------
+// Gerarchia territoriale: NAZIONE (regno) → REGIONE → insediamenti. Ogni regno vivo è diviso in regioni: una per la capitale e una per ogni città
+// (rango ≥ 2), al massimo REG_MAX per regno (le più popolose). Ogni cella del regno va al capoluogo raggiungibile col minor numero di passi
+// restando dentro il regno (diagramma di Voronoi geodetico a più sorgenti, visita in ampiezza a 8 vicini). Le parti staccate senza una città
+// (oltremare, enclavi) diventano una «marca». Nessun numero casuale: stessa vista, stesse regioni.
+const REG_MAX=10,REG_MIN_CELLE=4;
+function viewRegions(V){if(!V||!V.ok)return {list:[],regOf:new Int32Array(N).fill(-1)};if(V._reg)return V._reg;
+  const ow=V.owner,hy=V.hy,regOf=new Int32Array(N).fill(-1),list=[],vivo=s=>s.type!=='ruin'&&s.type!=='cave';
+  const seats=new Map();for(const s of V.settlements){if(!vivo(s)||s.realm==null||s.realm<0||ow[s.cell]!==s.realm)continue;if(!(s.capital||s.rank>=2))continue;if(!seats.has(s.realm))seats.set(s.realm,[]);seats.get(s.realm).push(s);}
+  const q=[];
+  for(const R of V.realms){if(!R.alive)continue;const ss=(seats.get(R.id)||[]).sort((a,b)=>(b.capital?1:0)-(a.capital?1:0)||b.pop-a.pop||a.id-b.id).slice(0,REG_MAX),nom=RACES[R.race]&&RACES[R.race].nomad;
+    for(const s of ss){if(regOf[s.cell]>=0)continue;const id=list.length;list.push({id,realm:R.id,seat:s.id,seatCell:s.cell,capitale:!!s.capital,name:(s.capital?(nom?'Terre del khan di ':'Distretto di '):(nom?'Pascoli di ':'Provincia di '))+s.name,cells:0});regOf[s.cell]=id;q.push(s.cell);}}
+  for(let h=0;h<q.length;h++){const c=q[h],r=regOf[c],a=ow[c];for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n>=0&&ow[n]===a&&regOf[n]<0){regOf[n]=r;q.push(n);}}}
+  // parti del regno non raggiunte da un capoluogo: ogni pezzo connesso è una marca (o si unisce alla regione vicina se è minuscolo)
+  for(let i=0;i<N;i++){const a=ow[i];if(a<0||regOf[i]>=0||!V.realms[a]||!V.realms[a].alive)continue;const comp=[i],id=list.length;regOf[i]=id;
+    for(let h=0;h<comp.length;h++){const c=comp[h];for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n>=0&&ow[n]===a&&regOf[n]<0){regOf[n]=id;comp.push(n);}}}
+    let best=null;for(const s of V.settlements)if(vivo(s)&&regOf[s.cell]===id&&(!best||s.pop>best.pop))best=s;
+    list.push({id,realm:a,seat:best?best.id:null,seatCell:best?best.cell:comp[0],capitale:false,name:best?'Marca di '+best.name:'Marca esterna di '+V.realms[a].name.replace(/^.* di /,''),cells:0,marca:true});}
+  const qOf=hy._qOf||(hy._qOf=(()=>{const m=new Int32Array(N).fill(-1);for(let k=0;k<hy.landIdx.length;k++)m[hy.landIdx[k]]=k;return m;})()),ph=V.pop;
+  for(const g of list){g.area=0;g.pop=0;g.x=0;g.y=0;g.z=0;g.centri=0;}
+  for(let i=0;i<N;i++){const r=regOf[i];if(r<0)continue;const g=list[r],A=hy.AREA[i];g.cells++;g.area+=A;g.x+=PX[i]*A;g.y+=PY[i]*A;g.z+=PZ[i]*A;if(ph&&ph.d&&qOf[i]>=0)g.pop+=ph.d[qOf[i]]/20*A;}
+  for(const s of V.settlements)if(vivo(s)&&regOf[s.cell]>=0)list[regOf[s.cell]].centri++;
+  for(const g of list){const l=DM.hypot(g.x,g.y,g.z)||1;g.lat=DM.asin(g.z/l)/DEG;g.lon=DM.atan2(g.y,g.x)/DEG;delete g.x;delete g.y;delete g.z;}
+  return V._reg={list,regOf};}
 // ---------- disegno del mondo (stesso dato, qualsiasi stile) ----------
 // Il disegno legge solo la vista worldAt(): quello che si vede è quello che il motore ha calcolato per quell'anno.
 const WTHEME={
@@ -1837,14 +1974,20 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
     const off=document.createElement('canvas');off.width=W;off.height=H;const oc=off.getContext('2d'),im=oc.createImageData(W,H);
     for(let i=0;i<N;i++){const a=ow[i];if(a<0)continue;any=true;const c=V.realms[a].color;im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=al;}
     if(any){used.add('realm');if(al){oc.putImageData(im,0,0);cx.imageSmoothingEnabled=true;const dx=-(((L0%360)+360)%360)/360*WX;cx.drawImage(off,dx,0,WX,HX);cx.drawImage(off,dx+WX,0,WX,HX);}
-      const segs=[[],[]];
+      const segs=[[],[]],RG=o.regions?viewRegions(V):null,segR=[];
       for(let y=0;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,a=ow[i];
-        for(const [n,ax,ay,bx,by] of [[y*W+(x+1)%W,x+1,y,x+1,y+1],[i+W,x,y+1,x+1,y+1]]){const b=ow[n];if(a===b||(a<0&&b<0))continue;const inner=a>=0&&b>=0;
+        for(const [n,ax,ay,bx,by] of [[y*W+(x+1)%W,x+1,y,x+1,y+1],[i+W,x,y+1,x+1,y+1]]){const b=ow[n];
+          if(a===b){if(RG&&a>=0&&RG.regOf[i]!==RG.regOf[n]){const p1=proj(90-ay,ax-180),p2=proj(90-by,bx-180);if(Math.abs(p1[0]-p2[0])<=WX/2)segR.push([p1,p2,V.realms[a].color]);}continue;}
+          if(a<0&&b<0)continue;const inner=a>=0&&b>=0;
           if(!inner&&!land[a<0?i:n])continue;                                   // lungo la costa non c'è confine
           const p1=proj(90-ay,ax-180),p2=proj(90-by,bx-180);if(Math.abs(p1[0]-p2[0])>WX/2)continue;segs[inner?0:1].push([p1,p2,V.realms[a>=0?a:b].color]);}}
       cx.lineWidth=1.7*k;cx.setLineDash([5*k,3*k]);for(const sg of segs[0]){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.5),0.95);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}
       cx.lineWidth=1.1*k;cx.setLineDash([1.2*k,3.4*k]);for(const sg of segs[1]){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.6),0.75);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}
+      // confini di regione: sotto i confini di stato, più sottili e chiari (gerarchia nazione → regione)
+      if(segR.length){used.add('region');cx.lineWidth=0.8*k;cx.setLineDash([0.6*k,2.4*k]);cx.lineCap='round';for(const sg of segR){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.42),0.7);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}}
       cx.setLineDash([]);if(segs[0].length)used.add('border');if(segs[1].length)used.add('limit');
+      if(RG&&o.names)for(const g of RG.list){if(g.cells<REG_MIN_CELLE*2||g.capitale&&RG.list.filter(x=>x.realm===g.realm).length<2)continue;const p=proj(g.lat,g.lon);
+        out.labels.push({text:g.name,font:'italic',fs:Math.round(Math.max(7.5,Math.min(10.5,6.5+Math.sqrt(g.cells)*0.45))*k),sp:0.12,pri:8.6,x:p[0],y:p[1]+4*k,r:0,need:'land',color:mono||night?th.ink:rgba(V.realms[g.realm].color.map(v=>v*0.4),0.9)});}
       // nome del regno lungo l'asse maggiore del territorio (componenti principali)
       const A=V.realms.map(()=>[0,0,0,0,0,0,0]);for(let i=0;i<N;i++){const a=ow[i];if(a>=0){const q=A[a],cw=COS[i];q[0]+=PX[i]*cw;q[1]+=PY[i]*cw;q[2]+=PZ[i]*cw;q[3]+=cw;}}
       for(const R of V.realms){const q=A[R.id];if(q[3]>0){const l=DM.hypot(q[0],q[1],q[2])||1;q.la=DM.asin(q[2]/l)/DEG;q.lo=DM.atan2(q[1],q[0])/DEG;}}
@@ -1906,10 +2049,20 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
     for(const f of V.fronts){const p=pc(f.cell),u=SYM_U.front*k;used.add('front');if(!mono){const g=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],sc*(1.2+f.band));g.addColorStop(0,'rgba(200,20,20,0.42)');g.addColorStop(1,'rgba(200,20,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p[0],p[1],sc*(1.2+f.band),0,7);cx.fill();}
       drawIcon(cx,'front',p[0],p[1],u,th.ink,th.ink,mono);out.obst.push([p[0]-u*1.6,p[1]-u*1.6,p[0]+u*1.6,p[1]+u*1.6]);}}
   // ---- insediamenti: l'icona dipende dal rango, dalla razza e dallo strato di civiltà dell'epoca ----
-  const set=V.settlements.filter(st=>(st.type==='ruin'||st.type==='cave')?o.history:o.settle).sort((a,b)=>a.rank-b.rank);
-  // nelle conurbazioni i simboli si rimpiccioliscono fino a non toccarsi (metà della distanza dal centro più vicino)
-  const spts=set.map(st=>pc(st.cell)),snn=spts.map((p,i)=>{let m=1e9;for(let j=0;j<spts.length;j++){if(j===i)continue;let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=DM.hypot(dx,p[1]-spts[j][1]);if(d<m)m=d;}return m;});
-  for(let si=0;si<set.length;si++){const st=set[si],p=spts[si],kind=st.icon,u=Math.max(2.3*k,Math.min((SYM_U[kind]||4.5)*k*0.78*(st.rank>=3?1.22:1),snn[si]*0.46));used.add(kind);
+  // Ordine di priorità: Capitale > Città > Borgo/Avamposto > Caverna > Rovina. Chi ha più priorità sceglie per primo la sua misura e si disegna per ultimo (sopra);
+  // chi ne ha meno si rimpicciolisce per non toccare i simboli già messi e, sotto la misura minima, diventa un punto (non sparisce: il centro esiste).
+  const set=V.settlements.filter(st=>(st.type==='ruin'||st.type==='cave')?o.history:o.settle).sort((a,b)=>symPri(b)-symPri(a)||b.pop-a.pop||a.id-b.id);
+  const IK=ICON_K[o.icon]||ICON_K.standard,spts=set.map(st=>pc(st.cell)),su=new Float32Array(set.length),sdot=new Uint8Array(set.length),minU=1.7*k*Math.min(1,IK/ICON_K.standard);   // la misura minima segue la scala scelta: in «Compatto» un simbolo piccolo resta un simbolo
+  for(let i=0;i<set.length;i++){const st=set[i],p=spts[i];let u=(SYM_U[st.icon]||4.5)*k*IK*(st.rank>=3?1.22:1)*(st.capital?1.12:1);
+    for(let j=0;j<i;j++){let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=(DM.hypot(dx,p[1]-spts[j][1])-su[j]*1.05)*0.95;if(d<u)u=d;}
+    if(u<minU){sdot[i]=1;u=Math.min(1.15*k,minU*0.68);}su[i]=u;}
+  // conteggio vero delle sovrapposizioni tra simboli disegnati (i punti non contano: sono il ripiego dichiarato)
+  {let ov=0,nd=0;for(let i=0;i<set.length;i++){if(sdot[i]){nd++;continue;}for(let j=0;j<i;j++){if(sdot[j])continue;let dx=Math.abs(spts[i][0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;if(DM.hypot(dx,spts[i][1]-spts[j][1])<(su[i]+su[j])*0.98){ov++;break;}}}
+    out.icone={scala:ICON_K[o.icon]?o.icon:'standard',disegnati:set.length-nd,punti:nd,sovrapposti:ov};}
+  for(let si=set.length-1;si>=0;si--){const st=set[si],p=spts[si],kind=st.icon,u=su[si];
+    if(sdot[si]){used.add('dot');const rc=st.type==='ruin'?[140,130,120]:(RACES[st.race]?RACES[st.race].col:[120,120,120]);cx.fillStyle=mono?th.ink:rgba(rc,1);cx.strokeStyle=th.ink;cx.lineWidth=0.6*k;cx.beginPath();cx.arc(p[0],p[1],u,0,7);cx.fill();cx.stroke();out.obst.push([p[0]-u*1.4,p[1]-u*1.4,p[0]+u*1.4,p[1]+u*1.4]);
+      if(o.names&&(st.capital||st.rank>=2))out.labels.push({text:st.name,font:st.capital?'bold':'',fs:Math.round((st.capital?11:9.5)*k),sp:0,pri:st.capital?6:7.2,x:p[0],y:p[1],r:u*1.6,own:[p[0]-u*1.4,p[1]-u*1.4,p[0]+u*1.4,p[1]+u*1.4],need:null});continue;}
+    used.add(kind);
     const ruin=st.type==='ruin',col=ruin?[140,130,120]:(RACES[st.race]?RACES[st.race].col:[120,120,120]),fill=mono?(style==='blueprint'?'#163a76':'#fff'):rgba(col,1);
     if(st.hidden){used.add('hidden');cx.save();cx.setLineDash([2*k,2*k]);}
     drawIcon(cx,kind,p[0],p[1],u,th.ink,fill,mono);if(st.hidden)cx.restore();
@@ -2029,6 +2182,9 @@ function boxBlur(src,w,h,r){const a=new Float32Array(src.length),b=new Float32Ar
     for(let y=0;y<h;y++){b[y*w+x]=acc/k;acc+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x];}}
   return b;}
 
+// pergamena: tinta di un bioma. om = 1 dentro un regno (tinta attenuata, per non coprire la velatura), 0 sulle terre libere (tinta piena e più satura).
+const PERG_TINT=[[206,222,236],[178,180,150],[108,138,100],[186,192,112],[118,152,88],[232,196,128],[214,182,104],[84,136,84],[158,138,118],[200,186,160],[120,146,122],[170,168,104],[206,190,120],[168,178,128]],PERG_ALT=1100;
+function pergTint(b,om){const fr=1-om;let c=mix([232,214,172],PERG_TINT[b],0.62+0.2*fr-0.3*om);if(fr>0){const lu=(c[0]+c[1]+c[2])/3,ks=1+0.45*fr;c=c.map(v=>Math.max(0,Math.min(255,lu+(v-lu)*ks)));}return c;}
 // --- palette per stile ---
 const FLAT={sea:[64,132,196],shelf:[126,192,226],ice:[244,248,252],b:[[244,248,252],[176,184,160],[86,128,96],[184,204,120],[98,160,84],[236,212,150],[214,196,112],[44,130,70],[150,140,132],[204,196,176],[92,132,112],[172,180,102],[212,202,142],[176,192,150]]};
 const TOPO_L=[[0,[172,208,165]],[200,[148,191,139]],[500,[189,204,150]],[1000,[225,228,181]],[1500,[222,214,163]],[2000,[211,202,157]],[2500,[202,185,130]],[3000,[195,167,107]],[4000,[185,152,90]],[5000,[230,225,215]],[7000,[255,255,255]]];
@@ -2065,7 +2221,6 @@ function renderStyle(D,style,opt){
   const roses=style==='nautica'?D.labels.filter(l=>l.type==='oceano').slice(0,4).map(l=>[(wrapLon(l.lon-L0)+180)/360*WX,(90-l.lat)/180*HX+HX*0.06]):[];D.roses=roses;
   // pergamena: campiture dei biomi. Fuori dai regni la tinta è piena (foreste, steppe, altopiani e catene si leggono a colpo d'occhio);
   // dentro i regni si attenua (maschera sfumata delle terre rivendicate), così la velatura dei regni resta leggibile.
-  const P_TINT=[[206,222,236],[178,180,150],[108,138,100],[186,192,112],[118,152,88],[232,196,128],[214,182,104],[84,136,84],[158,138,118],[200,186,160],[120,146,122],[170,168,104],[206,190,120],[168,178,128]];
   let ownM=null;if(style==='parchment'&&D.view&&D.view.ok&&!(opt&&opt.w&&opt.w.realms===false)){ownM=new Float32Array(N);const ow=D.view.owner;for(let i=0;i<N;i++)ownM[i]=ow[i]>=0?1:0;
     for(let it=0;it<2;it++){const t=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx++){a+=ownM[yy*W+(x+dx+W)%W];n++;}}t[y*W+x]=a/n;}ownM=t;}}
   const ownAt=(px,py)=>{if(!ownM)return 0;const fx=px/WX*W+L0-0.5,fy=Math.max(0,Math.min(H-1,py/HX*H-0.5)),x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,xa=((x0%W)+W)%W,xb=(xa+1)%W,y1=Math.min(H-1,y0+1);
@@ -2077,9 +2232,9 @@ function renderStyle(D,style,opt){
         if(sea){c=mix([214,208,178],[170,184,174],Math.min(1,-hs/4500));if(cd<14)c=mix(c,[226,218,184],0.35*(1-cd/14));
           const wob=noise3(px/(WX/300),py/(WX/300),8.1)*3;for(const [rr,al] of [[5,0.42],[10,0.28],[17,0.16]])if(Math.abs(cd+wob-rr)<0.55)c=mix(c,[70,58,46],al);}
         else{const b=biomeAt(D,o),om=ownAt(px,py),sh=shadeAt(px,py,c0);
-          c=mix([232,214,172],P_TINT[b],0.62-0.3*om);
-          if(b&&hs>1100)c=mix(c,[176,148,112],Math.min(0.5,(hs-1100)/2800)*(1-0.4*om));   // altopiani e catene: tinta ipsometrica bruna
-          c=c.map(v=>v*(1+(sh-1)*(0.85-0.25*om)));}
+          c=pergTint(b,om);const fr=1-om;
+          if(b&&hs>PERG_ALT-300*fr)c=mix(c,[166,132,96],Math.min(0.5+0.16*fr,(hs-PERG_ALT+300*fr)/2600)*(1-0.4*om));   // altopiani e catene: tinta ipsometrica bruna, più decisa sulle terre libere
+          c=c.map(v=>v*(1+(sh-1)*(0.85+0.3*fr-0.25*om)));}
         c=c.map(v=>v*paper);if(D.CD[o]<k*(0.9+0.9*noise3(px/(WX/200),py/(WX/200),4.4)))c=[58,40,26];}
       else if(style==='blueprint'||style==='lineart'){
         const bp=style==='blueprint',bg=bp?[22,58,118]:[255,255,255],ink=bp?[225,238,255]:[20,20,20];c=bg;
@@ -2177,10 +2332,13 @@ function nightLights(D,cx,V){
   cx.restore();}
 // pergamena: montagne, colline, foreste e dune disegnate a inchiostro
 // ---------- SIMBOLI CONDIVISI (mappa e legenda usano le stesse funzioni) ----------
+// scala dei simboli degli insediamenti: Compatto (carta d'insieme), Standard, Tattico (simboli grandi per il tavolo di gioco)
+const ICON_K={compatto:0.4,standard:0.56,tattico:0.86};
+const symPri=st=>st.type==='ruin'?1:st.type==='cave'?1.5:st.capital?5:st.rank>=3?4:st.rank>=2?3:2;
 const SYM_U={port:4,capital:6.5,city:5,village:3.4,outpost:4.2,camp:5.2,ruin:4.2,ruin2:4.2,cave:4.4,battle:5,mine:4,castle:5.6,tower:4.4,citadel:5.6,factory:5.2,metro:6,modern:5,shelter:4,ruincity:5.4,base:4.6,front:6};
 const SYM_NAME={capital:'Capitale',camp:'Capitale nomade',city:'Città',village:'Villaggio',outpost:'Avamposto / forte',ruin:'Rovina',ruin2:'Rovina a più strati',cave:'Caverna',battle:'Campo di battaglia',mine:'Miniera',
   castle:'Città-castello (fantasy)',tower:'Torre di guardia',citadel:'Cittadella nera (dark)',factory:'Città industriale',metro:'Metropoli',modern:'Città moderna',shelter:'Rifugio dei sopravvissuti',ruincity:'Città in rovina (Collasso)',base:'Base militare',
-  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Terre rivendicate (limite)',border:'Confine tra regni',
+  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Terre rivendicate (limite)',region:'Confine di regione (provincia)',dot:'Centro minore (punto: simbolo ridotto per spazio)',border:'Confine tra regni',
 
   river:'Fiume (larghezza = portata)',lake:'Lago',saltlake:'Lago salato (chiuso)',port:'Porto',road:'Strada',trade:'Via commerciale',broken:'Ponte o via interrotti',bridge:'Ponte',tunnel:'Traforo (oltre 1800 m)',burned:'Terre bruciate',
   damaged:'Insediamento danneggiato',destroyed:'Distrutto in guerra',reconquered:'Conquistato di recente',hidden:'Luogo segreto (Master)',
@@ -2349,13 +2507,14 @@ function legendRows(style,opt,used,V){
   const rows=[],sec=t=>rows.push({sec:t}),grp=(title,list)=>{const l=list.filter(t=>used.has(t));if(l.length){sec(title);l.forEach(t=>rows.push({kind:t}));}};
   const terr=['mountain','hill','forest','conifer','jungle','shrub','swamp','desert','grass'].filter(t=>used.has(t));
   if(style==='parchment'&&terr.length){sec('Terreno');terr.forEach(t=>rows.push({kind:t}));
-    // campiture della pergamena (stesse tinte del disegno: carta mescolata al 62 % col colore del bioma)
-    [['Ghiacci e nevi',[216,219,212]],['Foreste',[157,173,119]],['Praterie e steppe',[207,200,140]],['Deserti',[232,203,145]],['Altopiani (oltre 1100 m)',[196,172,134]]].forEach(x=>rows.push({sw:`rgb(${x[1]})`,label:x[0]}));}
+    // campiture della pergamena: le stesse tinte del disegno sulle terre libere (pergTint con om = 0); dentro i regni la tinta è attenuata
+    {const sw=(l,b)=>rows.push({sw:`rgb(${pergTint(b,0).map(Math.round)})`,label:l});sw('Ghiacci e nevi',0);sw('Tundra',1);sw('Foreste (terre libere)',4);sw('Foresta pluviale',7);sw('Praterie',3);sw('Steppe e savane',6);sw('Deserti',5);
+      rows.push({sw:`rgb(${mix(pergTint(3,0),[166,132,96],0.6).map(Math.round)})`,label:'Altopiani e catene (oltre 800 m)'});rows.push({sw:`rgb(${pergTint(4,1).map(Math.round)})`,label:'Tinte attenuate: dentro una nazione'});}}
   else if(style!=='parchment'){const it=legendItems(style);if(it.length){sec(style==='notturna'?'Luci e terreno':'Colori del terreno');it.forEach(i=>rows.push({sw:i[1],label:i[0]}));}}
-  grp('Insediamenti',['capital','camp','metro','modern','factory','castle','citadel','city','village','outpost','tower','base','shelter','capring','port','mine']);
+  grp('Insediamenti',['capital','camp','metro','modern','factory','castle','citadel','city','village','outpost','tower','base','shelter','capring','port','mine','dot']);
   grp('Acque e vie',['river','lake','saltlake','road','trade','rail','highway','searoute','bridge','tunnel','broken','abandoned']);
   grp('Storia e guerra',['ruin','ruin2','ruincity','cave','battle','front','besieged','burned','conta','damaged','destroyed','reconquered','strata','hidden']);
-  if(used.has('realm')&&V&&V.ok){sec('Regni');if(used.has('border'))rows.push({kind:'border'});if(used.has('limit'))rows.push({kind:'limit'});
+  if(used.has('realm')&&V&&V.ok){sec('Regni');if(used.has('border'))rows.push({kind:'border'});if(used.has('limit'))rows.push({kind:'limit'});if(used.has('region'))rows.push({kind:'region'});
     const own=new Set();for(let i=0;i<N;i++)if(V.owner[i]>=0)own.add(V.owner[i]);V.realms.filter(R=>R.alive&&own.has(R.id)).forEach(R=>rows.push({sw:`rgb(${R.color.map(Math.round)})`,label:R.name}));}
   return rows;}
 function drawRose(cx,X,Y,R,th){cx.save();cx.translate(X,Y);cx.fillStyle=th.ink;cx.strokeStyle=th.ink;cx.lineWidth=Math.max(1,R/26);
@@ -2387,6 +2546,8 @@ function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
   else if(t==='tunnel'){line(th.road,1.9*ks,[7*ks,3*ks]);cx.strokeStyle=th.ink;cx.lineWidth=1.5*ks;cx.lineCap='butt';const hw=3.4*ks;for(const sg of [1,-1]){const x=sx-sg*fs*0.4;cx.beginPath();cx.moveTo(x-sg*hw*0.6,y-hw);cx.lineTo(x,y-hw);cx.lineTo(x,y+hw);cx.lineTo(x-sg*hw*0.6,y+hw);cx.stroke();}cx.lineCap='round';}
   else if(t==='border')line(th.ink,1.7*ks,[5*ks,3*ks]);
   else if(t==='limit')line(th.ink,1.1*ks,[1.2*ks,3.4*ks]);
+  else if(t==='region')line(th.ink,0.8*ks,[0.6*ks,2.4*ks]);
+  else if(t==='dot'){cx.fillStyle=mono?th.ink:'#888';cx.strokeStyle=th.ink;cx.lineWidth=0.6*ks;cx.beginPath();cx.arc(sx,y,1.6*ks,0,7);cx.fill();cx.stroke();}
   else if(t==='burned'){for(let q=0;q<3;q++){cx.fillStyle=mono?`rgba(0,0,0,${0.12+q*0.1})`:night?`rgba(255,90,30,${0.2+q*0.17})`:`rgba(60,25,10,${0.18+q*0.17})`;cx.beginPath();cx.arc(sx-fs*0.7+q*fs*0.7,y,fs*0.42,0,7);cx.fill();}}
   else if(t==='conta'){cx.strokeStyle=mono?th.ink:'rgba(150,170,20,0.95)';cx.lineWidth=Math.max(0.8,0.9*ks);cx.beginPath();for(let q=-2;q<=2;q++){cx.moveTo(sx-fs*0.25+q*fs*0.35,y+fs*0.45);cx.lineTo(sx+fs*0.25+q*fs*0.35,y-fs*0.45);}cx.stroke();}
   else if(t==='hidden'){cx.save();cx.setLineDash([2*ks,2*ks]);drawIcon(cx,'village',sx,y,SYM_U.village*ks,th.ink,mono?'#fff':'#bbb',mono);cx.restore();}
@@ -2588,6 +2749,13 @@ function validateWorld(st,lazy){
   else{const ls=ex.labels,im=ex.impaginazione;add('Esportazione','Etichette sovrapposte',ls.sovrapposte,ls.posizionate,`${ls.scartate} omesse per mancanza di spazio`);add('Esportazione','Etichette tagliate ai bordi',ls.tagliate,ls.posizionate,ex.file);
     if(im.layout==='none')na('Esportazione','Legenda e scala fuori dalla mappa','esportazione «solo mappa»: nessuna legenda');
     else{const a=im.mappa,b=im.legenda,ov=im.foglio===2?false:(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);info('Esportazione','Legenda e scala fuori dalla mappa',!ov&&im.complete,`${im.nome}: mappa ${a[2]-a[0]}×${a[3]-a[1]} px, legenda ${b[2]-b[0]}×${b[3]-b[1]} px, ${im.disegnate}/${im.voci} voci, corpo ${im.corpo_px} px`);}}
+  // ---- regioni, simboli, carta multi-scala ----
+  {const V=w?worldAt(w,civYear,true):null;if(!V||!V.ok){na('Civiltà','Ogni terra di una nazione ha la sua regione',whyC||'mondo non disponibile');na('Civiltà','Simboli degli insediamenti senza sovrapposizioni',whyC||'mondo non disponibile');}else{const RG=viewRegions(V);let senza=0,tot=0,fuori=0;for(let i=0;i<N;i++){const a=V.owner[i];if(a<0)continue;tot++;const r=RG.regOf[i];if(r<0)senza++;else if(RG.list[r].realm!==a)fuori++;}
+    add('Civiltà','Ogni terra di una nazione ha la sua regione',senza+fuori,tot,`${RG.list.length} regioni in ${new Set(RG.list.map(g=>g.realm)).size} nazioni vive · ${RG.list.filter(g=>g.marca).length} marche (parti staccate) · ${senza} celle senza regione, ${fuori} assegnate a un'altra nazione`);
+    const dr2=window.__drawn||{};if(dr2.icone)add('Civiltà','Simboli degli insediamenti senza sovrapposizioni',dr2.icone.sovrapposti,dr2.icone.disegnati,`scala «${dr2.icone.scala}»: ${dr2.icone.disegnati} simboli, ${dr2.icone.punti} ridotti a punto per mancanza di spazio (in ordine di priorità: capitale, città, borgo o avamposto, rovina)`);
+    else na('Civiltà','Simboli degli insediamenti senza sovrapposizioni','insediamenti non mostrati a schermo');}}
+  {const lp=lodProva();if(lp.ok==null)na('Test','Carta multi-scala fino a 50 km (tessere deterministiche)',lp.testo);else info('Test','Carta multi-scala fino a 50 km (tessere deterministiche)',lp.ok,lp.testo);}
+  {const l3=lod3Prova(),T3='Rilievo 3D: proiezione coerente con la pianta';if(l3.ok==null)na('Test',T3,l3.testo);else info('Test',T3,l3.ok,l3.testo);}
   // ---- test di verifica ----
   {const mp=mathProva();info('Test','Matematica identica su ogni dispositivo (stesso seme, stesso mondo)',mp.ok,mp.testo);}
   const T=window.__tests,TT=['Riproducibilità (stesso seme, stessa storia)','Sensibilità alle condizioni iniziali (clima caotico)','Convergenza del passo demografico (5 contro 10 anni)','Invarianza del tempo nella riproduzione'];
@@ -2630,6 +2798,485 @@ function bestLon0(s){const sg=climSig();if(s.__lon0!=null&&s.__lon0sig===sg)retu
   for(let x=0;x<W;x++){let sc=0;for(let d=-3;d<=3;d++)sc+=col[(x+d+W)%W]*(d===0?3:1);sc+=Math.abs(x-180)*1e-4;if(sc<bs){bs=sc;best=x;}}
   s.__lon0=wrapLon(best+0.5-180+180);return s.__lon0;}
 
+// ---------- CARTA MULTI-SCALA (ESPLORA): terreno a tessere dal globo fino a 50 km di quota ----------
+// Quota della camera: è la quota da cui una camera con campo visivo di LOD_FOV gradi vede, sul lato corto dello schermo, il tratto di terreno mostrato:
+//   quota = lato_corto_km / (2·tan(FOV/2)).   A 50 km lo schermo mostra circa 58 km.
+// Terreno: stessa funzione dell'esportazione HD (interpolazione della griglia del motore a 1° + deformazione di dominio + rumore frattale), valutata a tessere
+// e con ottave in più sotto i 5 km. Il dettaglio sotto la cella del motore (≈ 111 km) è PROCEDURALE e deterministico (seme + coordinate): non è simulato.
+// Fisica applicata al dettaglio: gradiente termico verticale di 6,5 °C/km sulla quota locale; biomi di Whittaker ricalcolati punto per punto;
+// valli incise lungo i fiumi calcolati dal motore (profilo gaussiano, profondità e larghezza crescenti con la portata: parametri dichiarati).
+const LOD_FOV=60,LOD_TAN=0.5773502691896258,LOD_ALT_MIN=50,LOD_TILE=256,LOD_TS=128,LOD_ZMAX=11,LOD_CACHE=72;
+const LOD_BANDS=[{k:'orbita',n:'Orbita / Globale',min:500,go:6000},{k:'regionale',n:'Regionale',min:150,go:300},{k:'operativo',n:'Operativo',min:62,go:100},{k:'ravvicinato',n:'Ravvicinato · 50 km',min:0,go:50}];
+const lodBand=alt=>LOD_BANDS.find(b=>alt>b.min)||LOD_BANDS[3];
+let LG=null;
+const lodOct=(cell,sp,lo,hi)=>Math.max(lo,Math.min(hi,1+Math.floor(DM.log(cell/(1.2*sp))/DM.log(2.03))));
+// contesto geometrico di uno stato (pianeta + clima): griglie del motore, posizioni «a schermo» delle celle, fiumi rifiniti, tessere in memoria
+function lodGeo(st){const s=st.s,key=[st.seed,st.env,s.t,climSig()].join('|');if(LG&&LG.key===key&&LG.s===s)return LG;
+  const hy=buildHydro(s),cl=climate(s),sl=cl.wet?cl.sl:-1e5,eF=Float32Array.from(s.e),LF=new Float32Array(N),SF=new Float32Array(N),lakeNear=new Uint8Array(N);
+  if(hy.ok)for(let i=0;i<N;i++){if(hy.lake[i]===1){LF[i]=1;lakeNear[i]=1;}if(hy.salt[i])SF[i]=1;}
+  for(let p=0;p<2;p++){const a=lakeNear.slice();for(let i=0;i<N;i++)if(a[i])for(let k=0;k<8;k++){const n=NB8[i*8+k];if(n>=0)lakeNear[n]=1;}}
+  const G={key,s,hy,cl,sl,sl0:Math.max(sl,0),eF,T:cl.T,P:cl.Pr,LF,SF,lakeNear,KD:2*Math.PI*phys.R/1000/360,tiles:new Map(),posA:new Float32Array(N*2),posD:new Uint8Array(N),buck:new Map(),local:new Map(),lines:null,trib:[null,null],out:new Float64Array(8)};
+  // posizione a schermo di una cella: inversa della deformazione di dominio (dove il terreno mostra il centro di quella cella)
+  G.pos=c=>{if(!G.posD[c]){const ll=cellLL(c),gx=ll[1]+180,gy=90-ll[0];let px=gx,py=gy;for(let it=0;it<3;it++){const la=(90-py)*DEG,lo=(px-180)*DEG,c0=DM.cos(la),x=c0*DM.cos(lo),y=c0*DM.sin(lo),z=DM.sin(la);
+        px=gx-(fbm(x*5+7,y*5,z*5,3)-0.5)*1.6/Math.max(0.15,c0);py=gy-(fbm(x*5,y*5+9,z*5,3)-0.5)*1.6;}G.posA[c*2]=Math.max(-89.9,Math.min(89.9,90-py));G.posA[c*2+1]=px-180;G.posD[c]=1;}return [G.posA[c*2],G.posA[c*2+1]];};
+  // un punto del terreno: quota, temperatura, pioggia, cella del motore, lago, distanza dal fiume. o1,o2,oX = ottave ammesse dal passo di campionamento
+  const landM=hy.ok?hy.land:null;
+  G.sample=(lat,lon,x,y,z,c0,o1,o2,oX,out)=>{
+    const wx=fbm(x*5+7,y*5,z*5,3)-0.5,wy=fbm(x*5,y*5+9,z*5,3)-0.5,fx=lon+180+wx*1.6/Math.max(0.15,c0),fy=90-lat+wy*1.6,hb=bil(eF,fx,fy),above=hb-sl;let h=hb;
+    const nn=fbm(x*40+3,y*40,z*40,o1)-0.5*(1-DM.pow(0.5,o1))-0.015625;
+    if(above>0){const r=1-Math.abs(2*fbm(x*22,y*22+5,z*22,o2)-1);h+=nn*(120+0.25*above)+(r-0.55)*0.45*Math.max(0,above-600);}else h+=nn*140;
+    let f=1280,a=above>0?34+0.07*above:30;for(let k=0;k<oX;k++){h+=(noise3(x*f+11,y*f,z*f)-0.5)*a;f*=2.03;a*=0.52;}
+    const cy=Math.max(0,Math.min(H-1,Math.floor(fy))),cell=cy*W+((Math.floor(fx)%W)+W)%W;let lk=0;
+    if(lakeNear[cell]){const v=bil(LF,fx,fy)+(noise3(x*60,y*60,z*60)-0.5)*0.18;if(v>0.5)lk=bil(SF,fx,fy)>0.5?2:1;}
+    // valle lungo il fiume più vicino (geometria rifinita dei fiumi del motore)
+    let rd=99,rw=0;const bk=G.buck.get(Math.floor((lat+90)*4)*1440+((Math.floor((lon+180)*4)%1440)+1440)%1440);
+    if(bk){const kx=G.KD*c0,ky=G.KD;for(let q=0;q<bk.length;q+=5){const ax=(wrapLon(bk[q+1]-lon))*kx,ay=(bk[q]-lat)*ky,bx=(wrapLon(bk[q+3]-lon))*kx,by=(bk[q+2]-lat)*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+        let t=l2>0?-(ax*dx+ay*dy)/l2:0;t=t<0?0:t>1?1:t;const ex=ax+dx*t,ey=ay+dy*t,d=Math.sqrt(ex*ex+ey*ey);if(d<rd){rd=d;rw=bk[q+4];}}
+      if(rd<99&&h>sl){const wv=1.5+7*rw,dz=Math.min(Math.max(0,h-sl-2)*0.85,25+260*rw);h-=dz*DM.exp(-sq(rd/wv));}}
+    out[0]=h;out[1]=bil(G.T,fx,fy)-0.0065*(Math.max(0,h-G.sl0)-Math.max(0,hb-G.sl0));out[2]=bil(G.P,fx,fy);out[3]=cell;out[4]=lk;out[5]=rd;out[6]=rw;
+    // cella per nazioni e regioni: la stessa, spostata da un rumore fine (±0,45 celle) così i confini non seguono la griglia del motore; mai oltre la costa
+    const jx=(noise3(x*90+2,y*90,z*90)-0.5)*0.7+(noise3(x*330,y*330+4,z*330)-0.5)*0.2,jy=(noise3(x*90,y*90+6,z*90)-0.5)*0.7+(noise3(x*330+8,y*330,z*330)-0.5)*0.2,oc=Math.max(0,Math.min(H-1,Math.floor(fy+jy)))*W+((Math.floor(fx+jx)%W)+W)%W;
+    out[7]=landM&&landM[oc]===landM[cell]?oc:cell;return out;};
+  // sonda: un punto alla massima risoluzione (per schede dei punti e per posare gli insediamenti sulla terraferma)
+  G.probe=(lat,lon)=>{const la=lat*DEG,lo=lon*DEG,c0=DM.cos(la),o=G.sample(lat,lon,c0*DM.cos(lo),c0*DM.sin(lo),DM.sin(la),c0,5,4,6,G.out);return {h:o[0],T:o[1],P:o[2],cell:o[3]|0,lk:o[4]|0,rd:o[5],rw:o[6],oc:o[7]|0};};
+  LG=G;lodLines(G);return G;}
+// linea morbida (Chaikin) per celle del motore: [lat, lon, peso] in coordinate a schermo, con longitudini continue lungo la linea
+function lodSmooth(P,iters){let A=P;for(let it=0;it<iters;it++){const B=[A[0]];for(let j=0;j<A.length-1;j++){const a=A[j],b=A[j+1];B.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25,a[2]*0.75+b[2]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75,a[2]*0.25+b[2]*0.75]);}B.push(A[A.length-1]);A=B;}return A;}
+function lodPath(G,cells,wts,amp,iters,salt){if(cells.length<2)return null;let P=cells.map((c,j)=>{const p=G.pos(c);return [p[0],p[1],wts?wts[j]:0];});
+  for(let j=1;j<P.length;j++)P[j][1]=P[j-1][1]+wrapLon(P[j][1]-P[j-1][1]);
+  if(amp>0)for(let j=1;j<P.length-1;j++){const m=(noise3(P[j][0]*0.7,P[j][1]*0.7,5+salt)-0.5)*amp;P[j][0]-=m;P[j][1]+=m;}
+  P=lodSmooth(P,iters);
+  if(amp>0){for(let j=1;j<P.length-1;j++){const a=P[j-1],b=P[j+1],dx=b[1]-a[1],dy=b[0]-a[0],l=DM.hypot(dx,dy)||1,m=(noise3(P[j][0]*9,P[j][1]*9,17+salt)-0.5)*amp*0.2;P[j][0]+=dx/l*m;P[j][1]-=dy/l*m;}P=lodSmooth(P,1);}
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[1]<c)c=p[1];if(p[1]>d)d=p[1];}P.bb=[a,b,c,d];return P;}
+// fiumi del motore rifiniti + griglia di ricerca per incidere le valli (caselle di 0,25°; ogni tratto è registrato in tutte le caselle entro 0,15°)
+function lodLines(G){const hy=G.hy;G.rivers=[];if(!hy.ok)return;const lists=new Map(),add=(k,a,b,w)=>{let l=lists.get(k);if(!l){l=[];lists.set(k,l);}l.push(a[0],a[1],b[0],b[1],w);};
+  for(const rv of hy.rivers){const P=lodPath(G,rv.cells,rv.pts.map(p=>p[2]),0.45,3,0);if(!P)continue;P.name=rv.name||null;P.q=rv.q;P.mouth=rv.mouth;G.rivers.push(P);
+    for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j],w=(a[2]+b[2])/2,y0=Math.floor((Math.min(a[0],b[0])-0.15+90)*4),y1=Math.floor((Math.max(a[0],b[0])+0.15+90)*4),x0=Math.floor((Math.min(a[1],b[1])-0.2+180)*4),x1=Math.floor((Math.max(a[1],b[1])+0.2+180)*4);
+      for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++)add(yy*1440+((xx%1440)+1440)%1440,a,b,w);}}
+  for(const [k,l] of lists)G.buck.set(k,Float32Array.from(l));}
+// affluenti: gli stessi percorsi di deflusso del motore, sotto la soglia di portata della carta generale (lv 0: ≥ 20 % della soglia; lv 1: ≥ 4 %)
+function lodTrib(G,lv){if(G.trib[lv])return G.trib[lv];const hy=G.hy,out=[];G.trib[lv]=out;if(!hy.ok)return out;const thr=hy.thr*(lv?0.04:0.2),hi=lv?hy.thr*0.2:hy.thr,{acc,down,land,lake,river,lcomp}=hy;
+  const is=c=>land[c]&&!lake[c]&&lcomp[c]<0&&!river[c]&&acc[c]>thr&&acc[c]<=hi,up=new Uint8Array(N);for(const c of hy.landIdx)if(is(c)){const d=down[c];if(d>=0&&is(d))up[d]++;}
+  const tr=new Uint8Array(N);for(const c of hy.landIdx){if(!is(c)||up[c])continue;const cells=[];let cur=c;while(true){cells.push(cur);tr[cur]=1;const d=down[cur];if(d<0)break;if(!is(d)||tr[d]){cells.push(d);break;}cur=d;}
+    if(cells.length>=2){const P=lodPath(G,cells,cells.map(x=>Math.sqrt(Math.max(acc[x],thr)/hy.accMax)),0.4,3,3+lv);if(P)out.push(P);}}
+  return out;}
+
+// ---- tessere: griglia di (LOD_TS+1)² punti, calcolata a fette di pochi millisecondi per non fermare l'interfaccia ----
+function lodJob(G,z,tx,ty){const d=180/(1<<z),n=LOD_TS+1,sp=d/LOD_TS,o1=lodOct(1.43,sp,1,5),o2=lodOct(2.6,sp,2,4),oX=lodOct(0.0448,sp,0,6),west=-180+tx*d,north=90-ty*d;
+  const T={z,tx,ty,d,west,north,sp,o:[o1,o2,oX],Hh:new Float32Array(n*n),TT:new Float32Array(n*n),PP:new Float32Array(n*n),CC:new Int32Array(n*n),CO:new Int32Array(n*n),LK:new Uint8Array(n*n),RD:new Float32Array(n*n),RW:new Float32Array(n*n),row:0,done:false,img:null,sig:''};
+  const cl=new Float64Array(n),sl=new Float64Array(n);for(let i=0;i<n;i++){const lo=(west+i*sp)*DEG;cl[i]=DM.cos(lo);sl[i]=DM.sin(lo);}
+  T.step=ms=>{const t0=performance.now(),out=G.out;while(T.row<n&&(ms<=0||performance.now()-t0<ms)){const j=T.row++,lat=Math.max(-89.999,Math.min(89.999,north-j*sp)),la=lat*DEG,c0=DM.cos(la),zz=DM.sin(la);
+      for(let i=0;i<n;i++){G.sample(lat,west+i*sp,c0*cl[i],c0*sl[i],zz,c0,o1,o2,oX,out);const o=j*n+i;T.Hh[o]=out[0];T.TT[o]=out[1];T.PP[o]=out[2];T.CC[o]=out[3];T.CO[o]=out[7];T.LK[o]=out[4];T.RD[o]=out[5];T.RW[o]=out[6];}}
+    if(T.row>=n)T.done=true;return T.done;};
+  return T;}
+function lodTileHash(T){let h=2166136261>>>0;for(let i=0;i<T.Hh.length;i+=7){h^=Math.round(T.Hh[i]*10)|0;h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+// colori: mare per profondità, terra per bioma locale; ombreggiatura del rilievo, curve di livello, velatura delle nazioni e confini
+const LOD_SEA=[[0,[150,196,214]],[60,[104,164,200]],[400,[62,120,176]],[2500,[34,78,138]],[7000,[18,44,92]]];
+// ecotono: i biomi sono classi con soglie nette su temperatura e pioggia; da vicino una soglia netta su campi interpolati disegna poligoni.
+// Un rumore a due scale (≈ 15 km e ≈ 3,5 km) sposta la soglia di ±0,8 °C e ±11 % di pioggia: il passaggio diventa un mosaico, com'è al vero.
+const lodEco=(x,y,z)=>(noise3(x*420+3,y*420,z*420)-0.5)+(noise3(x*1780,y*1780+7,z*1780)-0.5)*0.5;
+const lodBiome=(t,p,above,x,y,z)=>{const nz=lodEco(x,y,z);return biomeFull(t+1.6*nz,p*(1+0.22*nz),above);};
+function lodPaint(T,PC){const n=LOD_TS+1,S=LOD_TILE,cv=T.img||(T.img=document.createElement('canvas'));cv.width=cv.height=S;const cx=cv.getContext('2d'),im=cx.createImageData(S,S),dd=im.data,sl=PC.sl,Hh=T.Hh,TT=T.TT,PP=T.PP;
+  const mkm=T.sp*PC.KD*1000,iv=PC.iv,ivM=PC.ivM,own=PC.own,reg=PC.reg,col=PC.col,sh=PC.shade,f=LOD_TS/S;
+  const ecl=new Float32Array(S),esn=new Float32Array(S);for(let px=0;px<S;px++){const lo=(T.west+(px+0.5)*f*T.sp)*DEG;ecl[px]=DM.cos(lo);esn[px]=DM.sin(lo);}
+  for(let py=0;py<S;py++){const gy=(py+0.5)*f,j=Math.min(LOD_TS-1,Math.floor(gy)),ty=gy-j,ela=(T.north-gy*T.sp)*DEG,ec0=DM.cos(ela),ez=DM.sin(ela);
+    for(let px=0;px<S;px++){const gx=(px+0.5)*f,i=Math.min(LOD_TS-1,Math.floor(gx)),tx=gx-i,o=j*n+i,h00=Hh[o],h10=Hh[o+1],h01=Hh[o+n],h11=Hh[o+n+1];
+      const h=(h00*(1-tx)+h10*tx)*(1-ty)+(h01*(1-tx)+h11*tx)*ty,gxm=((h10-h00)*(1-ty)+(h11-h01)*ty)/mkm,gym=((h01-h00)*(1-tx)+(h11-h10)*tx)/mkm,q=(py*S+px)*4,on=o+(tx>0.5?1:0)+(ty>0.5?n:0);
+      let r,g,b;const lk=T.LK[on];
+      if(lk||h<=sl){const dep=lk?30:sl-h,c=lk===2?[150,190,184]:ramp(LOD_SEA,dep);r=c[0];g=c[1];b=c[2];
+        if(!lk&&dep<25){const hr=h+gxm*mkm*f,hd=h+gym*mkm*f;if(hr>sl||hd>sl){r*=0.55;g*=0.6;b*=0.62;}}}
+      else{const above=h-sl,t=(TT[o]*(1-tx)+TT[o+1]*tx)*(1-ty)+(TT[o+n]*(1-tx)+TT[o+n+1]*tx)*ty,rd=T.RD[on];let p=(PP[o]*(1-tx)+PP[o+1]*tx)*(1-ty)+(PP[o+n]*(1-tx)+PP[o+n+1]*tx)*ty;
+        if(rd<6)p*=1+0.8*DM.exp(-sq(rd/1.4));                     // fascia riparia: più acqua vicino al fiume
+        const bi=lodBiome(t,p,above,ec0*ecl[px],ec0*esn[px],ez),c=BIOMES[bi][1],slp=Math.sqrt(gxm*gxm+gym*gym);r=c[0];g=c[1];b=c[2];
+        if(bi!==0&&slp>0.32){const k=Math.min(0.75,(slp-0.32)*1.8);r+=(126-r)*k;g+=(118-g)*k;b+=(110-b)*k;}       // pareti ripide: roccia nuda
+        else if(above<5&&slp<0.03&&t>2){r+=(226-r)*0.6;g+=(210-g)*0.6;b+=(164-b)*0.6;}                              // spiaggia
+        const li=1+Math.max(-0.42,Math.min(0.4,(gxm+gym)*sh));r*=li;g*=li;b*=li;                                     // luce da nord-ovest
+        if(iv>0){const a=Math.floor(above/iv),hr=above+gxm*mkm*f,hd=above+gym*mkm*f;if(Math.floor(hr/iv)!==a||Math.floor(hd/iv)!==a){const mj=Math.floor(Math.max(above,hr,hd)/ivM)!==Math.floor(Math.min(above,hr,hd)/ivM),k=mj?0.6:0.84;r*=k;g*=k*0.97;b*=k*0.92;}}
+        if(own){const cc=T.CO[on],a=own[cc];if(a>=0){const k=col[a],al=PC.tint;r+=(k[0]-r)*al;g+=(k[1]-g)*al;b+=(k[2]-b)*al;}
+          // confini: pieno tra due nazioni, puntinato dove finiscono le terre rivendicate (mai lungo la costa), più leggero tra regioni
+          let bd=0;for(let q2=0;q2<2;q2++){const cN=T.CO[on+(q2?(ty>0.5?-n:n):(tx>0.5?-1:1))],bb=own[cN];if(bb===a)continue;if(a>=0&&bb>=0)bd=2;else if(PC.land[a<0?cc:cN]&&bd<1)bd=1;}
+          if(bd===2||(bd===1&&((px+py)&3)<2)){r*=0.38;g*=0.34;b*=0.4;}
+          else if(!bd&&reg&&a>=0&&(reg[T.CO[on+(tx>0.5?-1:1)]]!==reg[cc]||reg[T.CO[on+(ty>0.5?-n:n)]]!==reg[cc])&&((px+py)%3)===0){r*=0.6;g*=0.58;b*=0.62;}}}
+      dd[q]=r;dd[q+1]=g;dd[q+2]=b;dd[q+3]=255;}}
+  cx.putImageData(im,0,0);T.sig=PC.sig;return cv;}
+// ---------- ESPLORA, RILIEVO 3D: la stessa carta su una maglia di quote, inclinabile e ruotabile ----------
+// Camera prospettica (campo visivo 60° sul lato corto) che guarda il punto focale da una distanza D = quota di camera della vista in pianta.
+// Inclinazione θ: 0° = zenitale, fino a 70° = radente. Rotazione ψ: direzione verso cui si guarda, in gradi da nord in senso orario.
+// A θ = 0 e ψ = 0 la proiezione di un punto a quota del fuoco coincide con la carta in pianta.
+// Le quote vengono dalle tessere già calcolate (campo Hh, metri); l'esagerazione verticale è dichiarata e regolabile (1×–3×).
+// La maglia ha 65 × 65 vertici per le tessere vicine e 33 × 33 per quelle lontane, più un bordo ribassato che chiude le fessure tra tessere di dettaglio diverso.
+const L3_IN=250,L3_OUT=400,L3_PITCH=70,L3_N=64,L3_NF=32,L3_FAR=7,L3_HAZE=[176,196,220],L3_CACHE=130;
+const L3={gl:null,ok:false,fail:'',cv:null,prog:null,U:null,uvB:null,ixB:null,nIx:0,live:new Set(),geoKey:'',aniso:null,D:1,cps:1,sps:0,cth:1,sth:0,kz:0,h0:0,pitch:0,lastT:null,tris:0,tiles:0};
+// inclinazione effettiva: piena fino a 250 km, poi si riduce fino a tornare in pianta a 400 km (attivazione progressiva)
+const lod3Pitch=()=>LOD.m3?Math.min(LOD.pitch,L3_PITCH*Math.max(0,Math.min(1,(L3_OUT-lodAlt())/(L3_OUT-L3_IN)))):0;
+// quota del terreno (m, riferimento del motore, mai sotto il mare) presa dalla tessera più fine già in memoria; senza tessere, la cella del motore
+function lodH(lat,lon){const G=LOD.G,n=LOD_TS+1;let T=L3.lastT;
+  if(!(T&&T.done&&T.G===G&&lat<=T.north&&lat>T.north-T.d&&lon>=T.west&&lon<T.west+T.d&&T.z>=LOD.z)){T=null;lon=wrapLon(lon);
+    for(let L=Math.min(LOD_ZMAX,LOD.z);L>=0&&!T;L--){const d=180/(1<<L),A=G.tiles.get(L+'/'+Math.min((2<<L)-1,Math.floor((lon+180)/d))+'/'+Math.max(0,Math.min((1<<L)-1,Math.floor((90-lat)/d))));if(A&&A.done){T=A;T.G=G;}}
+    if(!T){const la=Math.max(-90,Math.min(89,Math.floor(lat)));return Math.max(G.sl,G.hy.e?G.s.e[lodCell(la,Math.floor(lon))]:G.sl);}L3.lastT=T;}
+  const fx=Math.max(0,Math.min(LOD_TS-1e-6,(lon-T.west)/T.sp)),fy=Math.max(0,Math.min(LOD_TS-1e-6,(T.north-lat)/T.sp)),i=Math.floor(fx),j=Math.floor(fy),tx=fx-i,ty=fy-j,o=j*n+i,H=T.Hh;
+  return Math.max(G.sl,(H[o]*(1-tx)+H[o+1]*tx)*(1-ty)+(H[o+n]*(1-tx)+H[o+n+1]*tx)*ty);}
+// stato della camera per questo fotogramma. Il fuoco segue la quota del terreno con un filtro, per non far sobbalzare la vista mentre ci si sposta.
+// solo gli angoli e la scala (serve anche ai gesti, tra un fotogramma e l'altro)
+function lod3Ang(){const S=L3,th=lod3Pitch()*DEG,ps=LOD.yaw*DEG;S.D=lodSide()/(2*LOD_TAN);S.pitch=th/DEG;S.cth=DM.cos(th);S.sth=DM.sin(th);S.cps=DM.cos(ps);S.sps=DM.sin(ps);S.kz=LOD.exag*LOD.ppd/(LOD.G.KD*1000);}
+function lod3Cam(still){const S=L3,G=LOD.G;lod3Ang();const t=lodH(LOD.lat,LOD.lon);if(still||S.geoKey!==G.key||Math.abs(t-S.h0)>4000)S.h0=t;else{S.h0+=(t-S.h0)*0.18;if(Math.abs(t-S.h0)>3)LOD.again=true;}}
+// (X est, Y nord, Z su) in pixel rispetto al fuoco → schermo. Il terzo valore è il fattore di scala prospettico (1 al fuoco).
+function lod3P(X,Y,Z){const S=L3,x1=X*S.cps-Y*S.sps,y1=X*S.sps+Y*S.cps,dp=y1*S.sth-Z*S.cth+S.D;if(!(dp>S.D*0.04&&dp<S.D*L3_FAR))return [NaN,NaN,0];const k=S.D/dp;return [LOD.W/2+x1*k,LOD.H/2-(y1*S.cth+Z*S.sth)*k,k];}
+// schermo → punto a terra. flat: piano alla quota del fuoco; altrimenti tre passi di correzione sulla quota vera del terreno.
+function lod3LL(sx,sy,flat){const S=L3,a=sx-LOD.W/2,b=LOD.H/2-sy,dz=b*S.sth-S.D*S.cth,dy=b*S.cth+S.D*S.sth,kx=LOD.ppd*LOD.cxf;let Zt=0,lat=LOD.lat,lon=LOD.lon;
+  for(let it=0;it<(flat?1:4);it++){if(dz>-1e-6)return null;const t=(Zt-S.D*S.cth)/dz;if(!(t>0)||t>L3_FAR*1.5)return null;const x1=a*t,y1=-S.D*S.sth+dy*t,X=x1*S.cps+y1*S.sps,Y=-x1*S.sps+y1*S.cps;
+    lat=LOD.lat+Y/LOD.ppd;lon=LOD.lon+X/kx;if(lat>89.9||lat<-89.9)return null;if(!flat)Zt=(lodH(lat,lon)-S.h0)*S.kz;}
+  return [lat,wrapLon(lon)];}
+// un punto è nascosto se, lungo la linea che lo unisce alla camera, il terreno sta sopra la linea
+function lod3Hid(lat,lon){const S=L3,kx=LOD.ppd*LOD.cxf;if(S.sth<0.08)return false;const X=wrapLon(lon-LOD.lon)*kx,Y=(lat-LOD.lat)*LOD.ppd,Z=(lodH(lat,lon)-S.h0)*S.kz+3,Cx=-S.D*S.sth*S.sps,Cy=-S.D*S.sth*S.cps,Cz=S.D*S.cth;
+  for(const t of [0.03,0.07,0.13,0.22,0.35,0.52]){const qx=X+(Cx-X)*t,qy=Y+(Cy-Y)*t,qz=Z+(Cz-Z)*t;if((lodH(LOD.lat+qy/LOD.ppd,LOD.lon+qx/kx)-S.h0)*S.kz>qz)return true;}return false;}
+
+// ---- WebGL ----
+const L3_VS='attribute vec3 aP;attribute float aH;uniform vec4 uT;uniform vec4 uC;uniform vec4 uV;uniform vec4 uH;varying vec2 vUV;varying float vF;void main(){'+
+  'float X=uT.x+aP.x*uT.z,Y=uT.y-aP.y*uT.w,Z=(max(aH,uH.y)-uH.x)*uH.z-aP.z*uH.w;'+
+  'float x1=X*uC.x-Y*uC.y,y1=X*uC.y+Y*uC.x,yv=y1*uC.z+Z*uC.w,dp=y1*uC.w-Z*uC.z+uV.x;float nr=uV.x*0.02,fr=uV.x*9.0;'+
+  'vUV=aP.xy;vF=dp/uV.x;gl_Position=vec4(x1*uV.x/uV.y,yv*uV.x/uV.z,(fr+nr)/(fr-nr)*dp-2.0*fr*nr/(fr-nr),dp);}';
+const L3_FS='precision mediump float;uniform sampler2D uS;uniform vec3 uF;varying vec2 vUV;varying float vF;void main(){vec3 c=texture2D(uS,vUV).rgb;gl_FragColor=vec4(mix(c,uF,smoothstep(3.2,6.8,vF)),1.0);}';
+function lod3Init(){if(L3.ok)return true;if(L3.fail)return false;const cv=L3.cv;let gl=null;
+  try{gl=cv.getContext('webgl',{alpha:false,antialias:true,depth:true})||cv.getContext('experimental-webgl',{alpha:false,depth:true});}catch(err){}
+  if(!gl){L3.fail='questo dispositivo non offre WebGL';return false;}
+  if(!L3.hooked){L3.hooked=true;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();L3.ok=false;},false);
+    cv.addEventListener('webglcontextrestored',()=>{for(const T of L3.live){T.glB=T.glTex=null;T.glSig='';}L3.live.clear();L3.ok=false;if(lod3Init())lodAsk();},false);}
+  try{const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');return s;};
+    const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,L3_VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,L3_FS));gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aH');gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');L3.prog=p;L3.U={};for(const u of ['uT','uC','uV','uH','uS','uF'])L3.U[u]=gl.getUniformLocation(p,u);
+  }catch(err){L3.fail='il programma grafico non si compila ('+String(err.message).slice(0,80)+')';return false;}
+  L3.mesh={};for(const NN of [L3_N,L3_NF]){const M=NN+3,uv=new Float32Array(M*M*3),ix=new Uint16Array((M-1)*(M-1)*6);let q=0;
+    for(let j=0;j<M;j++)for(let i=0;i<M;i++){const o=(j*M+i)*3;uv[o]=Math.max(0,Math.min(NN,i-1))/NN;uv[o+1]=Math.max(0,Math.min(NN,j-1))/NN;uv[o+2]=(i===0||j===0||i===M-1||j===M-1)?1:0;}
+    for(let j=0;j<M-1;j++)for(let i=0;i<M-1;i++){const a=j*M+i,b=a+1,c=a+M,d=c+1;ix[q++]=a;ix[q++]=c;ix[q++]=b;ix[q++]=b;ix[q++]=c;ix[q++]=d;}
+    const uvB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvB);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);const ixB=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ixB);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);L3.mesh[NN]={uvB,ixB,nIx:ix.length};}
+  L3.aniso=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');L3.gl=gl;L3.ok=true;return true;}
+function lod3Free(T){const gl=L3.gl;if(gl&&L3.ok){if(T.glB)gl.deleteBuffer(T.glB);if(T.glTex)gl.deleteTexture(T.glTex);}T.glB=T.glTex=null;T.glSig='';L3.live.delete(T);if(L3.lastT===T)L3.lastT=null;}
+function lod3Prep(T,NN){const gl=L3.gl;
+  if(!T.glB||T.glN!==NN){const M=NN+3,n=LOD_TS+1,st=LOD_TS/NN,hb=new Float32Array(M*M);for(let j=0;j<M;j++){const sj=Math.max(0,Math.min(NN,j-1))*st;for(let i=0;i<M;i++)hb[j*M+i]=T.Hh[sj*n+Math.max(0,Math.min(NN,i-1))*st];}
+    if(!T.glB)T.glB=gl.createBuffer();T.glN=NN;gl.bindBuffer(gl.ARRAY_BUFFER,T.glB);gl.bufferData(gl.ARRAY_BUFFER,hb,gl.STATIC_DRAW);L3.live.add(T);}
+  if(T.glSig!==T.sig||!T.glTex){if(!T.glTex)T.glTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T.glTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.img);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(L3.aniso)gl.texParameterf(gl.TEXTURE_2D,L3.aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);T.glSig=T.sig;}}
+// tessere da disegnare: albero a quattro rami, più fine vicino alla camera, più rado verso l'orizzonte. Una tessera non ancora pronta è sostituita dall'antenata più vicina.
+function lod3Tiles(PC,now){const S=L3,G=LOD.G,z=LOD.z,zc=Math.max(0,z-5),kx=LOD.ppd*LOD.cxf,ky=LOD.ppd,far=S.D*L3_FAR,Hc=S.D*S.cth,Nx=-S.D*S.sth*S.sps,Ny=-S.D*S.sth*S.cps,hw=LOD.W/2,hh=LOD.H/2;
+  const list=[],need=[],seen=new Set();let tot=0,rdy=0,painted=0;
+  const use=(T,ux,fb)=>{const k=T.z+'/'+ux+'/'+T.ty;if(seen.has(k))return;seen.add(k);T.use=now;if(T.sig!==PC.sig||!T.img){if(painted<3||!T.img){lodPaint(T,PC);painted++;}else LOD.again=true;}list.push({T,ux,fb});};
+  const visit=(L,ux,ty)=>{if(ty<0||ty>=(1<<L)||tot>160)return;const d=180/(1<<L),X0=(-180+ux*d-LOD.lon)*kx,X1=X0+d*kx,Y1=(90-ty*d-LOD.lat)*ky,Y0=Y1-d*ky;
+    const qx=Math.max(X0,Math.min(X1,Nx)),qy=Math.max(Y0,Math.min(Y1,Ny)),r3=Math.sqrt(sq(qx-Nx)+sq(qy-Ny)+Hc*Hc);if(r3>far)return;
+    // scarto fuori campo: riquadro a schermo dei quattro angoli (prudente: se un angolo è dietro la camera la tessera resta)
+    let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,beh=false;for(let c=0;c<4;c++){const X=c&1?X1:X0,Y=c&2?Y1:Y0,x1=X*S.cps-Y*S.sps,y1=X*S.sps+Y*S.cps,dp=y1*S.sth+S.D;if(dp<S.D*0.06){beh=true;break;}const k=S.D/dp,sx=x1*k,sy=y1*S.cth*k;if(sx<mnx)mnx=sx;if(sx>mxx)mxx=sx;if(sy<mny)mny=sy;if(sy>mxy)mxy=sy;}
+    if(!beh&&(mxx<-hw*1.2||mnx>hw*1.2||mxy<-hh*1.25||mny>hh*1.5))return;
+    const want=Math.max(zc,Math.min(z,Math.ceil(z+DM.log2(S.D/Math.max(r3,S.D*0.5))-0.62)));
+    if(L<want){visit(L+1,ux*2,ty*2);visit(L+1,ux*2+1,ty*2);visit(L+1,ux*2,ty*2+1);visit(L+1,ux*2+1,ty*2+1);return;}
+    tot++;const nx=2<<L,tx=((ux%nx)+nx)%nx,T=G.tiles.get(L+'/'+tx+'/'+ty);if(T&&T.done){rdy++;use(T,ux,0);return;}
+    need.push([L,tx,ty,r3]);for(let up=1;up<=L;up++){const pl=L-up,f=1<<up,ax=Math.floor(ux/f),pn=2<<pl,A=G.tiles.get(pl+'/'+(((ax%pn)+pn)%pn)+'/'+(ty>>up));if(A&&A.done){use(A,ax,up);break;}}};
+  const d0=180/(1<<zc),u0=Math.floor((LOD.lon-far/kx+180)/d0),u1=Math.floor((LOD.lon+far/kx+180)/d0),t0=Math.floor((90-LOD.lat-far/ky)/d0),t1=Math.floor((90-LOD.lat+far/ky)/d0);
+  for(let ty=t0;ty<=t1;ty++)for(let ux=u0;ux<=u1;ux++)visit(zc,ux,ty);
+  list.sort((a,b)=>b.fb-a.fb||a.T.z-b.T.z);return {list,need,tot,rdy};}
+function lod3Render(list){const S=L3,gl=S.gl,cv=S.cv;if(!S.ok)return;if(S.geoKey!==LOD.G.key){for(const T of [...S.live])lod3Free(T);S.geoKey=LOD.G.key;}
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(L3_HAZE[0]/255,L3_HAZE[1]/255,L3_HAZE[2]/255,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
+  gl.useProgram(S.prog);const U=S.U,kx=LOD.ppd*LOD.cxf;gl.uniform4f(U.uC,S.cps,S.sps,S.cth,S.sth);gl.uniform4f(U.uV,S.D,LOD.W/2,LOD.H/2,0);gl.uniform3f(U.uF,L3_HAZE[0]/255,L3_HAZE[1]/255,L3_HAZE[2]/255);gl.uniform1i(U.uS,0);gl.activeTexture(gl.TEXTURE0);
+  gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);let cur=0,tris=0;
+  for(const it of list){const T=it.T,NN=!it.fb&&T.z>=LOD.z?L3_N:L3_NF,Ms=S.mesh[NN];lod3Prep(T,NN);if(cur!==NN){cur=NN;gl.bindBuffer(gl.ARRAY_BUFFER,Ms.uvB);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,Ms.ixB);}tris+=Ms.nIx/3;const sx=T.d*kx,sy=T.d*LOD.ppd;gl.uniform4f(U.uT,(-180+it.ux*T.d-LOD.lon)*kx,(T.north-LOD.lat)*LOD.ppd,sx,sy);
+    // le antenate di ripiego stanno un filo più in basso, così la tessera fine le copre appena arriva
+    gl.uniform4f(U.uH,S.h0+(it.fb?2.5/Math.max(1e-9,S.kz):0),LOD.G.sl,S.kz,sy*0.03);gl.bindBuffer(gl.ARRAY_BUFFER,T.glB);gl.vertexAttribPointer(1,1,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,T.glTex);gl.drawElements(gl.TRIANGLES,Ms.nIx,gl.UNSIGNED_SHORT,0);}
+  S.tiles=list.length;S.tris=tris;}
+// prova senza schermo: andata e ritorno della proiezione, e coincidenza con la pianta a inclinazione nulla
+function lod3Prova(){const keep={W:LOD.W,H:LOD.H,ppd:LOD.ppd,cxf:LOD.cxf,lat:LOD.lat,lon:LOD.lon,m3:LOD.m3,pitch:LOD.pitch,yaw:LOD.yaw,exag:LOD.exag,G:LOD.G},sv={...L3};
+  const st=activeState();if(!st.tect)return {ok:null,testo:'non applicabile prima della tettonica'};
+  try{LOD.G=lodGeo(st);LOD.W=440;LOD.H=956;LOD.lat=12.5;LOD.lon=-31.25;LOD.cxf=DM.cos(LOD.lat*DEG);LOD.ppd=440*LOD.G.KD/(2*LOD_TAN*120);LOD.m3=true;LOD.exag=2;const mkm=LOD.G.KD*1000/LOD.ppd;let e0=0,e1=0,n=0;
+    LOD.pitch=0;LOD.yaw=0;lod3Cam(true);for(const q of [[0.2,0.1],[-0.3,0.4],[0.5,-0.6]]){const p=lod3P(q[0]*LOD.ppd*LOD.cxf,q[1]*LOD.ppd,0);e0=Math.max(e0,DM.hypot(p[0]-(LOD.W/2+q[0]*LOD.ppd*LOD.cxf),p[1]-(LOD.H/2-q[1]*LOD.ppd)));}
+    for(const pt of [20,45,70])for(const yw of [0,77,180,293]){LOD.pitch=pt;LOD.yaw=yw;lod3Cam(true);for(const q of [[0,0],[0.31,0.12],[-0.22,0.4],[0.4,-0.15]]){const p=lod3P(q[0]*LOD.ppd*LOD.cxf,q[1]*LOD.ppd,0);if(!p[2])continue;const b=lod3LL(p[0],p[1],true);if(!b){e1=1e9;continue;}
+          e1=Math.max(e1,DM.hypot((b[0]-LOD.lat-q[1])*LOD.ppd,(wrapLon(b[1]-LOD.lon)-q[0])*LOD.ppd*LOD.cxf)*mkm);n++;}}
+    return {ok:e0<1e-6&&e1<0.5,pianta_px:e0,andata_ritorno_m:+e1.toFixed(4),punti:n,testo:`a inclinazione 0° coincide con la pianta (scarto ${e0.toExponential(1)} px) · andata e ritorno schermo → terra su ${n} punti (inclinazioni 20°, 45°, 70°; quattro rotazioni): scarto massimo ${num(e1,3)} m · inclinazione 0–${L3_PITCH}°, rotazione 360°, esagerazione 1×–3×, attiva sotto ${L3_IN} km (svanisce a ${L3_OUT} km)`};}
+  finally{Object.assign(LOD,keep);Object.assign(L3,sv);}}
+// ---------- ESPLORA: interfaccia della carta multi-scala (gesti, quota di camera, simboli per fascia, dettagli locali) ----------
+const LOD={m3:false,pitch:0,yaw:0,exag:1.5,open:false,lat:20,lon:0,ppd:2,W:0,H:0,dpr:1,opt:{confini:true,toponimi:true,curve:true,locali:true,icone:'standard'},job:null,pump:0,raf:0,pt:new Map(),V:null,st:null,G:null,geo:null,pushed:false,el:null,cv:null,cx:null,wanted:0,ready:0,stats:{tessere:0,ms:0},tw:new Map()};
+window.__lod=LOD;
+const lodSide=()=>Math.max(120,Math.min(LOD.W,LOD.H));
+const lodAlt=()=>LOD.G?lodSide()*LOD.G.KD/LOD.ppd/(2*LOD_TAN):0;
+const lodPpdOf=alt=>lodSide()*LOD.G.KD/(2*LOD_TAN*alt);
+const lodLimits=()=>[LOD.W/360,lodPpdOf(LOD_ALT_MIN)];
+// compressione orizzontale: da vicino un grado di longitudine vale cos(latitudine) gradi di latitudine, così la scala metrica è la stessa nelle due direzioni
+function lodCx(){const span=LOD.H/LOD.ppd,t=Math.max(0,Math.min(1,(90-span)/70)),s=t*t*(3-2*t);return 1-(1-Math.max(0.09,DM.cos(LOD.lat*DEG)))*s;}
+const lodXY=(lat,lon)=>LOD.m3?lod3P(wrapLon(lon-LOD.lon)*LOD.ppd*LOD.cxf,(lat-LOD.lat)*LOD.ppd,(lodH(lat,lon)-L3.h0)*L3.kz):[LOD.W/2+wrapLon(lon-LOD.lon)*LOD.ppd*LOD.cxf,LOD.H/2-(lat-LOD.lat)*LOD.ppd,1];
+const lodLL=(x,y)=>LOD.m3?(lod3LL(x,y)||lod3LL(LOD.W/2,LOD.H/2)||[LOD.lat,LOD.lon]):[LOD.lat-(y-LOD.H/2)/LOD.ppd,wrapLon(LOD.lon+(x-LOD.W/2)/(LOD.ppd*LOD.cxf))];
+const fmtKm=km=>km>=10?Math.round(km).toLocaleString('it')+' km':km>=1?num(km,1)+' km':Math.round(km*1000)+' m';
+function lodClamp(){const [a,b]=lodLimits();LOD.ppd=Math.max(a,Math.min(b,LOD.ppd));const hv=LOD.H/2/LOD.ppd;LOD.lat=hv>=90?0:Math.max(-90+hv,Math.min(90-hv,LOD.lat));LOD.lat=Math.max(-88,Math.min(88,LOD.lat));LOD.lon=wrapLon(LOD.lon);LOD.cxf=lodCx();}
+function lodZoomAt(px,py,k){if(LOD.m3){LOD.ppd*=k;lodClamp();lodAsk();return;}const p=lodLL(px,py);LOD.ppd*=k;lodClamp();LOD.lat=p[0]+(py-LOD.H/2)/LOD.ppd;lodClamp();LOD.lon=wrapLon(p[1]-(px-LOD.W/2)/(LOD.ppd*LOD.cxf));lodClamp();lodAsk();}
+function lodGoAlt(alt,lat,lon){if(lat!=null){LOD.lat=lat;LOD.lon=lon;}LOD.ppd=lodPpdOf(Math.max(LOD_ALT_MIN,alt));lodClamp();lodAsk();}
+// cella del motore che contiene un punto a coordinate intere (riga = 89 − ⌊lat⌋)
+const lodCell=(la,lo)=>(89-la)*W+(((lo+180)%W)+W)%W;
+const lodAsk=()=>{if(LOD.open&&!LOD.raf)LOD.raf=requestAnimationFrame(()=>{LOD.raf=0;lodDraw();});};
+
+// ---- dati vettoriali della vista (cambiano con l'anno e con i filtri, non con lo zoom) ----
+function lodSite(G,cell){const p=G.pos(cell),q=G.probe(p[0],p[1]);if(q.h>G.sl+2&&!q.lk)return p;const c=Math.max(0.1,DM.cos(p[0]*DEG));
+  for(const r of [0.02,0.04,0.07,0.1,0.15,0.2,0.3,0.42])for(let a=0;a<12;a++){const la=p[0]+r*DM.sin(a*30*DEG),lo=p[1]+r*DM.cos(a*30*DEG)/c,t=G.probe(la,lo);if(t.h>G.sl+2&&!t.lk)return [la,lo];}return p;}
+function lodView(){const G=LOD.G,V=LOD.V,key=G.key+'|'+(V&&V.ok?V.key+'|'+(V.nascosti||[]).join('+'):'-');if(LOD.geo&&LOD.geo.key===key)return LOD.geo;
+  const g={key,sett:[],roads:[],poi:[],nations:[],regs:null,geoLab:[],site:new Map()};LOD.geo=g;
+  try{for(const l of computeLabels(G.s,G.sl))g.geoLab.push(l);}catch(err){}
+  if(!V||!V.ok)return g;const hy=G.hy,vivo=s=>s.type!=='ruin'&&s.type!=='cave';
+  let mod=0;V.blend.keys.forEach((k,i)=>{if(/modern|scifi|futur|industr/.test(k))mod+=V.blend.w[i];});const rho=9000-5500*Math.min(1,mod);   // densità urbana dichiarata: 9000 ab/km² (città murata) → 3500 (città moderna)
+  for(const s of V.settlements){const p=lodSite(G,s.cell);g.site.set(s.id,p);const nom=RACES[s.race]&&RACES[s.race].nomad;
+    g.sett.push({s,lat:p[0],lon:p[1],pri:symPri(s),rkm:vivo(s)&&s.pop>0?Math.sqrt(s.pop/(nom?1500:rho)/Math.PI):0});}
+  g.sett.sort((a,b)=>b.pri-a.pri||b.s.pop-a.s.pop||a.s.id-b.s.id);
+  const seenP=new Set();
+  for(const rd of V.roads){const P=lodPath(G,rd.cells,null,rd.kind==='rotta'?0:0.22,3,9);if(!P)continue;const A=V.byId?V.byId.get(rd.a):null,B=V.byId?V.byId.get(rd.b):null;
+    g.roads.push({P,rd});if(rd.kind==='rotta')continue;
+    // valichi: massimi di quota lungo la via, oltre 1200 m e almeno 400 m sopra i tratti vicini
+    for(let q=2;q<rd.cells.length-2;q++){const c=rd.cells[q],e=hy.e[c]-hy.sl;if(e<1200||seenP.has(c))continue;const lo=Math.min(hy.e[rd.cells[q-2]],hy.e[rd.cells[q+2]])-hy.sl;
+      if(hy.e[c]>=hy.e[rd.cells[q-1]]&&hy.e[c]>=hy.e[rd.cells[q+1]]&&e-lo>400){seenP.add(c);const p=G.pos(c);g.poi.push({k:'passo',lat:p[0],lon:p[1],n:'Passo '+nameAt('umani',c,11),q:Math.round(e/10)*10,cell:c});}}
+    for(const b of rd.bridges){if(rd.cuts.includes(b))continue;const p=lodBridge(G,P,b);g.poi.push({k:'ponte',lat:p[0],lon:p[1],ang:p[2],n:'Ponte',cell:b});}
+    for(const t of rd.tunnels||[]){const p=G.pos(t);g.poi.push({k:'traforo',lat:p[0],lon:p[1],n:'Traforo',cell:t});}}
+  for(const rs of V.resources)if(rs.type==='mine'){const p=lodSite(G,rs.cell);g.poi.push({k:'miniera',lat:p[0],lon:p[1],n:'Miniera',note:rs.note,cell:rs.cell});}
+  for(const c of hy.falls||[]){const p=G.pos(c);g.poi.push({k:'cascata',lat:p[0],lon:p[1],n:'Cascata',cell:c});}
+  for(const b of V.battles){const p=G.pos(b.cell);g.poi.push({k:'battaglia',lat:p[0],lon:p[1],n:'Battaglia dell\'anno '+b.year,cell:b.cell,old:V.year-b.year>MEMORIA});}
+  g.regs=viewRegions(V);
+  const A=V.realms.map(()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=V.owner[i];if(a>=0){const q=A[a],w=hy.AREA[i];q[0]+=PX[i]*w;q[1]+=PY[i]*w;q[2]+=PZ[i]*w;q[3]++;}}
+  for(const R of V.realms){const q=A[R.id];if(!R.alive||q[3]<3)continue;const l=DM.hypot(q[0],q[1],q[2])||1;g.nations.push({R,lat:DM.asin(q[2]/l)/DEG,lon:DM.atan2(q[1],q[0])/DEG,cells:q[3]});}
+  return g;}
+// ponte: punto in cui la via rifinita incrocia il fiume rifinito, vicino alla cella del ponte (se non si incrociano: punto del fiume più vicino alla via)
+function lodBridge(G,P,cell){const c=G.pos(cell),near=p=>Math.abs(p[0]-c[0])<0.9&&Math.abs(wrapLon(p[1]-c[1]))<1.4;let best=null,bd=1e9;
+  for(const R of G.rivers){if(c[0]<R.bb[0]-1||c[0]>R.bb[1]+1)continue;for(let i=1;i<R.length;i++){const r1=R[i-1],r2=R[i];if(!near(r1))continue;
+      for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j];if(!near(a))continue;const ax=wrapLon(a[1]-c[1]),bx=wrapLon(b[1]-c[1]),cx1=wrapLon(r1[1]-c[1]),dx1=wrapLon(r2[1]-c[1]);
+        const d1x=bx-ax,d1y=b[0]-a[0],d2x=dx1-cx1,d2y=r2[0]-r1[0],den=d1x*d2y-d1y*d2x;
+        if(Math.abs(den)>1e-12){const t=((cx1-ax)*d2y-(r1[0]-a[0])*d2x)/den,u=((cx1-ax)*d1y-(r1[0]-a[0])*d1x)/den;if(t>=0&&t<=1&&u>=0&&u<=1){const la=a[0]+d1y*t,lo=ax+d1x*t,d=DM.hypot(la-c[0],lo);if(d<bd){bd=d;best=[la,c[1]+lo,DM.atan2(-d1y,d1x)];}}}
+}}}
+  return best||[c[0],c[1],0];}
+// dettagli locali di una cella (sotto i 70 km): frazioni, sentieri, imbocchi di grotta, toponimi. Procedurali e deterministici: seme + cella + anno della vista.
+function lodLocal(cell){const G=LOD.G,V=LOD.V,hy=G.hy,k=cell+'|'+(V&&V.ok?V.year:-1);let L=G.local.get(k);if(L)return L;L={fraz:[],sent:[],grotte:[],topo:[]};if(G.local.size>300)G.local.clear();G.local.set(k,L);
+  if(!hy.ok||!hy.land[cell])return L;const c=G.pos(cell),cc=Math.max(0.1,DM.cos(c[0]*DEG)),U=(a,b)=>crand(GEN.seed,9100+a,cell,b,0),own=V&&V.ok?V.owner[cell]:-1,R=own>=0?V.realms[own]:null,rk=R?R.race:null;
+  const syl=(rk&&RACES[rk]&&RACES[rk].syl)||SYL,nm=j=>{let s=syl[Math.floor(U(20,j)*syl.length)]+syl[Math.floor(U(21,j)*syl.length)];if(U(22,j)<0.3)s+=syl[Math.floor(U(23,j)*syl.length)];return s[0].toUpperCase()+s.slice(1);};
+  const pt=(a,j)=>[c[0]+(U(a,j)-0.5)*0.92,c[1]+(U(a+1,j)-0.5)*0.92/cc],qOf=hy._qOf,ph=V&&V.ok?V.pop:null,dens=ph&&ph.d&&qOf&&qOf[cell]>=0?ph.d[qOf[cell]]/20:0;
+  // frazioni: una ogni ordine di grandezza della densità rurale della cella (0 se la cella non appartiene a nessuno)
+  const nf=R?Math.max(0,Math.min(6,Math.round(DM.log10(1+dens)*2.4))):0,centri=V&&V.ok?V.settlements.filter(s=>s.cell===cell&&s.type!=='ruin'&&s.type!=='cave'):[];
+  for(let j=0;j<nf;j++){const p=pt(1,j),q=G.probe(p[0],p[1]);if(q.h<=G.sl+3||q.lk||q.rd<0.25)continue;L.fraz.push({lat:p[0],lon:p[1],n:nm(j),q:Math.round(q.h-G.sl)});}
+  const hub=centri.length?LOD.geo.site.get(centri[0].id):null;
+  L.fraz.forEach((f,j)=>{const t=hub||(j>0?[L.fraz[j-1].lat,L.fraz[j-1].lon]:null);if(!t)return;const mx=(f.lat+t[0])/2+(U(30,j)-0.5)*0.06,my=(f.lon+t[1])/2+(U(31,j)-0.5)*0.06/cc;L.sent.push(lodSmooth([[f.lat,f.lon,0],[mx,my,0],[t[0],t[1],0]],3));});
+  // imbocchi di grotta: dove la cella è ripida o mineraria; tra otto punti di prova si sceglie il più scosceso
+  if(hy.slope[cell]>500||(hy.mineral&&hy.mineral[cell])){const ng=1+(U(40,0)<0.4?1:0);for(let j=0;j<ng;j++){let best=null,bs=-1;for(let t=0;t<8;t++){const p=pt(41+j*2,t),q=G.probe(p[0],p[1]);if(q.h<=G.sl+20||q.lk)continue;const q2=G.probe(p[0]+0.004,p[1]),s=Math.abs(q2.h-q.h);if(s>bs){bs=s;best={lat:p[0],lon:p[1],n:'Grotta '+nm(50+j),q:Math.round(q.h-G.sl)};}}if(best)L.grotte.push(best);}}
+  // toponimi del paesaggio, secondo il bioma della cella
+  const b=hy.bioF[cell],hh=hy.e[cell]-hy.sl,tp=hh>1500?'Monte ':b===2||b===4||b===7?'Bosco di ':b===5||b===9?'Dune di ':b===10?'Palude di ':b===12||b===6||b===3?'Piana di ':b===1||b===0?'Ghiacci di ':'Colle ';
+  for(let j=0;j<2;j++){const p=pt(60,j),q=G.probe(p[0],p[1]);if(q.h<=G.sl+3||q.lk)continue;L.topo.push({lat:p[0],lon:p[1],n:tp+nm(70+j),q:Math.round(q.h-G.sl),monte:hh>1500});}
+  if(hy.river[cell]&&R){for(const Rv of G.rivers){let f=null;for(const p of Rv)if(Math.abs(p[0]-c[0])<0.4&&Math.abs(wrapLon(p[1]-c[1]))<0.4/cc){f=p;break;}if(f){L.topo.push({lat:f[0],lon:f[1],n:'Guado di '+nm(80),guado:true});break;}}}
+  return L;}
+
+// ---- disegno ----
+function lodPC(){const G=LOD.G,V=LOD.V,alt=lodAlt(),o=LOD.opt,z=LOD.z,iv=!o.curve||(LOD.m3&&lod3Pitch()>35)?0:alt<=70?20:alt<=160?100:alt<=520?500:0,ok=V&&V.ok&&o.confini;
+  const reg=ok&&alt<=3000?LOD.geo.regs.regOf:null;
+  return {sl:G.sl,KD:G.KD,iv,ivM:iv*5,own:ok?V.owner:null,reg,col:ok?V.realms.map(R=>R.color):null,land:G.hy.land,tint:alt>500?0.26:alt>150?0.2:0.14,shade:0.9+0.12*Math.min(11,z),sig:[iv,ok?V.key:'-',reg?1:0,(V&&V.nascosti||[]).join('+'),alt>500?2:alt>150?1:0,z].join('/')};}
+function lodTileGet(z,tx,ty){return LOD.G.tiles.get(z+'/'+tx+'/'+ty);}
+function lodPumpRun(){LOD.pump=0;if(!LOD.open)return;const G=LOD.G;let J=LOD.job;
+  if(!J){const nx=LOD.need;if(!nx||!nx.length)return;const t=nx.shift(),k=t[0]+'/'+t[1]+'/'+t[2];if(G.tiles.has(k)){LOD.pump=setTimeout(lodPumpRun,0);return;}J=LOD.job=lodJob(G,t[0],t[1],t[2]);J.t0=performance.now();}
+  if(J.step(9)){LOD.job=null;J.use=performance.now();G.tiles.set(J.z+'/'+J.tx+'/'+J.ty,J);LOD.stats.tessere++;LOD.stats.ms+=performance.now()-J.t0;
+    if(G.tiles.size>(LOD.m3?L3_CACHE:LOD_CACHE)){let old=null,ok=null;for(const [k,t] of G.tiles)if(t.z>0&&(!old||t.use<old.use)){old=t;ok=k;}if(ok){G.tiles.delete(ok);lod3Free(old);}}lodAsk();}
+  LOD.pump=setTimeout(lodPumpRun,0);}
+function lodDraw(){if(!LOD.open)return;const cv=LOD.cv,cx=LOD.cx,G=LOD.G,W=LOD.W,H=LOD.H;lodClamp();if(LOD.m3&&lodAlt()>=L3_OUT)lod3Set(false,true);
+  const g=lodView(),alt=lodAlt(),band=lodBand(alt),m3=LOD.m3;cx.setTransform(LOD.dpr,0,0,LOD.dpr,0,0);
+  const z=LOD.z=Math.max(0,Math.min(LOD_ZMAX,Math.ceil(DM.log2(LOD.ppd*180/LOD_TILE)-0.35))),d=180/(1<<z),nx=2<<z,ny=1<<z,kx=LOD.ppd*LOD.cxf,PC=lodPC(),now=performance.now();
+  let need=[],tot=0,rdy=0,bb;
+  if(m3){lod3Cam();cx.clearRect(0,0,W,H);const R=lod3Tiles(PC,now);need=R.need;tot=R.tot;rdy=R.rdy;lod3Render(R.list);const r=L3.D*3.2;bb=[LOD.lat-r/LOD.ppd,LOD.lat+r/LOD.ppd,LOD.lon-r/kx,LOD.lon+r/kx];}
+  else{cx.fillStyle='#070b14';cx.fillRect(0,0,W,H);
+    const lonL=LOD.lon-W/2/kx,lonR=LOD.lon+W/2/kx,latT=Math.min(90,LOD.lat+H/2/LOD.ppd),latB=Math.max(-90,LOD.lat-H/2/LOD.ppd);bb=[latB,latT,lonL,lonR];
+    const x0=Math.floor((lonL+180)/d),x1=Math.floor((lonR+180)/d),y0=Math.max(0,Math.floor((90-latT)/d)),y1=Math.min(ny-1,Math.floor((90-latB-1e-9)/d));let painted=0;
+    cx.imageSmoothingEnabled=true;
+    for(let ty=y0;ty<=y1;ty++)for(let ux=x0;ux<=x1;ux++){const tx=((ux%nx)+nx)%nx,sx=Math.round(W/2+(-180+ux*d-LOD.lon)*kx),sx2=Math.round(W/2+(-180+(ux+1)*d-LOD.lon)*kx),sy=Math.round(H/2-(90-ty*d-LOD.lat)*LOD.ppd),sy2=Math.round(H/2-(90-(ty+1)*d-LOD.lat)*LOD.ppd);tot++;
+        let T=lodTileGet(z,tx,ty);
+        if(T&&T.done){T.use=now;rdy++;if(T.sig!==PC.sig||!T.img){if(painted<3||!T.img){lodPaint(T,PC);painted++;}else LOD.again=true;}cx.drawImage(T.img,sx,sy,sx2-sx,sy2-sy);continue;}
+        need.push([z,tx,ty,sq(sx+sx2-W)+sq(sy+sy2-H)]);
+        // in attesa: si mostra l'antenata più vicina già pronta, ingrandita
+        for(let up=1;up<=z;up++){const pz=z-up,A=lodTileGet(pz,tx>>up,ty>>up);if(A&&A.img){A.use=now;const f=1<<up,S=LOD_TILE/f;cx.drawImage(A.img,(tx-((tx>>up)<<up))*S,(ty-((ty>>up)<<up))*S,S,S,sx,sy,sx2-sx,sy2-sy);break;}}}}
+  need.sort((a,b)=>a[3]-b[3]);if(!lodTileGet(0,0,0))need.unshift([0,0,0,0]);if(!lodTileGet(0,1,0))need.unshift([0,1,0,0]);LOD.need=need;LOD.wanted=tot;LOD.ready=rdy;if(need.length&&!LOD.pump)LOD.pump=setTimeout(lodPumpRun,0);
+  lodVectors(cx,g,alt,band,bb);lodHud(alt,band,tot,rdy);
+  if(LOD.again){LOD.again=false;lodAsk();}}
+// linea a schermo. In 3D ogni vertice prende la quota del terreno e la linea si interrompe dove esce dal campo (dietro la camera o oltre la foschia).
+function lodStroke(cx,P,box){let pen=false,n=0;cx.beginPath();const kx=LOD.ppd*LOD.cxf;
+  if(LOD.m3){const S=L3,lim=S.D*3.4;for(let j=0;j<P.length;j++){const p=P[j],X=(p[1]-LOD.lon0u)*kx,Y=(p[0]-LOD.lat)*LOD.ppd;if(X>lim||X<-lim||Y>lim||Y<-lim){pen=false;continue;}const q=lod3P(X,Y,(lodH(p[0],p[1])-S.h0)*S.kz+1);if(!q[2]){pen=false;continue;}if(pen)cx.lineTo(q[0],q[1]);else{cx.moveTo(q[0],q[1]);pen=true;}n++;}cx.stroke();return n;}
+  const st=P.length>400&&kx<8?4:P.length>200&&LOD.ppd<20?2:1;for(let j=0;j<P.length;j+=st){const p=P[j],x=LOD.W/2+(p[1]-LOD.lon0u)*kx,y=LOD.H/2-(p[0]-LOD.lat)*LOD.ppd;if(pen)cx.lineTo(x,y);else{cx.moveTo(x,y);pen=true;}n++;}
+  if(st>1){const p=P[P.length-1];cx.lineTo(LOD.W/2+(p[1]-LOD.lon0u)*kx,LOD.H/2-(p[0]-LOD.lat)*LOD.ppd);}cx.stroke();return n;}
+// una linea ha longitudini continue: si sceglie la copia del mondo più vicina al centro della vista
+const lodSeen=(P,bb)=>{if(P.bb[1]<bb[0]||P.bb[0]>bb[1])return false;const mid=(P.bb[2]+P.bb[3])/2,sh=Math.round((LOD.lon-mid)/360)*360;LOD.lon0u=LOD.lon-sh;return P.bb[3]+sh>=bb[2]&&P.bb[2]+sh<=bb[3];};
+function lodVectors(cx,g,alt,band,bb){const G=LOD.G,V=LOD.V,o=LOD.opt,W=LOD.W,H=LOD.H,pkm=LOD.ppd/G.KD,ink='#1b1b1b',labs=[],boxes=[],IK=(ICON_K[o.icone]||ICON_K.standard)*(alt>1500?1.05:1.3);
+  // punto a schermo, o null se fuori campo; occ: in 3D si scarta anche ciò che un versante nasconde
+  const inb=(lat,lon,m,occ)=>{const p=lodXY(lat,lon);if(!(p[0]>-m&&p[0]<W+m&&p[1]>-m&&p[1]<H+m))return null;return occ&&LOD.m3&&(p[2]<(occ===2?0.26:0.42)||lod3Hid(lat,lon))?null:p;};
+  cx.lineCap='round';cx.lineJoin='round';cx.setLineDash([]);
+  // acque: fiumi del motore sempre; affluenti sotto i 400 km; torrenti sotto i 110 km. Larghezza reale quando supera il tratto minimo
+  const river=(P,minW,al)=>{if(!lodSeen(P,bb))return;const w=P[Math.floor(P.length/2)][2],wkm=0.06+1.8*w*w;cx.strokeStyle=`rgba(52,104,170,${al})`;cx.lineWidth=Math.max(minW*(0.6+1.6*w),wkm*pkm);lodStroke(cx,P);
+    if(P.name&&o.toponimi&&alt<=3000){const m=P[Math.floor(P.length*0.55)],p=inb(m[0],LOD.lon+(m[1]-LOD.lon0u),-20);if(p)labs.push({t:P.name,x:p[0],y:p[1]-7,fs:11,font:'italic',pri:6.4,col:'#1f4f86'});}};
+  for(const P of G.rivers)river(P,alt>3000?0.7:1.1,0.95);
+  if(alt<=400)for(const P of lodTrib(G,0))river(P,0.8,0.85);
+  if(alt<=110)for(const P of lodTrib(G,1))river(P,0.6,0.7);
+  if(V&&V.ok){
+    // zone di guerra e terre bruciate
+    if(alt<=1500){for(const f of V.fronts){const p=inb(...G.pos(f.cell),200);if(!p)continue;const r=(1.2+f.band)*LOD.ppd*p[2],gr=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,'rgba(200,20,20,0.36)');gr.addColorStop(1,'rgba(200,20,20,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();drawIcon(cx,'front',p[0],p[1],7,ink,ink,false);boxes.push([p[0]-9,p[1]-9,p[0]+9,p[1]+9]);}
+      if(alt<=500)for(let la=Math.floor(bb[0])-2;la<=bb[1]+2;la++)for(let lo=Math.floor(bb[2])-2;lo<=bb[3]+2;lo++){if(la<-90||la>=90)continue;const c=lodCell(la,lo);if(c<0||!(V.burn[c]>0.06))continue;const p=inb(...G.pos(c),LOD.ppd);if(!p)continue;cx.fillStyle=`rgba(60,25,10,${(0.1+0.3*V.burn[c]).toFixed(2)})`;cx.beginPath();cx.arc(p[0],p[1],LOD.ppd*0.6,0,7);cx.fill();}}
+    // vie: per fascia. Orbita: solo grandi vie; regionale: anche le interne; operativo e ravvicinato: tutte, con ponti, trafori e valichi
+    if(alt<=6000){const ord={rotta:0,interna:1,commerciale:2,ferrovia:3,autostrada:4};
+      for(const R of g.roads.slice().sort((a,b)=>ord[a.rd.kind]-ord[b.rd.kind])){const rd=R.rd,kd=rd.kind;if(alt>500&&(kd==='interna'||rd.state==='abandoned'))continue;if(alt>2500&&kd==='rotta')continue;if(!lodSeen(R.P,bb))continue;
+        const ab=rd.state==='abandoned';cx.globalAlpha=ab?0.45:0.92;cx.setLineDash([]);
+        if(kd==='rotta'){cx.strokeStyle='rgba(40,60,90,0.75)';cx.lineWidth=1.1;cx.setLineDash([2,5]);lodStroke(cx,R.P);}
+        else if(kd==='autostrada'){cx.strokeStyle='#2a2420';cx.lineWidth=3.4;lodStroke(cx,R.P);cx.strokeStyle='#f2c14a';cx.lineWidth=1.6;lodStroke(cx,R.P);}
+        else if(kd==='ferrovia'){cx.strokeStyle='#2a2420';cx.lineWidth=1.6;lodStroke(cx,R.P);cx.strokeStyle='#f4f0e6';cx.lineWidth=0.8;cx.setLineDash([4,4]);lodStroke(cx,R.P);}
+        else{cx.strokeStyle='#6b3e1e';cx.lineWidth=kd==='commerciale'?1.9:1.2;cx.setLineDash(ab?[2,5]:kd==='commerciale'?[7,3]:[5,3]);lodStroke(cx,R.P);}
+        cx.setLineDash([]);cx.globalAlpha=1;}}
+    // perimetri urbani in scala (area = abitanti / densità urbana dichiarata), quando sono più grandi di qualche pixel
+    for(const e of g.sett){e.rpx=0;const r=e.rkm*pkm;if(r<5)continue;const p=inb(e.lat,e.lon,r+10);if(!p||r*p[2]<4)continue;const s=e.s,kxx=LOD.ppd*LOD.cxf;cx.beginPath();let okp=true;
+      for(let a=0;a<=28;a++){const an=a/28*6.2832,rr=r*(0.82+0.36*noise3(s.cell*0.37+DM.cos(an)*1.3,DM.sin(an)*1.3,3.3)),q=LOD.m3?lodXY(e.lat-DM.sin(an)*rr/LOD.ppd,e.lon+DM.cos(an)*rr/kxx):[p[0]+DM.cos(an)*rr,p[1]+DM.sin(an)*rr];if(!(q[0]===q[0])){okp=false;break;}if(a)cx.lineTo(q[0],q[1]);else cx.moveTo(q[0],q[1]);}
+      if(!okp)continue;
+      cx.closePath();cx.fillStyle='rgba(120,96,84,0.42)';cx.fill();cx.strokeStyle=s.fort||s.capital?'#2a1c14':'rgba(60,44,36,0.8)';cx.lineWidth=s.fort||s.capital?2.2:1.1;cx.stroke();e.rpx=r*p[2];}
+    // dettagli locali (sotto i 70 km): sentieri, frazioni, grotte, toponimi
+    if(alt<=70&&o.locali){for(let la=Math.floor(bb[0])-2;la<=bb[1]+2;la++)for(let lo=Math.floor(bb[2])-2;lo<=bb[3]+2;lo++){if(la<-90||la>=90)continue;const c=lodCell(la,lo);if(c<0)continue;const L=lodLocal(c);
+        cx.strokeStyle='rgba(96,62,34,0.85)';cx.lineWidth=1;cx.setLineDash([3,3]);for(const S of L.sent){cx.beginPath();let pen=false;for(const q of S){const p=lodXY(q[0],q[1]);if(!(p[0]===p[0])){pen=false;continue;}pen?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);pen=true;}cx.stroke();}cx.setLineDash([]);
+        for(const f of L.fraz){const p=inb(f.lat,f.lon,0,1);if(!p)continue;cx.fillStyle='#7a4a34';cx.strokeStyle=ink;cx.lineWidth=0.8;cx.fillRect(p[0]-3,p[1]-3,6,6);cx.strokeRect(p[0]-3,p[1]-3,6,6);boxes.push([p[0]-4,p[1]-4,p[0]+4,p[1]+4]);if(o.toponimi)labs.push({t:f.n,x:p[0],y:p[1],r:6,fs:10.5,font:'',pri:8.2,col:ink});}
+        for(const f of L.grotte){const p=inb(f.lat,f.lon,0,1);if(!p)continue;cx.fillStyle='#111';cx.beginPath();cx.arc(p[0],p[1]+1,4.2,Math.PI,0);cx.fill();cx.strokeStyle='#eee';cx.lineWidth=0.8;cx.stroke();boxes.push([p[0]-5,p[1]-5,p[0]+5,p[1]+3]);if(o.toponimi)labs.push({t:f.n,x:p[0],y:p[1],r:7,fs:10,font:'italic',pri:8.4,col:'#2a2a2a'});}
+        if(o.toponimi)for(const f of L.topo){const p=inb(f.lat,f.lon,0,1);if(!p)continue;if(f.monte){cx.fillStyle=ink;cx.beginPath();cx.moveTo(p[0],p[1]-4);cx.lineTo(p[0]+4,p[1]+3);cx.lineTo(p[0]-4,p[1]+3);cx.closePath();cx.fill();}labs.push({t:f.monte?f.n+' · '+f.q+' m':f.n,x:p[0],y:p[1],r:f.monte?6:0,fs:10.5,font:'italic',pri:8.8,col:f.guado?'#1f4f86':'#3a4a2a'});}}}
+    // punti notevoli (operativo e ravvicinato): ponti, trafori, valichi, miniere, cascate, battaglie
+    if(alt<=150)for(const q of g.poi){const p=inb(q.lat,q.lon,0,1);if(!p)continue;const u=5;
+      if(q.k==='ponte'){cx.save();cx.translate(p[0],p[1]);cx.rotate(q.ang||0);cx.fillStyle='#6b3e1e';cx.strokeStyle=ink;cx.lineWidth=0.8;cx.fillRect(-6,-2.4,12,4.8);cx.strokeRect(-6,-2.4,12,4.8);cx.restore();}
+      else if(q.k==='passo'){cx.strokeStyle=ink;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(p[0]-6,p[1]-4);cx.quadraticCurveTo(p[0],p[1]+2,p[0]-6,p[1]+5);cx.moveTo(p[0]+6,p[1]-4);cx.quadraticCurveTo(p[0],p[1]+2,p[0]+6,p[1]+5);cx.stroke();}
+      else if(q.k==='traforo'){cx.fillStyle=ink;cx.beginPath();cx.arc(p[0],p[1]+2,4.5,Math.PI,0);cx.fill();}
+      else if(q.k==='miniera')drawIcon(cx,'mine',p[0],p[1],u,ink,ink,false);
+      else if(q.k==='cascata'){cx.strokeStyle='#1f4f86';cx.lineWidth=1.4;cx.beginPath();for(let k=-1;k<=1;k++){cx.moveTo(p[0]+k*3,p[1]-5);cx.lineTo(p[0]+k*3,p[1]+4);}cx.stroke();}
+      else{cx.globalAlpha=q.old?0.5:1;drawIcon(cx,'battle',p[0],p[1],u,ink,ink,false);cx.globalAlpha=1;}
+      boxes.push([p[0]-7,p[1]-7,p[0]+7,p[1]+7]);if(o.toponimi&&q.k!=='ponte'&&q.k!=='traforo')labs.push({t:q.k==='passo'?q.n+' · '+q.q+' m':q.n,x:p[0],y:p[1],r:8,fs:10,font:'italic',pri:8,col:ink});}
+    // insediamenti: priorità Capitale > Città > Borgo/Avamposto > Caverna > Rovina; chi ha meno priorità cede il posto
+    const minP=alt>6000?5:alt>1500?4:alt>150?3:1,placed=[];
+    for(const e of g.sett){if(e.pri<minP)continue;const p=inb(e.lat,e.lon,20,2);if(!p)continue;const s=e.s,u=(SYM_U[s.icon]||4.5)*IK*(s.rank>=3?1.15:1)*(s.capital?1.1:1)*Math.max(0.6,Math.min(1.25,p[2]));let hit=false;for(const q of placed)if(DM.hypot(q[0]-p[0],q[1]-p[1])<(q[2]+u)*1.25){hit=true;break;}
+      const ruin=s.type==='ruin',col=ruin?[140,130,120]:(RACES[s.race]?RACES[s.race].col:[120,120,120]),fill=`rgb(${col})`;
+      if(hit){cx.fillStyle=fill;cx.strokeStyle=ink;cx.lineWidth=0.7;cx.beginPath();cx.arc(p[0],p[1],2,0,7);cx.fill();cx.stroke();continue;}
+      placed.push([p[0],p[1],u]);if(s.hidden){cx.save();cx.setLineDash([2,2]);}drawIcon(cx,s.icon,p[0],p[1],u,ink,fill,false);if(s.hidden)cx.restore();
+      if(s.capital&&s.icon!=='capital'&&s.icon!=='camp')drawIcon(cx,'capring',p[0],p[1],u,ink,fill,false);if(s.state==='besieged')drawIcon(cx,'besieged',p[0],p[1],u,ink,fill,false);
+      boxes.push([p[0]-u*1.8,p[1]-u*1.8,p[0]+u*1.8,p[1]+u*1.8]);
+      if(o.toponimi){const big=s.rank>=3;labs.push({t:s.name,x:p[0],y:p[1],r:Math.max(u*1.9,(e.rpx||0)*0.5),fs:big?14:s.capital?13.5:s.rank>=2?12:10.5,font:s.capital||big?'bold':ruin||s.type==='cave'?'italic':'',pri:s.capital?6:big?6.2:s.rank>=2?7:ruin||s.type==='cave'?9:8,col:ink});}}
+    // nomi di nazioni e regioni: sempre sotto i simboli, mai sopra
+    if(o.toponimi&&o.confini){if(alt>150)for(const n of g.nations){const p=inb(n.lat,n.lon,-10);if(!p)continue;const px=Math.sqrt(n.cells)*LOD.ppd;if(px<46)continue;labs.push({t:n.R.name.toUpperCase(),x:p[0],y:p[1]+16,fs:Math.max(11,Math.min(20,px*0.11)),font:'bold',pri:5,sp:1.6,col:`rgb(${n.R.color.map(v=>Math.round(v*0.42))})`});}
+      if(alt<=3000&&g.regs)for(const r of g.regs.list){const p=inb(r.lat,r.lon,-10);if(!p)continue;const px=Math.sqrt(r.cells)*LOD.ppd;if(px<70)continue;labs.push({t:r.name,x:p[0],y:p[1]-14,fs:Math.max(10,Math.min(14,px*0.06)),font:'italic',pri:7.6,sp:0.8,col:`rgb(${V.realms[r.realm].color.map(v=>Math.round(v*0.36))})`});}}}
+  if(o.toponimi)for(const l of g.geoLab){if(l.type==='continente'&&alt<1500)continue;if(l.type==='oceano'&&alt<800)continue;if(l.type==='isola'&&(alt>4000||alt<300))continue;if(l.type==='monti'&&(alt>6000||alt<200))continue;const p=inb(l.lat,l.lon,-10);if(!p)continue;
+    labs.push({t:l.type==='continente'?l.name.toUpperCase():l.name,x:p[0],y:p[1],fs:l.type==='continente'?15*l.size:l.type==='oceano'?13:11,font:l.type==='oceano'||l.type==='monti'?'italic':'bold',pri:l.type==='continente'?5.5:7.8,sp:l.type==='continente'?3:1,col:l.type==='oceano'?'#dfeeff':'#2a2a2a',halo:l.type==='oceano'?'rgba(10,30,60,0.55)':null});}
+  // etichette: per priorità, senza sovrapporsi tra loro né ai simboli altrui
+  labs.sort((a,b)=>a.pri-b.pri);const used=[];cx.textBaseline='middle';
+  // i nomi non finiscono sotto i comandi: barra in alto, pila in basso, colonna dello zoom
+  {const r0=LOD.cv.getBoundingClientRect();for(const id of ['#eTop','#eDock','#eZoom']){const e=LOD.el.querySelector(id);if(!e)continue;const r=e.getBoundingClientRect();if(r.width>0)used.push([r.left-r0.left-4,r.top-r0.top-4,r.right-r0.left+4,r.bottom-r0.top+4]);}}
+  const nFix=used.length;
+  for(const l of labs){cx.font=`${l.font==='bold'?'bold ':l.font==='italic'?'italic ':''}${l.fs}px Georgia,serif`;const key=cx.font+l.t;let tw=LOD.tw.get(key);if(tw==null){tw=cx.measureText(l.t).width;if(LOD.tw.size>4000)LOD.tw.clear();LOD.tw.set(key,tw);}tw+=(l.sp||0)*l.t.length;
+    const hh=l.fs*1.15,cand=l.r?[[l.x+l.r+3,l.y],[l.x-l.r-3-tw,l.y],[l.x-tw/2,l.y-l.r-hh*0.6],[l.x-tw/2,l.y+l.r+hh*0.6]]:[[l.x-tw/2,l.y]];let ok=null;
+    for(const c of cand){const b=[c[0]-2,c[1]-hh/2,c[0]+tw+2,c[1]+hh/2];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)continue;let hit=false;for(const u of used)if(b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]){hit=true;break;}
+      if(!hit)for(const u of boxes){if(l.r&&Math.abs((u[0]+u[2])/2-l.x)<1&&Math.abs((u[1]+u[3])/2-l.y)<1)continue;if(b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]){hit=true;break;}}
+      if(!hit){ok=[c,b];break;}}
+    if(!ok)continue;used.push(ok[1]);try{cx.letterSpacing=(l.sp||0)+'px';}catch(err){}cx.lineWidth=3;cx.strokeStyle=l.halo||'rgba(255,252,240,0.85)';cx.strokeText(l.t,ok[0][0],ok[0][1]);cx.fillStyle=l.col;cx.fillText(l.t,ok[0][0],ok[0][1]);}
+  try{cx.letterSpacing='0px';}catch(err){}LOD.lastLabels=used.length-nFix;LOD.lastIcons=boxes.length;}
+function lodHud(alt,band,tot,rdy){const G=LOD.G,kmpx=G.KD/LOD.ppd,el=LOD.el,m3=LOD.m3,pt=m3?L3.pitch:0;
+  el.querySelector('#eAlt').textContent=m3?`Quota ${fmtKm(alt*L3.cth)} · distanza dal punto ${fmtKm(alt)} · ${band.n}`:`Quota ${fmtKm(alt)}${alt<1000?' ('+Math.round(alt*1000).toLocaleString('it')+' m)':''} · ${band.n}`;
+  let L=1;for(const v of [0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000])if(v/kmpx<=130)L=v;const bar=el.querySelector('#eBar');bar.style.width=Math.round(L/kmpx)+'px';el.querySelector('#eBarT').textContent=fmtKm(L)+(m3?' (al centro)':'');
+  el.querySelector('#ePos').textContent=`${Math.abs(LOD.lat).toFixed(2).replace('.',',')}° ${LOD.lat>=0?'N':'S'} · ${Math.abs(LOD.lon).toFixed(2).replace('.',',')}° ${LOD.lon>=0?'E':'O'}`+(m3?` · incl. ${Math.round(pt)}° · rotta ${Math.round(LOD.yaw)}° · rilievo ×${num(LOD.exag,2)}`:` · lato corto ${fmtKm(lodSide()*kmpx)}`)+(rdy<tot?` · terreno ${rdy}/${tot}`:'');
+  for(const b of el.querySelectorAll('#eBands button'))b.setAttribute('aria-pressed',b.dataset.b===band.k);lod3Ui();}
+// stato dei comandi del rilievo: pulsanti 2D/3D, cursori, bussola (l'ago indica il nord sullo schermo)
+function lod3Ui(){const el=LOD.el;if(!el)return;const m3=LOD.m3,alt=LOD.G?lodAlt():1e9;el.querySelector('#e2D').setAttribute('aria-pressed',!m3);const b3=el.querySelector('#e3D');b3.setAttribute('aria-pressed',m3);b3.title=alt>L3_IN&&!m3?`Il rilievo 3D lavora sotto i ${L3_IN} km: toccando si scende a ${L3_IN} km`:'Rilievo 3D inclinabile e ruotabile';
+  el.querySelector('#eAdj').hidden=!m3;if(!m3)el.querySelector('#e3dBox').hidden=true;el.querySelector('#eNeedle').setAttribute('transform',`rotate(${(-LOD.yaw).toFixed(1)})`);
+  const set=(id,v,t)=>{const i=el.querySelector(id);if(document.activeElement!==i)i.value=v;i.nextElementSibling.textContent=t;};set('#ePitch',Math.round(LOD.pitch),Math.round(m3?L3.pitch:0)+'°');set('#eYaw',Math.round(LOD.yaw)%360,Math.round(LOD.yaw)%360+'°');set('#eExag',LOD.exag,'×'+num(LOD.exag,2));}
+function lod3Set(on,auto){const el=LOD.el;if(!el)return;
+  if(on){if(!lod3Init()){toastShow('Rilievo 3D non disponibile: '+L3.fail+'. Resta la carta in pianta.');return;}if(lodAlt()>L3_IN){LOD.ppd=lodPpdOf(L3_IN);toastShow(`Il rilievo 3D lavora sotto i ${L3_IN} km: sono sceso a ${L3_IN} km.`);}LOD.m3=true;if(LOD.pitch<1)LOD.pitch=55;}
+  else{LOD.m3=false;LOD.yaw=0;if(auto)toastShow(`Sopra i ${L3_OUT} km la carta torna in pianta (2D).`);}
+  L3.cv.hidden=!LOD.m3;L3.geoKey=L3.geoKey||'';lodClamp();lod3Ui();lodAsk();}
+// ---- scheda di un punto: quota, clima, bioma, nazione, regione, popolo, luogo più vicino ----
+function lodPoint(lat,lon){const G=LOD.G,V=LOD.V,q=G.probe(lat,lon),sea=q.h<=G.sl&&!q.lk,o={lat:+lat.toFixed(4),lon:+lon.toFixed(4),quota_m:Math.round(q.h-G.sl),livello_mare_m:Math.round(G.sl),temperatura_C:+q.T.toFixed(1),pioggia_mm:Math.round(q.P),
+    terreno:q.lk?(q.lk===2?'lago salato':'lago'):sea?'mare':BIOMES[lodBiome(q.T,q.P,q.h-G.sl,DM.cos(lat*DEG)*DM.cos(lon*DEG),DM.cos(lat*DEG)*DM.sin(lon*DEG),DM.sin(lat*DEG))][0],cella_motore:q.cell,distanza_dal_fiume_km:q.rd<99?+q.rd.toFixed(1):null};
+  if(V&&V.ok){const a=V.owner[q.oc],R=a>=0?V.realms[a]:null,rg=LOD.geo.regs,r=rg&&rg.regOf[q.oc]>=0?rg.list[rg.regOf[q.oc]]:null;o.nazione=R?R.name:null;o.regione=r?r.name:null;
+    o.razza=R?RACES[raceParent(R.race)].short:null;o.sottorazza=R?RACES[R.race].short:null;let best=null,bd=1e9;
+    for(const e of LOD.geo.sett){const d=DM.hypot((e.lat-lat)*G.KD,wrapLon(e.lon-lon)*G.KD*DM.cos(lat*DEG));if(d<bd){bd=d;best=e;}}
+    if(best)o.luogo_vicino={nome:best.s.name,tipo:best.s.type,distanza_km:+bd.toFixed(1),id:best.s.id};}
+  return o;}
+function lodInfoAt(px,py){const ll=lodLL(px,py),P=lodPoint(ll[0],ll[1]),lv=P.luogo_vicino;
+  sheetOpen(`${Math.abs(P.lat).toFixed(3).replace('.',',')}° ${P.lat>=0?'N':'S'}, ${Math.abs(P.lon).toFixed(3).replace('.',',')}° ${P.lon>=0?'E':'O'}`,
+    `${P.terreno} · quota ${P.quota_m.toLocaleString('it')} m · ${num(P.temperatura_C,1)} °C · ${P.pioggia_mm} mm/anno`+(P.nazione?` · ${P.nazione}${P.regione?', '+P.regione:''} (${P.sottorazza})`:' · terra di nessuno')+(lv?` · ${lv.nome} a ${num(lv.distanza_km,1)} km`:''),[
+    {t:'Scendi qui a 50 km',f:()=>lodGoAlt(LOD_ALT_MIN,P.lat,P.lon)},
+    {t:'Copia il punto (JSON)',f:()=>{const txt=JSON.stringify({formato:'rokolam-punto',versione:1,seme:LOD.st.seed,stato:stateLine(LOD.st),...P});const ok=()=>toastShow('Punto copiato negli appunti.'),no=()=>toastShow('Copia non permessa da questo browser.');try{navigator.clipboard.writeText(txt).then(ok,no);}catch(err){no();}}},
+    {t:'Esporta la zona (JSON, 58 km)',f:()=>{try{const js=zonaJson(P.lat,P.lon);download(new Blob([JSON.stringify(js)],{type:'application/json'}),`zona_${LOD.st.seed}_${P.lat.toFixed(2)}_${P.lon.toFixed(2)}.json`);toastShow('Zona esportata.');}catch(err){toastShow('Esportazione non riuscita: '+err.message);}}}]);}
+
+// ---- finestra, gesti, cronologia ----
+function lodBuildUi(){if(LOD.el)return;const d=document.createElement('div');d.id='esplora';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Esplora la carta: zoom dal globo fino a 50 km di quota');
+  d.innerHTML=`<canvas id="eGl" hidden aria-hidden="true"></canvas><canvas id="eCv" aria-label="Carta: trascina per spostarti, pizzica o usa la rotella per cambiare quota, tieni premuto per la scheda del punto; in 3D ruota con due dita e inclina trascinandole in verticale"></canvas>
+    <div id="eTop"><button type="button" id="eClose" aria-label="Chiudi e torna al simulatore">← Chiudi</button><div id="eTitle"></div><button type="button" id="eLayers" aria-expanded="false" aria-controls="eLayBox">Livelli</button><button type="button" id="eShot" title="Apre la vista nel visore: Salva, Condividi, Info">Scatta</button></div>
+    <div id="eLayBox" hidden><label><input type="checkbox" data-o="confini" checked> Confini e regioni</label><label><input type="checkbox" data-o="toponimi" checked> Toponimi</label><label><input type="checkbox" data-o="curve" checked> Curve di livello</label><label><input type="checkbox" data-o="locali" checked> Dettagli locali (sotto i 70 km)</label>
+      <label>Simboli <select data-o="icone"><option value="compatto">Compatto</option><option value="standard" selected>Standard</option><option value="tattico">Tattico</option></select></label>
+      <p>Sotto la cella del motore (≈ 111 km) il dettaglio è procedurale: stesso seme, stesso terreno. Frazioni, sentieri, grotte e toponimi locali non sono simulati.</p>
+      <p>Rilievo 3D: maglia sulle quote delle tessere, con esagerazione verticale dichiarata. I simboli dietro un versante spariscono; linee e nomi di nazione restano disegnati sopra il rilievo.</p></div>
+    <div id="e3d" role="group" aria-label="Vista in pianta o rilievo 3D"><button type="button" id="e2D" aria-pressed="true">2D</button><button type="button" id="e3D" aria-pressed="false">3D</button><button type="button" id="eReset">Reset vista</button><button type="button" id="eAdj" hidden aria-expanded="false" aria-controls="e3dBox">Regola</button></div>
+    <div id="e3dBox" hidden><label><span>Inclinazione</span><input type="range" id="ePitch" min="0" max="${L3_PITCH}" step="1" value="55"><output></output></label><label><span>Rotazione</span><input type="range" id="eYaw" min="0" max="359" step="1" value="0"><output></output></label><label><span>Rilievo</span><input type="range" id="eExag" min="1" max="3" step="0.25" value="1.5"><output></output></label></div>
+    <div id="eBands" role="group" aria-label="Fasce di quota">${LOD_BANDS.map(b=>`<button type="button" data-b="${b.k}" aria-pressed="false">${b.k==='ravvicinato'?'50 km':b.n.split(' ')[0]}</button>`).join('')}</div>
+    <div id="eHud"><div id="eAlt"></div><div id="eScale"><i id="eBar"></i><span id="eBarT"></span></div><div id="ePos"></div></div>
+    <div id="eZoom"><button type="button" id="eComp" aria-label="Bussola: tocca per riportare il nord in alto"><svg viewBox="-13 -13 26 26" width="28" height="28" aria-hidden="true"><circle r="12" fill="none" stroke="#5d7096"/><g id="eNeedle"><path d="M0-10 4 0H-4Z" fill="#ff6b5b"/><path d="M0 10 4 0H-4Z" fill="#e8eefc"/></g></svg></button><button type="button" id="eIn" aria-label="Scendi di quota">+</button><button type="button" id="eOut" aria-label="Sali di quota">−</button><button type="button" id="eWorld" aria-label="Tutto il mondo">◎</button></div>`;
+  document.body.appendChild(d);LOD.el=d;LOD.cv=d.querySelector('#eCv');LOD.cx=LOD.cv.getContext('2d');const cv=LOD.cv;L3.cv=d.querySelector('#eGl');window.__l3=L3;
+  // pila in basso a sinistra: regolazioni 3D, 2D/3D, fasce di quota, quota e scala. In colonna, così nessuna riga copre l'altra quando il testo va a capo.
+  {const dock=document.createElement('div');dock.id='eDock';for(const id of ['#e3dBox','#e3d','#eBands','#eHud'])dock.appendChild(d.querySelector(id));d.insertBefore(dock,d.querySelector('#eZoom'));}
+  const clampP=v=>Math.max(0,Math.min(L3_PITCH,v)),box3=d.querySelector('#e3dBox'),adj=d.querySelector('#eAdj');
+  d.querySelector('#e2D').addEventListener('click',()=>lod3Set(false));d.querySelector('#e3D').addEventListener('click',()=>lod3Set(true));
+  d.querySelector('#eReset').addEventListener('click',()=>{LOD.yaw=0;LOD.exag=1.5;LOD.pitch=LOD.m3?55:0;lod3Ui();lodAsk();});
+  d.querySelector('#eComp').addEventListener('click',()=>{LOD.yaw=0;lod3Ui();lodAsk();});
+  adj.addEventListener('click',()=>{box3.hidden=!box3.hidden;adj.setAttribute('aria-expanded',!box3.hidden);});
+  box3.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='ePitch')LOD.pitch=clampP(v);else if(t.id==='eYaw')LOD.yaw=((v%360)+360)%360;else if(t.id==='eExag')LOD.exag=Math.max(1,Math.min(3,v));lodAsk();});
+  d.querySelector('#eClose').addEventListener('click',lodClose);d.querySelector('#eIn').addEventListener('click',()=>lodZoomAt(LOD.W/2,LOD.H/2,1.8));d.querySelector('#eOut').addEventListener('click',()=>lodZoomAt(LOD.W/2,LOD.H/2,1/1.8));
+  d.querySelector('#eWorld').addEventListener('click',()=>{LOD.ppd=0;LOD.lat=0;lodClamp();lodAsk();});
+  d.querySelector('#eBands').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lodGoAlt(LOD_BANDS.find(x=>x.k===b.dataset.b).go);});
+  const lb=d.querySelector('#eLayBox'),lbtn=d.querySelector('#eLayers');lbtn.addEventListener('click',()=>{lb.hidden=!lb.hidden;lbtn.setAttribute('aria-expanded',!lb.hidden);});
+  lb.addEventListener('change',e=>{const t=e.target,k=t.dataset.o;if(!k)return;LOD.opt[k]=t.type==='checkbox'?t.checked:t.value;lodAsk();});
+  d.querySelector('#eShot').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const c2=c.getContext('2d');
+    // in 3D il terreno sta sul canvas WebGL: si ridisegna e si copia nello stesso istante, prima che il browser svuoti il buffer
+    if(LOD.m3){if(LOD.raf){cancelAnimationFrame(LOD.raf);LOD.raf=0;}lodDraw();c2.drawImage(L3.cv,0,0,c.width,c.height);}c2.drawImage(cv,0,0);const alt=lodAlt();
+    viewerOpen(c,`esplora_${LOD.st.seed}_${Math.round(alt)}km`,`Esplora · seme ${LOD.st.seed} · quota ${fmtKm(alt)}`,[stateLine(LOD.st),`Centro ${LOD.lat.toFixed(3)}°, ${LOD.lon.toFixed(3)}° · quota ${fmtKm(alt)} · ${lodBand(alt).n}`+(LOD.m3?` · rilievo 3D: inclinazione ${Math.round(L3.pitch)}°, rotta ${Math.round(LOD.yaw)}°, esagerazione ×${num(LOD.exag,2)}`:''),'Sotto la cella del motore il dettaglio è procedurale (seme + coordinate).']);});
+  // gesti: un dito trascina, due dita pizzicano, doppio tocco scende di quota, pressione lunga apre la scheda del punto
+  // un dito trascina (in 3D «afferra» il terreno), due dita: pizzico = quota, torsione = rotazione (3D), trascinamento verticale parallelo = inclinazione.
+  // Doppio tocco: scende di quota. Pressione lunga: scheda del punto. Con il mouse: Maiusc + trascina per ruotare e inclinare.
+  let lastTap=0,lpT=0,moved=false,start=null,g2=null;const P=LOD.pt,stopLp=()=>{if(lpT){clearTimeout(lpT);lpT=0;}};
+  const xy=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];},two=()=>{const a=[...P.values()];return {a,d:DM.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),ang:DM.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0]),cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2};};
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;lb.hidden=true;lbtn.setAttribute('aria-expanded','false');try{cv.setPointerCapture(e.pointerId);}catch(err){}const p=xy(e);P.set(e.pointerId,p);moved=false;stopLp();
+    if(P.size===1){start={x:p[0],y:p[1],t:performance.now()};lpT=setTimeout(()=>{lpT=0;if(!moved&&P.size===1){start=null;lodInfoAt(p[0],p[1]);}},520);}
+    else if(P.size===2){const t=two();g2={mode:'',d:t.d,ang:t.ang,cy:t.cy,s:t.a.map(q=>q.slice())};start=null;}});
+  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const p=xy(e);
+    if(P.size===1){const dx=p[0]-o[0],dy=p[1]-o[1];if(!moved&&start&&DM.hypot(p[0]-start.x,p[1]-start.y)<8)return;moved=true;stopLp();
+      if(LOD.m3&&e.shiftKey){LOD.yaw=(((LOD.yaw-dx*0.4)%360)+360)%360;LOD.pitch=clampP(LOD.pitch-dy*0.3);}
+      else if(LOD.m3){lod3Ang();const a=lod3LL(o[0],o[1],true),b=lod3LL(p[0],p[1],true);if(a&&b){const mx=L3.D*0.6/LOD.ppd,dl=Math.max(-mx,Math.min(mx,a[0]-b[0])),dn=Math.max(-mx,Math.min(mx,wrapLon(a[1]-b[1])*LOD.cxf))/LOD.cxf;LOD.lat+=dl;LOD.lon=wrapLon(LOD.lon+dn);}}
+      else{LOD.lon=wrapLon(LOD.lon-dx/(LOD.ppd*LOD.cxf));LOD.lat+=dy/LOD.ppd;}
+      P.set(e.pointerId,p);lodClamp();lodAsk();}
+    else if(P.size===2){P.set(e.pointerId,p);moved=true;stopLp();if(!g2)return;const t=two();
+      if(!g2.mode){const m0=[t.a[0][0]-g2.s[0][0],t.a[0][1]-g2.s[0][1]],m1=[t.a[1][0]-g2.s[1][0],t.a[1][1]-g2.s[1][1]];if(Math.max(DM.hypot(m0[0],m0[1]),DM.hypot(m1[0],m1[1]))<10)return;
+        const vert=Math.abs(m0[1])>Math.abs(m0[0])*1.3&&Math.abs(m1[1])>Math.abs(m1[0])*1.3&&m0[1]*m1[1]>0&&Math.abs(t.d-g2.d)<0.35*Math.abs(t.cy-g2.cy)+6;
+        g2.mode=vert&&(LOD.m3||lodAlt()<=L3_IN)?'tilt':'pinch';g2.d=t.d;g2.ang=t.ang;g2.cy=t.cy;if(g2.mode==='tilt'&&!LOD.m3){LOD.pitch=1;lod3Set(true);}return;}
+      if(g2.mode==='tilt'){LOD.pitch=clampP(LOD.pitch-(t.cy-g2.cy)*0.3);g2.cy=t.cy;lodAsk();}
+      else{if(LOD.m3){let da=t.ang-g2.ang;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;LOD.yaw=(((LOD.yaw-da/DEG)%360)+360)%360;}if(g2.d>0&&t.d>0)lodZoomAt(t.cx,t.cy,t.d/g2.d);else lodAsk();g2.d=t.d;g2.ang=t.ang;}}});
+  const up=e=>{const had=P.has(e.pointerId);P.delete(e.pointerId);stopLp();if(!had)return;if(P.size===0&&start&&!moved&&e.type==='pointerup'){const now=performance.now();if(now-start.t<350){if(now-lastTap<320){lastTap=0;lodZoomAt(start.x,start.y,2);}else lastTap=now;}}if(P.size<2)g2=null;start=null;};
+  for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();const p=xy(e);lodZoomAt(p[0],p[1],DM.exp(-e.deltaY*0.0016));},{passive:false});
+  cv.addEventListener('contextmenu',e=>{e.preventDefault();const p=xy(e);stopLp();lodInfoAt(p[0],p[1]);});
+  d.addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;const st=60;if(e.key==='Escape'){if(typeof SH!=='undefined'&&SH.open)return;e.preventDefault();lodClose();}
+    else if(LOD.m3&&(e.key==='q'||e.key==='e')){LOD.yaw=(((LOD.yaw+(e.key==='q'?-10:10))%360)+360)%360;lodAsk();}else if(LOD.m3&&(e.key==='PageUp'||e.key==='PageDown')){e.preventDefault();LOD.pitch=clampP(LOD.pitch+(e.key==='PageUp'?5:-5));lodAsk();}
+    else if(e.key==='+'||e.key==='=')lodZoomAt(LOD.W/2,LOD.H/2,1.5);else if(e.key==='-')lodZoomAt(LOD.W/2,LOD.H/2,1/1.5);
+    else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.key==='ArrowLeft')LOD.lon-=st/(LOD.ppd*LOD.cxf);if(e.key==='ArrowRight')LOD.lon+=st/(LOD.ppd*LOD.cxf);if(e.key==='ArrowUp')LOD.lat+=st/LOD.ppd;if(e.key==='ArrowDown')LOD.lat-=st/LOD.ppd;lodClamp();lodAsk();}});
+  window.addEventListener('resize',()=>{if(LOD.open)lodResize();});
+  window.addEventListener('popstate',()=>{if(!LOD.open)return;if(!(history.state&&history.state.esplora)){LOD.pushed=false;lodHide();}else setTimeout(()=>{if(LOD.open)lodInert(true);},460);});}
+const lodInert=on=>{for(const el of document.querySelectorAll('body>header,body>main,body>nav'))el.inert=on;};
+function lodResize(){const r=LOD.el.getBoundingClientRect(),alt=LOD.W?lodAlt():0;LOD.W=Math.max(120,Math.round(r.width));LOD.H=Math.max(120,Math.round(r.height));LOD.dpr=Math.min(2,window.devicePixelRatio||1);LOD.cv.width=Math.round(LOD.W*LOD.dpr);LOD.cv.height=Math.round(LOD.H*LOD.dpr);LOD.cv.style.width=LOD.W+'px';LOD.cv.style.height=LOD.H+'px';L3.cv.width=LOD.cv.width;L3.cv.height=LOD.cv.height;L3.cv.style.width=LOD.W+'px';L3.cv.style.height=LOD.H+'px';
+  if(alt>0)LOD.ppd=lodPpdOf(alt);lodClamp();lodAsk();}
+// allinea l'esploratore allo stato attivo del simulatore (stesso pianeta, stesso anno, stessi filtri)
+function lodSync(){if(!LOD.open)return;const st=activeState();if(!st.tect){lodClose();return;}LOD.st=st;LOD.G=lodGeo(st);let V=null;
+  if(st.civ&&document.getElementById('showWorld').checked){const w=worldFor(st);if(w&&w.ok)V=popView(worldAt(w,civYear,document.getElementById('wView').value==='master'));}LOD.V=V;
+  LOD.el.querySelector('#eTitle').textContent=`seme ${st.seed}${V?' · anno '+V.year:''}`;lodAsk();}
+function lodOpen(){const st=activeState();if(!st.tect){toastShow('Prima della tettonica (300 Ma) non c\'è una carta da esplorare: porta avanti il tempo.');return;}lodBuildUi();
+  if(!LOD.open){LOD.prev=document.activeElement;LOD.open=true;LOD.el.hidden=false;document.documentElement.classList.add('visore-aperto');lodInert(true);try{history.pushState({esplora:1},'');LOD.pushed=true;}catch(err){LOD.pushed=false;}}
+  LOD.st=st;LOD.G=lodGeo(st);const first=!LOD.W;LOD.W=0;lodSync();lodResize();
+  if(first||LOD.seedSeen!==st.seed){LOD.seedSeen=st.seed;LOD.ppd=Math.max(LOD.W/360,LOD.H/170);LOD.lon=bestLon0(st.s);LOD.lat=0;const V=LOD.V;if(V&&V.ok){const c=lodView().sett.find(e=>e.s.capital);if(c)LOD.lon=c.lon;}lodClamp();}
+  lodAsk();try{LOD.el.querySelector('#eClose').focus({preventScroll:true});}catch(err){}}
+function lodHide(){if(!LOD.open)return;LOD.open=false;LOD.el.hidden=true;LOD.pt.clear();document.documentElement.classList.remove('visore-aperto');lodInert(false);if(LOD.pump){clearTimeout(LOD.pump);LOD.pump=0;}const pf=LOD.prev;LOD.prev=null;if(pf&&pf.isConnected&&pf.focus)try{pf.focus({preventScroll:true});}catch(err){}}
+function lodClose(){if(!LOD.open)return;if(LOD.pushed){LOD.pushed=false;setTimeout(lodHide,400);try{history.back();}catch(err){lodHide();}}else lodHide();}
+onRendered=lodSync;
+document.getElementById('mapExplore').addEventListener('click',lodOpen);
+// prova senza schermo: una tessera calcolata due volte deve dare la stessa impronta; la quota minima raggiungibile deve essere LOD_ALT_MIN
+function lodProva(){const st=activeState();if(!st.tect)return {ok:null,testo:'non applicabile prima della tettonica'};const G=lodGeo(st),c=G.hy.ok&&G.hy.landIdx.length?G.pos(G.hy.landIdx[(G.hy.landIdx.length/2)|0]):[10,10],z=LOD_ZMAX,d=180/(1<<z),tx=Math.floor((c[1]+180)/d),ty=Math.floor((90-c[0])/d);
+  const t0=performance.now(),A=lodJob(G,z,tx,ty);A.step(0);const ms=performance.now()-t0,B=lodJob(G,z,tx,ty);B.step(0);const ha=lodTileHash(A),hb=lodTileHash(B),passo=A.sp*G.KD*1000,lato=2*LOD_TAN*LOD_ALT_MIN;
+  let mn=1e9,mx=-1e9;for(const v of A.Hh){if(v<mn)mn=v;if(v>mx)mx=v;}
+  return {ok:ha===hb&&passo<lato*1000/200,impronta:ha,ripetuta:hb,ms:Math.round(ms),passo_m:Math.round(passo),lato_a_50_km:+lato.toFixed(1),ottave:A.o,dislivello_m:Math.round(mx-mn),
+    testo:`quota minima ${LOD_ALT_MIN} km (lato corto ${num(lato,1)} km) · tessera di livello ${z}: passo ${Math.round(passo)} m, ${Math.round(ms)} ms, impronta ${ha} = ${hb} · dislivello nella tessera ${Math.round(mx-mn)} m`};}
 // --- formati ---
 // PDF a una o più pagine (mappa, poi eventuale foglio della legenda) con i metadati di stato nel dizionario Info
 function canvasesToPdf(cvs,info,cb){
@@ -2664,6 +3311,80 @@ function terrainJson(s,D){
     biomi:BIOMES.map(b=>b[0]).concat(),bioma_255:'mare',
     placche:s.plates.map((p,i)=>({id:i,polo_eulero_lat:+(DM.asin(p.az)/DEG).toFixed(2),polo_eulero_lon:+(DM.atan2(p.ay,p.ax)/DEG).toFixed(2),velocita_cm_anno:+p.v.toFixed(2),rotazione_rad_Ma:+p.w.toFixed(5)})),
     toponimi:(D?D.labels:computeLabels(s,sl??-1e5)).map(l=>({tipo:l.type,nome:l.name,lat:+l.lat.toFixed(2),lon:+l.lon.toFixed(2)}))});}
+// ---------- JSON MASTER: un solo file semantico e leggero per Story e Dungeon ----------
+// Blocchi: pianeta, griglia (quota_m, placca, bioma, nazione, regione; intera, ridotta o a tessere), razze, sottorazze, nazioni, regioni, insediamenti,
+// fazioni, guerre_eventi, punti_di_interesse, fiumi. Tutto viene dalla stessa vista usata dal disegno: niente che il motore non abbia calcolato.
+// Le FAZIONI sono derivate, non simulate a parte: una per regno (governo, o «decaduta» se il regno è caduto) e una per ogni popolo rimasto senza stato.
+const MASTER_DS=[1,2,4],MASTER_TILE=45;
+function masterGrid(s,V,ds,tile){const cl=climate(s),sl=cl.wet?cl.sl:null,w=W/ds,h=H/ds,n=w*h,Q=new Array(n),PL=new Array(n),BI=new Array(n),NA=V?new Array(n):null,RE=V?new Array(n):null,rg=V?viewRegions(V).regOf:null;
+  const mode=a=>{let b=a[0],bc=0;for(let i=0;i<a.length;i++){let c=0;for(let j=0;j<a.length;j++)if(a[j]===a[i])c++;if(c>bc){bc=c;b=a[i];}}return b;};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let e=0,aw=0;const pl=[],bi=[],na=[],re=[];
+    for(let dy=0;dy<ds;dy++)for(let dx=0;dx<ds;dx++){const i=(y*ds+dy)*W+x*ds+dx,a=COS[i];e+=s.e[i]*a;aw+=a;pl.push(s.plate[i]);bi.push(s.e[i]>(sl??-1e9)?biomeFull(cl.T[i],cl.Pr[i],s.e[i]-(sl??0)):255);if(V){na.push(V.owner[i]);re.push(rg[i]);}}
+    const o=y*w+x;Q[o]=Math.round(e/aw);PL[o]=mode(pl);BI[o]=mode(bi);if(V){NA[o]=mode(na);RE[o]=mode(re);}}
+  const g={larghezza:w,altezza:h,passo_gradi:ds,downsample:ds,proiezione:'equirettangolare',ordine:'righe da nord (90°) a sud, colonne da -180° a +180°',livello_mare_m:sl==null?null:Math.round(sl),
+    nota_quota:'quota_m è nel riferimento del motore: altezza sul mare = quota_m − livello_mare_m. Con downsample > 1 la quota è la media pesata sull\'area; placca, bioma, nazione e regione sono il valore più frequente nel blocco.',
+    biomi:BIOMES.map(b=>b[0]),bioma_255:'mare',nazione_senza:-1,regione_senza:-1};
+  if(tile>0){const tw=Math.round(tile/ds),cols=Math.ceil(w/tw),rows=Math.ceil(h/tw),list=[];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const cut=A=>{const o=[];for(let y=r*tw;y<Math.min(h,(r+1)*tw);y++)for(let x=c*tw;x<Math.min(w,(c+1)*tw);x++)o.push(A[y*w+x]);return o;};
+      const t={colonna:c,riga:r,lat_nord:90-r*tw*ds,lon_ovest:-180+c*tw*ds,larghezza:Math.min(w,(c+1)*tw)-c*tw,altezza:Math.min(h,(r+1)*tw)-r*tw,quota_m:cut(Q),placca:cut(PL),bioma:cut(BI)};if(V){t.nazione=cut(NA);t.regione=cut(RE);}list.push(t);}
+    g.tile={lato_gradi:tile,lato_celle:tw,colonne:cols,righe:rows,nota:'ogni tessera è indipendente: si può caricare solo quella che serve',elenco:list};}
+  else{g.quota_m=Q;g.placca=PL;g.bioma=BI;if(V){g.nazione=NA;g.regione=RE;}}
+  return g;}
+function masterJson(st,V,opt){opt=opt||{};const s=st.s,ds=MASTER_DS.includes(opt.ds)?opt.ds:2,cl=climate(s),ll=c=>{const q=cellLL(c);return {lat:+q[0].toFixed(2),lon:+q[1].toFixed(2)};},r2=v=>+(+v).toFixed(2);
+  const J={formato:'rokolam-master',versione:1,generatore:'Simulatore planetario',versione_algoritmi:VERSIONE,seme:st.seed,stato:stateLine(st),eta_Ma:s.t,anno_civile:V?V.year:null,vista:V?(V.master?'master':'giocatore'):null,
+    pianeta:{raggio_km:Math.round(phys.R/1000),km_per_grado:r2(2*Math.PI*phys.R/1000/360),gravita:r2(phys.g),livello_mare_m:cl.wet?Math.round(cl.sl):null},
+    cartografia:{quota_minima_km:LOD_ALT_MIN,campo_visivo_gradi:LOD_FOV,fasce:LOD_BANDS.map((b,i)=>({chiave:b.k,nome:b.n,quota_da_km:b.min||LOD_ALT_MIN,quota_a_km:i?LOD_BANDS[i-1].min:null})),
+      nota:'sotto la cella del motore (1°) il terreno è procedurale e deterministico: stesso seme e stesse coordinate, stesso dettaglio (vedi «zona»)'},
+    griglia:masterGrid(s,V,ds,opt.tile?MASTER_TILE:0)};
+  if(!V||!V.ok){J.nota='Senza civiltà a questo stato: solo pianeta e griglia.';return J;}
+  const PR=popoliReport(V),RG=viewRegions(V),par0=k=>RACES[k]&&RACES[k].parent?RACES[k].parent:k,sub0=k=>RACES[k]&&RACES[k].parent?k:null,vivo=x=>x.type!=='ruin'&&x.type!=='cave',w=V.w;
+  J.razze=PR.razze.map(r=>{const {sottorazze,...o}=r;return {...o,sottorazze:sottorazze.map(x=>x.chiave)};});J.sottorazze=PR.sottorazze;
+  const cells=V.realms.map(()=>0),area=V.realms.map(()=>0);for(let i=0;i<N;i++){const a=V.owner[i];if(a>=0){cells[a]++;area[a]+=V.hy.AREA[i];}}
+  const inWar=id=>V.wars.filter(c=>c.ongoing&&(c.a===id||c.b===id)).map(c=>c.a===id?c.b:c.a);
+  J.nazioni=V.realms.filter(R=>R.born<=V.year).map(R=>{const cap=R.alive&&V.byId?V.byId.get(R.capId):null,rs=RG.list.filter(g=>g.realm===R.id);return {id:R.id,nome:R.name,razza:par0(R.race),sottorazza:sub0(R.race),natura:RACES[R.race].arch||null,colore:R.color.map(Math.round),nato_anno:R.born,caduto_anno:R.fell!=null&&R.fell<=V.year?R.fell:null,vivo:R.alive,
+      capitale_id:cap?cap.id:null,capitale:cap?cap.name:null,regioni:rs.map(g=>g.id),celle:cells[R.id],area_km2:Math.round(area[R.id]),popolazione:Math.round(rs.reduce((a,g)=>a+g.pop,0)),in_guerra_con:inWar(R.id)};});
+  J.regioni=RG.list.map(g=>{const st0=g.seat!=null&&V.byId?V.byId.get(g.seat):null;return {id:g.id,nome:g.name,nazione:g.realm,capoluogo_id:g.seat,capoluogo:st0?st0.name:null,capitale:g.capitale,marca:!!g.marca,celle:g.cells,area_km2:Math.round(g.area),popolazione:Math.round(g.pop),centri:g.centri,lat:r2(g.lat),lon:r2(g.lon)};});
+  J.insediamenti=V.settlements.map(x=>({id:x.id,nome:x.name,tipo:x.type,icona:x.icon,rango:x.rank,stato:x.state,popolazione:x.pop,razza:par0(x.race),sottorazza:sub0(x.race),razza_originaria:par0(x.origRace),sottorazza_originaria:sub0(x.origRace),
+    nazione:x.realm,regione:RG.regOf[x.cell]>=0?RG.regOf[x.cell]:null,capitale:!!x.capital,porto:!!x.port,fortezza:!!x.fort,nascosto:!!x.hidden,strati_di_rovine:x.layers,fondato_anno:x.born,descrizione:x.note,...ll(x.cell)}));
+  // fazioni derivate
+  const faz=[];for(const R of V.realms){if(R.born>V.year)continue;const D=RACES[R.race],cap=R.alive&&V.byId?V.byId.get(R.capId):null,g=V.wars.filter(c=>c.a===R.id||c.b===R.id);
+    faz.push({id:'regno-'+R.id,nome:R.alive?R.name:'Eredi di '+R.name.replace(/^.* di /,''),tipo:R.alive?'governo':'decaduta',nazione:R.id,razza:par0(R.race),sottorazza:sub0(R.race),natura:D.arch||null,stile_di_vita:D.vita||null,sede:cap?cap.name:null,
+      soglia_di_conflitto:r2(D.conf||1),atteggiamento:(D.conf||1)<0.85?'bellicosa':(D.conf||1)<0.97?'pronta alle armi':(D.conf||1)<=1.05?'nella media':(D.conf||1)<1.2?'prudente':'pacifica',tratti:D.tratti||null,
+      in_guerra_con:R.alive?inWar(R.id).map(i=>'regno-'+i):[],guerre_combattute:g.length,caduta_anno:R.alive?null:R.fell});}
+  for(const sr of PR.sottorazze)if(!sr.regni_vivi&&sr.popolazione>=1000)faz.push({id:'popolo-'+sr.chiave,nome:sr.nome+' senza stato',tipo:'popolo senza stato',nazione:null,razza:sr.razza,sottorazza:sr.chiave,natura:sr.natura,popolazione:sr.popolazione,soglia_di_conflitto:sr.soglia_di_conflitto,tratti:sr.tratti,in_guerra_con:[],guerre_combattute:0});
+  J.fazioni=faz;
+  J.guerre_eventi={guerre:V.wars.map(c=>({nome:c.name,dal:c.y0,al:c.y1,in_corso:c.ongoing,classe:c.cls,esito:c.outcome,attaccante:c.a,attaccante_nome:V.realms[c.a].name,difensore:c.b,difensore_nome:V.realms[c.b].name,caduti:c.caduti,
+      citta_prese:c.captured.map(x=>({id:x.sid,anno:x.y})),battaglie:c.battles.map(b=>({tipo:b.kind,anno:b.year,...ll(b.cell)}))})),
+    fronti_attivi:V.fronts.map(f=>({attaccante:f.a,difensore:f.b,...ll(f.cell)})),eventi:V.history.map(h=>({anno:h.year,era:h.era,tipo:h.kind||'cronaca',testo:h.text}))};
+  // punti di interesse: quelli calcolati dal motore (valichi lungo le vie, ponti, trafori, miniere, cascate, grotte, rovine)
+  const poi=[];for(const rd of V.roads){if(rd.kind==='rotta')continue;for(const b of rd.bridges)if(!rd.cuts.includes(b))poi.push({tipo:'ponte',via:rd.id,...ll(b)});for(const t of rd.tunnels||[])poi.push({tipo:'traforo',via:rd.id,...ll(t)});}
+  for(const rs of V.resources)if(rs.type==='mine')poi.push({tipo:'miniera',nota:rs.note,...ll(rs.cell)});for(const c of V.hy.falls||[])poi.push({tipo:'cascata',...ll(c)});
+  for(const x of V.settlements)if(x.type==='cave'||x.type==='ruin')poi.push({tipo:x.type==='cave'?'grotta':'rovina',id:x.id,nome:x.name,nascosto:!!x.hidden,...ll(x.cell)});
+  J.punti_di_interesse=poi;
+  J.fiumi=V.rivers.map(rv=>({nome:rv.name||null,termina_in:rv.end,portata_m3s:Math.round(rv.q),punti:rv.pts.map(p=>[r2(p[0]),r2(p[1])])}));
+  J.strade=V.roads.map(r=>({id:r.id,da:r.a,a:r.b,tipo:r.kind,stato:r.state==='active'?'attiva':r.state==='broken'?'interrotta':'abbandonata',percorso:r.cells.map(c=>{const q=cellLL(c);return [r2(q[0]),r2(q[1])];})}));
+  J.distribuzione_dei_popoli=PR.sintesi;J.masse_di_terra=PR.masse;
+  return J;}
+// ZONA: riquadro di terreno alla quota minima (lato 57,7 km) attorno a un punto, con quote, biomi, acque e ciò che il mondo ha lì. Per un dungeon di zona.
+function zonaJson(lat,lon,side){const st=activeState(),G=lodGeo(st),n=65,lato=2*LOD_TAN*LOD_ALT_MIN,km=side||lato,dLat=km/G.KD,c0=Math.max(0.05,DM.cos(lat*DEG)),dLon=dLat/c0,Q=[],BI=[],AC=[];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const la=lat+dLat*(0.5-j/(n-1)),lo=lon+dLon*(i/(n-1)-0.5),p=G.probe(la,lo),ab=p.h-G.sl,cz=DM.cos(la*DEG);Q.push(Math.round(ab));AC.push(p.lk?(p.lk===2?3:2):ab<=0?1:p.rd<0.06+1.8*p.rw*p.rw?4:0);BI.push(ab>0&&!p.lk?lodBiome(p.T,p.P,ab,cz*DM.cos(lo*DEG),cz*DM.sin(lo*DEG),DM.sin(la*DEG)):255);}
+  const loc=(la,lo)=>({x_km:+(wrapLon(lo-lon)*G.KD*c0).toFixed(2),y_km:+((la-lat)*G.KD).toFixed(2)}),near=(la,lo)=>Math.abs(la-lat)<=dLat*0.75&&Math.abs(wrapLon(lo-lon))<=dLon*0.75;
+  const Z={formato:'rokolam-zona',versione:1,seme:st.seed,stato:stateLine(st),centro:{lat:+lat.toFixed(4),lon:+lon.toFixed(4)},lato_km:+km.toFixed(1),quota_camera_km:+(km/(2*LOD_TAN)).toFixed(1),
+    griglia:{lato:n,passo_m:Math.round(km*1000/(n-1)),ordine:'righe da nord a sud, colonne da ovest a est',quota_sul_mare_m:Q,acqua:AC,acqua_legenda:['terra','mare','lago','lago salato','fiume'],bioma:BI,biomi:BIOMES.map(b=>b[0]),bioma_255:'acqua'},
+    origine_del_dettaglio:'procedurale e deterministico sotto la cella del motore (1°): quote, biomi locali e valli fluviali; fiumi, strade, luoghi e confini vengono dal motore',punto:null,luoghi:[],punti:[],fiumi:[],strade:[]};
+  const V=st.civ?(()=>{const w=worldFor(st);return w&&w.ok?worldAt(w,civYear,document.getElementById('wView').value==='master'):null;})():null;
+  for(const R of G.rivers){const seg=[];for(const p of R)if(near(p[0],p[1]))seg.push(loc(p[0],p[1]));if(seg.length>1)Z.fiumi.push({nome:R.name,portata_m3s:Math.round(R.q),punti:seg});}
+  if(V&&V.ok){const keep=LOD.G,kv=LOD.V,kst=LOD.st,kg=LOD.geo;LOD.G=G;LOD.V=V;LOD.st=st;const g=lodView();Z.punto=lodPoint(lat,lon);
+    for(const e of g.sett)if(near(e.lat,e.lon))Z.luoghi.push({id:e.s.id,nome:e.s.name,tipo:e.s.type,rango:e.s.rank,popolazione:e.s.pop,raggio_urbano_km:+e.rkm.toFixed(2),razza:raceParent(e.s.race),sottorazza:RACES[e.s.race]&&RACES[e.s.race].parent?e.s.race:null,nascosto:!!e.s.hidden,...loc(e.lat,e.lon)});
+    for(const q of g.poi)if(near(q.lat,q.lon))Z.punti.push({tipo:q.k,nome:q.n,quota_m:q.q||null,origine:'motore',...loc(q.lat,q.lon)});
+    for(const R of g.roads){const seg=[];for(const p of R.P)if(near(p[0],p[1]))seg.push(loc(p[0],p[1]));if(seg.length>1)Z.strade.push({tipo:R.rd.kind,stato:R.rd.state,punti:seg});}
+    for(let la=Math.floor(lat-dLat)-1;la<=lat+dLat+1;la++)for(let lo=Math.floor(lon-dLon)-1;lo<=lon+dLon+1;lo++){if(la<-90||la>=90)continue;const L=lodLocal(lodCell(la,lo));
+      for(const f of L.fraz)if(near(f.lat,f.lon))Z.punti.push({tipo:'frazione',nome:f.n,quota_m:f.q,origine:'procedurale locale',...loc(f.lat,f.lon)});
+      for(const f of L.grotte)if(near(f.lat,f.lon))Z.punti.push({tipo:'imbocco di grotta',nome:f.n,quota_m:f.q,origine:'procedurale locale',...loc(f.lat,f.lon)});
+      for(const f of L.topo)if(near(f.lat,f.lon))Z.punti.push({tipo:f.guado?'guado':f.monte?'cima':'toponimo',nome:f.n,quota_m:f.q||null,origine:'procedurale locale',...loc(f.lat,f.lon)});}
+    if(!LOD.open){LOD.G=keep;LOD.V=kv;LOD.st=kst;LOD.geo=kg;}}
+  else{const p=G.probe(lat,lon);Z.punto={lat,lon,quota_m:Math.round(p.h-G.sl),temperatura_C:+p.T.toFixed(1),pioggia_mm:Math.round(p.P)};}
+  return Z;}
 // ---------- VISORE A SCHERMO INTERO ----------
 // La mappa non si apre mai in una finestra o in una pagina nuova: resta dentro l'app, in un riquadro modale.
 // Si esce con il pulsante Chiudi, con Esc, oppure con Indietro (tasto o gesto di sistema): l'apertura aggiunge una voce alla cronologia.
@@ -2754,12 +3475,15 @@ const xInfo=document.getElementById('xInfo'),xGo=document.getElementById('xGo'),
 // fascia laterale: larga il 35 % della mappa; se le voci sono tante e il corpo scenderebbe sotto SIDE_FS px (a 4096 px), la fascia si allarga
 // Se le voci sono tante e il corpo scenderebbe sotto SIDE_FS px (a 4096 px), la fascia si allarga e passa a due blocchi affiancati
 // (titolo, rosa e scala a sinistra; voci a tutta altezza a destra). Si tiene la prima impaginazione che raggiunge SIDE_FS, altrimenti quella col corpo più grande.
-const SIDE_BAND=0.35,SIDE_BANDS=[[0.35,false],[0.5,true],[0.62,true]],SIDE_FS=30;
+const SIDE_BAND=0.35,SIDE_BANDS=[[0.35,false],[0.5,true],[0.62,true],[0.74,true]],SIDE_FS=32;
 const LAYOUT_IT={side:'fascia laterale',bottom:'fascia in basso',sheet:'foglio separato',none:'solo mappa'};
 const opts=()=>({style:document.getElementById('xStyle').value,grid:document.getElementById('xGrid').value,cell:+document.getElementById('xCell').value,
   labels:document.getElementById('xLabels').checked,layout:document.getElementById('xLayout').value,bounds:document.getElementById('xBound').checked,tint:document.getElementById('xTint').checked,
   fmt:document.getElementById('xFmt').value,WX:+document.getElementById('xRes').value,
-  w:{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked},master:document.getElementById('wView').value==='master'});
+  w:{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,regions:document.getElementById('wRegions').checked&&document.getElementById('wRealms').checked,names:document.getElementById('wNames').checked,icon:document.getElementById('wIcon').value},master:document.getElementById('wView').value==='master'});
+{const f=document.getElementById('xFmt'),b=document.getElementById('xMasterBox'),up=()=>{b.hidden=f.value!=='master';};f.addEventListener('change',up);up();}
+// per le prove e per chi integra: il JSON Master dello stato attivo, senza salvare alcun file
+function masterNow(ds,tile){const st=activeState();if(!st.tect)return null;let V=null;if(st.civ){const w=worldFor(st);if(w&&w.ok)V=worldAt(w,civYear,document.getElementById('wView').value==='master');}return masterJson(st,V,{ds:ds||2,tile:!!tile});}
 function cellKm(){const o=opts();document.getElementById('xCellKm').textContent='≈ '+Math.round(o.cell*2*Math.PI*phys.R/1000/o.WX)+' km';}
 ['xCell','xRes'].forEach(id=>document.getElementById(id).addEventListener('change',cellKm));
 document.getElementById('xStyle').addEventListener('change',()=>{const st=document.getElementById('xStyle').value,g=document.getElementById('xGrid');
@@ -2789,7 +3513,8 @@ function composeSheet(map,style,o,used,V,meta){
   const side=o.layout==='side',bh=side?HX:Math.round(HX*0.36);let cv=null,L=null,band=0;
   const lay=(f,wd)=>{const bw=side?Math.round(WX*f):WX,c=mk(side?WX+bw:WX,side?HX:HX+bh),cx=c.getContext('2d');cx.drawImage(map,0,0);return [c,drawLegendPanel(cx,side?WX:0,side?0:HX,bw,bh,style,side?{...o,legWide:wd}:o,used,V,meta,WX),f];};
   if(!side)[cv,L]=lay(1,null);
-  else{let best=null;for(const [f,wd] of SIDE_BANDS){const t=lay(f,wd);if(!best||(t[1].complete&&t[1].corpo_px>best[1].corpo_px))best=t;if(t[1].complete&&t[1].corpo_px>=Math.floor(SIDE_FS*WX/4096))break;}[cv,L,band]=best;}
+  else{let best=null;for(const [f,wd] of SIDE_BANDS){const t=lay(f,wd);if(!best||(t[1].complete&&(!best[1].complete||t[1].corpo_px>=best[1].corpo_px+2)))best=t;   // una fascia più larga si accetta solo se il corpo cresce di almeno 2 px
+    if(t[1].complete&&t[1].corpo_px>=Math.floor(SIDE_FS*WX/4096))break;}[cv,L,band]=best;}
   return {cvs:[cv],info:{layout:o.layout,nome:LAYOUT_IT[o.layout],mappa:[0,0,WX,HX],legenda:L.rect,foglio:1,...(side?{fascia_laterale:band}:{}),...L}};}
 let busy=false;
 function run(preview,done){
@@ -2797,6 +3522,9 @@ function run(preview,done){
   if(!s){xInfo.textContent='Prima genera il pianeta.';return;}
   if(!st.tect){xInfo.textContent=`Esportazione HD inattiva prima di ${phys.tPlates} Ma: la superficie è fusa o senza placche (a schermo c'è una resa schematica). Sposta il tempo.`;return;}
   const o=opts(),tag=`pianeta_${st.seed}_${t}Ma`,getV=img=>{if(!st.civ)return null;const w=buildWorld(s);if(!w.ok)return null;const V=worldAt(w,civYear,o.master);return img?popView(V):V;};
+  if(!preview&&o.fmt==='master'){const V=getV(),ds=+document.getElementById('xDs').value||2,tile=document.getElementById('xTile').checked,js=masterJson(st,V,{ds,tile}),txt=JSON.stringify(js);
+    const name=tag+(V?'_anno'+V.year:'')+'_master_'+ds+'gradi'+(tile?'_tessere':'')+'.json';download(new Blob([txt],{type:'application/json'}),name);window.__export={key:st.key,riga:stateLine(st),file:name,byte:txt.length,labels:{posizionate:0,scartate:0,tagliate:0,sovrapposte:0},impaginazione:{layout:'none'},meta:{formato:js.formato}};
+    xInfo.textContent=`JSON Master (${Math.round(txt.length/1024)} KB): griglia ${js.griglia.larghezza}×${js.griglia.altezza}${tile?' a tessere di '+MASTER_TILE+'°':''}`+(V?`, ${js.razze.length} razze, ${js.sottorazze.length} sottorazze, ${js.nazioni.length} nazioni, ${js.regioni.length} regioni, ${js.insediamenti.length} insediamenti, ${js.fazioni.length} fazioni, ${js.guerre_eventi.guerre.length} guerre.`:'. Senza civiltà a questo stato.');if(done)done();return;}
   if(!preview&&o.fmt==='json'){const js=JSON.parse(terrainJson(s,DATA&&DATA.s===s?DATA:null)),V=getV();if(V)js.mondo=worldJson(V);
     js.stato=exportMeta(st,o,V,null,null);js.validazione=validateWorld(st);js.modelli=MODELLI.map(m=>({ambito:m[0],modello:m[1],semplificazione_dichiarata:m[2]}));js.versione_algoritmi=VERSIONE;
     const name=tag+(V?'_civ-anno'+V.year:'')+'_dati_'+(o.master?'master':'giocatore')+'.json';download(new Blob([JSON.stringify(js)],{type:'application/json'}),name);window.__export={key:st.key,riga:stateLine(st),file:name,labels:{posizionate:0,scartate:0,tagliate:0,sovrapposte:0},impaginazione:{layout:'none'},meta:js.stato};
@@ -2815,7 +3543,7 @@ function run(preview,done){
           cv.toBlob(b=>{download(b,`${tag}_${WX}x${HX}_heightmap8.png`);end(`Grigio 0 = ${Math.round(mn)} m, 255 = ${Math.round(mx)} m, mare = ${Math.round((sea-mn)/(mx-mn)*255)}.`);});}
         return;}
       const ov={...o,cell:preview?Math.max(8,o.cell*WX/o.WX):o.cell},used=new Set();ov.used=used;
-      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
+      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels&&o.w.names,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
       const cv=isDbg?renderDebug(o.style,s,WX,V):renderStyle(D,o.style,ov),c2=cv.getContext('2d');
       drawGrid(c2,WX,HX,o.style,ov);
       let wout={obst:[],labels:[]};if(anyW&&!isDbg&&V)wout=drawWorld(c2,WX,HX,true,o.style,wo,V,used);
@@ -2952,24 +3680,36 @@ let POP_DRAFT=clone(POP),popOpen='',popWarn='';const popRaceOpen=new Set();
 const popTree=document.getElementById('popTree'),popNote=document.getElementById('popNote'),popPresetEl=document.getElementById('popPreset'),popSavedEl=document.getElementById('popSaved'),popApplyB=document.getElementById('popApply');
 const popDirty=()=>popSigAll(POP_DRAFT)!==popSigAll(POP);
 const confWord=v=>v<0.85?'bellicosa':v<0.97?'pronta alle armi':v<=1.05?'nella media':v<1.2?'prudente':'pacifica';
-function drawPopTree(){
-  popTree.innerHTML=RACE_KEYS.map(rk=>{const r=POP_DRAFT.razze[rk],R=RACES[rk],act=r.sub.filter(s=>s.on).length,gen=R.gen*r.long/R.long,rr=R.r*R.gen/gen;
-    return `<details data-r="${rk}"${popRaceOpen.has(rk)?' open':''}><summary><input type="checkbox" class="rOn" data-r="${rk}"${r.on?' checked':''} aria-label="Attiva la razza ${R.short}"><i class="popdot" style="background:rgb(${R.col})"></i><b>${R.short}</b><small>${r.on?act+' di '+r.sub.length+' sottorazze attive':'razza spenta'}</small></summary>
+const hex2=c=>'#'+c.map(v=>('0'+Math.max(0,Math.min(255,v|0)).toString(16)).slice(-2)).join('');
+const NEW_COLS=[[30,150,170],[170,60,150],[120,150,40],[200,90,40],[70,90,190],[150,120,60],[60,160,120],[190,60,90]];
+const popDefOpen=new Set();
+function drawPopTree(){const keys=raceKeys(POP_DRAFT);
+  popTree.innerHTML=keys.map(rk=>{const r=POP_DRAFT.razze[rk],R=raceCompile(rk,r),act=r.sub.filter(s=>s.on).length,gen=R.gen*r.long/R.long,rr=R.r*R.gen/gen;
+    return `<details data-r="${rk}"${popRaceOpen.has(rk)?' open':''}><summary class="racerow" data-r="${rk}"><input type="checkbox" class="rOn" data-r="${rk}"${r.on?' checked':''} aria-label="Attiva la razza ${escH(R.short)}"><i class="popdot" style="background:rgb(${R.col})"></i><b>${escH(R.short)}</b><small>${r.on?act+' di '+r.sub.length+' attive':'spenta'} · ${VITA[R.vita].n.toLowerCase()}</small><button type="button" class="more rMore" data-r="${rk}" aria-label="Azioni per la razza ${escH(R.short)}" aria-haspopup="dialog">⋯</button></summary>
       <p class="hint">${escH(R.base)}.</p>
-      <label class="p"><span>Longevità</span><span class="vLong">${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(rr*100,2)} %/anno</span><input type="range" class="rLong" data-r="${rk}" min="${Math.round(R.long/4)}" max="${Math.round(R.long*4)}" step="${R.long>=200?10:5}" value="${Math.round(r.long)}" aria-label="Longevità: ${R.short}"></label>
-      ${r.sub.map(s=>{const key=rk+'.'+s.id,C=popCompile(rk,s,r.long),A=ARCH[s.arch];
-        return `<div class="subrow" data-r="${rk}" data-s="${s.id}"><label><input type="checkbox" class="sOn"${s.on?' checked':''} aria-label="Attiva ${escH(s.n)}"><i style="background:rgb(${C.col})"></i><span>${escH(s.n)}</span></label><span class="tag">${A.n}</span><button type="button" class="more" aria-label="Azioni per ${escH(s.n)}" aria-haspopup="dialog">⋯</button></div>`+
+      <details class="racedef" data-d="${rk}"${popDefOpen.has(rk)?' open':''}><summary>Scheda della razza</summary><div class="subed">
+        <label class="p"><span>Nome della razza</span><span></span><input type="text" class="rName" data-r="${rk}" maxlength="24" value="${escH(R.short)}"></label>
+        <label class="p"><span>Modello biologico</span><span></span><select class="rMod" data-r="${rk}" style="grid-column:1/3">${MOD_KEYS.map(m=>`<option value="${m}"${m===R.mod?' selected':''}>${BIO_MOD[m].mn} (${BIO_MOD[m].long} anni)</option>`).join('')}</select></label>
+        <label class="p"><span>Stile di vita</span><span></span><select class="rVita" data-r="${rk}" style="grid-column:1/3">${VITA_KEYS.map(v=>`<option value="${v}"${v===R.vita?' selected':''}>${VITA[v].n}: ${VITA[v].d}</option>`).join('')}</select></label>
+        <label class="p"><span>Bioma preferito</span><span></span><select class="rPref" data-r="${rk}" style="grid-column:1/3"><option value="-1"${R.pref<0?' selected':''}>Dal modello biologico</option>${GRP_N.map((g,i)=>`<option value="${i}"${i===R.pref?' selected':''}>${g}</option>`).join('')}</select></label>
+        <label class="p"><span>Colore sulla carta</span><span></span><input type="color" class="rCol" data-r="${rk}" value="${hex2(R.col)}" style="height:38px;padding:2px"></label>
+        <label class="p"><span>Longevità</span><span class="vLong">${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(rr*100,2)} %/anno</span><input type="range" class="rLong" data-r="${rk}" min="${Math.round(R.long/4)}" max="${Math.round(R.long*4)}" step="${R.long>=200?10:5}" value="${Math.round(r.long)}" aria-label="Longevità: ${escH(R.short)}"></label>
+      </div></details>
+      ${r.sub.map(s=>{const key=rk+'.'+s.id,C=popCompile(rk,s,r),A=ARCH[s.arch];
+        return `<div class="subrow" data-r="${rk}" data-s="${s.id}"><label><input type="checkbox" class="sOn"${s.on?' checked':''} aria-label="Attiva ${escH(s.n)}"><i style="background:rgb(${C.col})"></i><span>${escH(s.n)}</span></label><span class="tag">${A.n}</span><button type="button" class="more sMore" aria-label="Azioni per ${escH(s.n)}" aria-haspopup="dialog">⋯</button></div>`+
           (popOpen===key?`<div class="subed" data-r="${rk}" data-s="${s.id}">
             <label class="p"><span>Nome</span><span></span><input type="text" class="eName" maxlength="40" value="${escH(s.n)}"></label>
             <label class="p"><span>Natura</span><span></span><select class="eArch" style="grid-column:1/3">${ARCH_KEYS.map(a=>`<option value="${a}"${a===s.arch?' selected':''}>${ARCH[a].n}</option>`).join('')}</select></label>
             <div style="font-weight:700;margin-top:6px">Affinità ai biomi</div>
-            ${GRP_N.map((g,i)=>`<label class="p"><span>${g}</span><span>${num(C.aff[i])}</span><input type="range" class="eAff" data-i="${i}" min="0" max="1.5" step="0.05" value="${C.aff[i]}"></label>`).join('')}
+            <p class="hint" style="margin:2px 0 4px">Tre classi rapide; il cursore regola il valore fine (0 = evita, 1,5 = casa).</p>
+            ${GRP_N.map((g,i)=>`<div class="affrow" data-i="${i}"><span class="an">${g}</span><span class="av">${num(C.aff[i])}</span><span class="seg3" role="group" aria-label="Affinità: ${g}">${AFF_CLS.map((c,q)=>`<button type="button" class="aCls${affClass(C.aff[i])===q?' on':''}" data-c="${q}" aria-pressed="${affClass(C.aff[i])===q}">${c[0][0].toUpperCase()+c[0].slice(1)}</button>`).join('')}</span><input type="range" class="eAff" data-i="${i}" min="0" max="1.5" step="0.05" value="${C.aff[i]}" aria-label="Affinità fine: ${g}"></div>`).join('')}
             <label class="p"><span>Soglia di conflitto (pressione N/K)</span><span>${num(C.conf)} · ${confWord(C.conf)}</span><input type="range" class="eConf" min="0.6" max="1.5" step="0.05" value="${C.conf}"></label>
             <label class="p"><span>Spinta all'espansione (mobilità ×)</span><span>${num(C.esp)}</span><input type="range" class="eEsp" min="0.4" max="2" step="0.05" value="${C.esp}"></label>
             <label class="p"><span>Tratti</span><span></span><textarea class="eTratti" maxlength="160">${escH(C.tratti)}</textarea></label>
             <p class="hint eInfo" style="margin-top:6px">${popInfo(C)}</p>
             <div class="bar"><button type="button" class="eReset">Torna ai valori della natura</button><button type="button" class="eClose">Chiudi</button></div></div>`:'');}).join('')}
-      <button type="button" class="addSub" data-r="${rk}" style="margin:6px 0 10px"${r.sub.length>=SUB_PER_RACE?' disabled':''}>+ Aggiungi sottorazza</button></details>`;}).join('');
+      <button type="button" class="addSub" data-r="${rk}" style="margin:6px 0 10px"${r.sub.length>=SUB_PER_RACE?' disabled':''}>+ Aggiungi sottorazza</button></details>`;}).join('')+
+    `<div class="bar" style="margin-top:8px"><button type="button" class="addRace"${keys.length>=RACE_MAX?' disabled':''}>+ Aggiungi razza</button><span class="hint" style="margin:0">${keys.length} di ${RACE_MAX} razze nel registro</span></div>`;
   drawPopNote();}
 const popInfo=C=>`Scheda compilata: ottimo termico ${num(C.Topt,0)} °C · pendenza coltivabile fino a ${Math.round(C.slopeTol)} m · diffusività ${num(C.D,1)} km²/anno · ${C.nomad?'nomade, senza agricoltura':C.highland?'vive in quota':'stanziale'} · attraversa ${C.mare} celle di mare`;
 function drawPopNote(){const n=popCount(POP_DRAFT),d=popDirty();popApplyB.classList.toggle('on',d);popApplyB.disabled=!d||n<1;
@@ -2979,42 +3719,66 @@ function drawPopPresets(){const cur=POP.preset&&POP_PRESETS[POP.preset]&&popSigA
   popPresetEl.innerHTML=(cur?'':'<option value="" selected>Personalizzato</option>')+Object.keys(POP_PRESETS).map(k=>`<option value="${k}"${k===cur?' selected':''}>${POP_PRESETS[k].n}</option>`).join('');
   popSavedEl.innerHTML=popStore.map(p=>`<button type="button" class="saved" data-id="${p.id}" title="Tocca per aprire, tieni premuto per il menu">${escH(p.nome)}</button>`).join('');}
 function popApply(){if(popCount(POP_DRAFT)<1)return;const pr=Object.keys(POP_PRESETS).find(k=>popSigAll(popFromPreset(k))===popSigAll(POP_DRAFT));POP_DRAFT.preset=pr||'personale';
-  POP=popSanitize(POP_DRAFT);POP.preset=POP_DRAFT.preset;const act=new Set(popActive(POP));for(const k of [...POP_HIDE])if(!act.has(k))POP_HIDE.delete(k);
+  POP=popSanitize(POP_DRAFT);POP.preset=POP_DRAFT.preset;POP_DRAFT=clone(POP);const act=new Set(popActive(POP));for(const k of [...POP_HIDE])if(!act.has(k))POP_HIDE.delete(k);
   popWarn='';drawPopTree();drawPopPresets();drawPopFilter();onConfigChange('popoli');}
 const subOf=el=>{const rk=el.dataset.r,r=POP_DRAFT.razze[rk],i=r.sub.findIndex(s=>s.id===el.dataset.s);return {rk,r,i,s:r.sub[i]};};
 // l'id di una sottorazza nuova: lettere e cifre dal nome, unico dentro la razza
 function subNewId(r,name){let b=name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(-10)||'nuova',id=b,q=2;while(r.sub.some(s=>s.id===id))id=b+(q++);return id;}
-function subMenu(row){const {rk,r,i,s}=subOf(row);if(!s)return;
-  sheetOpen(`«${s.n}»`,`${RACES[rk].short} · natura ${ARCH[s.arch].n.toLowerCase()} · ${s.on&&r.on?'attiva':'spenta'}`,[
-    {t:'Apri e modifica',f:()=>{popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();const ed=popTree.querySelector('.subed');if(ed)ed.scrollIntoView({block:'nearest'});}},
+// chiave di una razza nuova: lettere e cifre dal nome, unica nel registro (mai una chiave di sole cifre: l'ordine delle razze è quello di inserimento)
+function raceNewKey(name){let b=name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(0,12)||'razza';if(/^[0-9]/.test(b))b='r'+b;let k=b,q=2;while(POP_DRAFT.razze[k])k=b+(q++);return k;}
+// inserisce una razza in una posizione precisa del registro (l'ordine è quello delle chiavi dell'oggetto)
+function raceInsert(key,val,at){const o={},ks=raceKeys(POP_DRAFT);ks.splice(Math.max(0,Math.min(ks.length,at)),0,key);for(const k of ks)o[k]=k===key?val:POP_DRAFT.razze[k];POP_DRAFT.razze=o;}
+function raceMenu(row){const rk=row.dataset.r,r=POP_DRAFT.razze[rk];if(!r)return;const R=raceCompile(rk,r),ks=raceKeys(POP_DRAFT),i=ks.indexOf(rk);
+  sheetOpen(`Razza «${R.short}»`,`${BIO_MOD[R.mod].mn} · ${VITA[R.vita].n.toLowerCase()} · ${r.sub.length} sottorazze · ${r.on?'attiva':'spenta'}`,[
+    {t:'Apri e modifica',f:()=>{popRaceOpen.add(rk);popDefOpen.add(rk);drawPopTree();const el=popTree.querySelector(`details.racedef[data-d="${rk}"]`);if(el)el.scrollIntoView({block:'nearest'});}},
+    {t:'Duplica',f:()=>{if(ks.length>=RACE_MAX){popWarn=`Al massimo ${RACE_MAX} razze nel registro.`;drawPopNote();return;}const c=clone(r),nn=(R.short+' bis').slice(0,24),k2=raceNewKey(nn);c.def={...raceDefOf(rk,r),n:nn,col:NEW_COLS[ks.length%NEW_COLS.length]};c.on=false;
+      for(const s of c.sub){s.on=false;if(s.n.startsWith(R.short+' '))s.n=(nn+s.n.slice(R.short.length)).slice(0,40);}raceInsert(k2,c,i+1);popRaceOpen.add(k2);popDefOpen.add(k2);drawPopTree();}},
+    {t:'Elimina',cls:'danger',f:()=>{if(ks.length<=1){popWarn='Deve restare almeno una razza nel registro.';drawPopNote();return;}
+      confirmSheet(`Eliminare la razza «${R.short}»?`,`Escono dalla bozza la razza e le sue ${r.sub.length} sottorazze. Subito dopo puoi ancora annullare.`,'Elimina',()=>{delete POP_DRAFT.razze[rk];if(popOpen.startsWith(rk+'.'))popOpen='';drawPopTree();
+        toastShow(`Razza «${R.short}» eliminata.`,()=>{if(POP_DRAFT.razze[rk])return;raceInsert(rk,r,i);drawPopTree();});});}}]);}
+function subMenu(row){const {rk,r,i,s}=subOf(row);if(!s)return;const RS=raceCompile(rk,r).short;
+  sheetOpen(`«${s.n}»`,`${RS} · natura ${ARCH[s.arch].n.toLowerCase()} · ${s.on&&r.on?'attiva':'spenta'}`,[
+    {t:'Apri e modifica',f:()=>{popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();const ed=popTree.querySelector('.subed[data-s]');if(ed)ed.scrollIntoView({block:'nearest'});}},
     {t:'Duplica',f:()=>{if(r.sub.length>=SUB_PER_RACE){popWarn=`Al massimo ${SUB_PER_RACE} sottorazze per razza.`;drawPopNote();return;}const c=clone(s);c.n=(s.n+' (copia)').slice(0,40);c.id=subNewId(r,s.id+'b');c.on=false;r.sub.splice(i+1,0,c);popOpen=rk+'.'+c.id;drawPopTree();}},
-    {t:'Elimina',cls:'danger',f:()=>{if(r.sub.length<=1){popWarn=`${RACES[rk].short}: deve restare almeno una sottorazza. Per toglierla dal mondo spegni la razza.`;drawPopNote();return;}
+    {t:'Elimina',cls:'danger',f:()=>{if(r.sub.length<=1){popWarn=`${RS}: deve restare almeno una sottorazza. Per togliere tutto elimina la razza dal suo menu.`;drawPopNote();return;}
       confirmSheet(`Eliminare «${s.n}»?`,'La sottorazza esce dalla bozza. Subito dopo puoi ancora annullare.','Elimina',()=>{r.sub.splice(i,1);if(!r.sub.some(x=>x.on))r.on=false;if(popOpen===rk+'.'+s.id)popOpen='';drawPopTree();
         toastShow(`«${s.n}» eliminata.`,()=>{r.sub.splice(Math.min(i,r.sub.length),0,s);drawPopTree();});});}}]);}
-popTree.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.r){if(d.open)popRaceOpen.add(d.dataset.r);else popRaceOpen.delete(d.dataset.r);}},true);
+popTree.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;if(d.dataset.r){if(d.open)popRaceOpen.add(d.dataset.r);else popRaceOpen.delete(d.dataset.r);}else if(d.dataset.d){if(d.open)popDefOpen.add(d.dataset.d);else popDefOpen.delete(d.dataset.d);}},true);
 popTree.addEventListener('click',e=>{const t=e.target;
-  if(t.classList.contains('more')){subMenu(t.closest('.subrow'));return;}
-  if(t.classList.contains('addSub')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk];if(r.sub.length>=SUB_PER_RACE)return;const n=RACES[rk].short+' nuovi',s={id:subNewId(r,'nuova'),n,arch:'industriale',on:false};r.sub.push(s);popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();return;}
+  if(t.classList.contains('rMore')){e.preventDefault();raceMenu(t.closest('summary'));return;}
+  if(t.classList.contains('sMore')){subMenu(t.closest('.subrow'));return;}
+  if(t.classList.contains('addRace')){const ks=raceKeys(POP_DRAFT);if(ks.length>=RACE_MAX)return;let nn='Nuova razza',q=2;while(ks.some(k=>raceDefOf(k,POP_DRAFT.razze[k]).n===nn))nn='Nuova razza '+(q++);const k=raceNewKey(nn);
+    POP_DRAFT.razze[k]={on:false,long:BIO_MOD.umani.long,def:{n:nn,mod:'umani',vita:'sedentario',pref:-1,col:NEW_COLS[ks.length%NEW_COLS.length]},sub:[{id:'comuni',n:nn+' comuni',arch:'industriale',on:false}]};
+    popRaceOpen.add(k);popDefOpen.add(k);drawPopTree();const el=popTree.querySelector(`details[data-r="${k}"]`);if(el)el.scrollIntoView({block:'nearest'});return;}
+  if(t.classList.contains('addSub')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk];if(r.sub.length>=SUB_PER_RACE)return;const n=raceDefOf(rk,r).n+' nuovi',s={id:subNewId(r,'nuova'),n,arch:'industriale',on:false};r.sub.push(s);popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();return;}
+  if(t.classList.contains('aCls')){const ed=t.closest('.subed'),row=t.closest('.affrow'),{s}=subOf(ed),a=subAff(s);a[+row.dataset.i]=AFF_CLS[+t.dataset.c][1];s.aff=a;drawPopTree();return;}
   if(t.classList.contains('eClose')){popOpen='';drawPopTree();return;}
   if(t.classList.contains('eReset')){const {s}=subOf(t.closest('.subed'));delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();}});
-popTree.addEventListener('change',e=>{const t=e.target;
-  if(t.classList.contains('rOn')){const r=POP_DRAFT.razze[t.dataset.r];r.on=t.checked;if(r.on&&!r.sub.some(s=>s.on))r.sub[0].on=true;
-    if(popCount(POP_DRAFT)>POP_MAX){r.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una prima di accendere ${RACES[t.dataset.r].short}.`;}else popWarn='';popRaceOpen.add(t.dataset.r);drawPopTree();return;}
+popTree.addEventListener('change',e=>{const t=e.target,rk0=t.dataset.r,r0=rk0&&POP_DRAFT.razze[rk0];
+  if(t.classList.contains('rOn')){const r=r0;r.on=t.checked;if(r.on&&!r.sub.some(s=>s.on))r.sub[0].on=true;
+    if(popCount(POP_DRAFT)>POP_MAX){r.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una prima di accendere ${escH(raceDefOf(rk0,r).n)}.`;}else popWarn='';popRaceOpen.add(rk0);drawPopTree();return;}
+  if(t.classList.contains('rName')){const d=raceDefOf(rk0,r0),nn=cleanTxt(t.value,24);if(nn&&nn!==d.n){for(const s of r0.sub)if(s.n.startsWith(d.n+' '))s.n=(nn+s.n.slice(d.n.length)).slice(0,40);r0.def={...d,n:nn};}drawPopTree();return;}
+  if(t.classList.contains('rMod')){const d=raceDefOf(rk0,r0);r0.def={...d,mod:t.value,vita:d.vita===BIO_MOD[d.mod].vita?BIO_MOD[t.value].vita:d.vita};r0.long=BIO_MOD[t.value].long;drawPopTree();return;}
+  if(t.classList.contains('rVita')){r0.def={...raceDefOf(rk0,r0),vita:t.value};drawPopTree();return;}
+  if(t.classList.contains('rPref')){r0.def={...raceDefOf(rk0,r0),pref:+t.value};drawPopTree();return;}
+  if(t.classList.contains('rCol')){r0.def={...raceDefOf(rk0,r0),col:hex3(t.value)};drawPopTree();return;}
   if(t.classList.contains('sOn')){const {rk,r,s}=subOf(t.closest('.subrow'));s.on=t.checked;if(s.on)r.on=true;
     if(popCount(POP_DRAFT)>POP_MAX){s.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una per accendere «${s.n}».`;}else popWarn='';if(!r.sub.some(x=>x.on))r.on=false;drawPopTree();return;}
   if(t.classList.contains('eArch')){const {s}=subOf(t.closest('.subed'));s.arch=t.value;delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();return;}
   if(t.classList.contains('eName')){const {s}=subOf(t.closest('.subed'));s.n=t.value.replace(/[<>&"]/g,'').trim().slice(0,40)||s.n;drawPopTree();return;}
+  if(t.classList.contains('eAff')){drawPopTree();return;}
   if(t.classList.contains('rLong')||t.closest('.subed'))drawPopNote();});
 popTree.addEventListener('input',e=>{const t=e.target,lab=t.closest('label'),out=lab&&lab.querySelector('span:nth-of-type(2)');
-  if(t.classList.contains('rLong')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk],R=RACES[rk];r.long=+t.value;const gen=R.gen*r.long/R.long;if(out)out.textContent=`${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(R.r*R.gen/gen*100,2)} %/anno`;return;}
-  const ed=t.closest('.subed');if(!ed)return;const {rk,r,s}=subOf(ed);
-  if(t.classList.contains('eAff')){const a=subAff(s);a[+t.dataset.i]=+t.value;s.aff=a;if(out)out.textContent=num(t.value);}
+  if(t.classList.contains('rLong')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk],R=raceCompile(rk,r);r.long=+t.value;const gen=R.gen*r.long/R.long;if(out)out.textContent=`${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(R.r*R.gen/gen*100,2)} %/anno`;return;}
+  const ed=t.closest('.subed');if(!ed||!ed.dataset.s)return;const {rk,r,s}=subOf(ed);
+  if(t.classList.contains('eAff')){const a=subAff(s);a[+t.dataset.i]=+t.value;s.aff=a;const row=t.closest('.affrow'),av=row.querySelector('.av');if(av)av.textContent=num(t.value);for(const b of row.querySelectorAll('.aCls')){const on=affClass(+t.value)===+b.dataset.c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}}
   else if(t.classList.contains('eConf')){s.conf=+t.value;if(out)out.textContent=`${num(t.value)} · ${confWord(+t.value)}`;}
   else if(t.classList.contains('eEsp')){s.esp=+t.value;if(out)out.textContent=num(t.value);}
   else if(t.classList.contains('eTratti')){s.tratti=t.value.replace(/[<>&"]/g,'').slice(0,160);return;}
   else return;
-  const inf=ed.querySelector('.eInfo');if(inf)inf.textContent=popInfo(popCompile(rk,s,r.long));});
+  const inf=ed.querySelector('.eInfo');if(inf)inf.textContent=popInfo(popCompile(rk,s,r));});
 longPress(popTree,'.subrow',subMenu);
+longPress(popTree,'summary.racerow',raceMenu);
 popApplyB.addEventListener('click',popApply);
 popPresetEl.addEventListener('change',()=>{if(!POP_PRESETS[popPresetEl.value])return;POP_DRAFT=popFromPreset(popPresetEl.value);popOpen='';popApply();});
 // preset salvati: tocco = apri; pressione lunga o tasto destro = menu rapido Apri / Duplica / Elimina
@@ -3037,10 +3801,10 @@ document.getElementById('popSaveOk').addEventListener('click',popSaveDo);popName
 // --- filtri della carta: quali popoli disegnare (non cambia la simulazione) ---
 const popFilterEl=document.getElementById('popFilter');
 function drawPopFilter(){const act=popActive(POP);
-  popFilterEl.innerHTML='<div style="font-weight:700;margin-bottom:2px">Popoli mostrati</div>'+RACE_KEYS.map(rk=>{const ss=act.filter(k=>raceParent(k)===rk);if(!ss.length)return '';
-    return `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0"><b style="min-width:4.5em">${RACES[rk].short}</b>`+ss.map(k=>`<label><input type="checkbox" class="fPop" data-k="${k}"${POP_HIDE.has(k)?'':' checked'}> <i class="popdot" style="background:rgb(${RACES[k].col})"></i> ${escH(RACES[k].short)}</label>`).join('')+'</div>';}).join('');}
+  popFilterEl.innerHTML='<div style="font-weight:700;margin-bottom:2px">Popoli mostrati</div>'+raceKeys(POP).map(rk=>{const ss=act.filter(k=>raceParent(k)===rk);if(!ss.length)return '';
+    return `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0"><b style="min-width:4.5em">${escH(RACES[rk].short)}</b>`+ss.map(k=>`<label><input type="checkbox" class="fPop" data-k="${k}"${POP_HIDE.has(k)?'':' checked'}> <i class="popdot" style="background:rgb(${RACES[k].col})"></i> ${escH(RACES[k].short)}</label>`).join('')+'</div>';}).join('');}
 popFilterEl.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('fPop'))return;if(t.checked)POP_HIDE.delete(t.dataset.k);else POP_HIDE.add(t.dataset.k);render();});
-for(const id of ['wRivers','wRealms','wSettle','wHistory'])document.getElementById(id).addEventListener('change',()=>render());
+for(const id of ['wRivers','wRealms','wRegions','wNames','wIcon','wSettle','wHistory'])document.getElementById(id).addEventListener('change',()=>render());
 
 // --- distribuzione dei popoli sulle masse di terra, all'anno mostrato (chiamata a ogni ridisegno del mondo) ---
 function renderPopoliStato(PR){const el=document.getElementById('popDist');if(!el)return;if(!PR){el.textContent='';return;}

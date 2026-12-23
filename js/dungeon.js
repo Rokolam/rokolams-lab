@@ -385,12 +385,14 @@
   }
   // Che ambiente suggerire per un punto qualunque della mappa: mare, costa, quota, fiume e luoghi vicini.
   function suggerisciPunto(pt) {
-    if (!pt) return 'aperto'; const v = pt.vicino, b = String(pt.bioma || '').toLowerCase(), fiume = pt.fiume && pt.fiume.km < 40;
-    if (pt.mare) return 'acqua';
-    if (v && v.km < 45 && v.tipo === 'ruin') return 'rovine'; if (v && v.km < 45 && v.tipo === 'cave') return fiume ? 'fluviale' : 'caverna';
+    // una zona di Esplora misura le distanze davvero (griglia a 900 m): li' «vicino» vuol dire pochi km, non la cella da cento
+    if (!pt) return 'aperto'; const v = pt.vicino, b = String(pt.bioma || '').toLowerCase(), z = !!pt.zona, fiume = pt.fiume && pt.fiume.km < (z ? 5 : 40), r = z ? 8 : 45;
+    if (pt.mare || pt.lago) return 'acqua';
+    if (v && v.km < r && v.tipo === 'ruin') return 'rovine'; if (v && v.km < r && v.tipo === 'cave') return fiume ? 'fluviale' : 'caverna';
+    if (pt.acqua === 'fiume') return 'acqua';
     // montagna: lo dice il bioma del simulatore (la quota da sola inganna: ci sono mondi con i continenti molto alti); senza bioma, la classe della maschera
     if (/montagn|alpin|rocc/.test(b) || (pt.stimato && pt.classe === 2)) return fiume ? 'fluviale' : 'caverna';
-    if (pt.costa) return 'acqua'; if (pt.abitato && pt.abitato.km < 45) return 'avamposto'; return 'aperto';
+    if (pt.costa) return 'acqua'; if (pt.abitato && pt.abitato.km < (z ? 5 : 45)) return 'avamposto'; return 'aperto';
   }
   const semeDa = (...parti) => String(hash(parti.join('|')) % 1000000);
 

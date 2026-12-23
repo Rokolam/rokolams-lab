@@ -518,6 +518,7 @@
       for (const g of a.guerre) if (g.nemico) { const n = Mappa.forme(g.nemico.nome), et = 'Guerra: ' + g.c.nome;
         // La guerra del luogo e' contesto: senza tensione in scena rende prudenti, non fa scattare le armi.
         out.push({ k: 'guerra', id: g.c.id, per: 'A', et, x: calmo ? `La guerra ${n.con}, aperta nell'anno ${g.c.anno}, ha reso prudente chi vive ${L.loc}: chi arriva da fuori viene guardato due volte.`
+          : g.c.inCorso === false && g.c.al != null ? `La guerra ${n.con}, chiusa nell'anno ${g.c.al}, ha lasciato il conto aperto: ${L.loc} basta poco per riaccendere le armi.`
           : `La guerra ${n.con}, aperta nell'anno ${g.c.anno}, non è finita: ${L.loc} basta poco per riaccendere le armi.` });
         out.push({ k: 'guerra', id: g.c.id, per: 'B', et, x: `La guerra ${n.con} (dall'anno ${g.c.anno}) ha lasciato prigionieri, debiti e conti in sospeso: ${L.loc} tutti cercano qualcuno con cui trattare.` });
         out.push({ k: 'guerra', id: g.c.id, per: 'C', et, x: `Della guerra ${n.con} si racconta una versione sola; ${L.loc} qualcuno ne conosce un'altra.` }); }

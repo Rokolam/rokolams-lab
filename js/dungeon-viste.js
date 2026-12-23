@@ -11,7 +11,7 @@
   const TIPO_ZONA = { sommersa: 'sala sommersa' };
   const DA_EPOCA = { antica: 'fantasy', industriale: 'industriale', moderna: 'moderno', futura: 'moderno', dopo: 'postapo' };
   const maiuscola = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-  const pezziOr = or => (or.tipo === 'punto' ? [or.bioma, or.quota == null ? null : or.quota <= 0 ? 'fondale a ' + (-or.quota) + ' m' : or.quota + ' m di quota', or.vicino, or.regno, or.terra] : [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra]).filter(Boolean);
+  const pezziOr = or => (or.tipo === 'punto' ? [or.bioma, or.quota == null ? null : or.quota <= 0 ? 'fondale a ' + (-or.quota) + ' m' : or.quota + ' m di quota', or.vicino, or.regno, or.regione, or.terra] : [Lab.Mappa.TIPO_IT[or.tipo], or.popolo, or.regno, or.terra]).filter(Boolean);
   const semeACaso = () => String(100000 + Math.floor(Math.random() * 900000));
   const ora = () => new Date().toISOString();
 
@@ -95,23 +95,42 @@
   }
   // Un punto qualunque della mappa: il seme viene dal mondo e dalle coordinate (a passi di 0,05 gradi, circa 5 km), l'ambiente da mare, costa, quota e luoghi vicini.
   const chiavePunto = pt => (Math.round(pt.lat * 20) / 20).toFixed(2) + ',' + (Math.round(pt.lon * 20) / 20).toFixed(2);
-  const nomePunto = pt => (pt.mare ? (pt.costa ? 'Bassofondo' : 'Fondale') : maiuscola(pt.bioma || 'Terra')) + (pt.noto && pt.noto.km < 400 ? ' presso ' + pt.noto.nome : pt.terra ? ' di ' + pt.terra : '');
-  function parDaPunto(p, pt) {
+  const nomePunto = pt => (pt.mare ? (pt.costa ? 'Bassofondo' : 'Fondale') : pt.lago ? 'Lago' : pt.acqua === 'fiume' ? 'Ansa del fiume' : maiuscola(pt.bioma || 'Terra')) + (pt.noto && pt.noto.km < 400 ? ' presso ' + pt.noto.nome : pt.terra ? ' di ' + pt.terra : '');
+  function parDaPunto(p, pt, seme) {
     const selvaggio = !pt.abitato || pt.abitato.km > 400, estremo = /rocc|calotta|ghiacc/i.test(pt.bioma || '') || (pt.mare && pt.quota != null && pt.quota < -3000);
-    const par = { seme: D.semeDa(p.mappa.fonte.seme, 'punto', chiavePunto(pt)), ambiente: D.suggerisciPunto(pt), taglia: 'medio', strato: stratoDi(p), pericolo: selvaggio || estremo ? 3 : pt.abitato.km < 60 ? 1 : 2 };
-    if (pt.regno && pt.abitato.km < 150 && (pt.regno.sottorazza || pt.regno.razza)) { par.civilta = pt.regno.sottorazza || maiuscola(pt.regno.razza); if (pt.regno.tinta) par.tinta = pt.regno.tinta; }
+    const par = { seme: D.semeDa(seme != null ? seme : p.mappa.fonte.seme, 'punto', chiavePunto(pt)), ambiente: D.suggerisciPunto(pt), taglia: 'medio', strato: p ? stratoDi(p) : 'fantasy', pericolo: selvaggio || estremo ? 3 : pt.abitato.km < 60 ? 1 : 2 };
+    if (pt.regno && (pt.regno.esatto || pt.abitato.km < 150) && (pt.regno.sottorazza || pt.regno.razza)) { par.civilta = pt.regno.sottorazza || maiuscola(pt.regno.razza); if (pt.regno.tinta) par.tinta = pt.regno.tinta; }
     return par;
   }
   async function daPunto(p, pt) {
     const k = chiavePunto(pt), gia = (await tutti()).find(x => x.origine && x.origine.progetto === p.id && x.origine.punto === k);
     if (gia) { Lab.vai('dungeon/' + gia.id); avviso('Questo punto ha già il suo dungeon'); return gia; }
-    return crea(nomePunto(pt), parDaPunto(p, pt), { progetto: p.id, titolo: p.titolo, punto: k, lat: pt.lat, lon: pt.lon, nome: Lab.Mappa.gradi(pt.lat, pt.lon), tipo: 'punto', bioma: pt.mare ? (pt.costa ? 'mare sotto costa' : 'mare aperto') : pt.bioma || null, quota: pt.quota,
-      vicino: pt.noto && pt.noto.km < 400 ? 'a ' + pt.noto.km + ' km da ' + pt.noto.nome : null, regno: pt.regno && pt.abitato.km < 150 ? pt.regno.nome : null, terra: pt.terra || null, semeMappa: p.mappa.fonte.seme, segreto: false });
+    return crea(nomePunto(pt), parDaPunto(p, pt), origineDi(p, pt, p.mappa.fonte.seme));
   }
+  const origineDi = (p, pt, seme) => ({ progetto: p ? p.id : null, titolo: p ? p.titolo : null, punto: chiavePunto(pt), lat: pt.lat, lon: pt.lon, nome: Lab.Mappa.gradi(pt.lat, pt.lon), tipo: 'punto',
+    bioma: pt.mare ? (pt.costa ? 'mare sotto costa' : 'mare aperto') : pt.lago ? 'lago' : pt.acqua === 'fiume' ? [pt.bioma, 'sul fiume'].filter(Boolean).join(', ') : pt.bioma || null, quota: pt.quota,
+    vicino: pt.noto && pt.noto.km < 400 ? (pt.noto.km < 3 ? 'a ' + pt.noto.nome : 'a ' + pt.noto.km + ' km da ' + pt.noto.nome) : null, regno: pt.regno && (pt.regno.esatto || pt.abitato.km < 150) ? pt.regno.nome : null, regione: pt.regione || null, terra: pt.terra || null, semeMappa: seme, segreto: false });
+  // Una zona esportata da Esplora (58 km attorno a un punto): il dungeon nasce dal suo centro, con quota, acqua e luoghi veri di quei chilometri.
+  // Stesso seme e stesse coordinate danno la stessa pianta del «punto» scelto sulla mappa dell'hub. Se c'e' un progetto con lo stesso mondo, il dungeon gli resta agganciato.
+  async function daZona(z) {
+    const p = (await Archivio.progetti()).filter(q => q.mappa && q.mappa.fonte && z && String(q.mappa.fonte.seme) === String(z.seme)).sort((a, b) => (b.aggiornato || '').localeCompare(a.aggiornato || ''))[0] || null;
+    let pt; try { pt = Lab.Mappa.daZona(z, S.master, p ? p.mappa : null); } catch (e) { avviso(e.message, 'errore'); return null; }
+    const k = chiavePunto(pt), gia = (await tutti()).find(x => x.origine && x.origine.punto === k && String(x.origine.semeMappa) === String(z.seme));
+    if (gia) { Lab.vai('dungeon/' + gia.id); avviso('Questo punto ha già il suo dungeon'); return gia; }
+    return crea(nomePunto(pt), parDaPunto(p, pt, z.seme), Object.assign(origineDi(p, pt, z.seme), { zona: { lato: pt.zona.lato, passo: pt.zona.passo, cose: pt.zona.cose } }));
+  }
+  async function caricaZona(files) { const f = files && files[0]; if (!f) return; let j; try { j = JSON.parse(await Lab.leggiTesto(f)); } catch { return avviso('Il file non è un JSON valido.', 'errore'); }
+    if (!Lab.Mappa.eZona(j)) return avviso(Lab.Mappa.eMappaSimulatore(j) ? 'Questo è un mondo intero: caricalo nella scheda Mappa di un progetto di Story.' : 'Questo file non è una zona esportata dal Simulatore.', 'errore');
+    return daZona(j); }
+  // Zona dal simulatore: quella appena esportata dentro l'hub, oppure un file.
+  const bloccoZona = () => h('div.dg-zona', { style: 'margin-top:16px' },
+    S.zona ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento);margin-top:0' }, icona('mappa'), h('span', { style: 'flex:1' }, 'Dal simulatore è appena uscita una zona: ', h('b', S.zona.nome), '.'), h('button.btn.piccolo.pri', { 'data-zona': '', onclick: async () => { const c = S.zona; S.zona = null; await daZona(c.json); } }, 'Crea il dungeon')) : null,
+    h('div.fila', { style: 'margin-top:10px' }, Lab.tastoFile('.btn.piccolo', '.json,application/json', false, caricaZona, icona('esporta', 'p'), 'Carica una zona (JSON)')),
+    h('p.nota', 'Per il dettaglio vero a 50 km: nel simulatore apri Vista → «Esplora fino a 50 km», tieni premuto sul punto e scegli «Esporta la zona». Qui diventa un dungeon con quota, acqua e luoghi di quei 58 km.'));
   async function sezMappa(ui) {
     const progetti = (await Archivio.progetti()).filter(p => p.mappa && p.mappa.luoghi && p.mappa.luoghi.length).sort((a, b) => (b.aggiornato || '').localeCompare(a.aggiornato || ''));
     if (!progetti.length) return Lab.sez('Da un luogo della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Quando un progetto di Story ha una mappa del Simulatore, qui scegli una caverna, una rovina o un insediamento e il dungeon nasce da lì: stesso luogo, stessa pianta.'),
-      h('div.fila', { style: 'margin-top:12px' }, h('a.btn.piccolo', { href: '#/story' }, icona('scene', 'p'), 'Apri Story'), h('a.btn.piccolo', { href: '#/simulatore' }, icona('mappa', 'p'), 'Apri il simulatore')));
+      h('div.fila', { style: 'margin-top:12px' }, h('a.btn.piccolo', { href: '#/story' }, icona('scene', 'p'), 'Apri Story'), h('a.btn.piccolo', { href: '#/simulatore' }, icona('mappa', 'p'), 'Apri il simulatore')), bloccoZona());
     const p = progetti.find(q => q.id === ui.prog) || progetti[0], M = p.mappa, voci = Lab.Mappa.voci(M, S.master).filter(v => v.id[0] === 's');
     const GR = [['caverne', 'Caverne'], ['rovine', 'Rovine'], ['insediamenti', 'Insediamenti']].filter(g => voci.some(v => v.gruppo === g[0])).concat([['punto', 'Un punto']]);
     if (!GR.some(g => g[0] === ui.gr)) ui.gr = GR[0][0];
@@ -132,7 +151,7 @@
     return Lab.sez('Da un luogo della mappa', null,
       h('p.nota', { style: 'margin-top:0' }, progetti.length > 1 ? 'Il seme viene dal mondo e dal luogo: lo stesso posto dà sempre la stessa pianta.' : '«' + p.titolo + '», mondo del seme ' + M.fonte.seme + '. Lo stesso posto dà sempre la stessa pianta; epoca e civiltà vengono dal progetto e dal luogo.'),
       scegliP, h('div', { style: 'margin-top:12px' }, gruppi), corpo,
-      S.master ? null : h('p.nota', 'Vista Giocatore: caverne e luoghi segreti non compaiono.'));
+      S.master ? null : h('p.nota', 'Vista Giocatore: caverne e luoghi segreti non compaiono.'), bloccoZona());
   }
 
   // ---------- elenco ----------
@@ -226,7 +245,7 @@
     const main = h('main.dg',
       h('div.chips.dg-dati', h('span.tag.a', AMB[x.par.ambiente][1]), h('span.tag', d.W + '×' + d.H + ' · ' + Math.round(d.W * d.metri) + '×' + Math.round(d.H * d.metri) + ' m'), h('span.tag', STRATO[x.par.strato]), x.par.civilta ? h('span.tag', x.par.civilta) : null, h('span.tag', 'pericolo ' + PERICOLI[x.par.pericolo - 1][1].toLowerCase()),
         h('button.tag.seme', { 'aria-label': 'Copia il seme ' + x.par.seme, onclick: copiaSeme }, icona('copia'), 'seme ' + x.par.seme)),
-      or ? h('p.nota.dg-origine', icona('mappa', 'p'), h('span', or.tipo === 'punto' ? 'Da un punto a ' : 'Da ', h('b', or.nome), pezziOr(or).length ? ' (' + pezziOr(or).join(', ') + ')' : '', ', mondo del seme ' + or.semeMappa + '.', or.costruttori && or.tipo === 'ruin' ? ' Costruito da: ' + or.costruttori + '.' : '')) : null,
+      or ? h('p.nota.dg-origine', icona('mappa', 'p'), h('span', or.tipo === 'punto' ? 'Da un punto a ' : 'Da ', h('b', or.nome), pezziOr(or).length ? ' (' + pezziOr(or).join(', ') + ')' : '', ', mondo del seme ' + or.semeMappa + '.', or.costruttori && or.tipo === 'ruin' ? ' Costruito da: ' + or.costruttori + '.' : '', or.zona ? ' Dettaglio dalla zona di ' + Math.round(or.zona.lato) + ' km del simulatore' + (or.zona.cose && or.zona.cose.length ? ': ' + or.zona.cose.join(', ') : '') + '.' : '')) : null,
       h('button.dg-mappa', { 'aria-label': 'Apri la pianta a tutto schermo', style: 'background:' + st.carta, onclick: () => apriVisore(x, d, master) }, cv, h('span.apri', icona('cerca', 'p'), 'Ingrandisci')),
       h('p.dg-verifica' + (connesso ? '' : '.no'), icona(connesso ? 'spunta' : 'avviso', 'p'), connesso
         ? h('span', h('b', 'Connesso.'), ' ' + d.zone.length + ' zone e ' + d.archi.length + ' passaggi: dall\'ingresso si arriva a piedi o a nuoto in tutte' + (master ? (d.rapporto.segrete ? '; ' + d.rapporto.segrete + (d.rapporto.segrete === 1 ? ' zona segreta' : ' zone segrete') + ' dietro un passaggio nascosto' : '') + (d.rapporto.trappole ? ', ' + d.rapporto.trappole + (d.rapporto.trappole === 1 ? ' trappola' : ' trappole') : '') + '.' : ', senza passaggi segreti.'))
@@ -293,5 +312,5 @@
     return r[1] === 'stampa' ? paginaStampa(x, r[2] !== 'giocatore') : paginaDungeon(x);
   }
   const conta = async () => (await tutti()).length;
-  Lab.DungeonViste = { pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, daPunto, parDaPunto, apriPunto: (p, pt) => { S.ui.dg = Object.assign(S.ui.dg || { ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2, seme: '', civilta: '', q: '' }, { gr: 'punto', prog: p.id, pt: Object.assign({ prog: p.id, lat: null, lon: null, km: 0 }, pt || {}) }); Lab.vai('dungeon'); }, svuotaCache: () => { cache = null; } };
+  Lab.DungeonViste = { pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, daPunto, daZona, caricaZona, parDaPunto, apriPunto: (p, pt) => { S.ui.dg = Object.assign(S.ui.dg || { ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2, seme: '', civilta: '', q: '' }, { gr: 'punto', prog: p.id, pt: Object.assign({ prog: p.id, lat: null, lon: null, km: 0 }, pt || {}) }); Lab.vai('dungeon'); }, svuotaCache: () => { cache = null; } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

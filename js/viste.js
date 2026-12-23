@@ -394,7 +394,7 @@
       for (const r of p.mappa.regni) if (!ha(r.nome)) { const cap = p.mappa.luoghi.find(l => l.sid === r.capitale); p.lore.push(nuovaScheda('fazione', r.nome, { sommario: r.profilo + (cap ? ', con capitale a ' + cap.nome : '') + '.', mappa: cap ? cap.id : null })); n++; }
       const conta = (a, r) => a + ' insediamenti e ' + r + (r === 1 ? ' regno' : ' regni') + ' sulla mappa.';
       for (const r of p.mappa.razze) { let madre = p.lore.find(c => c.tipo === 'razza' && c.nome.toLowerCase() === r.razza.toLowerCase());
-        if (!madre && !ha(r.razza)) { madre = nuovaScheda('razza', r.razza, { sommario: conta(r.abitati, r.regni), longevita: r.longevita ? 'fino a ' + r.longevita + ' anni' : '' }); p.lore.push(madre); n++; }
+        if (!madre && !ha(r.razza)) { madre = nuovaScheda('razza', r.razza, { sommario: conta(r.abitati, r.regni) + (r.stile ? ' Vita ' + r.stile.toLowerCase() + '.' : '') + (r.biomaPref ? ' Terra d\'elezione: ' + String(r.biomaPref).toLowerCase() + '.' : ''), longevita: r.longevita ? 'fino a ' + r.longevita + ' anni' : '' }); p.lore.push(madre); n++; }
         for (const s of r.sottorazze || []) if (madre && s.nome.toLowerCase() !== r.razza.toLowerCase() && !ha(s.nome)) { p.lore.push(nuovaScheda('razza', s.nome, { madre: madre.id, natura: Motore.NATURE.some(x => x[0] === s.natura) ? s.natura : '', tratti: s.tratti || '',
           sommario: (s.abitati != null ? conta(s.abitati, s.regni || 0) : '') + (s.culla ? ' Culla: ' + s.culla + '.' : '') })); n++; } }
       tocca(); avviso(n ? n + ' schede create dalla mappa' : 'Le schede dei regni e delle razze ci sono già'); ridisegna(); };
@@ -508,7 +508,7 @@
     const M = p.mappa, ui = S.ui;
     const catturata = S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', { style: 'flex:1' }, 'Dal simulatore è appena uscita una mappa: ', h('b', S.cattura.nome), '.'), h('button.btn.piccolo.pri', { onclick: async () => { const c = S.cattura; S.cattura = null; await caricaMappa(p, c.json, 'dal simulatore, ' + c.nome); } }, 'Importa')) : null;
     if (!M) return { barra: barraP(p, 'Mappa'), nav: nav(p, 'mappa'), main: h('main', h('div.testa', h('h1.titolone', 'Mappa')), catturata,
-      h('div.vuoto', h('h2', 'Nessuna mappa caricata'), h('p', 'Nel Simulatore di Mappe genera il mondo, scegli il formato «JSON» e la vista «Master», poi esporta. Carica qui quel file: insediamenti, fiumi, rovine, caverne segrete e guerre diventano agganci per le scene.'),
+      h('div.vuoto', h('h2', 'Nessuna mappa caricata'), h('p', 'Nel Simulatore di Mappe genera il mondo, scegli il formato «JSON Master» (leggero, con nazioni, regioni e fazioni) oppure «JSON», vista «Master», poi esporta. Carica qui quel file: insediamenti, fiumi, rovine, caverne segrete e guerre diventano agganci per le scene.'),
         h('div.fila', Lab.tastoFile('.btn.pri', '.json,application/json', false, f => scegliMappa(p, f), icona('esporta'), 'Carica il JSON'), h('a.btn', { href: '#/simulatore' }, 'Apri il simulatore')))) };
 
     ui.mappaGr = ui.mappaGr || 'insediamenti'; ui.mappaQ = ui.mappaQ || '';
@@ -517,7 +517,7 @@
     const lista = h('div.lista');
     const selVoce = () => voci.find(v => v.id === ui.mappaSel) || null;
     const ridis = () => disegnaMappa(cv, M, S.master, selVoce());
-    const GR = [['insediamenti', 'Insediamenti'], ['rovine', 'Rovine'], ['caverne', 'Caverne segrete'], ['fiumi', 'Fiumi'], ['conflitti', 'Guerre'], ['risorse', 'Risorse'], ['toponimi', 'Toponimi']].filter(g => voci.some(v => v.gruppo === g[0]));
+    const GR = [['insediamenti', 'Insediamenti'], ['rovine', 'Rovine'], ['caverne', 'Caverne segrete'], ['regioni', 'Regioni'], ['fazioni', 'Fazioni'], ['fiumi', 'Fiumi'], ['conflitti', 'Guerre'], ['risorse', 'Risorse'], ['toponimi', 'Toponimi']].filter(g => voci.some(v => v.gruppo === g[0]));
     const dis = () => { const t = ui.mappaQ.trim().toLowerCase(), el = voci.filter(v => (t ? (v.nome + ' ' + v.sotto).toLowerCase().includes(t) : v.gruppo === ui.mappaGr));
       lista.replaceChildren(...(el.length ? el.flatMap(v => { const aperta = ui.mappaSel === v.id, out = [h('button.riga', { 'aria-expanded': String(aperta), dataset: { id: v.id }, onclick: () => { ui.mappaSel = aperta ? null : v.id; dis(); ridis(); } }, h('div.corpo', h('b', v.nome), h('small', v.sotto)), h('span.fine', v.segreto ? h('span.tag.m', icona('lucchetto'), 'segreto') : null, icona(aperta ? 'su' : 'giu')))];
         if (aperta) { const sc = Mappa.scheda(M, v.id, S.master); out.push(h('div.scheda-luogo', sc ? h('dl', sc.righe.flatMap(([k, val]) => [h('dt', k), h('dd' + (k === 'Segreto' ? '.m' : ''), val)])) : h('p.nota', v.sotto),
@@ -538,7 +538,7 @@
       { eti: 'Sostituisci con un altro file', icona: 'esporta', fai: () => { const i = document.querySelector('main label.btn input[type=file]'); if (i) i.click(); } },
       { eti: 'Togli la mappa', icona: 'cestino', pericolo: true, fai: togli }], 'Seme ' + M.fonte.seme + ' · ' + M.fonte.file);
     const main = h('main',
-      h('div.testa', h('h1.titolone', 'Mappa'), h('p.sotto', 'Seme ' + M.fonte.seme + (M.fonte.eta != null ? ' · ' + M.fonte.eta + ' milioni di anni' : '') + ' · esportata in vista ' + M.fonte.vista + ' · ' + Lab.dataBreve(M.fonte.importata))),
+      h('div.testa', h('h1.titolone', 'Mappa'), h('p.sotto', 'Seme ' + M.fonte.seme + (M.fonte.eta != null ? ' · ' + M.fonte.eta + ' milioni di anni' : '') + (M.fonte.anno != null ? ' · anno ' + M.fonte.anno : '') + ' · ' + (M.fonte.formato === 'master' ? 'JSON Master, ' : 'esportata in ') + 'vista ' + M.fonte.vista + ' · ' + Lab.dataBreve(M.fonte.importata))),
       catturata,
       M.avvisi.map(a => h('div.avvertenza', icona('avviso'), h('span', a))),
       h('div.mini-mappa', cv, h('button.apri', { 'aria-label': 'Ingrandisci la mappa', onclick: () => { const g = h('canvas', { width: 2400, height: 1200 }); disegnaMappa(g, M, S.master, selVoce());
@@ -548,7 +548,7 @@
       h('p.nota', 'Tocca un punto per aprire il luogo. ', S.master ? 'I rombi ocra sono i luoghi segreti.' : 'In vista Giocatore i luoghi segreti non compaiono.'),
       h('div.conta', h('div', h('b', c.regni), h('small', 'regni')), h('div', h('b', c.insediamenti), h('small', 'insediamenti')), h('div', h('b', c.rovine + (S.master ? c.caverne : 0)), h('small', S.master ? 'rovine e segreti' : 'rovine')), h('div', h('b', c.conflitti), h('small', c.conflitti === 1 ? 'guerra' : 'guerre'))),
       h('div', { style: 'margin-top:22px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista),
-      Lab.sez('File della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Origine: ' + M.fonte.file + '. Del file restano i dati narrativi e un rilievo compatto (quota e bioma per cella)' + (M.rilievo ? '' : ': questa mappa è stata importata prima e non lo ha, reimporta il JSON per averlo') + '.'),
+      Lab.sez('File della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Origine: ' + M.fonte.file + (M.fonte.formato === 'master' ? ' (JSON Master a ' + M.fonte.passo + '° per cella)' : '') + '. Del file restano i dati narrativi e un rilievo compatto (quota e bioma per cella' + (M.rilievo && M.rilievo.n ? ', nazione e regione' : '') + ')' + (M.rilievo ? '' : ': questa mappa è stata importata prima e non lo ha, reimporta il JSON per averlo') + '.'),
         h('div.fila', { style: 'margin-top:12px' }, Lab.tastoFile('.btn.piccolo', '.json,application/json', false, f => scegliMappa(p, f), 'Sostituisci'), h('a.btn.piccolo', { href: '#/simulatore' }, 'Apri il simulatore'),
           h('button.btn.piccolo.peri', { onclick: togli }, icona('cestino', 'p'), 'Togli la mappa'))));
     return { barra: barraP(p, 'Mappa', null, tastoAltro('la mappa', menuMappa)), main, nav: nav(p, 'mappa'), dopo: ridis };
