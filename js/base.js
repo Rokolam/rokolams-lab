@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.2.1';
+  Lab.VERSIONE = '1.3.0';
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
@@ -141,7 +141,7 @@
   const leggiTesto = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsText(f); });
   const nomeFile = s => String(s || 'progetto').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 48) || 'progetto';
 
-  Object.assign(Lab, { h, uid, antirimbalzo, dataBreve, icona, avviso, conferma, menu, chiedi, pressione, chiudiFoglio: () => chiudiFoglio(null), Archivio, preparaImmagine, scarica, scegliFile, tastoFile, leggiTesto, nomeFile });
+  Object.assign(Lab, { h, uid, antirimbalzo, dataBreve, icona, avviso, foglio, conferma, menu, chiedi, pressione, chiudiFoglio: () => chiudiFoglio(null), Archivio, preparaImmagine, scarica, scegliFile, tastoFile, leggiTesto, nomeFile });
   // Tocco: la pressione lunga sulla cornice dell'app (barre, pulsanti, icone, collegamenti) non apre il menu del browser. Col mouse il tasto destro resta.
   let ultimoPunt = 'mouse'; addEventListener('pointerdown', e => { ultimoPunt = e.pointerType || 'mouse'; }, true);
   addEventListener('contextmenu', e => { if (ultimoPunt === 'mouse') return; const t = e.target; if (!t || !t.closest || t.closest('input, textarea, select, [contenteditable], .foglio')) return;

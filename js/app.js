@@ -52,12 +52,13 @@
   async function disegna(stessa) {
     const mio = ++giro, r = rotta(), chiave = r.join('/'), app = document.getElementById('app');
     const stessaRotta = stessa === true || chiave === S.rottaAtt, y = scrollY;
-    if (!stessaRotta) { S.ui.selScene = S.ui.selLore = null; S.selProg = null; Lab.chiudiFoglio(); }   // cambiando pagina: via la selezione multipla e i fogli aperti
+    if (!stessaRotta) { S.ui.selScene = S.ui.selLore = null; S.selProg = null; S.selDg = null; Lab.chiudiFoglio(); }   // cambiando pagina: via la selezione multipla e i fogli aperti
     let pagina;
     try {
       if (r[0] === 'p') { const p = await caricaProgetto(r[1]); if (mio !== giro) return; pagina = p ? Viste.progetto(p, r.slice(2)) : await paginaStory('Progetto non trovato su questo dispositivo.'); }
       else if (r[0] === 'story') pagina = await paginaStory();
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
+      else if (r[0] === 'dungeon') { pagina = await Lab.DungeonViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(); }
       else pagina = await paginaHub();
     } catch (e) { console.error(e); pagina = { barra: barra({ titolo: "Rokolam's Lab", indietro: () => vai('') }), main: h('main', h('div.vuoto', h('h2', 'Qualcosa non ha funzionato'), h('p', String(e && e.message || e)), h('div.fila', h('a.btn', { href: '#/' }, 'Torna alla Home')))) }; }
@@ -73,6 +74,7 @@
   addEventListener('resize', antirimbalzo(() => Lab.cresciTutte(), 150));
 
   // ---------- Home dell'hub ----------
+  const ARTE_DUNGEON = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="38" height="28" rx="2"/><rect x="72" y="20" width="34" height="24" rx="2" fill="currentColor" fill-opacity=".14"/><rect x="20" y="72" width="30" height="32" rx="2"/><rect x="68" y="66" width="40" height="38" rx="2"/><path d="M52 28h20M34 42v30M88 44v22M50 88h18" stroke-dasharray="3 4"/><circle cx="33" cy="28" r="6" fill="currentColor" fill-opacity=".2"/><path d="M79 78l6 6m0-6l-6 6"/><path d="M95 86l5 5-5 5-5-5z" fill="currentColor" fill-opacity=".3"/><path d="M4 28h10"/><path d="M8 24l-4 4 4 4"/></svg>';
   const ARTE_GLOBO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="60" cy="60" r="43"/><ellipse cx="60" cy="60" rx="19" ry="43" opacity=".55"/><path d="M17 60h86M24 38h72M24 82h72" opacity=".55"/><path d="M40 44c5-6 13-7 18-3 4 3 9 2 12 6 3 5-1 9-6 10-5 2-6 8-12 9-7 1-9-6-13-9-4-4-3-9 1-13z" fill="currentColor" fill-opacity=".16"/><path d="M72 72c4-2 9-1 11 3s-2 8-6 8-8-6-5-11z" fill="currentColor" fill-opacity=".16"/><circle cx="52" cy="52" r="2.2" fill="currentColor" stroke="none"/><circle cx="79" cy="77" r="1.8" fill="currentColor" stroke="none"/><path d="M52 52q12 14 27 25" stroke-dasharray="2 4"/><path d="M8 78c18 26 78 32 104 -6" opacity=".3" stroke-dasharray="1 5"/></svg>';
   const ARTE_BIVI = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 60h26"/><circle cx="40" cy="60" r="4.5" fill="currentColor" fill-opacity=".2"/><path d="M44 58C62 50 62 26 84 24"/><path d="M45 60h39"/><path d="M44 62c18 8 18 32 40 34"/><circle cx="96" cy="24" r="11"/><circle cx="96" cy="60" r="11" fill="currentColor" fill-opacity=".16"/><circle cx="96" cy="96" r="11"/><g fill="currentColor" stroke="none" font-family="Georgia, serif" font-size="13" text-anchor="middle"><text x="96" y="28.6">A</text><text x="96" y="64.6">B</text><text x="96" y="100.6">C</text></g><path d="M14 44h14M14 76h10" opacity=".4"/></svg>';
 
@@ -85,7 +87,7 @@
   }
 
   async function paginaHub() {
-    const [prog, sim] = await Promise.all([elenca(), statoSim()]);
+    const [prog, sim, nDg] = await Promise.all([elenca(), statoSim(), Lab.DungeonViste.conta().catch(() => 0)]);
     const ult = prog[0];
     const main = h('main.hub',
       h('div.marchio', h('span.eti', 'Hub Suite'), h('span.eti', { style: 'color:var(--testo-3)' }, 'v' + Lab.VERSIONE)),
@@ -96,7 +98,9 @@
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
         h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Story & Sceneggiatura'), h('p', 'Lore, scene a tre strade e continuità, agganciate alla mappa vera.'),
-          h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia'))))),
+          h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))),
+        h('a.modulo', { href: '#/dungeon' }, h('span.n', '03'), h('span.arte', { html: ARTE_DUNGEON }), h('h2', 'Dungeon di Zona'), h('p', 'Piante da un seme per ogni ambiente, con schede tattiche e vista Master o Giocatore.'),
+          h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.piede',
         prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutti i progetti', h('small', prog.length === 1 ? '1 progetto' : prog.length + ' progetti')) : null,
         h('a', { href: '#/impostazioni' }, icona('ingranaggio'), 'Impostazioni', h('small', Lab.AI.attiva() ? 'AI collegata' : 'Modalità locale, senza AI'))),

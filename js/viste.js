@@ -7,7 +7,7 @@
   const TIPI = [['mondo', 'Mondo', 'Mondo'], ['fazione', 'Fazione', 'Fazioni'], ['razza', 'Razza', 'Razze'], ['personaggio', 'Personaggio', 'Personaggi'], ['luogo', 'Luogo', 'Luoghi'], ['regola', 'Regola', 'Regole'], ['segreto', 'Segreto del master', 'Segreti']];
   const tipoNome = t => (TIPI.find(x => x[0] === t) || TIPI[0])[1];
   const eSegreta = c => c.soloMaster || c.tipo === 'segreto';
-  const nuovaScheda = (tipo, nome, extra) => Object.assign({ id: uid('l'), tipo, nome: nome || '', sommario: '', testo: '', segreto: '', voce: '', ruolo: '', eta: '', oggi: '', passato: '', obiettivo: '', collegamenti: [], mappa: null, soloMaster: false }, extra);
+  const nuovaScheda = (tipo, nome, extra) => Object.assign({ id: uid('l'), tipo, nome: nome || '', sommario: '', testo: '', segreto: '', voce: '', ruolo: '', eta: '', oggi: '', passato: '', obiettivo: '', collegamenti: [], mappa: null, soloMaster: false, razza: null, madre: null, natura: '', longevita: '', tratti: '' }, extra);
   const titoloScena = (p, s) => s.titolo || (s.momento ? Motore.primaFrase(s.momento, 46) : 'Scena ' + (p.scene.indexOf(s) + 1));
   const base = p => 'p/' + p.id + '/';
 
@@ -200,6 +200,7 @@
       letta.replaceChildren(
         h('div.chips', h('span.tag.a', L.intento.nome + (L.forzato ? ' (scelto da te)' : '')), h('span.tag' + (L.livello >= 2 ? '.m' : ''), L.livelloNome), h('span.tag', 'epoca ' + L.epoca.nome.toLowerCase())),
         h('dl', riga('Chi', P ? [P.nome, P.eta ? P.eta + ' anni' : null, P.natura || null].filter(Boolean).join(', ') : 'nessun nome riconosciuto'),
+          riga('Popolo', P && P.razza ? [P.sottorazza ? P.sottorazza + ' (' + P.razza + ')' : P.razza, P.naturaPopolo ? 'natura ' + P.naturaPopolo : null, P.longevita ? 'longevità ' + P.longevita : null, P.fase ? ({ giovane: 'giovane per i suoi', pieno: 'nel pieno', anziano: 'anziano anche per i suoi' })[P.fase] : null].filter(Boolean).join(' · ') : null),
           riga('Oggi', P && P.oggi), riga('Passato', P && P.passato ? P.passato + ' (memoria, non innesco)' : null),
           riga('Con', L.controparte ? L.controparte.nome + (L.controparte.implicita ? ' (implicita)' : '') : null), riga('Dove', L.luogo ? L.luogo.nome + (L.luogo.dalTesto ? ' (dal testo)' : '') : null)),
         h('p.nota', L.livello >= 2 ? 'Nel testo c\'è una minaccia o uno scontro in atto: le strade ne tengono conto.' : 'Nessuna minaccia in atto nel testo: le tre strade restano su parole, cautela e scelte, senza scontri.' + (L.memoria ? ' Il passato citato pesa come sottotesto.' : '')));
@@ -255,7 +256,10 @@
     const fotoGr = h('div.foto', foto.map(id => Lab.pressione(h('button.f', { 'aria-label': 'Apri immagine' + (S.mini[id].nota ? ': ' + S.mini[id].nota : ''), 'aria-expanded': String(ui.foto === id), onclick: () => { ui.foto = ui.foto === id ? null : id; ridisegna(); } }, h('img', { src: S.mini[id].mini, alt: S.mini[id].nota || 'Riferimento visivo', loading: 'lazy', draggable: 'false' }), S.mini[id].spunti.length ? h('span.segno', icona('scintilla')) : null), () => menuFoto(id))),
       Lab.tastoFile('.f.agg', 'image/*', true, aggiungiFoto, icona('foto'), 'Aggiungi'));
     let fotoDet = null;
-    if (ui.foto && S.mini[ui.foto]) { const id = ui.foto, m = S.mini[id], grande = h('img', { alt: m.nota || 'Riferimento visivo', src: m.mini }); Archivio.immagine(id).then(i => { if (i) grande.src = i.data; });
+    if (ui.foto && S.mini[ui.foto]) { const id = ui.foto, m = S.mini[id], grande = h('img', { alt: m.nota || 'Riferimento visivo', src: m.mini, draggable: 'false', role: 'button', tabindex: '0', title: 'Ingrandisci' }); Archivio.immagine(id).then(i => { if (i) grande.src = i.data; });
+      const ingrandisci = () => { const im = h('img', { alt: m.nota || 'Riferimento visivo', src: grande.src, draggable: 'false' }); Lab.visore({ titolo: m.nota || m.nome || 'Immagine di riferimento', sotto: (s.titolo || 'Scena') + ' · ' + p.titolo, elemento: im, nomeFile: Lab.nomeFile((m.nome || m.nota || 'immagine').replace(/\.[a-z0-9]+$/i, '')) + '.jpg',
+        info: [['Scena', s.titolo || 'Senza titolo'], ['Progetto', p.titolo], m.nome ? ['File', m.nome] : null, m.nota ? ['Nota', m.nota] : null, m.descr ? ['Descrizione', m.descr] : null].filter(Boolean) }); };
+      grande.addEventListener('click', ingrandisci); grande.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ingrandisci(); } });
       const agg = async campi => { Object.assign(m, campi); const i = await Archivio.immagine(id); if (i) { Object.assign(i, campi); await Archivio.salvaImmagine(i); } };
       const analizza = async ev => { const bt = ev.currentTarget; bt.classList.add('attesa'); try { const i = await Archivio.immagine(id), r = await Lab.AI.analizzaImmagine(i, p, s); await agg({ descr: r.descrizione, spunti: r.spunti }); avviso('Spunti ricavati dall\'immagine'); ridisegna(); } catch (e) { avviso(e.message, 'errore'); bt.classList.remove('attesa'); } };
       fotoDet = h('div.foto-det', grande, h('div.dentro',
@@ -263,6 +267,7 @@
         m.descr ? h('p.nota', m.descr) : null,
         m.spunti.length ? h('div', h('div.eti', { style: 'margin-top:14px' }, 'Spunti ricavati dall\'AI'), h('ul', m.spunti.map(x => h('li', x)))) : null,
         h('div.fila', { style: 'margin-top:14px' },
+          h('button.btn.piccolo', { onclick: ingrandisci }, icona('cerca', 'p'), 'Ingrandisci'),
           Lab.AI.attiva() ? h('button.btn.piccolo', { onclick: analizza }, icona('scintilla', 'p'), m.spunti.length ? 'Analizza di nuovo' : 'Analizza con AI') : null,
           h('button.btn.piccolo.peri', { onclick: () => togliFoto(id) }, icona('cestino', 'p'), 'Togli')),
         Lab.AI.attiva() ? null : h('p.nota', 'Resta allegata alla scena come riferimento visivo. Con l\'AI collegata (Impostazioni) puoi anche ricavarne spunti narrativi.'))); }
@@ -377,7 +382,7 @@
         { eti: 'Sposta in un altro tipo', icona: 'lore', fai: () => cambiaTipo(p, [c]) },
         { eti: 'Seleziona più schede', icona: 'spunta', fai: () => { ui.selLore = new Set([c.id]); ridisegna(); } },
         { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => eliminaSchede(p, [c]) }], tipoNome(c.tipo) + (usi ? ' · in ' + usi + (usi === 1 ? ' scena' : ' scene') : '')); };
-    const riga = c => { const testi = [h('b', c.nome || 'Senza nome'), h('small.due', c.sommario || 'Scheda da completare')], tag = eSegreta(c) ? h('span.tag.m', icona('lucchetto'), 'master') : h('span.tag', tipoNome(c.tipo));
+    const riga = c => { const testi = [h('b', c.nome || 'Senza nome'), h('small.due', c.sommario || 'Scheda da completare')], madreC = c.tipo === 'razza' && c.madre ? p.lore.find(x => x.id === c.madre && x.tipo === 'razza') : null, tag = eSegreta(c) ? h('span.tag.m', icona('lucchetto'), 'master') : h('span.tag', madreC ? 'Sottorazza · ' + madreC.nome : tipoNome(c.tipo));
       if (sel) { const su = sel.has(c.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(c.id); else sel.add(c.id); ridisegna(); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi), h('span.fine', tag)); }
       return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + base(p) + 'scheda/' + c.id, draggable: 'false' }, ...testi), h('span.fine', tag, tastoAltro(c.nome || 'la scheda', () => menuScheda(c)))), () => menuScheda(c)); };
     const dis = () => { const el = filtrate(); lista.replaceChildren(...(el.length ? el.map(riga) : [h('p.nota', { style: 'padding:18px 2px' }, vis.length ? 'Nessuna scheda corrisponde.' : '')])); };
@@ -387,7 +392,11 @@
     const crea = () => { const tipo = ui.loreTipo === 'tutte' ? 'personaggio' : ui.loreTipo, c = nuovaScheda(tipo, ''); if (tipo === 'segreto') c.soloMaster = true; p.lore.push(c); tocca(); Lab.vai(base(p) + 'scheda/' + c.id); };
     const daMappa = () => { let n = 0; const ha = nome => p.lore.some(c => c.nome.toLowerCase() === nome.toLowerCase());
       for (const r of p.mappa.regni) if (!ha(r.nome)) { const cap = p.mappa.luoghi.find(l => l.sid === r.capitale); p.lore.push(nuovaScheda('fazione', r.nome, { sommario: r.profilo + (cap ? ', con capitale a ' + cap.nome : '') + '.', mappa: cap ? cap.id : null })); n++; }
-      for (const r of p.mappa.razze) if (!ha(r.razza)) { p.lore.push(nuovaScheda('razza', r.razza, { sommario: r.abitati + ' insediamenti e ' + r.regni + (r.regni === 1 ? ' regno' : ' regni') + ' sulla mappa.' })); n++; }
+      const conta = (a, r) => a + ' insediamenti e ' + r + (r === 1 ? ' regno' : ' regni') + ' sulla mappa.';
+      for (const r of p.mappa.razze) { let madre = p.lore.find(c => c.tipo === 'razza' && c.nome.toLowerCase() === r.razza.toLowerCase());
+        if (!madre && !ha(r.razza)) { madre = nuovaScheda('razza', r.razza, { sommario: conta(r.abitati, r.regni), longevita: r.longevita ? 'fino a ' + r.longevita + ' anni' : '' }); p.lore.push(madre); n++; }
+        for (const s of r.sottorazze || []) if (madre && s.nome.toLowerCase() !== r.razza.toLowerCase() && !ha(s.nome)) { p.lore.push(nuovaScheda('razza', s.nome, { madre: madre.id, natura: Motore.NATURE.some(x => x[0] === s.natura) ? s.natura : '', tratti: s.tratti || '',
+          sommario: (s.abitati != null ? conta(s.abitati, s.regni || 0) : '') + (s.culla ? ' Culla: ' + s.culla + '.' : '') })); n++; } }
       tocca(); avviso(n ? n + ' schede create dalla mappa' : 'Le schede dei regni e delle razze ci sono già'); ridisegna(); };
     dis();
     const scelte = sel ? p.lore.filter(c => sel.has(c.id)) : [], fine = () => { ui.selLore = null; ridisegna(); };
@@ -409,7 +418,14 @@
     if (!S.master && eSegreta(c)) return { barra: barraP(p, 'Lore', () => Lab.vai(base(p) + 'lore')), nav: nav(p, 'lore'), main: h('main', h('div.vuoto', h('h2', 'Scheda riservata'), h('p', 'Questa scheda è solo per il master. Torna alla vista Master per aprirla.'))) };
     const ui = S.ui; if (ui.scheda !== c.id) { ui.scheda = c.id; ui.collega = false; ui.luogoM = false; }
     c.collegamenti = c.collegamenti || [];
-    const per = c.tipo === 'personaggio';
+    const per = c.tipo === 'personaggio', rz = c.tipo === 'razza';
+    // razze e sottorazze: una razza che ha già sottorazze non può diventare a sua volta sottorazza
+    const razze = p.lore.filter(x => x.tipo === 'razza' && x !== c && (S.master || !eSegreta(x))).sort((a, b) => a.nome.localeCompare(b.nome, 'it')), madri = razze.filter(x => !x.madre), figlie = rz ? p.lore.filter(x => x.tipo === 'razza' && x.madre === c.id) : [];
+    const madreDi = x => x.madre ? p.lore.find(y => y.id === x.madre && y.tipo === 'razza') : null;
+    const selMadre = rz ? h('select', { 'aria-label': 'Razza madre', disabled: figlie.length > 0, onchange: () => { c.madre = selMadre.value || null; tocca(); ridisegna(); } }, h('option', { value: '', selected: !c.madre }, 'Nessuna: è una razza principale'), madri.map(x => h('option', { value: x.id, selected: x.id === c.madre }, 'Sottorazza di ' + (x.nome || 'Senza nome')))) : null;
+    const selRazza = per ? h('select', { 'aria-label': 'Razza o sottorazza', onchange: () => { c.razza = selRazza.value || null; tocca(); ridisegna(); } }, h('option', { value: '', selected: !c.razza }, 'Non indicata'),
+      madri.flatMap(m => [m, ...razze.filter(x => x.madre === m.id)]).concat(razze.filter(x => x.madre && !madri.some(m => m.id === x.madre))).map(x => h('option', { value: x.id, selected: x.id === c.razza }, (madreDi(x) ? madreDi(x).nome + ' › ' : '') + (x.nome || 'Senza nome')))) : null;
+    const popC = per ? Motore.popolo(p.lore, c) : null;
     const legate = c.collegamenti.map(id => p.lore.find(x => x.id === id)).filter(Boolean);
     const stacca = o => { c.collegamenti = c.collegamenti.filter(x => x !== o.id); o.collegamenti = (o.collegamenti || []).filter(x => x !== c.id); tocca(); ridisegna(); };
     const attacca = o => { if (!c.collegamenti.includes(o.id)) c.collegamenti.push(o.id); o.collegamenti = o.collegamenti || []; if (!o.collegamenti.includes(c.id)) o.collegamenti.push(c.id); ui.collega = false; tocca(); ridisegna(); };
@@ -426,12 +442,21 @@
       { eti: 'Duplica', icona: 'copia', fai: duplica },
       { eti: 'Sposta in un altro tipo', icona: 'lore', fai: () => cambiaTipo(p, [c]) },
       { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => eliminaSchede(p, [c], base(p) + 'lore') }], tipoNome(c.tipo));
+    let nNat = null; const maiuscola = t => t ? t[0].toUpperCase() + t.slice(1) : t;
     const main = h('main',
       Lab.campo('Nome', Lab.testo(c.nome, v => { c.nome = v; tocca(); }, { cls: '.grande', ph: per ? 'Nome del personaggio' : 'Nome' })),
       Lab.campo('Tipo', tipoSel),
       Lab.campo('In una frase', Lab.area(c.sommario, v => { c.sommario = v; tocca(); }, { righe: 2, ph: per ? 'Chi è, in una riga.' : 'L\'essenziale, in una riga. È la frase che entra nelle scene.' }), 'entra nelle scene'),
       per ? Lab.campo('Ruolo', Lab.testo(c.ruolo, v => { c.ruolo = v; tocca(); }, { ph: 'Cosa sa fare, che posto occupa' })) : null,
-      per ? Lab.campo('Età', Lab.testo(c.eta, v => { c.eta = v; tocca(); }, { ph: 'Per esempio: 130 anni' }), 'se conta') : null,
+      per ? Lab.campo('Razza o sottorazza', selRazza, razze.length ? (popC ? [popC.naturaNome ? 'natura ' + popC.naturaNome.toLowerCase() : null, popC.longevita ? 'longevità ' + popC.longevita : null].filter(Boolean).join(' · ') || 'dalle schede Razza' : 'dalle schede Razza') : 'crea prima una scheda di tipo Razza') : null,
+      per ? Lab.campo('Età', Lab.testo(c.eta, v => { c.eta = v; tocca(); }, { ph: 'Per esempio: 130 anni' }), popC && popC.vita ? 'si legge sulla vita del suo popolo (' + popC.vita + ' anni)' : 'se conta') : null,
+      rz ? Lab.campo('Razza madre', selMadre, figlie.length ? 'ha ' + figlie.length + (figlie.length === 1 ? ' sottorazza' : ' sottorazze') + ': resta razza principale' : 'scegline una per farne una sottorazza') : null,
+      rz ? h('div.campo', h('span', 'Natura', h('small', '  dove questo popolo è a casa' + (!c.natura && madreDi(c) && madreDi(c).natura ? ': eredita «' + madreDi(c).natura + '» dalla razza madre' : ''))),
+        h('div.chips', Motore.NATURE.map(x => h('button.chip', { 'aria-pressed': String(c.natura === x[0]), title: x[2], onclick: e => { c.natura = c.natura === x[0] ? '' : x[0]; tocca(); e.currentTarget.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget && !!c.natura))); nNat.textContent = c.natura ? maiuscola(x[2]) + '.' : ''; } }, x[1]))),
+        nNat = h('p.nota', c.natura ? maiuscola((Motore.NATURE.find(x => x[0] === c.natura) || [])[2] || '') + '.' : '')) : null,
+      rz ? Lab.campo('Longevità', Lab.testo(c.longevita, v => { c.longevita = v; tocca(); }, { ph: 'Per esempio: fino a 700 anni' }), !c.longevita && madreDi(c) && madreDi(c).longevita ? 'eredita: ' + madreDi(c).longevita : 'dà il peso all\'età dei personaggi') : null,
+      rz ? Lab.campo('Tratti', Lab.area(c.tratti, v => { c.tratti = v; tocca(); }, { righe: 2, ph: 'Usi, mestieri, che cosa li distingue.' })) : null,
+      rz && figlie.length ? h('div.campo', h('span', 'Sottorazze'), h('div.chips', figlie.map(o => h('a.chip.on', { href: '#/' + base(p) + 'scheda/' + o.id, style: 'text-decoration:none' }, o.nome || 'Senza nome')))) : null,
       per ? Lab.campo('Oggi', Lab.area(c.oggi, v => { c.oggi = v; tocca(); }, { righe: 2, ph: 'Che cosa fa adesso, a che cosa si dedica.' }), 'il presente guida le scene') : null,
       per ? Lab.campo('Passato', Lab.area(c.passato, v => { c.passato = v; tocca(); }, { righe: 2, ph: 'Che cosa è stato: guerre, mestieri, colpe.' }), 'resta memoria e sottotesto, non accende scontri') : null,
       per ? Lab.campo('Tono di voce', Lab.area(c.voce, v => { c.voce = v; tocca(); }, { righe: 2, ph: 'Come parla: ritmo, parole ricorrenti, cosa non dice mai.' })) : null,
@@ -497,7 +522,8 @@
       lista.replaceChildren(...(el.length ? el.flatMap(v => { const aperta = ui.mappaSel === v.id, out = [h('button.riga', { 'aria-expanded': String(aperta), dataset: { id: v.id }, onclick: () => { ui.mappaSel = aperta ? null : v.id; dis(); ridis(); } }, h('div.corpo', h('b', v.nome), h('small', v.sotto)), h('span.fine', v.segreto ? h('span.tag.m', icona('lucchetto'), 'segreto') : null, icona(aperta ? 'su' : 'giu')))];
         if (aperta) { const sc = Mappa.scheda(M, v.id, S.master); out.push(h('div.scheda-luogo', sc ? h('dl', sc.righe.flatMap(([k, val]) => [h('dt', k), h('dd' + (k === 'Segreto' ? '.m' : ''), val)])) : h('p.nota', v.sotto),
           v.id[0] === 's' ? h('div.fila', h('button.btn.piccolo.pri', { onclick: () => { const s = Lab.nuovaScena(p, { luogo: { t: 'mappa', id: v.id, nome: v.nome }, personaggi: [] }); Lab.vai(base(p) + 'scena/' + s.id); } }, icona('piu', 'p'), 'Nuova scena qui'),
-            h('button.btn.piccolo', { onclick: () => { let k = p.lore.find(x => x.mappa === v.id && x.tipo === 'luogo'); if (!k) { const l = Mappa.perId(M, v.id); k = nuovaScheda('luogo', v.nome, { sommario: l.descr ? l.descr[0].toUpperCase() + l.descr.slice(1) + '.' : '', mappa: v.id, soloMaster: !!l.nascosto }); p.lore.push(k); tocca(); } Lab.vai(base(p) + 'scheda/' + k.id); } }, icona('lore', 'p'), 'Scheda nella Lore')) : null)); }
+            h('button.btn.piccolo', { onclick: () => { let k = p.lore.find(x => x.mappa === v.id && x.tipo === 'luogo'); if (!k) { const l = Mappa.perId(M, v.id); k = nuovaScheda('luogo', v.nome, { sommario: l.descr ? l.descr[0].toUpperCase() + l.descr.slice(1) + '.' : '', mappa: v.id, soloMaster: !!l.nascosto }); p.lore.push(k); tocca(); } Lab.vai(base(p) + 'scheda/' + k.id); } }, icona('lore', 'p'), 'Scheda nella Lore'),
+            Lab.DungeonViste ? h('button.btn.piccolo', { onclick: () => Lab.DungeonViste.daLuogo(p, Mappa.perId(M, v.id)) }, icona('mappa', 'p'), 'Dungeon qui') : null) : null)); }
         return out; }) : [h('p.nota', { style: 'padding:18px 2px' }, 'Niente con questo nome.')])); };
     const filtri = h('div.chips.scorri', GR.map(g => h('button.chip' + (g[0] === 'caverne' ? '.m' : ''), { 'aria-pressed': String(ui.mappaGr === g[0]), onclick: e => { ui.mappaGr = g[0]; ui.mappaQ = ''; q.value = ''; filtri.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, g[1] + ' ' + voci.filter(v => v.gruppo === g[0]).length)));
     const q = h('input', { type: 'search', placeholder: 'Cerca un luogo, un fiume, una guerra', 'aria-label': 'Cerca sulla mappa', autocomplete: 'off', oninput: () => { ui.mappaQ = q.value; dis(); } }); q.value = ui.mappaQ;
@@ -515,7 +541,9 @@
       h('div.testa', h('h1.titolone', 'Mappa'), h('p.sotto', 'Seme ' + M.fonte.seme + (M.fonte.eta != null ? ' · ' + M.fonte.eta + ' milioni di anni' : '') + ' · esportata in vista ' + M.fonte.vista + ' · ' + Lab.dataBreve(M.fonte.importata))),
       catturata,
       M.avvisi.map(a => h('div.avvertenza', icona('avviso'), h('span', a))),
-      h('div.mini-mappa', cv),
+      h('div.mini-mappa', cv, h('button.apri', { 'aria-label': 'Ingrandisci la mappa', onclick: () => { const g = h('canvas', { width: 2400, height: 1200 }); disegnaMappa(g, M, S.master, selVoce());
+        Lab.visore({ titolo: 'Mappa di ' + p.titolo, sotto: 'Vista ' + (S.master ? 'Master' : 'Giocatore') + ' · seme ' + M.fonte.seme, elemento: g, nomeFile: Lab.nomeFile(p.titolo + '-mappa-' + (S.master ? 'master' : 'giocatore')) + '.png',
+          info: [['Seme', String(M.fonte.seme)], M.fonte.eta != null ? ['Età', M.fonte.eta + ' milioni di anni'] : null, ['File', M.fonte.file], ['Esportata', 'in vista ' + M.fonte.vista], ['Regni', String(c.regni)], ['Insediamenti', String(c.insediamenti)], ['Vista', S.master ? 'Master: luoghi segreti visibili' : 'Giocatore: luoghi segreti nascosti']].filter(Boolean) }); } }, icona('cerca', 'p'), 'Ingrandisci')),
       h('p.nota', 'Tocca un punto per aprire il luogo. ', S.master ? 'I rombi ocra sono i luoghi segreti.' : 'In vista Giocatore i luoghi segreti non compaiono.'),
       h('div.conta', h('div', h('b', c.regni), h('small', 'regni')), h('div', h('b', c.insediamenti), h('small', 'insediamenti')), h('div', h('b', c.rovine + (S.master ? c.caverne : 0)), h('small', S.master ? 'rovine e segreti' : 'rovine')), h('div', h('b', c.conflitti), h('small', c.conflitti === 1 ? 'guerra' : 'guerre'))),
       h('div', { style: 'margin-top:22px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista),

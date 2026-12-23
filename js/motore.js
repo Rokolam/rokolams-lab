@@ -120,11 +120,33 @@
     [/insegn|maestr|scriv|scrib|archiv|letter|cartograf/, 'So leggere, scrivere e tenere i conti', 'carte e registri', 'insegnare e tenere i registri'],
     [/cacci|esplor|\bguida|scout|battitor/, 'So trovare strade, acqua e selvaggina', 'strade, acqua e selvaggina', 'fare da guida'],
     [/meccanic|ingegn|tecnic|elettr|ripar/, 'So riparare quello che gli altri danno per perso', 'macchine e attrezzi', 'riparare quello che è rotto']];
-  function profilo(card, testoScena) {
+  // Razze e sottorazze: schede «razza» con campi facoltativi. Una sottorazza ha una razza madre; la natura dice dove quel popolo è a casa.
+  const NATURE = [
+    ['silvana', 'Silvana', /bosc|forest|selv|giungl|taiga|alber/, 'gente di bosco, che legge i sentieri e si fida poco delle mura', 'tra gli alberi'],
+    ['montana', 'Montana', /mont|rocc|vett|altopian|crest|valic|alpe|\bpasso\b/, 'gente di montagna, ostinata e abituata al poco', 'in quota'],
+    ['marittima', 'Marittima', /\bmar[ei]\b|\bcost[ae]\b|\bport[oi]\b|isol|spiagg|\bbai[ae]\b|ocean|approd|banchin/, 'gente di mare, abituata a trattare, partire e tornare', 'vicino al mare'],
+    ['desertica', 'Desertica', /desert|\bdun[ae]\b|sabbi|arid|\boasi\b|savana/, 'gente di deserto, che misura l\'acqua e le parole', 'nella terra arida'],
+    ['glaciale', 'Glaciale', /ghiacc|tundra|\bnev[ei]|artic|polar|\bgelo\b|banchisa/, 'gente del gelo, paziente e di poche parole', 'nel freddo'],
+    ['sotterranea', 'Sotterranea', /cavern|grott|sotterr|minier|galleri|cript|cunicol/, 'gente di galleria, che conosce la pietra meglio del cielo', 'sotto la roccia'],
+    ['nomade', 'Nomade', /stepp|pianur|prateri|carovan|\bpist[ae]\b|accamp/, 'gente in cammino, per cui la parola data vale più di un muro', 'in campo aperto'],
+    ['industriale', 'Industriale', /\bcitta\b|officin|fabbric|fonder|ferrovi|cantier|mercat|quartier/, 'gente di officina e di mercato, che dà un prezzo e un tempo a ogni cosa', 'tra officine e mercati']];
+  const formeP = nome => { const gli = /^([aeiou]|s[^aeiou]|z|gn|ps|x)/i.test(nome), fem = /e$/i.test(nome), a = fem ? 'le' : gli ? 'gli' : 'i'; return { nome, il: a + ' ' + nome, di: (fem ? 'delle' : gli ? 'degli' : 'dei') + ' ' + nome, a: (fem ? 'alle' : gli ? 'agli' : 'ai') + ' ' + nome }; };
+  // Il popolo di un personaggio: la scheda razza scelta, la sua razza madre (se è una sottorazza), natura, longevità e tratti (ereditati dalla madre quando mancano).
+  function popolo(lore, card) {
+    if (!card || card.virtuale || !card.razza) return null;
+    const trova = id => id ? (lore || []).find(c => c.id === id && c.tipo === 'razza') || null : null, r = trova(card.razza); if (!r) return null;
+    const m0 = trova(r.madre), madre = m0 && m0 !== r ? m0 : null, nat = NATURE.find(x => x[0] === r.natura) || (madre && NATURE.find(x => x[0] === madre.natura)) || null;
+    const lt = String(r.longevita || (madre && madre.longevita) || '').trim(), mv = lt.match(/(\d{2,5})/), vita = mv ? +mv[1] : null;
+    return { card: r, madre, nome: r.nome, razza: (madre || r).nome, sottorazza: madre ? r.nome : null, natura: nat ? nat[0] : '', naturaNome: nat ? nat[1] : '', gente: nat ? nat[3] : '', casa: nat ? nat[4] : '', re: nat ? nat[2] : null,
+      vita, longevita: lt, tratti: String(r.tratti || (madre && madre.tratti) || '').trim().replace(/[.\s]+$/, ''), forme: formeP(r.nome) };
+  }
+  function profilo(card, testoScena, pop) {
     const blob = [card.eta, card.sommario, card.ruolo, card.testo, testoScena].filter(Boolean).join(' . '), nb = norm(blob);
     const mEta = String(card.eta || '').match(/(\d{1,4})/) || blob.match(/(\d{1,4})\s*ann[io]\b/i), eta = mEta ? +mEta[1] : null;
     const mNat = blob.match(/\b(uman[oa]|elf[oa]|nan[oa]|orc[oa]|mezzelf[oa]|mezzorc[oa]|gnom[oa]|halfling|nomade)(\s+longev[oa])?/i);
-    const longevo = /longev|immortal|secolar|millenari|non invecchia/.test(nb) || (eta != null && eta >= 100);
+    const longevo = /longev|immortal|secolar|millenari|non invecchia/.test(nb) || (eta != null && eta >= 100) || !!(pop && pop.vita >= 150);
+    // L'età si legge sulla vita del suo popolo: 130 anni sono tanti per un umano, pochi per chi ne vive 700.
+    const fase = pop && pop.vita && eta != null ? (eta / pop.vita < 0.2 ? 'giovane' : eta / pop.vita < 0.65 ? 'pieno' : 'anziano') : '';
     const pul = s => String(s || '').trim().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '').slice(0, 80);
     let passato = pul(card.passato);
     if (!passato) { const m = blob.match(/\bex[\s-]+([^,.;:()]+?)(?=\s+(?:ora|oggi|adesso|ormai|che)\b|\s+ed?\s+(?:ora|oggi|adesso)\b|[,.;:()]|$)/i) || blob.match(/\b(?:un tempo|una volta|in passato)\s+(?:era\s+|fu\s+|è stat[oa]\s+)?([^,.;:()]+)/i); if (m) passato = pul(m[1]); }
@@ -138,7 +160,7 @@
       [/^lavora\s+(.*)$/i, 'lavoro $1'], [/^fa\s+(.*)$/i, 'faccio $1'], [/^vive\s+(.*)$/i, 'vivo $1'], [/^è\s+(.*)$/i, 'sono $1'], [/^al servizio\s+(.*)$/i, 'sono al servizio $1']].find(x => x[0].test(o));
       io = r ? o.replace(r[0], r[1]) : 'faccio altro: ' + o; }
     let natura = ''; if (mNat) { const w = mNat[1].toLowerCase(); natura = w + (mNat[2] ? mNat[2].toLowerCase() : longevo && /^uman/.test(w) ? ' longev' + (w.endsWith('a') ? 'a' : 'o') : ''); }
-    return { eta, longevo, natura,
+    return { eta, longevo, natura, pop: pop || null, fase,
       passato, oggi, daRuolo: !!daRuolo, io, so: mest ? mest[1] : 'Ho due mani e so lavorare', breve: mest ? mest[2] : '', per: mest ? mest[3] : 'lavorare', mestiere: !!mest };
   }
 
@@ -211,7 +233,7 @@
     // Chi accoglie non e' chi arriva: «Mara accoglie Ludwig» mette Ludwig alla soglia e Mara a riceverlo.
     { const m = nt.match(/\b(accoglie|accolgono|riceve|ricevono|fa entrare|fanno entrare|lascia entrare|lasciano entrare|ospita|ospitano|apr(?:e|ono) (?:la porta|il cancello|le porte) a)\b/);
       if (m && lead && posiz(lead) < m.index) { const chi = pg.filter(p => p !== lead && posiz(p) > m.index && posiz(p) < 1e9).sort((a, b) => posiz(a) - posiz(b))[0]; if (chi) { ospite = lead; lead = chi; } } }
-    const prof = lead ? profilo(lead, scena.momento) : null;
+    const prof = lead ? profilo(lead, scena.momento, popolo(progetto.lore || [], lead)) : null;
 
     // Luogo
     let luogo = { nome: '', il: 'questo luogo', di: 'di questo luogo', a: 'in questo luogo', loc: 'qui', map: null, card: null, descr: '' };
@@ -438,13 +460,21 @@
   // Il presente (eta', che cosa fa oggi) viene prima; il passato resta sottotesto finche' la scena non e' tesa.
   function ritratti(ctx) {
     const p = ctx.prof, N = ctx.lead && ctx.lead.nome, out = []; if (!p || !N) return out;
-    const chi = p.natura ? `${N}, ${p.natura},` : N;
-    if (p.eta != null) out.push({ id: 'eta', per: 'A', et: N + ': ' + p.eta + ' anni', x: p.eta >= 100 ? `${chi} ha ${p.eta} anni: ha già visto finire male le cose fatte in fretta, e non ha più niente da dimostrare.`
+    const pop = p.pop, chi = pop && (pop.sottorazza || !p.natura) ? `${N}, ${pop.forme.di},` : p.natura ? `${N}, ${p.natura},` : N;
+    if (p.eta != null && p.fase) out.push({ id: 'eta', per: 'A', et: N + ': ' + p.eta + ' anni, ' + pop.nome, x: p.fase === 'giovane' ? `${N} ha ${p.eta} anni, pochi per ${pop.forme.il}: ha ancora la fretta di chi deve dimostrare tutto.`
+      : p.fase === 'pieno' ? `${N} ha ${p.eta} anni, il pieno delle forze per ${pop.forme.il}: sa che cosa rischia e che cosa vale.` : `${N} ha ${p.eta} anni, tanti anche per ${pop.forme.il}: ha già visto come vanno a finire le cose fatte in fretta.` });
+    else if (p.eta != null) out.push({ id: 'eta', per: 'A', et: N + ': ' + p.eta + ' anni', x: p.eta >= 100 ? `${chi} ha ${p.eta} anni: ha già visto finire male le cose fatte in fretta, e non ha più niente da dimostrare.`
       : p.eta >= 60 ? `${chi} ha ${p.eta} anni e la calma di chi ha già visto come vanno a finire le cose fatte in fretta.` : p.eta >= 25 ? `${chi} ha ${p.eta} anni: abbastanza per sapere che cosa rischia.` : `${chi} ha ${p.eta} anni e la fretta di chi deve ancora dimostrare tutto.` });
     else if (p.longevo) out.push({ id: 'eta', per: 'A', et: N + ': longevità', x: `${chi} ha più anni di quanti ne mostri, e li usa.` });
     if (p.oggi && !p.daRuolo) out.push({ id: 'oggi', per: 'B', et: N + ': oggi', x: `Quello che ${N} è adesso conta più di quello che è stato: ${minuscola(p.oggi)}.` });
     if (p.passato) out.push(ctx.livello >= 2 ? { id: 'passato', per: 'A', et: N + ': passato', x: `Quello che ${N} ha imparato come ${p.passato} non si dimentica, e adesso serve.` }
       : { id: 'passato', per: 'C', et: N + ': passato (sottotesto)', x: `Del passato di ${N} (${p.passato}) qui nessuno ha bisogno di sapere niente, finché non è ${N} a parlarne.` });
+    // Il popolo: natura della sottorazza e luogo della scena. Entra nella prima strada rimasta senza ritratto.
+    if (pop && (pop.gente || pop.tratti)) { const libera = ['B', 'C', 'A'].find(k => !out.some(o => o.per === k));
+      if (libera) { const l = ctx.luogo || {}, ml = l.map && l.map.luogo, blob = norm([l.nome, ml && [ml.bioma, ml.descr, ml.monti ? 'monti' : '', ml.tipo === 'cave' ? 'caverna' : ''].join(' '), l.card && [l.card.sommario, l.card.testo].join(' '), ctx.scena && ctx.scena.momento].filter(Boolean).join(' '));
+        const casa = !!pop.re && pop.re.test(blob), fuori = !!pop.re && !casa && NATURE.some(x => x[0] !== pop.natura && x[2].test(blob));
+        out.push({ id: 'popolo', per: libera, et: N + ': ' + pop.nome + (pop.naturaNome ? ' (natura ' + pop.naturaNome.toLowerCase() + ')' : ''),
+          x: pop.gente ? `${N} è ${pop.forme.di}, ${pop.gente}` + (casa ? `: ${pop.casa} si muove come a casa.` : fuori ? ': qui è fuori dal suo elemento, e chi guarda se ne accorge.' : '.') : `${N} è ${pop.forme.di}: ${minuscola(pop.tratti)}.` }); } }
     return out;
   }
 
@@ -659,7 +689,9 @@
   function pulisci(p, immagini) {
     let n = 0; const lore = new Set((p.lore || []).map(c => c.id)), M = p.mappa, haLuogo = (id, nome) => { const l = M && id ? Mappa.perId(M, id) : null; return !!l && (nome == null || !l.nome || l.nome === nome); };
     const tieni = (lista, ok) => { const k = (lista || []).filter(ok); if (k.length !== (lista || []).length) n++; return k; };
-    for (const c of p.lore || []) { c.collegamenti = tieni(c.collegamenti, id => lore.has(id) && id !== c.id); if (c.mappa && !haLuogo(c.mappa)) { c.mappa = null; n++; } }
+    for (const c of p.lore || []) { c.collegamenti = tieni(c.collegamenti, id => lore.has(id) && id !== c.id); if (c.mappa && !haLuogo(c.mappa)) { c.mappa = null; n++; }
+      const eRazza = id => (p.lore || []).some(x => x.id === id && x.tipo === 'razza' && x !== c);
+      if (c.madre && (c.tipo !== 'razza' || !eRazza(c.madre))) { c.madre = null; n++; } if (c.razza && !eRazza(c.razza)) { c.razza = null; n++; } }
     for (const s of p.scene || []) {
       s.personaggi = tieni(s.personaggi, id => lore.has(id));
       const l = s.luogo; if (l && ((l.t === 'lore' && !lore.has(l.id)) || (l.t === 'mappa' && !haLuogo(l.id, l.nome)))) { s.luogo = { t: 'libero', id: null, nome: l.nome || '' }; n++; }
@@ -678,7 +710,8 @@
     const c = contesto(progetto, scena, true), p = c.prof;
     return { intento: c.arche, livello: c.livello, livelloNome: LIVELLI[c.livello], forzato: c.forzato, memoria: c.memoria,
       epoca: { id: c.epoca.id, nome: c.epoca.nome, fonte: c.epoca.fonte },
-      protagonista: c.lead ? { nome: c.lead.nome, dalTesto: !!c.lead.virtuale, eta: p.eta, natura: p.natura, oggi: p.daRuolo ? '' : p.oggi, passato: p.passato } : null,
+      protagonista: c.lead ? { nome: c.lead.nome, dalTesto: !!c.lead.virtuale, eta: p.eta, natura: p.natura, oggi: p.daRuolo ? '' : p.oggi, passato: p.passato,
+        razza: p.pop ? p.pop.razza : '', sottorazza: p.pop ? p.pop.sottorazza || '' : '', naturaPopolo: p.pop ? p.pop.natura : '', longevita: p.pop ? p.pop.longevita : '', fase: p.fase } : null,
       controparte: c.contro ? { nome: c.contro.eti, implicita: !!c.contro.implicito } : null,
       luogo: c.luogo.nome ? { nome: c.luogo.nome, dalTesto: !!c.luogo.daTesto } : null };
   }
@@ -692,13 +725,14 @@
   // Contesto in testo semplice per l'AI facoltativa: la lettura della scena e gli stessi quattro pilastri, niente di piu'.
   function contestoAI(progetto, scena) {
     const c = contesto(progetto, scena, true), M = c.M, r = [], p = c.prof;
-    const card = x => `- [${x.tipo}] ${x.nome}: ${[x.sommario, x.testo].filter(Boolean).join(' ').slice(0, 500)}` + (x.eta ? ` | Età: ${x.eta}` : '') + (x.oggi ? ` | Oggi: ${x.oggi}` : '') + (x.passato ? ` | Passato (sottotesto): ${x.passato}` : '') + (x.voce ? ` | Voce: ${x.voce}` : '') + (x.ruolo ? ` | Ruolo: ${x.ruolo}` : '') + (x.obiettivo ? ` | Obiettivo: ${x.obiettivo}` : '') + (x.segreto ? ` | SEGRETO (solo master): ${x.segreto}` : '') + (x.soloMaster || x.tipo === 'segreto' ? ' | SOLO MASTER' : '');
+    const nomeRz = id => { const z = id ? c.lore.find(y => y.id === id && y.tipo === 'razza') : null; return z ? z.nome : ''; };
+    const card = x => `- [${x.tipo === 'razza' && nomeRz(x.madre) ? 'sottorazza' : x.tipo}] ${x.nome}: ${[x.sommario, x.testo].filter(Boolean).join(' ').slice(0, 500)}` + (x.tipo === 'razza' && nomeRz(x.madre) ? ` | Razza madre: ${nomeRz(x.madre)}` : '') + (x.tipo === 'razza' && x.natura ? ` | Natura: ${x.natura}` : '') + (x.tipo === 'razza' && x.longevita ? ` | Longevità: ${x.longevita}` : '') + (x.tipo === 'razza' && x.tratti ? ` | Tratti: ${x.tratti}` : '') + (x.tipo === 'personaggio' && nomeRz(x.razza) ? ` | Popolo: ${nomeRz(x.razza)}` : '') + (x.eta ? ` | Età: ${x.eta}` : '') + (x.oggi ? ` | Oggi: ${x.oggi}` : '') + (x.passato ? ` | Passato (sottotesto): ${x.passato}` : '') + (x.voce ? ` | Voce: ${x.voce}` : '') + (x.ruolo ? ` | Ruolo: ${x.ruolo}` : '') + (x.obiettivo ? ` | Obiettivo: ${x.obiettivo}` : '') + (x.segreto ? ` | SEGRETO (solo master): ${x.segreto}` : '') + (x.soloMaster || x.tipo === 'segreto' ? ' | SOLO MASTER' : '');
     r.push('PROGETTO: ' + (progetto.titolo || 'Senza titolo'));
     r.push('\n## 0. LETTURA DELLA SCENA (vincolante)');
     r.push('Intento: ' + c.arche.nome + (c.forzato ? ' (scelto dall\'autore)' : '') + '.');
     r.push('Livello di conflitto: ' + LIVELLI[c.livello] + '.' + (c.livello < 2 ? ' Nessuno scontro, imboscata o rissa: al massimo diffidenza, controlli, cautela.' : ''));
     r.push('Epoca: ' + c.epoca.nome + '.');
-    if (c.lead) r.push('Protagonista: ' + c.lead.nome + (p.natura ? ', ' + p.natura : '') + (p.eta != null ? ', ' + p.eta + ' anni' : '') + (p.oggi ? '. Oggi: ' + p.oggi : '') + (p.passato ? '. Passato (solo sottotesto, mai innesco): ' + p.passato : '') + '.');
+    if (c.lead) r.push('Protagonista: ' + c.lead.nome + (p.natura ? ', ' + p.natura : '') + (p.pop ? ', ' + p.pop.forme.di + (p.pop.sottorazza ? ' (sottorazza ' + formeP(p.pop.razza).di + ')' : '') + (p.pop.naturaNome ? ', natura ' + p.pop.naturaNome.toLowerCase() : '') + (p.pop.longevita ? ', longevità ' + p.pop.longevita : '') : '') + (p.eta != null ? ', ' + p.eta + ' anni' : '') + (p.oggi ? '. Oggi: ' + p.oggi : '') + (p.passato ? '. Passato (solo sottotesto, mai innesco): ' + p.passato : '') + '.');
     r.push('Con chi parla: ' + (c.contro ? c.contro.il : '(nessuno indicato)') + '.');
     r.push('\n## 1. LORE GLOBALE'); const rile = new Set([...c.pg.filter(x => !x.virtuale), ...c.citate, ...c.collegate, c.luogo.card, c.ant && c.ant.card, c.ter && c.ter.card].filter(Boolean));
     const resto = c.lore.filter(x => !rile.has(x)); r.push('Schede direttamente in scena:'); r.push([...rile].map(card).join('\n') || '(nessuna)'); r.push('Altre schede del mondo:'); r.push(resto.slice(0, 40).map(card).join('\n') || '(nessuna)');
@@ -714,7 +748,7 @@
     return r.join('\n');
   }
 
-  const api = { TONI, APPROCCI, genera, rigeneraUno, contesto, contestoAI, flagAttivi, chiaveFlag, archetipo, pilastri, primaFrase, lettura, leggi, pulisci, LIVELLI, EPOCA_ID,
+  const api = { TONI, APPROCCI, genera, rigeneraUno, contesto, contestoAI, flagAttivi, chiaveFlag, archetipo, pilastri, primaFrase, lettura, leggi, pulisci, popolo, LIVELLI, EPOCA_ID, NATURE: NATURE.map(x => [x[0], x[1], x[3]]),
     INTENTI: INTENTI.map(x => [x[0], x[1]]).concat([['svolta', 'Punto di svolta']]) };
   root.Lab = root.Lab || {}; root.Lab.Motore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

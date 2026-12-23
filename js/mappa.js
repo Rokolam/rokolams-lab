@@ -105,12 +105,15 @@
     const terraDi = p => { let best = null, bd = 1e9; for (const t of terre) { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 4500 ? best.nome : null; };
     const montiDi = p => { let best = null, bd = 1e9; for (const t of topo) if (t.tipo === 'monti') { const d = distKm(p, t, R); if (d < bd) { bd = d; best = t; } } return best && bd < 900 ? best.nome : null; };
 
-    const regni = (m.realms || []).map(r => ({ id: r.id, nome: r.nome, razza: r.razza, profilo: r.profilo, colore: r.colore, capitale: r.capitale }));
+    // Sottorazze (export del simulatore dalla versione con i popoli): tutto facoltativo, i file vecchi restano leggibili.
+    const sub = new Map(); for (const r of m.razze || []) for (const s of r.sottorazze || []) if (s && s.chiave) sub.set(s.chiave, { nome: s.nome || s.chiave, natura: s.natura || null });
+    const subDi = k => (k && sub.get(k)) || null;
+    const regni = (m.realms || []).map(r => ({ id: r.id, nome: r.nome, razza: r.razza, sottorazza: r.sottorazza_nome && r.sottorazza ? r.sottorazza_nome : (subDi(r.sottorazza) || {}).nome || null, natura: r.natura || (subDi(r.sottorazza) || {}).natura || null, profilo: r.profilo, colore: r.colore, capitale: r.capitale }));
     const nomeRegno = id => regni.find(r => r.id === id)?.nome || null;
 
     const luoghi = (m.settlements || []).map(s => {
       const p = { lat: s.lat, lon: s.lon }, i = cella(s.lat, s.lon);
-      return { id: 's' + s.id, sid: s.id, nome: s.nome, tipo: s.tipo, stato: s.stato, razza: s.razza_proprietaria, razzaOrig: s.razza_originaria,
+      return { id: 's' + s.id, sid: s.id, nome: s.nome, tipo: s.tipo, stato: s.stato, razza: s.razza_proprietaria, razzaOrig: s.razza_originaria, sottorazza: (subDi(s.sottorazza_proprietaria) || {}).nome || null, natura: (subDi(s.sottorazza_proprietaria) || {}).natura || null, sottorazzaOrig: (subDi(s.sottorazza_originaria) || {}).nome || null,
         regno: s.regno >= 0 ? s.regno : null, capitale: !!s.capitale, nascosto: !!s.nascosto, descr: String(s.descrizione || '').replace(/\s+—\s+/g, ', '),
         cronaca: s.cronaca || [], lat: s.lat, lon: s.lon, terra: terraDi(p), monti: montiDi(p),
         bioma: bio && biomi[bio[i]] ? biomi[bio[i]] : null, temp: T ? T[i] : null, pioggia: Pr ? Pr[i] : null };
@@ -147,7 +150,8 @@
 
     return { fonte: { file: nomeFile || 'mappa.json', seme: j.seme ?? null, eta: j.eta_Ma ?? null, versione: j.versione_algoritmi || null, vista, importata: new Date().toISOString() },
       pianeta: { raggio: R, gravita: j.pianeta?.gravita ?? null, temp: j.pianeta?.temperatura_media_C ?? null }, maschera, toponimi: topo,
-      razze: (m.razze || []).map(r => ({ razza: r.razza, abitati: r.abitati, regni: r.regni })), regni, luoghi, fiumi, conflitti, strade, risorse, storia,
+      razze: (m.razze || []).map(r => ({ razza: r.razza, abitati: r.abitati, regni: r.regni != null ? r.regni : r.regni_vivi != null ? r.regni_vivi : 0, longevita: r.longevita_anni != null ? Math.round(r.longevita_anni) : null, profilo: r.profilo || null,
+        sottorazze: (r.sottorazze || []).filter(s => s && s.nome).map(s => ({ chiave: s.chiave || null, nome: s.nome, natura: s.natura || null, tratti: s.tratti || '', abitati: s.abitati != null ? s.abitati : null, regni: s.regni_vivi != null ? s.regni_vivi : null, culla: s.culla && s.culla.massa_nome ? s.culla.massa_nome : null })) })), regni, luoghi, fiumi, conflitti, strade, risorse, storia,
       bruciate: (m.burned || []).length, avvisi };
   }
 
@@ -195,6 +199,7 @@
       const a = attorno(M, id, master), l = a.luogo;
       righe.push([l.capitale ? 'Capitale' : TIPO_IT[l.tipo][0].toUpperCase() + TIPO_IT[l.tipo].slice(1), l.descr]);
       if (a.regno) righe.push(['Regno', a.regno.nome + ' (' + a.regno.profilo + ')']);
+      if (l.sottorazza) righe.push(['Popolo', l.sottorazza + (l.natura ? ', natura ' + l.natura : '')]);
       if (l.stato !== 'active') righe.push(['Stato', STATO_IT[l.stato] || l.stato]);
       if (l.razzaOrig && l.razzaOrig !== l.razza && l.razzaOrig !== 'natura') righe.push(['Origine', 'fondato da ' + l.razzaOrig + ', oggi in mano a ' + l.razza]);
       if (l.terra || l.bioma) righe.push(['Territorio', [l.terra, l.monti, l.bioma, l.temp != null ? Math.round(l.temp) + ' °C di media' : null].filter(Boolean).join(' · ')]);

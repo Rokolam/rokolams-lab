@@ -23,6 +23,11 @@
         return h('article.voce', h('h4', c.nome || 'Senza nome', master && eSegreta(c) ? h('span.marca', 'solo master') : null),
           c.sommario ? h('p.sommario', c.sommario) : null,
           c.tipo === 'personaggio' && (c.ruolo || c.voce || c.obiettivo || c.eta || c.oggi || c.passato) ? h('dl.dati', c.ruolo ? [h('dt', 'Ruolo'), h('dd', c.ruolo)] : null, c.eta ? [h('dt', 'Età'), h('dd', c.eta)] : null, c.oggi ? [h('dt', 'Oggi'), h('dd', c.oggi)] : null, c.passato ? [h('dt', 'Passato'), h('dd', c.passato)] : null, c.voce ? [h('dt', 'Voce'), h('dd', c.voce)] : null, c.obiettivo ? [h('dt', 'Obiettivo'), h('dd', c.obiettivo)] : null) : null,
+          (() => { const rzD = id => id ? p.lore.find(x => x.id === id && x.tipo === 'razza' && (master || !eSegreta(x))) : null, md = c.tipo === 'razza' ? rzD(c.madre) : null, rp = c.tipo === 'personaggio' ? rzD(c.razza) : null, nat = id => (Lab.Motore.NATURE.find(x => x[0] === id) || [])[1];
+            const figlie = c.tipo === 'razza' ? lore.filter(x => x.tipo === 'razza' && x.madre === c.id).map(x => x.nome) : [];
+            const righe = [md ? ['Sottorazza di', md.nome] : null, c.tipo === 'razza' && c.natura && nat(c.natura) ? ['Natura', nat(c.natura)] : null, c.tipo === 'razza' && c.longevita ? ['Longevità', c.longevita] : null, c.tipo === 'razza' && c.tratti ? ['Tratti', c.tratti] : null, figlie.length ? ['Sottorazze', figlie.join(', ')] : null,
+              rp ? ['Popolo', rp.nome + (rzD(rp.madre) ? ' (' + rzD(rp.madre).nome + ')' : '')] : null].filter(Boolean);
+            return righe.length ? h('dl.dati', righe.map(([k, v]) => [h('dt', k), h('dd', v)])) : null; })(),
           par(c.testo),
           master && c.segreto ? riservato('Segreto', par(c.segreto)) : null,
           leg.length || (luogo && (master || !luogo.nascosto)) ? h('p.legami', leg.length ? 'Collegata a: ' + leg.join(', ') + '. ' : '', luogo && (master || !luogo.nascosto) ? 'Sulla mappa: ' + luogo.nome + '.' : '') : null); }))));
