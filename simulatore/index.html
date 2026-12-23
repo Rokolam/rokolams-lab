@@ -124,18 +124,6 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 .subed{margin:2px 0 10px 6px;padding:8px 10px;border-left:2px solid var(--acc);background:#0c1220;border-radius:0 8px 8px 0}
 .subed input[type=text],.subed textarea,#popName{width:100%;font:inherit;color:var(--ink);background:#121a2c;border:1px solid #2c3a58;border-radius:8px;padding:8px 10px}
 .subed textarea{min-height:58px;resize:vertical}
-#popTree summary.racerow.premuta{background:#18223a;border-radius:8px}
-#popTree summary.racerow::after{display:none}
-#popTree summary.racerow .more{margin-left:auto;min-height:36px;min-width:40px;padding:4px 8px;flex:none}
-#popTree details.racedef{border-top:0;margin:0 0 6px 6px}
-#popTree details.racedef>summary{padding:4px 0;color:var(--acc);font-size:13px}
-#popTree details.racedef>.subed{margin-left:0}
-.subed select{width:100%}
-.affrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;margin:8px 0;align-items:center}
-.affrow .av{color:var(--acc);font-variant-numeric:tabular-nums}
-.affrow .seg3{grid-column:1/3;display:flex;gap:4px}
-.affrow .seg3 button{flex:1 1 0;min-height:36px;padding:4px 6px;font-size:13px}
-.affrow input{grid-column:1/3}
 #popSaved{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #popSaved button{font-size:13.5px;padding:6px 10px;min-height:36px;touch-action:pan-y}
 #popNote{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45}
@@ -226,7 +214,7 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
     </div>
     <div class="box" id="boxPopoli" data-tab="popoli">
       <h2>Popoli: razze e sottorazze</h2>
-      <p class="hint">Il registro è libero: aggiungi, duplica, modifica o elimina razze e sottorazze (tieni premuto su una riga, o tocca ⋯). Ogni sottorazza attiva è una popolazione simulata, con la sua culla e la sua nicchia. Al massimo 8 insieme.</p>
+      <p class="hint">Ogni sottorazza attiva è una popolazione simulata, con la sua culla e la sua nicchia. Al massimo 8 insieme.</p>
       <label class="p"><span>Preset</span><span></span><select id="popPreset" style="grid-column:1/3" aria-label="Preset dei popoli"></select></label>
       <div id="popSaved" aria-label="Preset salvati: tocca per aprire, tieni premuto per il menu"></div>
       <div id="popTree"></div>
@@ -242,14 +230,10 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       <div style="font-size:14px;margin:8px 0 2px;font-weight:700">Mondo (all'anno civile scelto)</div>
       <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:2px 0 6px">
         <label><input type="checkbox" id="wRivers" checked> Fiumi e laghi</label>
-        <label><input type="checkbox" id="wRealms" checked> Nazioni e confini</label>
-        <label><input type="checkbox" id="wRegions" checked> Regioni (province)</label>
-        <label><input type="checkbox" id="wNames" checked> Toponimi</label>
+        <label><input type="checkbox" id="wRealms" checked> Regni e confini</label>
         <label><input type="checkbox" id="wSettle" checked> Insediamenti, strade, miniere</label>
         <label><input type="checkbox" id="wHistory" checked> Storia: rovine, caverne, battaglie</label>
       </div>
-      <label class="p"><span>Scala dei simboli</span><span></span>
-        <select id="wIcon" style="grid-column:1/3" aria-label="Scala dei simboli degli insediamenti"><option value="compatto">Compatto (carta d'insieme)</option><option value="standard" selected>Standard</option><option value="tattico">Tattico (simboli grandi)</option></select></label>
       <label class="p"><span>Vista</span><span></span>
         <select id="wView" style="grid-column:1/3"><option value="master">Master (tutto, anche i segreti)</option><option value="player">Giocatore (senza caverne e ingressi nascosti)</option></select></label>
     </div>
@@ -460,9 +444,10 @@ const P=[
   {id:'rot',   n:'Durata del giorno (ore)', min:6, max:240, st:1, v:24},
   {id:'plates',n:'Numero di placche iniziali', min:4, max:18, st:1, v:10},
   {id:'cont',  n:'Crosta continentale iniziale (%)', min:5, max:45, st:1, v:22},
+  {id:'races', n:'Razze che abitano il mondo', min:1, max:4, st:1, v:4},
   {id:'seed',  n:'Seme', min:1, max:99999, st:1, v:4242},
 ];
-const par={}; P.forEach(p=>par[p.id]=p.v);par.races=0;   // il numero di razze non è più un cursore: lo decide il registro dei popoli
+const par={}; P.forEach(p=>par[p.id]=p.v);
 // GEN: fotografia dei parametri con cui il pianeta mostrato è stato generato (i cursori possono cambiare dopo)
 let GEN={...par,env:'temperato'};
 const pbox=document.getElementById('params');
@@ -771,7 +756,7 @@ function render(){
     if(w&&w.ok)V=popView(worldAt(w,civYear,document.getElementById('wView').value==='master'));
     else note=w?('Mondo non generato: '+w.reason):simState==='PAUSED'?'Calcolo della storia del mondo…':'Anteprima leggera: fiumi, regni e città si ridisegnano alla pausa o al rilascio della barra.';}
   else note=st.civ?'Mondo nascosto (casella «Mostra il mondo»).':st.why;
-  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,regions:document.getElementById('wRegions').checked&&document.getElementById('wRealms').checked,names:document.getElementById('wNames').checked,icon:document.getElementById('wIcon').value},V):null;
+  const wo=V?drawWorld(mctx,mapC.width,mapC.height,false,'sat',{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,names:1},V):null;
   // il globo usa la stessa immagine della mappa 2D (prima delle etichette): una sola fonte per le due viste
   // (in anteprima leggera non c'è altro che il terreno: il globo legge direttamente gli stessi colori di cella)
   gtex=null;if(V){try{gtex=mctx.getImageData(0,0,mapC.width,mapC.height).data;GTW=mapC.width;GTH=mapC.height;}catch(err){gtex=null;}}
@@ -990,127 +975,80 @@ const ARCH={
   nomade:     {n:'Nomade',     aff:[0.5,0.2,1.5,0.9,0.7,0.3],dT:0,  sT:1.3, slope:1.5,urb:0.3, coast:0,  conf:0.8, esp:1.6,mare:2,ease:{deserto:1,steppa:1},tint:[204,142,40],title:'Orda di ',        nota:'accampamento stagionale',     tratti:'pastori a cavallo, niente città stabili, razzie sui confini',nomad:true},
   industriale:{n:'Industriale',aff:[0.3,0.8,1.1,0.4,0.5,1.0],dT:0,  sT:1,   slope:1,  urb:1.5, coast:1.2,conf:0.9, esp:1.3,mare:2,ease:{guado:1},   tint:[152,72,72],  title:'Lega di ',              nota:'borgo agricolo',             tratti:'artigiani e ingegneri, strade e ponti, città dense'}};
 const ARCH_KEYS=Object.keys(ARCH);
-// Modelli biologici: la parte di una razza che non si sceglie (fisiologia, demografia di base, nicchia). Il tasso di crescita è r = ln R₀ / T
-// (approssimazione di Lotka): R₀ = figli che arrivano all'età adulta per genitore, T = tempo di generazione. Allungando la longevità T cresce in proporzione e r scende.
-// Una RAZZA del registro = un modello biologico + nome, longevità, stile di vita (etichetta separata) e bioma preferito. Il registro è libero:
-// nessuna razza è obbligatoria, tutte si possono aggiungere, duplicare, modificare ed eliminare.
-const BIO_MOD={
-  umani:{n:'Mercantili / Umani',short:'Umani',mn:'Umanoide a vita breve',art:'gli Umani',da:'dagli Umani',col:[196,58,48],title:'Regno di ',syl:['al','ber','dun','ford','gar','ham','ley','mor','ton','wick','bur','ston','val','ric','an','el','cas','ren'],
-    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,irr:0.9,vis:1,long:75,gen:25,ease:{guado:1},vita:'sedentario',
+// Razze: base biologica e culturale, longevità e tempo di generazione. Il tasso di crescita è r = ln R₀ / T (approssimazione di Lotka):
+// R₀ = figli che arrivano all'età adulta per genitore, T = tempo di generazione. Allungando la longevità T cresce in proporzione e r scende.
+const RACES={
+  umani:{n:'Mercantili / Umani',short:'Umani',art:'gli Umani',da:'dagli Umani',col:[196,58,48],title:'Regno di ',syl:['al','ber','dun','ford','gar','ham','ley','mor','ton','wick','bur','ston','val','ric','an','el','cas','ren'],
+    Topt:16,sT:12,slopeTol:900,r:0.03,D:15,urb:1,coast:1,farm:true,nomad:false,irr:0.9,vis:1,long:75,gen:25,ease:{guado:1},
     base:'umanoidi a vita breve e generazioni rapide; agricoltori e mercanti, si adattano a quasi ogni clima temperato',
     bio:[0,0.15,0.35,1,0.8,0.25,0.8,0.5,0.05,0.15,0.45,0.9,0.6,0.35]},
-  elfi:{n:'Silvane / Elfi',short:'Elfi',mn:'Longevo di foresta',art:'gli Elfi',da:'dagli Elfi',col:[46,140,72],title:'Reame silvano di ',syl:['ael','thal','lor','ien','sil','wen','dor','iel','ara','nae','las','mir','yth','ond','eri','lyn'],
-    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,vis:0.45,long:750,gen:94,ease:{foresta:1},vita:'sedentario',
+  elfi:{n:'Silvane / Elfi',short:'Elfi',art:'gli Elfi',da:'dagli Elfi',col:[46,140,72],title:'Reame silvano di ',syl:['ael','thal','lor','ien','sil','wen','dor','iel','ara','nae','las','mir','yth','ond','eri','lyn'],
+    Topt:13,sT:11,slopeTol:1300,r:0.008,D:8,urb:0.6,coast:0.3,farm:true,nomad:false,vis:0.45,long:750,gen:94,ease:{foresta:1},
     base:'longevi, poche nascite per generazione; orticoltura di foresta e caccia, demografia lentissima',
     bio:[0,0.1,1,0.35,1.5,0.05,0.4,1.3,0.05,0.05,0.6,0.7,0.2,0.4]},
-  nani:{n:'Sotterranee / Nani',short:'Nani',mn:'Robusto di montagna',art:'i Nani',da:'dai Nani',col:[120,96,150],title:'Rocca di ',syl:['khaz','dum','bar','grim','thor','dun','mor','gol','drak','kar','zum','bek','rak','dol','gund'],
-    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,vis:0.5,long:250,gen:62,ease:{montagna:1},vita:'sedentario',
+  nani:{n:'Sotterranee / Nani',short:'Nani',art:'i Nani',da:'dai Nani',col:[120,96,150],title:'Rocca di ',syl:['khaz','dum','bar','grim','thor','dun','mor','gol','drak','kar','zum','bek','rak','dol','gund'],
+    Topt:7,sT:12,slopeTol:2600,r:0.012,D:6,urb:1.3,coast:0,farm:true,nomad:false,highland:true,vis:0.5,long:250,gen:62,ease:{montagna:1},
     base:'robusti, vita lunga e crescita lenta; minatori e fabbri, vivono in quota e sotto la roccia',
     bio:[0,0.3,0.4,0.3,0.35,0.1,0.2,0.1,0.7,0.35,0.05,0.4,0.35,1]},
-  orchi:{n:'Dure / Orchi',short:'Orchi',mn:'Resistente delle terre aspre',art:'gli Orchi',da:'dagli Orchi',col:[214,140,30],title:'Orda di ',syl:['ka','shar','tu','mog','zan','qar','ul','bai','khan','tem','sa','ruk','dar','hun'],
-    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,vis:0.2,long:60,gen:25,ease:{deserto:1,steppa:1},vita:'nomade',
-    sed:{D:15,urb:0.8,coast:0.5,farm:true,nomad:false,pastoral:undefined,vis:0.8},   // gli stessi corpi, ma con campi e città (base per gli stili di vita non nomadi)
-    base:'umanoidi resistenti, vita dura e mortalità alta; sopportano grandi escursioni termiche e terre povere',
+  nomadi:{n:'Nomadi / Dure',short:'Nomadi',art:'i Nomadi',da:'dai Nomadi',col:[214,140,30],title:'Orda di ',syl:['ka','shar','tu','mog','zan','qar','ul','bai','khan','tem','sa','ruk','dar','hun'],
+    Topt:14,sT:16,slopeTol:2000,r:0.020,D:60,urb:0.25,coast:0,farm:false,nomad:true,pastoral:0.3,vis:0.2,long:60,gen:25,ease:{deserto:1,steppa:1},
+    base:'umanoidi resistenti, vita dura e mortalità alta; pastori mobili, sopportano grandi escursioni termiche',
     bio:[0,0.45,0.15,0.8,0.15,0.4,0.75,0.05,0.1,0.5,0.1,0.5,1,0.7]}};
-const MOD_KEYS=Object.keys(BIO_MOD);
-// Stile di vita: etichetta culturale separata dalla razza. Parametri dichiarati: non sono leggi, dicono come un popolo usa il territorio.
-// Si applica alla base stanziale del modello biologico (campi e città); «nomade» toglie l'agricoltura e moltiplica la mobilità.
-const VITA={
-  sedentario:{n:'Sedentario',d:'campi, villaggi stabili e città'},
-  seminomade:{n:'Seminomade',d:'campi e pascoli stagionali: mobilità doppia, città più piccole'},
-  nomade:{n:'Nomade',d:'pastori mobili: niente agricoltura, accampamenti, mobilità quadrupla'},
-  marittimo:{n:'Marittimo',d:'vive di costa e di mare: porti, pesca, attraversa bracci di mare più larghi'}};
-const VITA_KEYS=Object.keys(VITA);
-const RACE_MAX=8;     // tetto delle razze nel registro
+const RACE_KEYS=['umani','elfi','nani','nomadi'];
 const POP_MAX=8;      // tetto delle popolazioni simulate insieme: oltre, il tempo di calcolo e la leggibilità della carta crollano
 const SUB_PER_RACE=6; // tetto delle sottorazze definibili per razza nell'editor
-const PREF_UP=1.3,PREF_DOWN=0.85;   // bioma preferito della razza: affinità ×1,3 (almeno 0,9) nella famiglia scelta, ×0,85 nelle altre (parametro dichiarato)
-// competizione tra specie (Lotka-Volterra): quota di risorse contese tra modelli biologici diversi; < 1 = nicchie in parte diverse, quindi convivenza possibile.
-// Due razze diverse con lo stesso modello biologico: SPECIE_ALPHA × sovrapposizione di nicchia di Pianka.
-const RACE_ALPHA={'umani-elfi':0.5,'umani-nani':0.35,'umani-orchi':0.6,'elfi-nani':0.25,'elfi-orchi':0.3,'nani-orchi':0.3},SPECIE_ALPHA=0.8;
-// dizionario delle schede compilate: razze («chiave») e sottorazze («chiave.id»). Lo riempie popActive() dalla configurazione attiva.
-const RACES={};
-const mix3=(a,b,t)=>[0,1,2].map(q=>Math.round(a[q]+(b[q]-a[q])*t));
-const clampN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
-// articoli italiani per un nome di popolo al plurale (regola ortografica; femminile se finisce in -e)
-function gramm(n){const w=n.trim().toLowerCase(),fem=/e$/.test(w),gli=/^([aeiouàèéìòùh]|s[^aeiou]|z|gn|ps|x|y)/.test(w);
-  return fem?{art:'le '+n,da:'dalle '+n}:gli?{art:'gli '+n,da:'dagli '+n}:{art:'i '+n,da:'dai '+n};}
-const cleanTxt=(t,n)=>String(t==null?'':t).replace(/[<>&"]/g,'').slice(0,n).trim();
-// definizione di una razza dentro la configurazione: nome, modello biologico, stile di vita, bioma preferito (−1 = dal modello), colore
-function raceDefOf(rk,r){const d=(r&&r.def)||{},mod=BIO_MOD[d.mod]?d.mod:(BIO_MOD[rk]?rk:'umani'),M=BIO_MOD[mod],pf=+d.pref;
-  return {n:cleanTxt(d.n,24)||M.short,mod,vita:VITA[d.vita]?d.vita:M.vita,pref:Number.isInteger(pf)&&pf>=0&&pf<6?pf:-1,
-    col:Array.isArray(d.col)&&d.col.length===3?d.col.map(v=>clampN(v,0,255,128)|0):M.col.slice(),base:cleanTxt(d.base,160)};}
-// scheda compilata di una razza: modello biologico + stile di vita + bioma preferito
-function raceCompile(rk,r){const d=raceDefOf(rk,r),M=BIO_MOD[d.mod],same=d.n===M.short,g=same?M:gramm(d.n);
-  const R={...M,key:rk,mod:d.mod,short:d.n,n:same?M.n:`${d.n} (modello: ${M.mn.toLowerCase()})`,art:g.art,da:g.da,col:d.col,vita:d.vita,pref:d.pref,base:d.base||M.base,custom:!(BIO_MOD[rk]&&same&&d.mod===rk)};
-  if(d.vita!==M.vita){Object.assign(R,M.sed||{});const b=M.sed?{...M,...M.sed}:M;
-    if(d.vita==='nomade')Object.assign(R,{nomad:true,farm:false,pastoral:0.3,urb:b.urb*0.3,coast:0,D:Math.min(90,b.D*4),vis:Math.max(0.2,b.vis*0.3),ease:{...b.ease,steppa:1}});
-    else if(d.vita==='seminomade')Object.assign(R,{nomad:false,farm:true,pastoral:0.3,urb:b.urb*0.6,D:Math.min(90,b.D*2),vis:Math.max(0.3,b.vis*0.6)});
-    else if(d.vita==='marittimo')Object.assign(R,{nomad:false,coast:Math.max(1,b.coast)*1.6,D:Math.min(90,b.D*1.3),mare0:5,ease:{...b.ease,guado:1}});}
-  else if(d.vita==='marittimo')R.mare0=5;
-  if(d.pref>=0)R.bio=M.bio.map((v,b)=>BIO_GRP[b]===d.pref?Math.min(1.5,Math.max(v,0.9)*PREF_UP):v*PREF_DOWN);
-  return R;}
+// competizione tra specie (Lotka-Volterra): quota di risorse contese; < 1 = nicchie in parte diverse, quindi convivenza possibile
+const RACE_ALPHA={'umani-elfi':0.5,'umani-nani':0.35,'umani-nomadi':0.6,'elfi-nani':0.25,'elfi-nomadi':0.3,'nani-nomadi':0.3};
 // Preset incorporati. Ogni sottorazza: id, nome, natura, attiva. Affinità, soglia di conflitto, spinta e tratti si ereditano dalla natura finché non li cambi.
 const sub=(id,n,arch,on)=>({id,n,arch,on:!!on});
 const POP_SUBS={
   umani:[sub('citta','Umani delle città','industriale'),sub('coste','Umani delle coste','marittima'),sub('nord','Umani del nord','glaciale'),sub('sabbie','Umani delle sabbie','desertica')],
   elfi:[sub('silvani','Elfi silvani','silvana'),sub('nevi','Elfi delle nevi','glaciale'),sub('mare','Elfi del mare','marittima')],
   nani:[sub('profondita','Nani delle profondità','sotterranea'),sub('monti','Nani dei monti','montana'),sub('forge','Nani delle forge','industriale')],
-  orchi:[sub('steppa','Orchi della steppa','nomade'),sub('deserto','Orchi del deserto','desertica'),sub('tundra','Orchi della tundra','glaciale')]};
+  nomadi:[sub('steppa','Nomadi della steppa','nomade'),sub('deserto','Nomadi del deserto','desertica'),sub('tundra','Nomadi della tundra','glaciale')]};
 const POP_PRESETS={
-  classico:{n:'Classico: 4 razze, 8 sottorazze',on:{umani:['citta','coste'],elfi:['silvani','nevi'],nani:['profondita','monti'],orchi:['steppa','deserto']}},
-  essenziale:{n:'Essenziale: una sottorazza per razza',on:{umani:['citta'],elfi:['silvani'],nani:['profondita'],orchi:['steppa']}},
-  frontiere:{n:'Frontiere: mari, ghiacci e sabbie',on:{umani:['coste','sabbie'],elfi:['mare','nevi'],nani:['monti','forge'],orchi:['tundra','deserto']}},
-  tre:{n:'Tre razze: Umani, Elfi, Nani',only:['umani','elfi','nani'],on:{umani:['citta','coste','nord'],elfi:['silvani','nevi','mare'],nani:['profondita','monti']}},
-  umani:{n:'Solo umani: quattro culture',only:['umani'],on:{umani:['citta','coste','nord','sabbie']}}};
+  classico:{n:'Classico: 4 razze, 8 sottorazze',on:{umani:['citta','coste'],elfi:['silvani','nevi'],nani:['profondita','monti'],nomadi:['steppa','deserto']}},
+  essenziale:{n:'Essenziale: una sottorazza per razza',on:{umani:['citta'],elfi:['silvani'],nani:['profondita'],nomadi:['steppa']}},
+  frontiere:{n:'Frontiere: mari, ghiacci e sabbie',on:{umani:['coste','sabbie'],elfi:['mare','nevi'],nani:['monti','forge'],nomadi:['tundra','deserto']}},
+  umani:{n:'Solo umani: quattro culture',on:{umani:['citta','coste','nord','sabbie'],elfi:[],nani:[],nomadi:[]}}};
 function popFromPreset(id){const P=POP_PRESETS[id]||POP_PRESETS.classico,o={preset:POP_PRESETS[id]?id:'classico',razze:{}};
-  for(const rk of P.only||MOD_KEYS){const act=P.on[rk]||[];o.razze[rk]={on:act.length>0,long:BIO_MOD[rk].long,def:raceDefOf(rk,null),sub:POP_SUBS[rk].map(s=>({...s,on:act.includes(s.id)}))};}return o;}
+  for(const rk of RACE_KEYS){const act=P.on[rk]||[];o.razze[rk]={on:act.length>0,long:RACES[rk].long,sub:POP_SUBS[rk].map(s=>({...s,on:act.includes(s.id)}))};}return o;}
 // configurazione attiva dei popoli (modificata dall'editor); è parte della chiave del mondo, quindi cambiarla rigenera la storia
 let POP=popFromPreset('classico');
 // popoli nascosti sulla carta (filtro di sola vista: la simulazione e il JSON non cambiano)
 const POP_HIDE=new Set();
-const raceKeys=cfg=>Object.keys(cfg.razze);
+const mix3=(a,b,t)=>[0,1,2].map(q=>Math.round(a[q]+(b[q]-a[q])*t));
+const clampN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
 const subAff=s=>(Array.isArray(s.aff)&&s.aff.length===6?s.aff:ARCH[s.arch].aff).map(v=>clampN(v,0,1.5,1));
 const subConf=s=>clampN(s.conf??ARCH[s.arch].conf,0.6,1.5,1),subEsp=s=>clampN(s.esp??ARCH[s.arch].esp,0.4,2,1),subTratti=s=>(s.tratti!=null&&String(s.tratti).trim())||ARCH[s.arch].tratti;
-// affinità di una sottorazza a una famiglia di biomi, in tre classi leggibili: preferito (≥ 1,1), tollerato, ostile (≤ 0,35)
-const AFF_CLS=[['ostile',0.1],['tollerato',0.7],['preferito',1.5]],affClass=v=>v>=1.1?2:v<=0.35?0:1;
-// rende valida una configurazione letta da un file o dalla memoria del browser: solo campi noti, valori nei limiti.
-// Le configurazioni salvate prima del registro libero avevano la razza fissa «nomadi»: diventa la razza «orchi» con stile di vita nomade.
-function popSanitize(raw){const o={preset:typeof raw?.preset==='string'?raw.preset.slice(0,40):'personale',razze:{}},src=raw&&raw.razze&&typeof raw.razze==='object'?raw.razze:{};
-  for(const k0 of Object.keys(src).slice(0,RACE_MAX)){const r=src[k0]||{};let rk=String(k0).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);if(rk==='nomadi'&&!r.def)rk='orchi';if(!rk||/^[0-9]/.test(rk))rk='r'+rk;while(o.razze[rk])rk+='x';
-    const def=raceDefOf(rk,r),M=BIO_MOD[def.mod],seen=new Set(),subs=[];
+// rende valida una configurazione letta da un file o dalla memoria del browser: solo campi noti, valori nei limiti
+function popSanitize(raw){const o={preset:typeof raw?.preset==='string'?raw.preset.slice(0,40):'personale',razze:{}};
+  for(const rk of RACE_KEYS){const r=raw?.razze?.[rk]||{},seen=new Set(),subs=[];
     for(const s of Array.isArray(r.sub)?r.sub.slice(0,SUB_PER_RACE):[]){if(!s||!ARCH[s.arch])continue;let id=String(s.id||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||'s'+subs.length;while(seen.has(id))id+='x';seen.add(id);
-      const t={id,n:cleanTxt(s.n||id,40)||id,arch:s.arch,on:!!s.on};
+      const t={id,n:String(s.n||id).replace(/[<>&"]/g,'').slice(0,40).trim()||id,arch:s.arch,on:!!s.on};
       if(Array.isArray(s.aff)&&s.aff.length===6)t.aff=s.aff.map(v=>clampN(v,0,1.5,1));if(s.conf!=null)t.conf=clampN(s.conf,0.6,1.5,1);if(s.esp!=null)t.esp=clampN(s.esp,0.4,2,1);
       if(s.tratti!=null)t.tratti=String(s.tratti).replace(/[<>&"]/g,'').slice(0,160);subs.push(t);}
-    if(!subs.length)subs.push(...(POP_SUBS[rk]||[sub('comuni',def.n+' comuni','industriale')]).map(s=>({...s})));
-    o.razze[rk]={on:!!r.on&&subs.some(s=>s.on),long:clampN(r.long,M.long/4,M.long*4,M.long),def,sub:subs};}
-  if(!Object.keys(o.razze).length)return popFromPreset('classico');
+    o.razze[rk]={on:!!r.on&&subs.some(s=>s.on),long:clampN(r.long,RACES[rk].long/4,RACES[rk].long*4,RACES[rk].long),sub:subs.length?subs:POP_SUBS[rk].map(s=>({...s}))};}
   return o;}
 // scheda compilata di una sottorazza: base di razza × natura. Affinità di bioma = media geometrica tra biologia (razza) e cultura (sottorazza).
-// r = configurazione della razza (definizione e longevità).
-function popCompile(rk,s,r){const R=raceCompile(rk,r),A=ARCH[s.arch],aff=subAff(s),esp=subEsp(s),L=(r&&r.long)||R.long,gen=R.gen*L/R.long,nm=R.nomad||!!A.nomad,q=s.n.startsWith(R.short+' ')?s.n.slice(R.short.length):null;
+function popCompile(rk,s,long){const R=RACES[rk],A=ARCH[s.arch],aff=subAff(s),esp=subEsp(s),L=long||R.long,gen=R.gen*L/R.long,nm=R.nomad||!!A.nomad,q=s.n.startsWith(R.short+' ')?s.n.slice(R.short.length):null;
   return {...R,key:rk+'.'+s.id,parent:rk,sub:s.id,arch:s.arch,short:s.n,n:`${s.n} (${R.short}, natura ${A.n.toLowerCase()})`,art:q?R.art+q:`${R.art} (${s.n})`,da:q?R.da+q:`${R.da} (${s.n})`,
     col:mix3(R.col,A.tint,0.4),title:A.title,nota:A.nota,Topt:R.Topt+A.dT,sT:R.sT*A.sT,slopeTol:Math.min(3200,R.slopeTol*A.slope),r:R.r*R.gen/gen,long:L,gen,R0:DM.exp(R.r*R.gen),
-    D:Math.min(90,R.D*esp*(A.nomad&&!R.nomad?3:1)),urb:Math.min(1.6,R.urb*A.urb),coast:A.coast>1?Math.max(0.6,R.coast)*A.coast:R.coast*A.coast,farm:R.farm&&!A.nomad,nomad:nm,pastoral:nm?0.3:R.pastoral,
-    highland:!!(R.highland||A.highland),dry:A.dry||0.15,mare:Math.max(A.mare,R.mare0||0),ease:{...R.ease,...A.ease},conf:subConf(s),esp,tratti:subTratti(s),aff,bio:R.bio.map((v,b)=>Math.sqrt(v*aff[BIO_GRP[b]]))};}
-// registra nel dizionario RACES razze e sottorazze della configurazione (chiavi «razza» e «razza.sottorazza») e restituisce le sottorazze attive, nell'ordine dell'editor
-function popActive(cfg){const out=[];for(const rk of raceKeys(cfg)){const r=cfg.razze[rk];if(!r)continue;RACES[rk]=raceCompile(rk,r);
-    for(const s of r.sub){const c=popCompile(rk,s,r);RACES[c.key]=c;if(r.on&&s.on&&out.length<POP_MAX)out.push(c.key);}}return out;}
-function popCount(cfg){let n=0;for(const rk of raceKeys(cfg)){const r=cfg.razze[rk];if(r&&r.on)for(const s of r.sub)if(s.on)n++;}return n;}
+    D:Math.min(90,R.D*esp*(A.nomad&&!R.nomad?3:1)),urb:Math.min(1.6,R.urb*A.urb),coast:A.coast>1?Math.max(0.6,R.coast)*A.coast:R.coast*A.coast,farm:R.farm&&!A.nomad,nomad:nm,pastoral:nm?0.3:undefined,
+    highland:!!(R.highland||A.highland),dry:A.dry||0.15,mare:A.mare,ease:{...R.ease,...A.ease},conf:subConf(s),esp,tratti:subTratti(s),aff,bio:R.bio.map((v,b)=>Math.sqrt(v*aff[BIO_GRP[b]]))};}
+// registra nel dizionario RACES le sottorazze della configurazione (chiave «razza.sottorazza») e restituisce quelle attive, nell'ordine dell'editor
+function popActive(cfg){const out=[];for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(!r)continue;for(const s of r.sub){const c=popCompile(rk,s,r.long);RACES[c.key]=c;if(r.on&&s.on&&out.length<POP_MAX)out.push(c.key);}}return out;}
+function popCount(cfg){let n=0;for(const rk of RACE_KEYS){const r=cfg.razze[rk];if(r&&r.on)for(const s of r.sub)if(s.on)n++;}return n;}
 const fnv8=t=>{let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);};
-const defSig=(rk,r)=>{const d=raceDefOf(rk,r);return [rk,d.n,d.mod,d.vita,d.pref,d.col.join('.'),d.base];};
 // firma di ciò che entra nella simulazione (solo razze e sottorazze attive): è parte della chiave del mondo
-function popSig(cfg){return fnv8(JSON.stringify(raceKeys(cfg).map(rk=>{const r=cfg.razze[rk];return r.on?[defSig(rk,r),r.long,r.sub.filter(s=>s.on).map(s=>[s.id,s.n,s.arch,subAff(s),subConf(s),subEsp(s),subTratti(s)])]:0;})));}
-// firma dell'intera configurazione, comprese razze e sottorazze spente (serve all'editor per sapere se la bozza è cambiata)
-function popSigAll(cfg){return fnv8(JSON.stringify(raceKeys(cfg).map(rk=>{const r=cfg.razze[rk];return [defSig(rk,r),r.on?1:0,r.long,r.sub.map(s=>[s.id,s.n,s.arch,s.on?1:0,subAff(s),subConf(s),subEsp(s),subTratti(s)])];})));}
+function popSig(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return r.on?[r.long,r.sub.filter(s=>s.on).map(s=>[s.id,s.n,s.arch,subAff(s),subConf(s),subEsp(s),subTratti(s)])]:0;})));}
+// firma dell'intera configurazione, comprese le sottorazze spente (serve all'editor per sapere se la bozza è cambiata)
+function popSigAll(cfg){return fnv8(JSON.stringify(RACE_KEYS.map(rk=>{const r=cfg.razze[rk];return [r.on?1:0,r.long,r.sub.map(s=>[s.id,s.n,s.arch,s.on?1:0,subAff(s),subConf(s),subEsp(s),subTratti(s)])];})));}
 const raceParent=rk=>(RACES[rk]&&RACES[rk].parent)||rk,raceVis=rk=>(RACES[rk]&&RACES[rk].vis)||1;
 // sovrapposizione di nicchia di Pianka (1973): O = Σ pᵢqᵢ / √(Σpᵢ² Σqᵢ²) sulle affinità ai 14 biomi; 1 = stessa nicchia
 function pianka(a,b){let s=0,sa=0,sb=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];sa+=a[i]*a[i];sb+=b[i]*b[i];}return sa>0&&sb>0?s/Math.sqrt(sa*sb):0;}
-// coefficiente di competizione tra due popolazioni: stessa razza → sovrapposizione di nicchia delle due sottorazze;
-// razze con modelli biologici diversi → tabella di specie; razze diverse con lo stesso modello → SPECIE_ALPHA × sovrapposizione di nicchia
-function raceAlpha(a,b){if(a===b)return 0;const pa=raceParent(a),pb=raceParent(b);if(pa===pb)return pianka(RACES[a].bio,RACES[b].bio);
-  const ma=RACES[pa]?RACES[pa].mod:pa,mb=RACES[pb]?RACES[pb].mod:pb;if(ma===mb)return SPECIE_ALPHA*pianka(RACES[a].bio,RACES[b].bio);return RACE_ALPHA[ma+'-'+mb]??RACE_ALPHA[mb+'-'+ma]??0.4;}
+// coefficiente di competizione tra due popolazioni: razze diverse → tabella di specie; stessa razza → sovrapposizione di nicchia delle due sottorazze
+function raceAlpha(a,b){if(a===b)return 0;const pa=raceParent(a),pb=raceParent(b);if(pa===pb)return pianka(RACES[a].bio,RACES[b].bio);return RACE_ALPHA[pa+'-'+pb]??RACE_ALPHA[pb+'-'+pa]??0.4;}
 popActive(POP);
 
 // ---------- scelta delle culle: distribuzione libera ideale (Fretwell e Lucas 1969) su masse di terra e micro-bioma ----------
@@ -1375,7 +1313,7 @@ function simulateCiv(wld,hy,cfg){
   // popolazioni simulate = sottorazze attive della configurazione dei popoli; il cursore «razze» tiene le razze con più capacità portante
   const PK=popActive(cfg.pop||POP),capAll={};for(const rk of PK)capAll[rk]=raceCapacity(hy,rk);
   const parents=[...new Set(PK.map(raceParent))],rank=parents.map((pk,k)=>{let a=0;for(const rk of PK)if(raceParent(rk)===pk)for(let q=0;q<nL;q++)a+=capAll[rk].Ka[landIdx[q]];return [pk,a,k];});
-  const keepP=new Set(rank.map(x=>x[0]));   // il registro delle razze decide chi c'è: nessun tetto fisso a quattro
+  const keepP=new Set(rank.slice().sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,Math.max(1,Math.min(4,cfg.races|0||4))).map(x=>x[0]));
   const ACT=PK.filter(rk=>keepP.has(raceParent(rk)));
   const NR=ACT.length,RC=ACT.map(rk=>RACES[rk]),Ka=ACT.map(rk=>capAll[rk].Ka),Kf=ACT.map(rk=>capAll[rk].Kf);
   const AL=ACT.map(a=>ACT.map(b=>raceAlpha(a,b)));
@@ -1843,10 +1781,10 @@ function popoliReport(V){V=V.raw||V;
   const sub=keys.map((rk,q)=>{const D=defs[q],cr=w.cradles[q],aff={},bio={};GRP_N.forEach((g,i)=>aff[g]=+D.aff[i].toFixed(2));BIOMES.forEach((b,i)=>bio[b[0]]=+D.bio[i].toFixed(2));
     return {chiave:rk,id:D.sub,nome:D.short,razza:D.parent,natura:D.arch,natura_nome:ARCH[D.arch].n,colore:D.col,popolazione:ph?Math.round(ph.tot[q]):null,
       abitati:V.settlements.filter(x=>x.race===rk&&vivo(x)).length,regni_vivi:V.realms.filter(R=>R.race===rk&&R.alive).length,
-      ottimo_termico_C:+D.Topt.toFixed(1),affinita_famiglie:aff,biomi_preferiti:GRP_N.filter((g,i)=>affClass(D.aff[i])===2),biomi_tollerati:GRP_N.filter((g,i)=>affClass(D.aff[i])===1),biomi_ostili:GRP_N.filter((g,i)=>affClass(D.aff[i])===0),affinita_biomi:bio,soglia_di_conflitto:+D.conf.toFixed(2),spinta_all_espansione:+D.esp.toFixed(2),tratti:D.tratti,
+      ottimo_termico_C:+D.Topt.toFixed(1),affinita_famiglie:aff,affinita_biomi:bio,soglia_di_conflitto:+D.conf.toFixed(2),spinta_all_espansione:+D.esp.toFixed(2),tratti:D.tratti,
       culla:cr&&cr.cell>=0?{...ll(cr.cell),massa:cr.massa,massa_nome:nome(cr.massa),punteggio:cr.punteggio}:null};});
   const razze=[...new Set(defs.map(D=>D.parent))].map(pk=>{const R=RACES[pk],ss=sub.filter(s=>s.razza===pk),D=defs.find(d=>d.parent===pk);
-    return {razza:R.short,chiave:pk,profilo:R.n,base:R.base,modello_biologico:BIO_MOD[R.mod].mn,stile_di_vita:R.vita,stile_di_vita_nome:VITA[R.vita].n,bioma_preferito:R.pref>=0?GRP_N[R.pref]:null,personalizzata:!!R.custom,colore:R.col,longevita_anni:Math.round(D.long),tempo_di_generazione_anni:+D.gen.toFixed(1),figli_adulti_per_genitore_R0:+D.R0.toFixed(2),crescita_annua_r:+D.r.toFixed(4),
+    return {razza:R.short,chiave:pk,profilo:R.n,base:R.base,longevita_anni:Math.round(D.long),tempo_di_generazione_anni:+D.gen.toFixed(1),figli_adulti_per_genitore_R0:+D.R0.toFixed(2),crescita_annua_r:+D.r.toFixed(4),
       popolazione:ph?ss.reduce((a,s)=>a+s.popolazione,0):null,abitati:ss.reduce((a,s)=>a+s.abitati,0),regni_vivi:ss.reduce((a,s)=>a+s.regni_vivi,0),sottorazze:ss};});
   const comp=hy.comp,masse=M.grandi.map((m,qi)=>{const pp=[];let tot=0;if(ph&&ph.byM)for(let k=0;k<NR;k++){const n=ph.byM[qi*NR+k];tot+=n;if(n>=1000)pp.push({sottorazza:keys[k],nome:defs[k].short,abitanti:Math.round(n)});}
     return {id:m,nome:nome(m),celle:M.celle[m],area_km2:Math.round(M.area[m]),idonea:M.idonee.includes(m),abitanti:Math.round(tot),popoli:pp.sort((a,b)=>b.abitanti-a.abitanti),
@@ -1858,30 +1796,6 @@ function popoliReport(V){V=V.raw||V;
 function popView(V){if(!V||!V.ok||!POP_HIDE.size)return V;const hid=V.realms.map(R=>POP_HIDE.has(R.race)),own=V.owner.slice();
   for(let i=0;i<own.length;i++){const a=own[i];if(a>=0&&hid[a])own[i]=-1;}
   return {...V,raw:V,owner:own,settlements:V.settlements.filter(st=>st.type==='ruin'||st.type==='cave'||!POP_HIDE.has(st.race)),nascosti:[...POP_HIDE]};}
-// ---------- regioni (province) dentro le nazioni, all'anno mostrato ----------
-// Gerarchia territoriale: NAZIONE (regno) → REGIONE → insediamenti. Ogni regno vivo è diviso in regioni: una per la capitale e una per ogni città
-// (rango ≥ 2), al massimo REG_MAX per regno (le più popolose). Ogni cella del regno va al capoluogo raggiungibile col minor numero di passi
-// restando dentro il regno (diagramma di Voronoi geodetico a più sorgenti, visita in ampiezza a 8 vicini). Le parti staccate senza una città
-// (oltremare, enclavi) diventano una «marca». Nessun numero casuale: stessa vista, stesse regioni.
-const REG_MAX=10,REG_MIN_CELLE=4;
-function viewRegions(V){if(!V||!V.ok)return {list:[],regOf:new Int32Array(N).fill(-1)};if(V._reg)return V._reg;
-  const ow=V.owner,hy=V.hy,regOf=new Int32Array(N).fill(-1),list=[],vivo=s=>s.type!=='ruin'&&s.type!=='cave';
-  const seats=new Map();for(const s of V.settlements){if(!vivo(s)||s.realm==null||s.realm<0||ow[s.cell]!==s.realm)continue;if(!(s.capital||s.rank>=2))continue;if(!seats.has(s.realm))seats.set(s.realm,[]);seats.get(s.realm).push(s);}
-  const q=[];
-  for(const R of V.realms){if(!R.alive)continue;const ss=(seats.get(R.id)||[]).sort((a,b)=>(b.capital?1:0)-(a.capital?1:0)||b.pop-a.pop||a.id-b.id).slice(0,REG_MAX),nom=RACES[R.race]&&RACES[R.race].nomad;
-    for(const s of ss){if(regOf[s.cell]>=0)continue;const id=list.length;list.push({id,realm:R.id,seat:s.id,seatCell:s.cell,capitale:!!s.capital,name:(s.capital?(nom?'Terre del khan di ':'Distretto di '):(nom?'Pascoli di ':'Provincia di '))+s.name,cells:0});regOf[s.cell]=id;q.push(s.cell);}}
-  for(let h=0;h<q.length;h++){const c=q[h],r=regOf[c],a=ow[c];for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n>=0&&ow[n]===a&&regOf[n]<0){regOf[n]=r;q.push(n);}}}
-  // parti del regno non raggiunte da un capoluogo: ogni pezzo connesso è una marca (o si unisce alla regione vicina se è minuscolo)
-  for(let i=0;i<N;i++){const a=ow[i];if(a<0||regOf[i]>=0||!V.realms[a]||!V.realms[a].alive)continue;const comp=[i],id=list.length;regOf[i]=id;
-    for(let h=0;h<comp.length;h++){const c=comp[h];for(let k=0;k<8;k++){const n=NB8[c*8+k];if(n>=0&&ow[n]===a&&regOf[n]<0){regOf[n]=id;comp.push(n);}}}
-    let best=null;for(const s of V.settlements)if(vivo(s)&&regOf[s.cell]===id&&(!best||s.pop>best.pop))best=s;
-    list.push({id,realm:a,seat:best?best.id:null,seatCell:best?best.cell:comp[0],capitale:false,name:best?'Marca di '+best.name:'Marca esterna di '+V.realms[a].name.replace(/^.* di /,''),cells:0,marca:true});}
-  const qOf=hy._qOf||(hy._qOf=(()=>{const m=new Int32Array(N).fill(-1);for(let k=0;k<hy.landIdx.length;k++)m[hy.landIdx[k]]=k;return m;})()),ph=V.pop;
-  for(const g of list){g.area=0;g.pop=0;g.x=0;g.y=0;g.z=0;g.centri=0;}
-  for(let i=0;i<N;i++){const r=regOf[i];if(r<0)continue;const g=list[r],A=hy.AREA[i];g.cells++;g.area+=A;g.x+=PX[i]*A;g.y+=PY[i]*A;g.z+=PZ[i]*A;if(ph&&ph.d&&qOf[i]>=0)g.pop+=ph.d[qOf[i]]/20*A;}
-  for(const s of V.settlements)if(vivo(s)&&regOf[s.cell]>=0)list[regOf[s.cell]].centri++;
-  for(const g of list){const l=DM.hypot(g.x,g.y,g.z)||1;g.lat=DM.asin(g.z/l)/DEG;g.lon=DM.atan2(g.y,g.x)/DEG;delete g.x;delete g.y;delete g.z;}
-  return V._reg={list,regOf};}
 // ---------- disegno del mondo (stesso dato, qualsiasi stile) ----------
 // Il disegno legge solo la vista worldAt(): quello che si vede è quello che il motore ha calcolato per quell'anno.
 const WTHEME={
@@ -1923,20 +1837,14 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
     const off=document.createElement('canvas');off.width=W;off.height=H;const oc=off.getContext('2d'),im=oc.createImageData(W,H);
     for(let i=0;i<N;i++){const a=ow[i];if(a<0)continue;any=true;const c=V.realms[a].color;im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=al;}
     if(any){used.add('realm');if(al){oc.putImageData(im,0,0);cx.imageSmoothingEnabled=true;const dx=-(((L0%360)+360)%360)/360*WX;cx.drawImage(off,dx,0,WX,HX);cx.drawImage(off,dx+WX,0,WX,HX);}
-      const segs=[[],[]],RG=o.regions?viewRegions(V):null,segR=[];
+      const segs=[[],[]];
       for(let y=0;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,a=ow[i];
-        for(const [n,ax,ay,bx,by] of [[y*W+(x+1)%W,x+1,y,x+1,y+1],[i+W,x,y+1,x+1,y+1]]){const b=ow[n];
-          if(a===b){if(RG&&a>=0&&RG.regOf[i]!==RG.regOf[n]){const p1=proj(90-ay,ax-180),p2=proj(90-by,bx-180);if(Math.abs(p1[0]-p2[0])<=WX/2)segR.push([p1,p2,V.realms[a].color]);}continue;}
-          if(a<0&&b<0)continue;const inner=a>=0&&b>=0;
+        for(const [n,ax,ay,bx,by] of [[y*W+(x+1)%W,x+1,y,x+1,y+1],[i+W,x,y+1,x+1,y+1]]){const b=ow[n];if(a===b||(a<0&&b<0))continue;const inner=a>=0&&b>=0;
           if(!inner&&!land[a<0?i:n])continue;                                   // lungo la costa non c'è confine
           const p1=proj(90-ay,ax-180),p2=proj(90-by,bx-180);if(Math.abs(p1[0]-p2[0])>WX/2)continue;segs[inner?0:1].push([p1,p2,V.realms[a>=0?a:b].color]);}}
       cx.lineWidth=1.7*k;cx.setLineDash([5*k,3*k]);for(const sg of segs[0]){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.5),0.95);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}
       cx.lineWidth=1.1*k;cx.setLineDash([1.2*k,3.4*k]);for(const sg of segs[1]){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.6),0.75);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}
-      // confini di regione: sotto i confini di stato, più sottili e chiari (gerarchia nazione → regione)
-      if(segR.length){used.add('region');cx.lineWidth=0.8*k;cx.setLineDash([0.6*k,2.4*k]);cx.lineCap='round';for(const sg of segR){cx.strokeStyle=mono||night?th.ink:rgba(sg[2].map(v=>v*0.42),0.7);cx.beginPath();cx.moveTo(sg[0][0],sg[0][1]);cx.lineTo(sg[1][0],sg[1][1]);cx.stroke();}}
       cx.setLineDash([]);if(segs[0].length)used.add('border');if(segs[1].length)used.add('limit');
-      if(RG&&o.names)for(const g of RG.list){if(g.cells<REG_MIN_CELLE*2||g.capitale&&RG.list.filter(x=>x.realm===g.realm).length<2)continue;const p=proj(g.lat,g.lon);
-        out.labels.push({text:g.name,font:'italic',fs:Math.round(Math.max(7.5,Math.min(10.5,6.5+Math.sqrt(g.cells)*0.45))*k),sp:0.12,pri:8.6,x:p[0],y:p[1]+4*k,r:0,need:'land',color:mono||night?th.ink:rgba(V.realms[g.realm].color.map(v=>v*0.4),0.9)});}
       // nome del regno lungo l'asse maggiore del territorio (componenti principali)
       const A=V.realms.map(()=>[0,0,0,0,0,0,0]);for(let i=0;i<N;i++){const a=ow[i];if(a>=0){const q=A[a],cw=COS[i];q[0]+=PX[i]*cw;q[1]+=PY[i]*cw;q[2]+=PZ[i]*cw;q[3]+=cw;}}
       for(const R of V.realms){const q=A[R.id];if(q[3]>0){const l=DM.hypot(q[0],q[1],q[2])||1;q.la=DM.asin(q[2]/l)/DEG;q.lo=DM.atan2(q[1],q[0])/DEG;}}
@@ -1998,17 +1906,10 @@ function drawWorld(cx,WX,HX,warp,style,o,V,used){
     for(const f of V.fronts){const p=pc(f.cell),u=SYM_U.front*k;used.add('front');if(!mono){const g=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],sc*(1.2+f.band));g.addColorStop(0,'rgba(200,20,20,0.42)');g.addColorStop(1,'rgba(200,20,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p[0],p[1],sc*(1.2+f.band),0,7);cx.fill();}
       drawIcon(cx,'front',p[0],p[1],u,th.ink,th.ink,mono);out.obst.push([p[0]-u*1.6,p[1]-u*1.6,p[0]+u*1.6,p[1]+u*1.6]);}}
   // ---- insediamenti: l'icona dipende dal rango, dalla razza e dallo strato di civiltà dell'epoca ----
-  // Ordine di priorità: Capitale > Città > Borgo/Avamposto > Caverna > Rovina. Chi ha più priorità sceglie per primo la sua misura e si disegna per ultimo (sopra);
-  // chi ne ha meno si rimpicciolisce per non toccare i simboli già messi e, sotto la misura minima, diventa un punto (non sparisce: il centro esiste).
-  const set=V.settlements.filter(st=>(st.type==='ruin'||st.type==='cave')?o.history:o.settle).sort((a,b)=>symPri(b)-symPri(a)||b.pop-a.pop||a.id-b.id);
-  const IK=ICON_K[o.icon]||ICON_K.standard,spts=set.map(st=>pc(st.cell)),su=new Float32Array(set.length),sdot=new Uint8Array(set.length),minU=1.7*k;
-  for(let i=0;i<set.length;i++){const st=set[i],p=spts[i];let u=(SYM_U[st.icon]||4.5)*k*IK*(st.rank>=3?1.22:1)*(st.capital?1.12:1);
-    for(let j=0;j<i;j++){let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=(DM.hypot(dx,p[1]-spts[j][1])-su[j]*1.05)*0.95;if(d<u)u=d;}
-    if(u<minU){sdot[i]=1;u=1.15*k;}su[i]=u;}
-  for(let si=set.length-1;si>=0;si--){const st=set[si],p=spts[si],kind=st.icon,u=su[si];
-    if(sdot[si]){used.add('dot');const rc=st.type==='ruin'?[140,130,120]:(RACES[st.race]?RACES[st.race].col:[120,120,120]);cx.fillStyle=mono?th.ink:rgba(rc,1);cx.strokeStyle=th.ink;cx.lineWidth=0.6*k;cx.beginPath();cx.arc(p[0],p[1],u,0,7);cx.fill();cx.stroke();out.obst.push([p[0]-u*1.4,p[1]-u*1.4,p[0]+u*1.4,p[1]+u*1.4]);
-      if(o.names&&(st.capital||st.rank>=2))out.labels.push({text:st.name,font:st.capital?'bold':'',fs:Math.round((st.capital?11:9.5)*k),sp:0,pri:st.capital?6:7.2,x:p[0],y:p[1],r:u*1.6,own:[p[0]-u*1.4,p[1]-u*1.4,p[0]+u*1.4,p[1]+u*1.4],need:null});continue;}
-    used.add(kind);
+  const set=V.settlements.filter(st=>(st.type==='ruin'||st.type==='cave')?o.history:o.settle).sort((a,b)=>a.rank-b.rank);
+  // nelle conurbazioni i simboli si rimpiccioliscono fino a non toccarsi (metà della distanza dal centro più vicino)
+  const spts=set.map(st=>pc(st.cell)),snn=spts.map((p,i)=>{let m=1e9;for(let j=0;j<spts.length;j++){if(j===i)continue;let dx=Math.abs(p[0]-spts[j][0]);if(dx>WX/2)dx=WX-dx;const d=DM.hypot(dx,p[1]-spts[j][1]);if(d<m)m=d;}return m;});
+  for(let si=0;si<set.length;si++){const st=set[si],p=spts[si],kind=st.icon,u=Math.max(2.3*k,Math.min((SYM_U[kind]||4.5)*k*0.78*(st.rank>=3?1.22:1),snn[si]*0.46));used.add(kind);
     const ruin=st.type==='ruin',col=ruin?[140,130,120]:(RACES[st.race]?RACES[st.race].col:[120,120,120]),fill=mono?(style==='blueprint'?'#163a76':'#fff'):rgba(col,1);
     if(st.hidden){used.add('hidden');cx.save();cx.setLineDash([2*k,2*k]);}
     drawIcon(cx,kind,p[0],p[1],u,th.ink,fill,mono);if(st.hidden)cx.restore();
@@ -2276,13 +2177,10 @@ function nightLights(D,cx,V){
   cx.restore();}
 // pergamena: montagne, colline, foreste e dune disegnate a inchiostro
 // ---------- SIMBOLI CONDIVISI (mappa e legenda usano le stesse funzioni) ----------
-// scala dei simboli degli insediamenti: Compatto (carta d'insieme), Standard, Tattico (simboli grandi per il tavolo di gioco)
-const ICON_K={compatto:0.4,standard:0.56,tattico:0.86};
-const symPri=st=>st.type==='ruin'?1:st.type==='cave'?1.5:st.capital?5:st.rank>=3?4:st.rank>=2?3:2;
 const SYM_U={port:4,capital:6.5,city:5,village:3.4,outpost:4.2,camp:5.2,ruin:4.2,ruin2:4.2,cave:4.4,battle:5,mine:4,castle:5.6,tower:4.4,citadel:5.6,factory:5.2,metro:6,modern:5,shelter:4,ruincity:5.4,base:4.6,front:6};
 const SYM_NAME={capital:'Capitale',camp:'Capitale nomade',city:'Città',village:'Villaggio',outpost:'Avamposto / forte',ruin:'Rovina',ruin2:'Rovina a più strati',cave:'Caverna',battle:'Campo di battaglia',mine:'Miniera',
   castle:'Città-castello (fantasy)',tower:'Torre di guardia',citadel:'Cittadella nera (dark)',factory:'Città industriale',metro:'Metropoli',modern:'Città moderna',shelter:'Rifugio dei sopravvissuti',ruincity:'Città in rovina (Collasso)',base:'Base militare',
-  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Terre rivendicate (limite)',region:'Confine di regione (provincia)',dot:'Centro minore (punto: simbolo ridotto per spazio)',border:'Confine tra regni',
+  capring:'Anello: capitale del regno',besieged:'Sotto assedio',strata:'Ricostruita sulle rovine',front:'Fronte di guerra attivo',conta:'Zona contaminata',rail:'Ferrovia',highway:'Autostrada',searoute:'Rotta marittima',abandoned:'Strada abbandonata',limit:'Terre rivendicate (limite)',border:'Confine tra regni',
 
   river:'Fiume (larghezza = portata)',lake:'Lago',saltlake:'Lago salato (chiuso)',port:'Porto',road:'Strada',trade:'Via commerciale',broken:'Ponte o via interrotti',bridge:'Ponte',tunnel:'Traforo (oltre 1800 m)',burned:'Terre bruciate',
   damaged:'Insediamento danneggiato',destroyed:'Distrutto in guerra',reconquered:'Conquistato di recente',hidden:'Luogo segreto (Master)',
@@ -2454,10 +2352,10 @@ function legendRows(style,opt,used,V){
     // campiture della pergamena (stesse tinte del disegno: carta mescolata al 62 % col colore del bioma)
     [['Ghiacci e nevi',[216,219,212]],['Foreste',[157,173,119]],['Praterie e steppe',[207,200,140]],['Deserti',[232,203,145]],['Altopiani (oltre 1100 m)',[196,172,134]]].forEach(x=>rows.push({sw:`rgb(${x[1]})`,label:x[0]}));}
   else if(style!=='parchment'){const it=legendItems(style);if(it.length){sec(style==='notturna'?'Luci e terreno':'Colori del terreno');it.forEach(i=>rows.push({sw:i[1],label:i[0]}));}}
-  grp('Insediamenti',['capital','camp','metro','modern','factory','castle','citadel','city','village','outpost','tower','base','shelter','capring','port','mine','dot']);
+  grp('Insediamenti',['capital','camp','metro','modern','factory','castle','citadel','city','village','outpost','tower','base','shelter','capring','port','mine']);
   grp('Acque e vie',['river','lake','saltlake','road','trade','rail','highway','searoute','bridge','tunnel','broken','abandoned']);
   grp('Storia e guerra',['ruin','ruin2','ruincity','cave','battle','front','besieged','burned','conta','damaged','destroyed','reconquered','strata','hidden']);
-  if(used.has('realm')&&V&&V.ok){sec('Regni');if(used.has('border'))rows.push({kind:'border'});if(used.has('limit'))rows.push({kind:'limit'});if(used.has('region'))rows.push({kind:'region'});
+  if(used.has('realm')&&V&&V.ok){sec('Regni');if(used.has('border'))rows.push({kind:'border'});if(used.has('limit'))rows.push({kind:'limit'});
     const own=new Set();for(let i=0;i<N;i++)if(V.owner[i]>=0)own.add(V.owner[i]);V.realms.filter(R=>R.alive&&own.has(R.id)).forEach(R=>rows.push({sw:`rgb(${R.color.map(Math.round)})`,label:R.name}));}
   return rows;}
 function drawRose(cx,X,Y,R,th){cx.save();cx.translate(X,Y);cx.fillStyle=th.ink;cx.strokeStyle=th.ink;cx.lineWidth=Math.max(1,R/26);
@@ -2489,8 +2387,6 @@ function legendSample(cx,t,sx,y,fs,ks,th,style,mono,WX){
   else if(t==='tunnel'){line(th.road,1.9*ks,[7*ks,3*ks]);cx.strokeStyle=th.ink;cx.lineWidth=1.5*ks;cx.lineCap='butt';const hw=3.4*ks;for(const sg of [1,-1]){const x=sx-sg*fs*0.4;cx.beginPath();cx.moveTo(x-sg*hw*0.6,y-hw);cx.lineTo(x,y-hw);cx.lineTo(x,y+hw);cx.lineTo(x-sg*hw*0.6,y+hw);cx.stroke();}cx.lineCap='round';}
   else if(t==='border')line(th.ink,1.7*ks,[5*ks,3*ks]);
   else if(t==='limit')line(th.ink,1.1*ks,[1.2*ks,3.4*ks]);
-  else if(t==='region')line(th.ink,0.8*ks,[0.6*ks,2.4*ks]);
-  else if(t==='dot'){cx.fillStyle=mono?th.ink:'#888';cx.strokeStyle=th.ink;cx.lineWidth=0.6*ks;cx.beginPath();cx.arc(sx,y,1.6*ks,0,7);cx.fill();cx.stroke();}
   else if(t==='burned'){for(let q=0;q<3;q++){cx.fillStyle=mono?`rgba(0,0,0,${0.12+q*0.1})`:night?`rgba(255,90,30,${0.2+q*0.17})`:`rgba(60,25,10,${0.18+q*0.17})`;cx.beginPath();cx.arc(sx-fs*0.7+q*fs*0.7,y,fs*0.42,0,7);cx.fill();}}
   else if(t==='conta'){cx.strokeStyle=mono?th.ink:'rgba(150,170,20,0.95)';cx.lineWidth=Math.max(0.8,0.9*ks);cx.beginPath();for(let q=-2;q<=2;q++){cx.moveTo(sx-fs*0.25+q*fs*0.35,y+fs*0.45);cx.lineTo(sx+fs*0.25+q*fs*0.35,y-fs*0.45);}cx.stroke();}
   else if(t==='hidden'){cx.save();cx.setLineDash([2*ks,2*ks]);drawIcon(cx,'village',sx,y,SYM_U.village*ks,th.ink,mono?'#fff':'#bbb',mono);cx.restore();}
@@ -2863,7 +2759,7 @@ const LAYOUT_IT={side:'fascia laterale',bottom:'fascia in basso',sheet:'foglio s
 const opts=()=>({style:document.getElementById('xStyle').value,grid:document.getElementById('xGrid').value,cell:+document.getElementById('xCell').value,
   labels:document.getElementById('xLabels').checked,layout:document.getElementById('xLayout').value,bounds:document.getElementById('xBound').checked,tint:document.getElementById('xTint').checked,
   fmt:document.getElementById('xFmt').value,WX:+document.getElementById('xRes').value,
-  w:{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked,regions:document.getElementById('wRegions').checked&&document.getElementById('wRealms').checked,names:document.getElementById('wNames').checked,icon:document.getElementById('wIcon').value},master:document.getElementById('wView').value==='master'});
+  w:{rivers:document.getElementById('wRivers').checked,realms:document.getElementById('wRealms').checked,settle:document.getElementById('wSettle').checked,history:document.getElementById('wHistory').checked},master:document.getElementById('wView').value==='master'});
 function cellKm(){const o=opts();document.getElementById('xCellKm').textContent='≈ '+Math.round(o.cell*2*Math.PI*phys.R/1000/o.WX)+' km';}
 ['xCell','xRes'].forEach(id=>document.getElementById(id).addEventListener('change',cellKm));
 document.getElementById('xStyle').addEventListener('change',()=>{const st=document.getElementById('xStyle').value,g=document.getElementById('xGrid');
@@ -2919,7 +2815,7 @@ function run(preview,done){
           cv.toBlob(b=>{download(b,`${tag}_${WX}x${HX}_heightmap8.png`);end(`Grigio 0 = ${Math.round(mn)} m, 255 = ${Math.round(mx)} m, mare = ${Math.round((sea-mn)/(mx-mn)*255)}.`);});}
         return;}
       const ov={...o,cell:preview?Math.max(8,o.cell*WX/o.WX):o.cell},used=new Set();ov.used=used;
-      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels&&o.w.names,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
+      const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
       const cv=isDbg?renderDebug(o.style,s,WX,V):renderStyle(D,o.style,ov),c2=cv.getContext('2d');
       drawGrid(c2,WX,HX,o.style,ov);
       let wout={obst:[],labels:[]};if(anyW&&!isDbg&&V)wout=drawWorld(c2,WX,HX,true,o.style,wo,V,used);
@@ -3056,36 +2952,24 @@ let POP_DRAFT=clone(POP),popOpen='',popWarn='';const popRaceOpen=new Set();
 const popTree=document.getElementById('popTree'),popNote=document.getElementById('popNote'),popPresetEl=document.getElementById('popPreset'),popSavedEl=document.getElementById('popSaved'),popApplyB=document.getElementById('popApply');
 const popDirty=()=>popSigAll(POP_DRAFT)!==popSigAll(POP);
 const confWord=v=>v<0.85?'bellicosa':v<0.97?'pronta alle armi':v<=1.05?'nella media':v<1.2?'prudente':'pacifica';
-const hex2=c=>'#'+c.map(v=>('0'+Math.max(0,Math.min(255,v|0)).toString(16)).slice(-2)).join('');
-const NEW_COLS=[[30,150,170],[170,60,150],[120,150,40],[200,90,40],[70,90,190],[150,120,60],[60,160,120],[190,60,90]];
-const popDefOpen=new Set();
-function drawPopTree(){const keys=raceKeys(POP_DRAFT);
-  popTree.innerHTML=keys.map(rk=>{const r=POP_DRAFT.razze[rk],R=raceCompile(rk,r),act=r.sub.filter(s=>s.on).length,gen=R.gen*r.long/R.long,rr=R.r*R.gen/gen;
-    return `<details data-r="${rk}"${popRaceOpen.has(rk)?' open':''}><summary class="racerow" data-r="${rk}"><input type="checkbox" class="rOn" data-r="${rk}"${r.on?' checked':''} aria-label="Attiva la razza ${escH(R.short)}"><i class="popdot" style="background:rgb(${R.col})"></i><b>${escH(R.short)}</b><small>${r.on?act+' di '+r.sub.length+' attive':'spenta'} · ${VITA[R.vita].n.toLowerCase()}</small><button type="button" class="more rMore" data-r="${rk}" aria-label="Azioni per la razza ${escH(R.short)}" aria-haspopup="dialog">⋯</button></summary>
+function drawPopTree(){
+  popTree.innerHTML=RACE_KEYS.map(rk=>{const r=POP_DRAFT.razze[rk],R=RACES[rk],act=r.sub.filter(s=>s.on).length,gen=R.gen*r.long/R.long,rr=R.r*R.gen/gen;
+    return `<details data-r="${rk}"${popRaceOpen.has(rk)?' open':''}><summary><input type="checkbox" class="rOn" data-r="${rk}"${r.on?' checked':''} aria-label="Attiva la razza ${R.short}"><i class="popdot" style="background:rgb(${R.col})"></i><b>${R.short}</b><small>${r.on?act+' di '+r.sub.length+' sottorazze attive':'razza spenta'}</small></summary>
       <p class="hint">${escH(R.base)}.</p>
-      <details class="racedef" data-d="${rk}"${popDefOpen.has(rk)?' open':''}><summary>Scheda della razza</summary><div class="subed">
-        <label class="p"><span>Nome della razza</span><span></span><input type="text" class="rName" data-r="${rk}" maxlength="24" value="${escH(R.short)}"></label>
-        <label class="p"><span>Modello biologico</span><span></span><select class="rMod" data-r="${rk}" style="grid-column:1/3">${MOD_KEYS.map(m=>`<option value="${m}"${m===R.mod?' selected':''}>${BIO_MOD[m].mn} (${BIO_MOD[m].long} anni)</option>`).join('')}</select></label>
-        <label class="p"><span>Stile di vita</span><span></span><select class="rVita" data-r="${rk}" style="grid-column:1/3">${VITA_KEYS.map(v=>`<option value="${v}"${v===R.vita?' selected':''}>${VITA[v].n}: ${VITA[v].d}</option>`).join('')}</select></label>
-        <label class="p"><span>Bioma preferito</span><span></span><select class="rPref" data-r="${rk}" style="grid-column:1/3"><option value="-1"${R.pref<0?' selected':''}>Dal modello biologico</option>${GRP_N.map((g,i)=>`<option value="${i}"${i===R.pref?' selected':''}>${g}</option>`).join('')}</select></label>
-        <label class="p"><span>Colore sulla carta</span><span></span><input type="color" class="rCol" data-r="${rk}" value="${hex2(R.col)}" style="height:38px;padding:2px"></label>
-        <label class="p"><span>Longevità</span><span class="vLong">${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(rr*100,2)} %/anno</span><input type="range" class="rLong" data-r="${rk}" min="${Math.round(R.long/4)}" max="${Math.round(R.long*4)}" step="${R.long>=200?10:5}" value="${Math.round(r.long)}" aria-label="Longevità: ${escH(R.short)}"></label>
-      </div></details>
-      ${r.sub.map(s=>{const key=rk+'.'+s.id,C=popCompile(rk,s,r),A=ARCH[s.arch];
-        return `<div class="subrow" data-r="${rk}" data-s="${s.id}"><label><input type="checkbox" class="sOn"${s.on?' checked':''} aria-label="Attiva ${escH(s.n)}"><i style="background:rgb(${C.col})"></i><span>${escH(s.n)}</span></label><span class="tag">${A.n}</span><button type="button" class="more sMore" aria-label="Azioni per ${escH(s.n)}" aria-haspopup="dialog">⋯</button></div>`+
+      <label class="p"><span>Longevità</span><span class="vLong">${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(rr*100,2)} %/anno</span><input type="range" class="rLong" data-r="${rk}" min="${Math.round(R.long/4)}" max="${Math.round(R.long*4)}" step="${R.long>=200?10:5}" value="${Math.round(r.long)}" aria-label="Longevità: ${R.short}"></label>
+      ${r.sub.map(s=>{const key=rk+'.'+s.id,C=popCompile(rk,s,r.long),A=ARCH[s.arch];
+        return `<div class="subrow" data-r="${rk}" data-s="${s.id}"><label><input type="checkbox" class="sOn"${s.on?' checked':''} aria-label="Attiva ${escH(s.n)}"><i style="background:rgb(${C.col})"></i><span>${escH(s.n)}</span></label><span class="tag">${A.n}</span><button type="button" class="more" aria-label="Azioni per ${escH(s.n)}" aria-haspopup="dialog">⋯</button></div>`+
           (popOpen===key?`<div class="subed" data-r="${rk}" data-s="${s.id}">
             <label class="p"><span>Nome</span><span></span><input type="text" class="eName" maxlength="40" value="${escH(s.n)}"></label>
             <label class="p"><span>Natura</span><span></span><select class="eArch" style="grid-column:1/3">${ARCH_KEYS.map(a=>`<option value="${a}"${a===s.arch?' selected':''}>${ARCH[a].n}</option>`).join('')}</select></label>
             <div style="font-weight:700;margin-top:6px">Affinità ai biomi</div>
-            <p class="hint" style="margin:2px 0 4px">Tre classi rapide; il cursore regola il valore fine (0 = evita, 1,5 = casa).</p>
-            ${GRP_N.map((g,i)=>`<div class="affrow" data-i="${i}"><span class="an">${g}</span><span class="av">${num(C.aff[i])}</span><span class="seg3" role="group" aria-label="Affinità: ${g}">${AFF_CLS.map((c,q)=>`<button type="button" class="aCls${affClass(C.aff[i])===q?' on':''}" data-c="${q}" aria-pressed="${affClass(C.aff[i])===q}">${c[0][0].toUpperCase()+c[0].slice(1)}</button>`).join('')}</span><input type="range" class="eAff" data-i="${i}" min="0" max="1.5" step="0.05" value="${C.aff[i]}" aria-label="Affinità fine: ${g}"></div>`).join('')}
+            ${GRP_N.map((g,i)=>`<label class="p"><span>${g}</span><span>${num(C.aff[i])}</span><input type="range" class="eAff" data-i="${i}" min="0" max="1.5" step="0.05" value="${C.aff[i]}"></label>`).join('')}
             <label class="p"><span>Soglia di conflitto (pressione N/K)</span><span>${num(C.conf)} · ${confWord(C.conf)}</span><input type="range" class="eConf" min="0.6" max="1.5" step="0.05" value="${C.conf}"></label>
             <label class="p"><span>Spinta all'espansione (mobilità ×)</span><span>${num(C.esp)}</span><input type="range" class="eEsp" min="0.4" max="2" step="0.05" value="${C.esp}"></label>
             <label class="p"><span>Tratti</span><span></span><textarea class="eTratti" maxlength="160">${escH(C.tratti)}</textarea></label>
             <p class="hint eInfo" style="margin-top:6px">${popInfo(C)}</p>
             <div class="bar"><button type="button" class="eReset">Torna ai valori della natura</button><button type="button" class="eClose">Chiudi</button></div></div>`:'');}).join('')}
-      <button type="button" class="addSub" data-r="${rk}" style="margin:6px 0 10px"${r.sub.length>=SUB_PER_RACE?' disabled':''}>+ Aggiungi sottorazza</button></details>`;}).join('')+
-    `<div class="bar" style="margin-top:8px"><button type="button" class="addRace"${keys.length>=RACE_MAX?' disabled':''}>+ Aggiungi razza</button><span class="hint" style="margin:0">${keys.length} di ${RACE_MAX} razze nel registro</span></div>`;
+      <button type="button" class="addSub" data-r="${rk}" style="margin:6px 0 10px"${r.sub.length>=SUB_PER_RACE?' disabled':''}>+ Aggiungi sottorazza</button></details>`;}).join('');
   drawPopNote();}
 const popInfo=C=>`Scheda compilata: ottimo termico ${num(C.Topt,0)} °C · pendenza coltivabile fino a ${Math.round(C.slopeTol)} m · diffusività ${num(C.D,1)} km²/anno · ${C.nomad?'nomade, senza agricoltura':C.highland?'vive in quota':'stanziale'} · attraversa ${C.mare} celle di mare`;
 function drawPopNote(){const n=popCount(POP_DRAFT),d=popDirty();popApplyB.classList.toggle('on',d);popApplyB.disabled=!d||n<1;
@@ -3095,66 +2979,42 @@ function drawPopPresets(){const cur=POP.preset&&POP_PRESETS[POP.preset]&&popSigA
   popPresetEl.innerHTML=(cur?'':'<option value="" selected>Personalizzato</option>')+Object.keys(POP_PRESETS).map(k=>`<option value="${k}"${k===cur?' selected':''}>${POP_PRESETS[k].n}</option>`).join('');
   popSavedEl.innerHTML=popStore.map(p=>`<button type="button" class="saved" data-id="${p.id}" title="Tocca per aprire, tieni premuto per il menu">${escH(p.nome)}</button>`).join('');}
 function popApply(){if(popCount(POP_DRAFT)<1)return;const pr=Object.keys(POP_PRESETS).find(k=>popSigAll(popFromPreset(k))===popSigAll(POP_DRAFT));POP_DRAFT.preset=pr||'personale';
-  POP=popSanitize(POP_DRAFT);POP.preset=POP_DRAFT.preset;POP_DRAFT=clone(POP);const act=new Set(popActive(POP));for(const k of [...POP_HIDE])if(!act.has(k))POP_HIDE.delete(k);
+  POP=popSanitize(POP_DRAFT);POP.preset=POP_DRAFT.preset;const act=new Set(popActive(POP));for(const k of [...POP_HIDE])if(!act.has(k))POP_HIDE.delete(k);
   popWarn='';drawPopTree();drawPopPresets();drawPopFilter();onConfigChange('popoli');}
 const subOf=el=>{const rk=el.dataset.r,r=POP_DRAFT.razze[rk],i=r.sub.findIndex(s=>s.id===el.dataset.s);return {rk,r,i,s:r.sub[i]};};
 // l'id di una sottorazza nuova: lettere e cifre dal nome, unico dentro la razza
 function subNewId(r,name){let b=name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(-10)||'nuova',id=b,q=2;while(r.sub.some(s=>s.id===id))id=b+(q++);return id;}
-// chiave di una razza nuova: lettere e cifre dal nome, unica nel registro (mai una chiave di sole cifre: l'ordine delle razze è quello di inserimento)
-function raceNewKey(name){let b=name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(0,12)||'razza';if(/^[0-9]/.test(b))b='r'+b;let k=b,q=2;while(POP_DRAFT.razze[k])k=b+(q++);return k;}
-// inserisce una razza in una posizione precisa del registro (l'ordine è quello delle chiavi dell'oggetto)
-function raceInsert(key,val,at){const o={},ks=raceKeys(POP_DRAFT);ks.splice(Math.max(0,Math.min(ks.length,at)),0,key);for(const k of ks)o[k]=k===key?val:POP_DRAFT.razze[k];POP_DRAFT.razze=o;}
-function raceMenu(row){const rk=row.dataset.r,r=POP_DRAFT.razze[rk];if(!r)return;const R=raceCompile(rk,r),ks=raceKeys(POP_DRAFT),i=ks.indexOf(rk);
-  sheetOpen(`Razza «${R.short}»`,`${BIO_MOD[R.mod].mn} · ${VITA[R.vita].n.toLowerCase()} · ${r.sub.length} sottorazze · ${r.on?'attiva':'spenta'}`,[
-    {t:'Apri e modifica',f:()=>{popRaceOpen.add(rk);popDefOpen.add(rk);drawPopTree();const el=popTree.querySelector(`details.racedef[data-d="${rk}"]`);if(el)el.scrollIntoView({block:'nearest'});}},
-    {t:'Duplica',f:()=>{if(ks.length>=RACE_MAX){popWarn=`Al massimo ${RACE_MAX} razze nel registro.`;drawPopNote();return;}const c=clone(r),nn=(R.short+' bis').slice(0,24),k2=raceNewKey(nn);c.def={...raceDefOf(rk,r),n:nn,col:NEW_COLS[ks.length%NEW_COLS.length]};c.on=false;
-      for(const s of c.sub){s.on=false;if(s.n.startsWith(R.short+' '))s.n=(nn+s.n.slice(R.short.length)).slice(0,40);}raceInsert(k2,c,i+1);popRaceOpen.add(k2);popDefOpen.add(k2);drawPopTree();}},
-    {t:'Elimina',cls:'danger',f:()=>{if(ks.length<=1){popWarn='Deve restare almeno una razza nel registro.';drawPopNote();return;}
-      confirmSheet(`Eliminare la razza «${R.short}»?`,`Escono dalla bozza la razza e le sue ${r.sub.length} sottorazze. Subito dopo puoi ancora annullare.`,'Elimina',()=>{delete POP_DRAFT.razze[rk];if(popOpen.startsWith(rk+'.'))popOpen='';drawPopTree();
-        toastShow(`Razza «${R.short}» eliminata.`,()=>{if(POP_DRAFT.razze[rk])return;raceInsert(rk,r,i);drawPopTree();});});}}]);}
-function subMenu(row){const {rk,r,i,s}=subOf(row);if(!s)return;const RS=raceCompile(rk,r).short;
-  sheetOpen(`«${s.n}»`,`${RS} · natura ${ARCH[s.arch].n.toLowerCase()} · ${s.on&&r.on?'attiva':'spenta'}`,[
-    {t:'Apri e modifica',f:()=>{popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();const ed=popTree.querySelector('.subed[data-s]');if(ed)ed.scrollIntoView({block:'nearest'});}},
+function subMenu(row){const {rk,r,i,s}=subOf(row);if(!s)return;
+  sheetOpen(`«${s.n}»`,`${RACES[rk].short} · natura ${ARCH[s.arch].n.toLowerCase()} · ${s.on&&r.on?'attiva':'spenta'}`,[
+    {t:'Apri e modifica',f:()=>{popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();const ed=popTree.querySelector('.subed');if(ed)ed.scrollIntoView({block:'nearest'});}},
     {t:'Duplica',f:()=>{if(r.sub.length>=SUB_PER_RACE){popWarn=`Al massimo ${SUB_PER_RACE} sottorazze per razza.`;drawPopNote();return;}const c=clone(s);c.n=(s.n+' (copia)').slice(0,40);c.id=subNewId(r,s.id+'b');c.on=false;r.sub.splice(i+1,0,c);popOpen=rk+'.'+c.id;drawPopTree();}},
-    {t:'Elimina',cls:'danger',f:()=>{if(r.sub.length<=1){popWarn=`${RS}: deve restare almeno una sottorazza. Per togliere tutto elimina la razza dal suo menu.`;drawPopNote();return;}
+    {t:'Elimina',cls:'danger',f:()=>{if(r.sub.length<=1){popWarn=`${RACES[rk].short}: deve restare almeno una sottorazza. Per toglierla dal mondo spegni la razza.`;drawPopNote();return;}
       confirmSheet(`Eliminare «${s.n}»?`,'La sottorazza esce dalla bozza. Subito dopo puoi ancora annullare.','Elimina',()=>{r.sub.splice(i,1);if(!r.sub.some(x=>x.on))r.on=false;if(popOpen===rk+'.'+s.id)popOpen='';drawPopTree();
         toastShow(`«${s.n}» eliminata.`,()=>{r.sub.splice(Math.min(i,r.sub.length),0,s);drawPopTree();});});}}]);}
-popTree.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;if(d.dataset.r){if(d.open)popRaceOpen.add(d.dataset.r);else popRaceOpen.delete(d.dataset.r);}else if(d.dataset.d){if(d.open)popDefOpen.add(d.dataset.d);else popDefOpen.delete(d.dataset.d);}},true);
+popTree.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.r){if(d.open)popRaceOpen.add(d.dataset.r);else popRaceOpen.delete(d.dataset.r);}},true);
 popTree.addEventListener('click',e=>{const t=e.target;
-  if(t.classList.contains('rMore')){e.preventDefault();raceMenu(t.closest('summary'));return;}
-  if(t.classList.contains('sMore')){subMenu(t.closest('.subrow'));return;}
-  if(t.classList.contains('addRace')){const ks=raceKeys(POP_DRAFT);if(ks.length>=RACE_MAX)return;let nn='Nuova razza',q=2;while(ks.some(k=>raceDefOf(k,POP_DRAFT.razze[k]).n===nn))nn='Nuova razza '+(q++);const k=raceNewKey(nn);
-    POP_DRAFT.razze[k]={on:false,long:BIO_MOD.umani.long,def:{n:nn,mod:'umani',vita:'sedentario',pref:-1,col:NEW_COLS[ks.length%NEW_COLS.length]},sub:[{id:'comuni',n:nn+' comuni',arch:'industriale',on:false}]};
-    popRaceOpen.add(k);popDefOpen.add(k);drawPopTree();const el=popTree.querySelector(`details[data-r="${k}"]`);if(el)el.scrollIntoView({block:'nearest'});return;}
-  if(t.classList.contains('addSub')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk];if(r.sub.length>=SUB_PER_RACE)return;const n=raceDefOf(rk,r).n+' nuovi',s={id:subNewId(r,'nuova'),n,arch:'industriale',on:false};r.sub.push(s);popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();return;}
-  if(t.classList.contains('aCls')){const ed=t.closest('.subed'),row=t.closest('.affrow'),{s}=subOf(ed),a=subAff(s);a[+row.dataset.i]=AFF_CLS[+t.dataset.c][1];s.aff=a;drawPopTree();return;}
+  if(t.classList.contains('more')){subMenu(t.closest('.subrow'));return;}
+  if(t.classList.contains('addSub')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk];if(r.sub.length>=SUB_PER_RACE)return;const n=RACES[rk].short+' nuovi',s={id:subNewId(r,'nuova'),n,arch:'industriale',on:false};r.sub.push(s);popOpen=rk+'.'+s.id;popRaceOpen.add(rk);drawPopTree();return;}
   if(t.classList.contains('eClose')){popOpen='';drawPopTree();return;}
   if(t.classList.contains('eReset')){const {s}=subOf(t.closest('.subed'));delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();}});
-popTree.addEventListener('change',e=>{const t=e.target,rk0=t.dataset.r,r0=rk0&&POP_DRAFT.razze[rk0];
-  if(t.classList.contains('rOn')){const r=r0;r.on=t.checked;if(r.on&&!r.sub.some(s=>s.on))r.sub[0].on=true;
-    if(popCount(POP_DRAFT)>POP_MAX){r.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una prima di accendere ${escH(raceDefOf(rk0,r).n)}.`;}else popWarn='';popRaceOpen.add(rk0);drawPopTree();return;}
-  if(t.classList.contains('rName')){const d=raceDefOf(rk0,r0),nn=cleanTxt(t.value,24);if(nn&&nn!==d.n){for(const s of r0.sub)if(s.n.startsWith(d.n+' '))s.n=(nn+s.n.slice(d.n.length)).slice(0,40);r0.def={...d,n:nn};}drawPopTree();return;}
-  if(t.classList.contains('rMod')){const d=raceDefOf(rk0,r0);r0.def={...d,mod:t.value,vita:d.vita===BIO_MOD[d.mod].vita?BIO_MOD[t.value].vita:d.vita};r0.long=BIO_MOD[t.value].long;drawPopTree();return;}
-  if(t.classList.contains('rVita')){r0.def={...raceDefOf(rk0,r0),vita:t.value};drawPopTree();return;}
-  if(t.classList.contains('rPref')){r0.def={...raceDefOf(rk0,r0),pref:+t.value};drawPopTree();return;}
-  if(t.classList.contains('rCol')){r0.def={...raceDefOf(rk0,r0),col:hex3(t.value)};drawPopTree();return;}
+popTree.addEventListener('change',e=>{const t=e.target;
+  if(t.classList.contains('rOn')){const r=POP_DRAFT.razze[t.dataset.r];r.on=t.checked;if(r.on&&!r.sub.some(s=>s.on))r.sub[0].on=true;
+    if(popCount(POP_DRAFT)>POP_MAX){r.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una prima di accendere ${RACES[t.dataset.r].short}.`;}else popWarn='';popRaceOpen.add(t.dataset.r);drawPopTree();return;}
   if(t.classList.contains('sOn')){const {rk,r,s}=subOf(t.closest('.subrow'));s.on=t.checked;if(s.on)r.on=true;
     if(popCount(POP_DRAFT)>POP_MAX){s.on=false;popWarn=`Tetto raggiunto: al massimo ${POP_MAX} sottorazze attive insieme. Spegnine una per accendere «${s.n}».`;}else popWarn='';if(!r.sub.some(x=>x.on))r.on=false;drawPopTree();return;}
   if(t.classList.contains('eArch')){const {s}=subOf(t.closest('.subed'));s.arch=t.value;delete s.aff;delete s.conf;delete s.esp;delete s.tratti;drawPopTree();return;}
   if(t.classList.contains('eName')){const {s}=subOf(t.closest('.subed'));s.n=t.value.replace(/[<>&"]/g,'').trim().slice(0,40)||s.n;drawPopTree();return;}
-  if(t.classList.contains('eAff')){drawPopTree();return;}
   if(t.classList.contains('rLong')||t.closest('.subed'))drawPopNote();});
 popTree.addEventListener('input',e=>{const t=e.target,lab=t.closest('label'),out=lab&&lab.querySelector('span:nth-of-type(2)');
-  if(t.classList.contains('rLong')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk],R=raceCompile(rk,r);r.long=+t.value;const gen=R.gen*r.long/R.long;if(out)out.textContent=`${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(R.r*R.gen/gen*100,2)} %/anno`;return;}
-  const ed=t.closest('.subed');if(!ed||!ed.dataset.s)return;const {rk,r,s}=subOf(ed);
-  if(t.classList.contains('eAff')){const a=subAff(s);a[+t.dataset.i]=+t.value;s.aff=a;const row=t.closest('.affrow'),av=row.querySelector('.av');if(av)av.textContent=num(t.value);for(const b of row.querySelectorAll('.aCls')){const on=affClass(+t.value)===+b.dataset.c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}}
+  if(t.classList.contains('rLong')){const rk=t.dataset.r,r=POP_DRAFT.razze[rk],R=RACES[rk];r.long=+t.value;const gen=R.gen*r.long/R.long;if(out)out.textContent=`${Math.round(r.long)} anni · generazione ${num(gen,0)} anni · r = ${num(R.r*R.gen/gen*100,2)} %/anno`;return;}
+  const ed=t.closest('.subed');if(!ed)return;const {rk,r,s}=subOf(ed);
+  if(t.classList.contains('eAff')){const a=subAff(s);a[+t.dataset.i]=+t.value;s.aff=a;if(out)out.textContent=num(t.value);}
   else if(t.classList.contains('eConf')){s.conf=+t.value;if(out)out.textContent=`${num(t.value)} · ${confWord(+t.value)}`;}
   else if(t.classList.contains('eEsp')){s.esp=+t.value;if(out)out.textContent=num(t.value);}
   else if(t.classList.contains('eTratti')){s.tratti=t.value.replace(/[<>&"]/g,'').slice(0,160);return;}
   else return;
-  const inf=ed.querySelector('.eInfo');if(inf)inf.textContent=popInfo(popCompile(rk,s,r));});
+  const inf=ed.querySelector('.eInfo');if(inf)inf.textContent=popInfo(popCompile(rk,s,r.long));});
 longPress(popTree,'.subrow',subMenu);
-longPress(popTree,'summary.racerow',raceMenu);
 popApplyB.addEventListener('click',popApply);
 popPresetEl.addEventListener('change',()=>{if(!POP_PRESETS[popPresetEl.value])return;POP_DRAFT=popFromPreset(popPresetEl.value);popOpen='';popApply();});
 // preset salvati: tocco = apri; pressione lunga o tasto destro = menu rapido Apri / Duplica / Elimina
@@ -3177,10 +3037,10 @@ document.getElementById('popSaveOk').addEventListener('click',popSaveDo);popName
 // --- filtri della carta: quali popoli disegnare (non cambia la simulazione) ---
 const popFilterEl=document.getElementById('popFilter');
 function drawPopFilter(){const act=popActive(POP);
-  popFilterEl.innerHTML='<div style="font-weight:700;margin-bottom:2px">Popoli mostrati</div>'+raceKeys(POP).map(rk=>{const ss=act.filter(k=>raceParent(k)===rk);if(!ss.length)return '';
-    return `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0"><b style="min-width:4.5em">${escH(RACES[rk].short)}</b>`+ss.map(k=>`<label><input type="checkbox" class="fPop" data-k="${k}"${POP_HIDE.has(k)?'':' checked'}> <i class="popdot" style="background:rgb(${RACES[k].col})"></i> ${escH(RACES[k].short)}</label>`).join('')+'</div>';}).join('');}
+  popFilterEl.innerHTML='<div style="font-weight:700;margin-bottom:2px">Popoli mostrati</div>'+RACE_KEYS.map(rk=>{const ss=act.filter(k=>raceParent(k)===rk);if(!ss.length)return '';
+    return `<div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0"><b style="min-width:4.5em">${RACES[rk].short}</b>`+ss.map(k=>`<label><input type="checkbox" class="fPop" data-k="${k}"${POP_HIDE.has(k)?'':' checked'}> <i class="popdot" style="background:rgb(${RACES[k].col})"></i> ${escH(RACES[k].short)}</label>`).join('')+'</div>';}).join('');}
 popFilterEl.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('fPop'))return;if(t.checked)POP_HIDE.delete(t.dataset.k);else POP_HIDE.add(t.dataset.k);render();});
-for(const id of ['wRivers','wRealms','wRegions','wNames','wIcon','wSettle','wHistory'])document.getElementById(id).addEventListener('change',()=>render());
+for(const id of ['wRivers','wRealms','wSettle','wHistory'])document.getElementById(id).addEventListener('change',()=>render());
 
 // --- distribuzione dei popoli sulle masse di terra, all'anno mostrato (chiamata a ogni ridisegno del mondo) ---
 function renderPopoliStato(PR){const el=document.getElementById('popDist');if(!el)return;if(!PR){el.textContent='';return;}
