@@ -52,6 +52,7 @@
   async function disegna(stessa) {
     const mio = ++giro, r = rotta(), chiave = r.join('/'), app = document.getElementById('app');
     const stessaRotta = stessa === true || chiave === S.rottaAtt, y = scrollY;
+    if (!stessaRotta) { S.ui.selScene = S.ui.selLore = null; S.selProg = null; Lab.chiudiFoglio(); }   // cambiando pagina: via la selezione multipla e i fogli aperti
     let pagina;
     try {
       if (r[0] === 'p') { const p = await caricaProgetto(r[1]); if (mio !== giro) return; pagina = p ? Viste.progetto(p, r.slice(2)) : await paginaStory('Progetto non trovato su questo dispositivo.'); }
@@ -132,30 +133,71 @@
   }
   async function caricaEsempio() {
     const esiste = await Archivio.progetto('p_demo');
-    if (esiste && !confirm('L\'esempio esiste già. Vuoi riportarlo allo stato iniziale?')) return vai('p/p_demo/scene');
+    if (esiste && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_demo/scene');
     const p = creaEsempio(false);
     if (S.p && S.p.id === 'p_demo') S.p = null;
     await Archivio.salvaProgetto(p); vai('p/p_demo/scene');
   }
   Lab.caricaEsempio = caricaEsempio;
 
+  // ---------- gestione dei progetti dall'elenco: duplica, rinomina, elimina (con Annulla) ----------
+  const interoDi = async v => S.p && S.p.id === v.id ? S.p : await Archivio.progetto(v.id);
+  async function duplicaProgetto(v) {
+    const p = JSON.parse(JSON.stringify(await interoDi(v))), imgs = await Archivio.immaginiDi(v.id), nuovi = {};
+    p.id = uid('p'); p.titolo = (p.titolo || 'Progetto') + ' (copia)'; p.creato = p.aggiornato = new Date().toISOString();
+    for (const i of imgs) { const n = uid('i'); nuovi[i.id] = n; i.id = n; i.progetto = p.id; await Archivio.salvaImmagine(i); }
+    for (const s of p.scene || []) s.immagini = (s.immagini || []).map(x => nuovi[x]).filter(Boolean);
+    await Archivio.salvaProgetto(p); avviso('Progetto duplicato'); disegna(true);
+  }
+  async function rinominaProgetto(v) {
+    const n = await Lab.chiedi({ titolo: 'Titolo del progetto', valore: v.titolo, ph: 'Titolo' }); if (n == null || !n.trim()) return;
+    const p = await interoDi(v); if (!p) return; p.titolo = n.trim(); p.aggiornato = new Date().toISOString(); await Archivio.salvaProgetto(p); disegna(true);
+  }
+  // Toglie i progetti dal dispositivo tenendone una copia in memoria finche' resta a schermo «Annulla».
+  async function eliminaProgetti(lista) {
+    const tenuti = [];
+    for (const v of lista) { const p = await interoDi(v); if (!p) continue; tenuti.push([JSON.parse(JSON.stringify(p)), await Archivio.immaginiDi(p.id)]);
+      if (S.p && S.p.id === p.id) { S.sporco = false; S.p = null; } await Archivio.eliminaProgetto(p.id); }
+    if (!tenuti.length) return;
+    avviso(tenuti.length === 1 ? 'Progetto eliminato' : tenuti.length + ' progetti eliminati', null, { eti: 'Annulla', fai: async () => {
+      for (const [p, imgs] of tenuti) { await Archivio.salvaProgetto(p); for (const i of imgs) await Archivio.salvaImmagine(i); }
+      avviso('Ripristinato'); disegna(true); } });
+  }
+  Lab.eliminaProgetti = eliminaProgetti;
+  const chiediElimina = lista => Lab.conferma({ titolo: lista.length === 1 ? 'Eliminare il progetto «' + lista[0].titolo + '»?' : 'Eliminare ' + lista.length + ' progetti?',
+    testo: (lista.length === 1 ? 'Viene tolto' : 'Vengono tolti') + ' da questo dispositivo con Lore, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si ' + (lista.length === 1 ? 'recupera.' : 'recuperano.') })
+    .then(async ok => { if (ok) { await eliminaProgetti(lista); S.selProg = null; disegna(true); } return ok; });
+
   async function paginaStory(errore) {
-    const prog = await elenca();
+    const prog = await elenca(), sel = S.selProg || null;
+    const dove = p => 'p/' + p.id + (S.cattura ? '/mappa' : '/scene');
+    const menuProg = p => Lab.menu(p.titolo, [
+      { eti: 'Apri', icona: 'freccia', fai: () => vai(dove(p)) },
+      { eti: 'Modifica il titolo', icona: 'penna', fai: () => rinominaProgetto(p) },
+      { eti: 'Duplica', icona: 'copia', fai: () => duplicaProgetto(p) },
+      { eti: 'Scarica il backup', icona: 'esporta', fai: async () => { const x = await caricaProgetto(p.id); if (x) Lab.scaricaBackup(x); } },
+      prog.length > 1 ? { eti: 'Seleziona più progetti', icona: 'spunta', fai: () => { S.selProg = new Set([p.id]); disegna(true); } } : null,
+      { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => chiediElimina([p]) }], (p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene') + ' · ' + (p.lore || []).length + ' schede');
+    const rigaProg = p => { const testi = [h('b', p.titolo), h('small', [(p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene'), (p.lore || []).length + ' schede', p.mappa ? 'mappa del seme ' + p.mappa.fonte.seme : 'senza mappa', Lab.dataBreve(p.aggiornato)].join(' · '))];
+      if (sel) { const su = sel.has(p.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(p.id); else sel.add(p.id); disegna(true); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi)); }
+      return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + dove(p), draggable: 'false' }, ...testi), h('span.fine', Lab.tastoAltro(p.titolo, () => menuProg(p)))), () => menuProg(p)); };
+    const scelti = sel ? prog.filter(p => sel.has(p.id)) : [], fine = () => { S.selProg = null; disegna(true); };
     const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
     const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + (S.cattura ? '/mappa' : '/scene')); };
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Progetti'), h('p.sotto', 'Ogni progetto ha la sua Lore, la sua mappa e le sue scene.')),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
       S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri il progetto che deve riceverla.' : '. Crea un progetto qui sotto: la trovi subito nella sua scheda Mappa.')) : null,
-      prog.length ? h('div.lista', prog.map(p => h('a.riga', { href: '#/p/' + p.id + (S.cattura ? '/mappa' : '/scene') },
-        h('div.corpo', h('b', p.titolo), h('small', [(p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene'), (p.lore || []).length + ' schede', p.mappa ? 'mappa del seme ' + p.mappa.fonte.seme : 'senza mappa', Lab.dataBreve(p.aggiornato)].join(' · '))),
-        h('span.fine', icona('freccia')))))
+      prog.length ? h('div', h('div.lista', prog.map(rigaProg)), sel ? null : h('p.nota', 'Tieni premuto un progetto, o tocca i tre puntini, per duplicarlo, rinominarlo o eliminarlo.'))
         : h('div.vuoto', h('h2', 'Ancora nessun progetto'), h('p', 'Crea il tuo, oppure apri l\'esempio: una piccola campagna già agganciata a una mappa vera, per vedere come funziona.')),
       Lab.sez('Nuovo progetto', null, h('div.fila', h('div.cresce', nome), h('button.btn.pri', { onclick: crea }, icona('piu'), 'Crea'))),
       Lab.sez('Altro', null, h('div.fila',
         h('button.btn', { onclick: caricaEsempio }, icona('stella'), 'Apri l\'esempio'),
-        Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))));
-    return { barra: barra({ titolo: 'Story & Sceneggiatura', sotto: "Rokolam's Lab", indietro: () => vai('') }), main };
+        Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))),
+      sel ? Lab.barraSel(scelti.length, ['progetto', 'progetti'], [
+        h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], fine) : null);
+    return { barra: barra({ titolo: 'Story & Sceneggiatura', sotto: "Rokolam's Lab", indietro: () => vai(''),
+      azioni: prog.length > 1 ? h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona') : null }), main, classe: sel ? 'con-sel' : '' };
   }
 
   // ---------- simulatore ----------
@@ -166,6 +208,12 @@
       w.URL.createObjectURL = function (b) { try { if (b && b.type === 'application/json') b.text().then(t => { try { const j = JSON.parse(t); if (Lab.Mappa.eMappaSimulatore(j)) { S.cattura = { json: j, quando: Date.now(), nome: 'seme ' + j.seme + (j.mondo ? ' (' + (j.mondo.vista || '') + ')' : '') }; mostra(); } } catch { /* non e' una mappa */ } }); } catch { /* lascia fare al simulatore */ } return orig(b); };
     } catch { /* origine diversa: resta il caricamento a mano del file */ }
   }
+  // Margini di sicurezza (alto, destra, basso, sinistra) come li vede un documento: quello dell'hub o quello dentro la cornice.
+  function margini(doc) { const p = doc.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    doc.documentElement.appendChild(p); const c = doc.defaultView.getComputedStyle(p), v = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(x => parseFloat(x) || 0); p.remove(); return v; }
+  // Di quanto spostare la cornice: in alto sale sotto la barra di quanto il simulatore si scosta gia' da se'; sugli altri lati l'hub aggiunge solo quello che al simulatore manca.
+  function scartiCornice(fuori, dentro) { return { su: Math.min(fuori[0], dentro[0]), destra: Math.max(0, fuori[1] - dentro[1]), giu: Math.max(0, fuori[2] - dentro[2]), sinistra: Math.max(0, fuori[3] - dentro[3]) }; }
+  Lab.scartiCornice = scartiCornice;
   function paginaSimulatore() {
     const sim = S.sim || { ok: false };
     const b = barra({ titolo: 'Simulatore di Mappe', sotto: "Rokolam's Lab", indietro: () => vai('') });
@@ -173,10 +221,22 @@
     if (!sim.incornicia) { // aperto da file: niente cornice, si apre in una nuova scheda
       return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Apri il simulatore'), h('p', 'Si apre in una nuova scheda. Quando hai il mondo che ti serve, esporta in formato JSON (vista Master) e caricalo nella scheda Mappa del tuo progetto.'), h('div.fila', h('a.btn.pri', { href: sim.url, target: '_blank', rel: 'noopener' }, 'Apri il Simulatore di Mappe', icona('freccia'))))) };
     }
-    const striscia = h('div.cattura', { hidden: true });
-    const mostra = () => { if (!S.cattura) return; striscia.hidden = false; striscia.replaceChildren(h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')); };
-    const frame = h('iframe.sim-cornice', { src: sim.url, title: 'Simulatore di Mappe', onload: () => agganciaCattura(frame, mostra) });
-    return { barra: b, main: h('main', striscia, frame), classe: 'sim', dopo: mostra };
+    const striscia = h('div.cattura', { hidden: true, role: 'status' });
+    const mostra = () => { if (!S.cattura) return; striscia.hidden = false; striscia.replaceChildren(h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa'),
+      h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: () => { striscia.hidden = true; } }, icona('chiudi'))); };
+    // web-share: il «Condividi» del visore del simulatore funziona anche dentro la cornice.
+    const frame = h('iframe.sim-cornice', { src: sim.url, title: 'Simulatore di Mappe', allow: 'web-share; fullscreen; clipboard-write', onload: () => { agganciaCattura(frame, mostra); adatta(); try { frame.contentWindow.addEventListener('resize', adatta); } catch { /* origine diversa */ } } });
+    // Safe-area: il simulatore si scosta gia' da solo da notch e barra di sistema. Se dentro la cornice vede gli stessi margini
+    // dell'hub (Safari li passa alle cornici), la cornice sale sotto la barra dell'hub di quel tanto, cosi' non resta un vuoto doppio;
+    // se non li vede, e' l'hub a tenere la cornice dentro i margini. Si misura, non si indovina.
+    const adatta = (fuoriFinto, dentroFinto) => { if (!frame.isConnected) return removeEventListener('resize', adatta);
+      let fuori = [0, 0, 0, 0], dentro = [0, 0, 0, 0];
+      try { fuori = Array.isArray(fuoriFinto) ? fuoriFinto : margini(document); dentro = Array.isArray(dentroFinto) ? dentroFinto : margini(frame.contentDocument); } catch { /* cornice non leggibile: restano gli zeri */ }
+      const s = scartiCornice(fuori, dentro);
+      frame.style.marginTop = -s.su + 'px'; frame.style.marginBottom = s.giu + 'px'; frame.style.marginLeft = s.sinistra + 'px'; frame.style.marginRight = s.destra + 'px';
+      frame.style.width = 'calc(100% - ' + (s.sinistra + s.destra) + 'px)'; frame.style.height = frame.style.minHeight = 'calc(100dvh - var(--barra) - var(--st) - 1px + ' + (s.su - s.giu) + 'px)'; return s; };
+    addEventListener('resize', adatta); Lab.adattaCornice = adatta;
+    return { barra: b, main: h('main', frame, striscia), classe: 'sim', dopo: () => { mostra(); adatta(); } };
   }
 
   // ---------- impostazioni ----------

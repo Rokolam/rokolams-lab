@@ -22,7 +22,7 @@
         const luogo = c.mappa && M ? Mappa.perId(M, c.mappa) : null;
         return h('article.voce', h('h4', c.nome || 'Senza nome', master && eSegreta(c) ? h('span.marca', 'solo master') : null),
           c.sommario ? h('p.sommario', c.sommario) : null,
-          c.tipo === 'personaggio' && (c.ruolo || c.voce || c.obiettivo) ? h('dl.dati', c.ruolo ? [h('dt', 'Ruolo'), h('dd', c.ruolo)] : null, c.voce ? [h('dt', 'Voce'), h('dd', c.voce)] : null, c.obiettivo ? [h('dt', 'Obiettivo'), h('dd', c.obiettivo)] : null) : null,
+          c.tipo === 'personaggio' && (c.ruolo || c.voce || c.obiettivo || c.eta || c.oggi || c.passato) ? h('dl.dati', c.ruolo ? [h('dt', 'Ruolo'), h('dd', c.ruolo)] : null, c.eta ? [h('dt', 'Età'), h('dd', c.eta)] : null, c.oggi ? [h('dt', 'Oggi'), h('dd', c.oggi)] : null, c.passato ? [h('dt', 'Passato'), h('dd', c.passato)] : null, c.voce ? [h('dt', 'Voce'), h('dd', c.voce)] : null, c.obiettivo ? [h('dt', 'Obiettivo'), h('dd', c.obiettivo)] : null) : null,
           par(c.testo),
           master && c.segreto ? riservato('Segreto', par(c.segreto)) : null,
           leg.length || (luogo && (master || !luogo.nascosto)) ? h('p.legami', leg.length ? 'Collegata a: ' + leg.join(', ') + '. ' : '', luogo && (master || !luogo.nascosto) ? 'Sulla mappa: ' + luogo.nome + '.' : '') : null); }))));
@@ -48,9 +48,12 @@
         const pg = (s.personaggi || []).map(nomeDi).filter(Boolean), tono = (Motore.TONI.find(t => t.id === s.tono) || {}).nome;
         const luogoM = s.luogo && s.luogo.t === 'mappa' && M ? Mappa.perId(M, s.luogo.id) : null, luogoSegreto = luogoM && luogoM.nascosto;
         const lascia = (s.flagSet || []).filter(f => f.t && (master || !f.m)), chiude = (s.flagClear || []).filter(t => master || !(Motore.flagAttivi(p, s.id).find(f => f.t === t) || {}).m);
-        const bivio = (k, solo) => { const r = s.rami[k]; if (!r || !(r.titolo || r.testo)) return null; const scelto = s.scelta === k, fl = (r.set || []).filter(f => f.t && (master || !f.m));
+        const bivio = (k, solo) => { const r = s.rami[k]; if (!r || !(r.titolo || r.testo)) return null; const scelto = s.scelta === k, fl = (r.set || []).filter(f => f.t && (master || !f.m)), battute = (r.dialoghi || []).filter(d => d && (d.x || '').trim());
           return h('article.bivio' + (scelto ? '.scelto' : ''), h('div.bivio-testa', h('span.lettera', k), h('div', h('div.eti', Motore.APPROCCI[k].nome + ' · ' + Motore.APPROCCI[k].sotto + (scelto ? ' · strada scelta' : '')), h('h5', r.titolo || 'Strada ' + k))),
-            par(r.testo), master && r.master ? riservato('Solo master', par(r.master)) : null,
+                        r.postura || r.rischio ? h('p.assetto', r.postura ? [h('span.eti', 'Postura '), r.postura] : null, r.postura && r.rischio ? ' · ' : null, r.rischio ? [h('span.eti', 'Rischio '), r.rischio] : null) : null,
+            par(r.testo),
+            battute.length ? h('div.scambio', h('div.eti', 'Dialoghi'), battute.map(d => h('p.detto', h('b', (d.chi || '').trim() || 'Voce'), ' ', d.x.trim()))) : null,
+            master && r.master ? riservato('Solo master', par(r.master)) : null,
             fl.length && !(solo && scelto) ? h('p.flag-riga', h('span.eti', 'Conseguenze '), fl.map(f => h('span.flag' + (f.m ? '.m' : ''), f.t))) : null); };
         let bivi = null;
         if (s.rami) { const quali = master ? (o.alternative || !s.scelta ? ['A', 'B', 'C'] : [s.scelta]) : (s.scelta ? [s.scelta] : ['A', 'B', 'C']);

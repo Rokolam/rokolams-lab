@@ -329,3 +329,145 @@ label.btn:focus-within, label.f:focus-within { outline: 2px solid var(--accento)
 /* interruttore Master/Giocatore: area di tocco piu' ampia della pillola che si vede */
 .vista-sw { position: relative; }
 .vista-sw::after { content: ""; position: absolute; inset: -7px -4px; }
+
+/* =====================================================================
+   1.2: gestione completa e tocco
+   ===================================================================== */
+
+/* ---------- card e icone che reagiscono alla pressione prolungata ----------
+   Solo qui: niente selezione del testo, niente menu di sistema, niente anteprima dei link. I campi di testo restano liberi. */
+.lunga, .lunga a, .riga.selez { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.lunga img { -webkit-user-drag: none; pointer-events: none; }
+.lunga { transition: background 0.16s var(--esci), transform 0.16s var(--esci); }
+.riga.lunga.premuto { background: var(--bg-2); }
+.chip.lunga.premuto, .foto .f.lunga.premuto { transform: scale(0.96); }
+
+/* righe con il contenuto apribile e, in fondo, il tasto «…» */
+.riga a.corpo { text-decoration: none; color: inherit; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.riga .altro, .barra .altro { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--testo-3); flex: none; }
+.riga .altro { margin-right: -8px; }
+.riga .altro:active, .barra .altro:active { background: var(--bg-3); color: var(--testo); }
+.barra .altro { color: var(--testo-2); }
+
+/* selezione multipla */
+.riga.selez { text-align: left; }
+.riga .casella { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 1.5px solid var(--linea-2); display: grid; place-items: center; color: var(--su-accento); margin: 0 3px; transition: background 0.14s, border-color 0.14s; }
+.riga.selez[aria-checked="true"] { background: var(--accento-fondo); }
+.riga.selez[aria-checked="true"] .casella { background: var(--accento); border-color: var(--accento); }
+.barra-sel { position: fixed; left: 0; right: 0; bottom: calc(var(--nav) + var(--sb)); z-index: 22; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px calc(14px + var(--sr)) 10px calc(14px + var(--sl)); background: var(--bg-3); border-top: 1px solid var(--linea-2); box-shadow: 0 -10px 24px -14px oklch(0.08 0.01 95 / 0.9); }
+.barra-sel b { font-weight: 600; font-size: 14.5px; }
+.barra-sel .cresce { flex: 1; min-width: 4px; }
+.barra-sel .btn { background: var(--bg-2); }
+.barra-sel .btn.peri { background: none; }
+body:not(.con-nav) .barra-sel { bottom: 0; padding-bottom: calc(10px + var(--sb)); }
+body.con-sel main { padding-bottom: calc(var(--nav) + var(--sb) + 130px); }
+body.con-sel #avviso { bottom: calc(var(--nav) + var(--sb) + 84px); }
+.btn[aria-pressed="true"] { background: var(--bg-4); border-color: var(--linea-2); }
+.btn.rosso { color: var(--errore); }
+
+/* ---------- pannello dal basso: conferme, menu, una riga da scrivere ---------- */
+.velo { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: oklch(0.1 0.01 95 / 0); transition: background 0.22s var(--esci); overscroll-behavior: contain; touch-action: none; }
+.velo.aperto { background: oklch(0.1 0.01 95 / 0.62); }
+.pannello { width: 100%; max-width: 520px; max-height: min(86dvh, 640px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--bg-2); border: 1px solid var(--linea-2); border-bottom: 0; border-radius: 20px 20px 0 0;
+  padding: 22px calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl)); transform: translateY(100%); transition: transform 0.28s var(--esci); }
+.velo.aperto .pannello { transform: none; }
+.pannello h2 { font: 500 22px/1.2 var(--serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.pannello > p { color: var(--testo-2); font-size: 15px; margin-top: 8px; }
+.pannello > input { margin-top: 14px; }
+.pannello-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.btn.elimina { background: var(--errore); border-color: var(--errore); color: oklch(0.16 0.03 28); }
+.btn.elimina:active { background: color-mix(in oklch, var(--errore) 85%, black); }
+.pannello-testa { padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.pannello-testa b { display: block; font: 500 19px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pannello-testa small { display: block; color: var(--testo-3); font-size: 13px; margin-top: 2px; }
+.pannello-voci { margin: 4px 0 14px; }
+.pannello-voci button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--linea); font-size: 16px; color: var(--testo); }
+.pannello-voci button .ico { color: var(--testo-3); width: 20px; height: 20px; }
+.pannello-voci button:active { background: var(--bg-3); }
+.pannello-voci button.peri, .pannello-voci button.peri .ico { color: var(--errore); }
+.pannello-voci button:disabled { opacity: 0.35; }
+
+/* avviso con «Annulla» */
+#avviso { display: flex; align-items: center; gap: 4px; text-align: left; width: max-content; }
+#avviso span { flex: 1; text-align: center; }
+#avviso.con-azione { pointer-events: auto; padding: 5px 5px 5px 16px; }
+#avviso.con-azione span { text-align: left; }
+#avviso button { min-height: 40px; padding: 0 14px; border-radius: 8px; font-weight: 700; color: var(--bg); background: color-mix(in oklch, var(--bg) 14%, transparent); flex: none; }
+#avviso:not(.visibile) { pointer-events: none; }
+
+/* ---------- sezioni richiudibili, con lo stato scritto accanto al titolo ---------- */
+.pieghe { margin-top: 22px; border-top: 1px solid var(--linea); }
+.sez.piega { margin-top: 0; border-bottom: 1px solid var(--linea); }
+.piega > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.piega > summary::-webkit-details-marker { display: none; }
+.piega > summary .eti { flex: none; }
+.piega > summary .stato { flex: 1; min-width: 0; text-align: right; font-size: 13.5px; line-height: 1.3; color: var(--testo-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding: 6px 0; }
+.piega > summary > .ico { color: var(--testo-3); transition: transform 0.2s var(--esci); }
+.piega[open] > summary > .ico { transform: rotate(180deg); }
+.piega[open] > summary .eti { color: var(--testo-2); }
+.piega-corpo { padding: 2px 0 18px; }
+.piega-corpo > .campo:first-child { margin-top: 4px; }
+.pilastri { grid-template-columns: repeat(5, 1fr); }
+.pilastri div { overflow-wrap: anywhere; }
+
+/* come e' stata letta la scena */
+.lettura dl { display: grid; grid-template-columns: 68px 1fr; gap: 6px 12px; margin: 12px 0 0; font-size: 14.5px; }
+.lettura dt { color: var(--testo-3); font-size: 12.5px; padding-top: 2px; }
+.lettura dd { margin: 0; color: var(--testo-2); overflow-wrap: anywhere; }
+
+/* ---------- dialoghi e postura dentro ogni strada ---------- */
+.postura { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 14.5px; }
+.postura dt { font: 600 11px/1.6 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--testo-3); }
+.postura dd { margin: 0; color: var(--testo-2); }
+.blocco-dialoghi { margin-top: 18px; }
+.blocco-dialoghi > .eti { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--linea); }
+.blocco-dialoghi > .eti > span:first-child { display: inline-flex; align-items: center; gap: 7px; color: var(--accento); }
+.blocco-dialoghi > .eti .stato { letter-spacing: 0; text-transform: none; font-weight: 500; font-size: 12.5px; }
+.dialoghi { display: grid; gap: 2px; }
+.battuta { display: grid; grid-template-columns: 1fr 40px; align-items: center; padding: 8px 0 6px; border-bottom: 1px solid var(--linea); }
+.battuta input.chi { background: none; border: 0; border-radius: 0; padding: 4px 0; font: 600 16px/1.3 var(--sans); color: var(--accento); min-height: 36px; }
+.battuta input.chi::placeholder { color: var(--testo-3); font-weight: 400; }
+.battuta .x { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 9px; color: var(--testo-3); }
+.battuta .x:active { background: var(--bg-3); }
+.battuta textarea.prosa, .ramo .battuta textarea.prosa { grid-column: 1 / -1; margin-top: 0; background: none; border: 0; border-radius: 0; padding: 2px 0 4px; min-height: 30px; font: 17px/1.5 var(--serif); }
+.dialoghi > .fila { margin-top: 4px; }
+.dialoghi > .fila .btn.nudo { padding-left: 0; }
+
+/* niente scorrimento laterale involontario */
+html, body { max-width: 100%; overflow-x: clip; }
+.col-form, .col-rami { min-width: 0; }
+
+@media (min-width: 960px) {
+  .velo { align-items: center; }
+  .pannello { border-radius: 18px; border-bottom: 1px solid var(--linea-2); padding-bottom: 20px; transform: translateY(14px) scale(0.985); opacity: 0; transition: transform 0.2s var(--esci), opacity 0.2s; }
+  .velo.aperto .pannello { opacity: 1; }
+  .barra-sel, body:not(.con-nav) .barra-sel { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); width: min(640px, 92vw); border: 1px solid var(--linea-2); border-radius: 14px; padding: 10px 14px; }
+  body.con-nav .barra-sel { left: calc(50% + 46px); }
+  .riga .altro:hover, .barra .altro:hover { background: var(--bg-3); color: var(--testo); }
+  .pannello-voci button:hover { background: var(--bg-3); }
+  .piega > summary:hover .eti { color: var(--testo-2); }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) and (max-width: 959px) {
+  body.con-nav .barra-sel { left: calc(66px + var(--sl)); padding-left: 14px; bottom: 0; padding-bottom: calc(10px + var(--sb)); }
+  .pannello { max-height: 94dvh; padding-top: 16px; }
+  .pannello-voci { margin-bottom: 8px; }
+  .pannello-voci button { min-height: 44px; }
+  body.con-sel #avviso { bottom: 76px; }
+}
+
+/* ---------- 1.2.1: cornice dell'app e simulatore su telefono ---------- */
+/* Pressione lunga sulla cornice (barre, pulsanti, icone, moduli): niente selezione del testo ne' menu di sistema. Campi e testi restano selezionabili. */
+.barra, nav.schede, .barra-sel, .cattura, button, .btn, a.modulo, .chip, summary, .vista-sw, .linguette, .altro, .tasto, .piede a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.barra, nav.schede, button, .btn, a.modulo { touch-action: manipulation; }
+.barra svg, nav.schede svg, button svg, .btn svg, a.modulo svg, a.modulo img { pointer-events: none; -webkit-user-drag: none; }
+input, textarea, select, [contenteditable], .prosa { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* Simulatore incorniciato: barra piena (la cornice puo' salire sotto), nessuno scorrimento dell'hub, avviso di mappa pronta in basso. */
+body.sim { overflow: hidden; height: 100dvh; overscroll-behavior: none; }
+body.sim .barra { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.sim main { flex: 1; min-height: 0; overflow: hidden; }
+.sim-cornice { flex: none; }
+body.sim .cattura { position: fixed; left: calc(10px + var(--sl)); right: calc(10px + var(--sr)); bottom: calc(12px + var(--sb)); z-index: 25; padding: 8px 6px 8px 14px; border: 1px solid var(--accento-2); border-radius: 14px; background: var(--bg-2); box-shadow: 0 10px 30px oklch(0 0 0 / 0.45); }
+body.sim .cattura[hidden] { display: none; }
+body.sim .cattura .tasto { width: 44px; height: 44px; display: grid; place-items: center; flex: none; color: var(--testo-2); }
+@media (min-width: 720px) { body.sim .cattura { left: auto; max-width: 460px; } }
+@media (orientation: landscape) and (max-height: 540px) { body.sim { --barra: 44px; } body.sim .barra .tit small { display: none; } }

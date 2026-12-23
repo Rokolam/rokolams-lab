@@ -127,3 +127,11 @@ h4.sotto { font-size: 8.4pt; letter-spacing: 0.14em; text-transform: uppercase; 
   body:not(.in-stampa) #app::before { content: "Per stampare un progetto apri Esporta e poi l'anteprima di stampa."; display: block; padding: 20mm; font: 12pt serif; }
   body:not(.in-stampa) #app > * { display: none !important; }
 }
+
+/* dialoghi e postura dentro ogni strada */
+.bivio .assetto { font: 8.8pt/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--grigio); margin: 0 0 2mm; }
+.bivio .scambio { margin: 1.4mm 0 2.6mm; padding-top: 2mm; border-top: 1px solid var(--filo); }
+.bivio .scambio > .eti { display: block; margin-bottom: 1.4mm; }
+.bivio .detto { font-size: 10.2pt; margin: 0 0 1.2mm; padding-left: 5mm; text-indent: -5mm; orphans: 2; widows: 2; }
+.bivio .detto b { font: 600 7.8pt/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); margin-right: 1.2mm; }
+@media print { .velo, .barra-sel { display: none !important; } }

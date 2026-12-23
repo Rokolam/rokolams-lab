@@ -38,14 +38,20 @@
   }
 
   const str = { type: 'string' }, flagS = { type: 'array', items: { type: 'object', properties: { testo: str, solo_master: { type: 'boolean' } }, required: ['testo', 'solo_master'], additionalProperties: false } };
-  const ramoS = { type: 'object', properties: { titolo: str, testo: str, master: str, flag_nuovi: flagS, flag_chiusi: { type: 'array', items: str }, agganci_lore: { type: 'array', items: str }, agganci_mappa: { type: 'array', items: str }, agganci_flag: { type: 'array', items: str } },
-    required: ['titolo', 'testo', 'master', 'flag_nuovi', 'flag_chiusi', 'agganci_lore', 'agganci_mappa', 'agganci_flag'], additionalProperties: false };
+  const battutaS = { type: 'array', items: { type: 'object', properties: { chi: str, battuta: str }, required: ['chi', 'battuta'], additionalProperties: false } };
+  const ramoS = { type: 'object', properties: { titolo: str, postura: str, rischio: str, testo: str, dialoghi: battutaS, master: str, flag_nuovi: flagS, flag_chiusi: { type: 'array', items: str }, agganci_lore: { type: 'array', items: str }, agganci_mappa: { type: 'array', items: str }, agganci_flag: { type: 'array', items: str } },
+    required: ['titolo', 'postura', 'rischio', 'testo', 'dialoghi', 'master', 'flag_nuovi', 'flag_chiusi', 'agganci_lore', 'agganci_mappa', 'agganci_flag'], additionalProperties: false };
   const SISTEMA = `Sei il co-sceneggiatore di un master di giochi di ruolo e autore di storie. Scrivi in italiano, con frasi concrete e senza retorica.
-Ricevi quattro blocchi: (1) la Lore globale, (2) i dati reali della mappa del mondo, (3) i flag attivi lasciati dalle scene precedenti, (4) la scena di adesso con il tono scelto.
-Proponi tre strade per far proseguire la scena:
-- A, diretta: azione, rischio immediato.
-- B, tattica: diplomazia, astuzia, alleanze, prezzo da pagare più avanti.
-- C, imprevista: un mistero o una svolta che cambia il senso della scena.
+Il contesto si apre con la LETTURA DELLA SCENA (blocco 0): tipo di momento, livello di conflitto, epoca, chi parla con chi. È vincolante.
+Poi ricevi quattro blocchi: (1) la Lore globale, (2) i dati reali della mappa del mondo, (3) i flag attivi lasciati dalle scene precedenti, (4) la scena di adesso con il tono scelto.
+REGOLA SUL CONFLITTO. Se la lettura dice «nessun conflitto in corso» o «cautela, nessuno scontro», nessuna strada può contenere combattimenti, agguati, allarmi, fughe o armi impugnate: al massimo diffidenza, controlli, domande, attese. Uno scontro è ammesso solo se il testo della scena descrive una minaccia in atto adesso.
+PASSATO E PRESENTE. La biografia dei personaggi, le guerre passate e i vecchi ruoli sono memoria e sottotesto: possono colorare una battuta o un sospetto, mai innescare da soli un evento. Pesano di più ciò che accade in scena, il ruolo che ciascuno ha adesso, l'età o la longevità, l'epoca e i flag attivi. Oggetti e modi di dire devono essere quelli dell'epoca indicata.
+Proponi tre strade che nascono dalla scena così com'è scritta, non da un modello fisso:
+- A, diretta: la mossa più esposta e immediata che la scena consente (in una scena calma: presentarsi a viso aperto, chiedere, dichiarare).
+- B, tattica: ottenere la stessa cosa offrendo qualcosa o costruendo un accordo, con un prezzo da pagare più avanti.
+- C, imprevista: un'altra leva che la scena offre (un nome, un dettaglio, un legame) e che ne cambia il senso.
+Le tre strade non sono parafrasi una dell'altra: cambiano la postura di chi agisce, il rischio percepito e i flag che lasciano. Scrivi in "postura" tre o quattro parole (per esempio «A viso aperto») e in "rischio" una riga su che cosa si rischia davvero.
+DIALOGHI. Se in scena ci sono almeno due personaggi o ruoli, "dialoghi" contiene da 2 a 5 battute per ogni strada: chi apre e chi risponde, ciascuno con la sua voce, il suo ruolo, la sua diffidenza e la sua epoca. "chi" è il nome o il ruolo di chi parla, "battuta" solo le parole dette, senza virgolette né didascalie. Con una sola voce in scena, "dialoghi" resta vuoto.
 Ogni strada deve usare tutti e quattro i blocchi quando contengono qualcosa: almeno un elemento della Lore, almeno un dato vero della mappa (nomi, distanze, guerre, rovine, strade: non inventare geografia che contraddice i dati), almeno un flag attivo, e ciò che l'utente ha scritto.
 Rispetta la voce dei personaggi e le regole del mondo. Non contraddire i flag.
 Campi: "testo" è ciò che i giocatori possono sapere (da 4 a 7 frasi, senza segreti). "master" contiene solo ciò che è nascosto: segreti, luoghi segreti, verità dietro le quinte (da 1 a 4 frasi). Tutto ciò che nei dati è segnato SOLO MASTER o SEGRETO può comparire soltanto in "master".
@@ -58,7 +64,7 @@ Campi: "testo" è ciò che i giocatori possono sapere (da 4 a 7 frasi, senza seg
     let j; try { j = JSON.parse(testo); } catch { throw new ErroreAI('Risposta AI non leggibile: riprova.'); }
     const arche = Lab.Motore.archetipo(scena.momento || '').nome, out = {};
     for (const k of 'ABC') { const r = j[k] || {};
-      out[k] = { titolo: r.titolo || '', testo: r.testo || '', master: r.master || '', set: (r.flag_nuovi || []).filter(f => f.testo).map(f => ({ t: f.testo, m: !!f.solo_master })), clear: r.flag_chiusi || [],
+      out[k] = { titolo: r.titolo || '', testo: r.testo || '', master: r.master || '', postura: r.postura || '', rischio: r.rischio || '', dialoghi: (r.dialoghi || []).filter(d => d && d.battuta).map(d => ({ chi: d.chi || '', x: d.battuta })), set: (r.flag_nuovi || []).filter(f => f.testo).map(f => ({ t: f.testo, m: !!f.solo_master })), clear: r.flag_chiusi || [],
         agganci: { lore: r.agganci_lore || [], mappa: r.agganci_mappa || [], flag: r.agganci_flag || [], input: [arche] }, fonte: 'ai', modello }; }
     return out;
   }

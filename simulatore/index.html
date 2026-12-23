@@ -2,7 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
 <title>Simulatore planetario</title>
 <style>
 :root{--bg:#070b14;--panel:#0f1626;--line:#1f2a40;--ink:#e6ecf5;--mute:#8a98b3;--acc:#ff8a3d;--sea:#3aa0ff}
@@ -57,6 +58,41 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:8p
 .side{display:grid;gap:12px;align-content:start}
 details{font-size:13.5px;color:var(--mute)}
 details p{margin:6px 0}
+/* ---- comportamento da app su telefono: niente selezione del testo né menu del browser sulle parti interattive ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea,select,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#map{touch-action:pan-y;cursor:crosshair}
+#xImg{touch-action:manipulation}
+header{padding-top:calc(14px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (pointer:coarse){
+  button,select,#chips button,.layers button{min-height:44px}
+  input,select,textarea{font-size:16px}
+  input[type=checkbox]{width:22px;height:22px;flex:none}
+  input[type=range]{min-height:34px}
+  label:has(>input[type=checkbox]){min-height:44px}
+  summary{padding:11px 0}
+  #track{height:44px}#thumb{height:38px;width:18px;margin-left:-9px}#trackFill{top:19px}
+}
+/* ---- visore a schermo intero ---- */
+html.visore-aperto,html.visore-aperto body{overflow:hidden}
+#visore{position:fixed;inset:0;z-index:1000;background:#05080f;touch-action:none;overscroll-behavior:contain}
+#visore[hidden],#vInfo[hidden],#vToast[hidden],#vBar button[hidden]{display:none}
+#vStage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#vCv{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;background:#000;max-width:none;will-change:transform}
+#vTop{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 14px calc(12px + env(safe-area-inset-left));background:linear-gradient(rgba(5,8,15,.94),rgba(5,8,15,0))}
+#vTop>*{pointer-events:auto}
+#vTitle{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vClose{min-height:44px;min-width:44px;flex:none;font-weight:700;background:#fff;color:#10151f;border-color:#fff}
+#vBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;
+  padding:14px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:linear-gradient(rgba(5,8,15,0),rgba(5,8,15,.94))}
+#vBar button{min-height:44px;flex:1 1 0;max-width:150px;padding:8px 6px}
+#vInfo{position:absolute;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));max-height:45%;overflow:auto;background:rgba(15,22,38,.96);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+#vInfo p{margin:0 0 6px}
+#vToast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:rgba(24,34,58,.96);border:1px solid #2c3a58;border-radius:8px;padding:8px 12px;font-size:13px;width:max-content;max-width:92%;text-align:center}
 </style>
 </head>
 <body>
@@ -71,7 +107,7 @@ details p{margin:6px 0}
         <canvas id="map" width="1080" height="540"></canvas>
         <canvas id="globe" width="420" height="420"></canvas>
       </div>
-      <div id="hover">Passa sulla mappa per leggere quota, temperatura, piogge e bioma.</div>
+      <div id="hover">Passa o tocca la mappa per leggere quota, temperatura, piogge e bioma.</div>
       <div class="bar">
         <button id="play">▶ Avvia</button>
         <span id="tlabel">0 Ma</span>
@@ -80,6 +116,7 @@ details p{margin:6px 0}
         </div>
         <input id="time" type="range" min="0" max="0" value="0" step="1" hidden aria-hidden="true" tabindex="-1">
         <span id="phase"></span>
+        <button id="mapFull" type="button" title="Apri la mappa a schermo intero, con zoom">⤢ Schermo intero</button>
       </div>
       <div id="stateLine"></div>
       <div class="bar layers" id="layers"></div>
@@ -96,7 +133,7 @@ details p{margin:6px 0}
       <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="showWorld" checked> Mostra il mondo (fiumi, regni, città, vie, guerre, rovine)</label>
       <div id="legend"></div>
     </div>
-    <img id="xImg" alt="Anteprima dell'esportazione dello stato attivo" title="Anteprima dell'esportazione: clic per aprirla a parte" style="display:none;width:100%;margin-top:12px;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)">
+    <img id="xImg" alt="Anteprima dell'esportazione dello stato attivo" title="Anteprima dell'esportazione: tocca per aprirla a schermo intero" role="button" tabindex="0" draggable="false" style="display:none;width:100%;margin-top:12px;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)">
     <div class="box" style="margin-top:12px"><h2>Validazione e test</h2>
       <div class="bar" style="margin-top:0"><button id="xVal">Valida lo stato attivo</button><button id="xTest">Esegui i test</button></div>
       <div id="xValOut" style="font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5;columns:2 340px;column-gap:28px"></div>
@@ -2281,6 +2318,90 @@ function terrainJson(s,D){
     biomi:BIOMES.map(b=>b[0]).concat(),bioma_255:'mare',
     placche:s.plates.map((p,i)=>({id:i,polo_eulero_lat:+(Math.asin(p.az)/DEG).toFixed(2),polo_eulero_lon:+(Math.atan2(p.ay,p.ax)/DEG).toFixed(2),velocita_cm_anno:+p.v.toFixed(2),rotazione_rad_Ma:+p.w.toFixed(5)})),
     toponimi:(D?D.labels:computeLabels(s,sl??-1e5)).map(l=>({tipo:l.type,nome:l.name,lat:+l.lat.toFixed(2),lon:+l.lon.toFixed(2)}))});}
+// ---------- VISORE A SCHERMO INTERO ----------
+// La mappa non si apre mai in una finestra o in una pagina nuova: resta dentro l'app, in un riquadro modale.
+// Si esce con il pulsante Chiudi, con Esc, oppure con Indietro (tasto o gesto di sistema): l'apertura aggiunge una voce alla cronologia.
+// Gesti: un dito sposta, due dita ingrandiscono, doppio tocco ingrandisce o riporta alla vista intera; rotella e tasti + − 0 da tastiera.
+const VW={el:null,open:false,pushed:false,src:null,name:'mappa',title:'',info:[],s:1,x:0,y:0,f:1,pts:new Map(),pinch:null,moved:false,t0:0,lastTap:0,lastXY:[0,0],prevFocus:null,busy:false};
+function viewerBuild(){
+  if(VW.el)return;const d=document.createElement('div');d.id='visore';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Mappa a schermo intero');
+  d.innerHTML='<div id="vStage"><canvas id="vCv"></canvas></div>'+
+    '<div id="vTop"><span id="vTitle"></span><button id="vClose" type="button" aria-label="Chiudi e torna al simulatore">✕ Chiudi</button></div>'+
+    '<div id="vInfo" hidden></div><div id="vToast" role="status" hidden></div>'+
+    '<div id="vBar"><button id="vSave" type="button">Salva</button><button id="vShare" type="button">Condividi</button><button id="vInfoB" type="button" aria-expanded="false">Info</button><button id="vHD" type="button" title="Ridisegna lo stato attivo a 2048 px">HD</button></div>';
+  document.body.appendChild(d);VW.el=d;
+  const q=id=>document.getElementById(id),stage=q('vStage');
+  q('vClose').addEventListener('click',viewerClose);
+  q('vSave').addEventListener('click',viewerSave);q('vShare').addEventListener('click',viewerShare);q('vHD').addEventListener('click',viewerHD);
+  q('vInfoB').addEventListener('click',()=>{const p=q('vInfo');p.hidden=!p.hidden;q('vInfoB').setAttribute('aria-expanded',String(!p.hidden));});
+  const loc=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;try{stage.setPointerCapture(e.pointerId);}catch(err){}
+    VW.pts.set(e.pointerId,loc(e));if(VW.pts.size===1){VW.moved=false;VW.t0=performance.now();}
+    if(VW.pts.size===2){const [a,b]=[...VW.pts.values()];VW.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,s:VW.s,x:VW.x,y:VW.y};VW.moved=true;}});
+  stage.addEventListener('pointermove',e=>{const p=VW.pts.get(e.pointerId);if(!p)return;const n=loc(e);
+    if(VW.pts.size===1){const dx=n[0]-p[0],dy=n[1]-p[1];if(Math.abs(dx)+Math.abs(dy)>0){VW.x+=dx;VW.y+=dy;if(Math.hypot(n[0]-VW.lastDown0,n[1]-VW.lastDown1)>8)VW.moved=true;}VW.pts.set(e.pointerId,n);viewerApply();}
+    else if(VW.pts.size===2&&VW.pinch){VW.pts.set(e.pointerId,n);const [a,b]=[...VW.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,P=VW.pinch;
+      const s=Math.max(1,Math.min(viewerMax(),P.s*d/P.d));VW.x=mx-(P.mx-P.x)*(s/P.s);VW.y=my-(P.my-P.y)*(s/P.s);VW.s=s;viewerApply();}});
+  const up=e=>{const p=VW.pts.get(e.pointerId);if(!p)return;VW.pts.delete(e.pointerId);VW.pinch=null;
+    if(e.type==='pointerup'&&VW.pts.size===0&&!VW.moved&&performance.now()-VW.t0<350){const now=performance.now();
+      if(now-VW.lastTap<340&&Math.hypot(p[0]-VW.lastXY[0],p[1]-VW.lastXY[1])<36){VW.lastTap=0;if(VW.s>1.05)viewerReset();else viewerZoomAt(p[0],p[1],Math.min(viewerMax(),3));}
+      else{VW.lastTap=now;VW.lastXY=p;}}};
+  stage.addEventListener('pointerdown',e=>{if(VW.pts.size===1){const p=loc(e);VW.lastDown0=p[0];VW.lastDown1=p[1];}});
+  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',up);
+  stage.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);viewerZoomAt(p[0],p[1],VW.s*Math.exp(-e.deltaY*0.0016));},{passive:false});
+  // tasti ascoltati sul documento: valgono anche quando il fuoco è finito fuori dal visore (per esempio su un pulsante appena disattivato)
+  document.addEventListener('keydown',e=>{if(!VW.open)return;if(e.key==='Escape'){e.preventDefault();viewerClose();}else if(e.key==='+'||e.key==='='){const r=stage.getBoundingClientRect();viewerZoomAt(r.width/2,r.height/2,VW.s*1.4);}
+    else if(e.key==='-'){const r=stage.getBoundingClientRect();viewerZoomAt(r.width/2,r.height/2,VW.s/1.4);}else if(e.key==='0')viewerReset();
+    else if(e.key==='Tab'){const f=[...d.querySelectorAll('button:not([hidden])')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();}});
+  window.addEventListener('popstate',()=>{if(VW.open){VW.pushed=false;viewerHide();}});
+  window.addEventListener('resize',()=>{if(VW.open)viewerFit(true);});
+}
+// ingrandimento massimo: fino a 2 pixel di schermo per pixel dell'immagine, e almeno 4 volte la vista intera
+function viewerMax(){return Math.max(4,2/VW.f);}
+function viewerFit(keep){const stage=document.getElementById('vStage'),cv=document.getElementById('vCv'),r=stage.getBoundingClientRect();if(!VW.src||!r.width)return;
+  VW.f=Math.min(r.width/VW.src.width,r.height/VW.src.height);cv.style.width=(VW.src.width*VW.f)+'px';cv.style.height=(VW.src.height*VW.f)+'px';if(!keep){VW.s=1;VW.x=0;VW.y=0;}viewerApply();}
+function viewerApply(){const stage=document.getElementById('vStage'),cv=document.getElementById('vCv'),r=stage.getBoundingClientRect(),w=VW.src.width*VW.f*VW.s,h=VW.src.height*VW.f*VW.s;
+  VW.x=w<=r.width?(r.width-w)/2:Math.min(0,Math.max(r.width-w,VW.x));VW.y=h<=r.height?(r.height-h)/2:Math.min(0,Math.max(r.height-h,VW.y));
+  cv.style.transform=`translate(${VW.x.toFixed(1)}px,${VW.y.toFixed(1)}px) scale(${VW.s.toFixed(4)})`;VW.el.dataset.zoom=VW.s.toFixed(2);}
+function viewerZoomAt(px,py,s){s=Math.max(1,Math.min(viewerMax(),s));VW.x=px-(px-VW.x)*(s/VW.s);VW.y=py-(py-VW.y)*(s/VW.s);VW.s=s;viewerApply();}
+function viewerReset(){VW.s=1;VW.x=0;VW.y=0;viewerApply();}
+function viewerToast(t,ms){const el=document.getElementById('vToast');el.textContent=t;el.hidden=false;clearTimeout(VW.tt);VW.tt=setTimeout(()=>{el.hidden=true;},ms||2600);}
+function viewerSet(source,name,title,info){const cv=document.getElementById('vCv');cv.width=source.naturalWidth||source.width;cv.height=source.naturalHeight||source.height;cv.getContext('2d').drawImage(source,0,0);
+  VW.src=cv;VW.name=name;VW.title=title;VW.info=info;document.getElementById('vTitle').textContent=title;
+  document.getElementById('vInfo').innerHTML=info.map(l=>`<p>${String(l).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`).join('')+`<p>Immagine ${cv.width} × ${cv.height} px · due dita per ingrandire, doppio tocco per tornare alla vista intera.</p>`;viewerFit(false);}
+// source: canvas o immagine già caricata. info: righe di stato (seme, epoca, anno civile, strati…)
+function viewerOpen(source,name,title,info){viewerBuild();const d=VW.el;
+  if(!VW.open){VW.prevFocus=document.activeElement;VW.open=true;d.hidden=false;document.documentElement.classList.add('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main'))el.inert=true;
+    try{history.pushState({visore:1},'');VW.pushed=true;}catch(err){VW.pushed=false;}}
+  document.getElementById('vInfo').hidden=true;document.getElementById('vInfoB').setAttribute('aria-expanded','false');document.getElementById('vHD').hidden=!activeState().tect;
+  viewerSet(source,name,title,info);VW.pts.clear();VW.pinch=null;document.getElementById('vClose').focus();}
+function viewerHide(){if(!VW.open)return;VW.open=false;VW.el.hidden=true;document.documentElement.classList.remove('visore-aperto');for(const el of document.querySelectorAll('body>header,body>main'))el.inert=false;
+  VW.pts.clear();VW.pinch=null;if(VW.prevFocus&&VW.prevFocus.focus)try{VW.prevFocus.focus({preventScroll:true});}catch(err){}}
+// Chiudi: se l'apertura ha aggiunto una voce di cronologia la si toglie con Indietro (così cronologia e schermo restano allineati);
+// dove la cronologia non è disponibile (pagina in un riquadro isolato) si chiude direttamente.
+function viewerClose(){if(!VW.open)return;if(VW.pushed){VW.pushed=false;setTimeout(viewerHide,400);try{history.back();}catch(err){viewerHide();}}else viewerHide();}
+function viewerBlob(cb){VW.src.toBlob(b=>cb(b),'image/png');}
+function viewerSave(){viewerBlob(b=>{if(!b){viewerToast('Immagine non disponibile.');return;}download(b,VW.name+'.png');viewerToast('Salvata: '+VW.name+'.png');});}
+function viewerShare(){const text=VW.info.join('\n');viewerBlob(b=>{
+  const file=b&&typeof File==='function'?new File([b],VW.name+'.png',{type:'image/png'}):null,fail=e=>{if(e&&e.name==='AbortError')return;viewerCopy(text);};
+  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:VW.title,text}).catch(fail);
+    else if(navigator.share)navigator.share({title:VW.title,text}).catch(fail);else viewerCopy(text);}catch(err){viewerCopy(text);}});}
+function viewerCopy(text){const ok=()=>viewerToast('Condivisione non disponibile qui: dati dello stato copiati negli appunti. Per l\'immagine usa Salva.',4200),no=()=>viewerToast('Condivisione non disponibile su questo dispositivo: usa Salva.',4200);
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,no);else no();}catch(err){no();}}
+// HD: ridisegna lo stato attivo a 2048 px con le opzioni di esportazione correnti (nessun file salvato) e lo mostra al posto dell'anteprima
+function viewerHD(){if(VW.busy)return;const st=activeState();if(!st.tect){viewerToast('Prima di 300 Ma non c\'è una carta HD da disegnare.');return;}VW.busy=true;const b=document.getElementById('vHD');b.disabled=true;viewerToast('Resa a 2048 px in corso…',60000);
+  const fin=()=>{VW.busy=false;b.disabled=false;if(VW.open)try{b.focus({preventScroll:true});}catch(err){}const ex=window.__export,cs=window.__lastCanvases;
+    if(!VW.open)return;if(!ex||ex.key!==st.key||!cs||!cs.length||cs[0].width<2048){viewerToast(xInfo.textContent||'Resa HD non riuscita.',4200);return;}
+    const keepS=VW.s>1.05;viewerSet(cs[0],ex.file,'Resa HD · '+ex.riga.replace(/^Stato attivo · /,''),viewerInfo(st,ex));if(keepS)viewerReset();viewerToast('Resa a 2048 px pronta: '+cs[0].width+' × '+cs[0].height+' px.');};
+  try{run(2048,fin);}catch(err){VW.busy=false;b.disabled=false;viewerToast('Errore: '+err.message,4200);}}
+function viewerInfo(st,ex){const l=[stateLine(st)];
+  if(ex&&ex.key===st.key){if(ex.impaginazione&&ex.impaginazione.layout!=='none')l.push(`Legenda in ${ex.impaginazione.nome}: ${ex.impaginazione.disegnate}/${ex.impaginazione.voci} voci.`);
+    if(ex.labels&&ex.labels.posizionate!=null)l.push(`Etichette: ${ex.labels.posizionate} posizionate, ${ex.labels.scartate} omesse per mancanza di spazio.`);}
+  if(typeof WORLD!=='undefined'&&WORLD&&WORLD.ok&&st.civ)l.push('Impronta del mondo '+WORLD.hash+'.');
+  l.push('Simulatore planetario '+VERSIONE+'.');return l;}
+// apre l'anteprima dell'esportazione (se riguarda lo stato attivo) oppure la mappa a schermo
+function openPreviewViewer(){const st=activeState();viewerOpen(xImg,'anteprima_mondo_'+st.seed,'Anteprima · seme '+st.seed,viewerInfo(st,window.__export));}
+function openMapViewer(){const st=activeState();viewerOpen(mapC,'mappa_mondo_'+st.seed+'_'+Math.round(st.t)+'Ma','Mappa · seme '+st.seed+' · '+Math.round(st.t).toLocaleString('it')+' Ma',viewerInfo(st,null));}
 // --- esportazione: stesso stato attivo della mappa a schermo, legenda in un'area separata, metadati dentro il file ---
 const xInfo=document.getElementById('xInfo'),xGo=document.getElementById('xGo'),xPrev=document.getElementById('xPrev'),xImg=document.getElementById('xImg');
 // larghezza della fascia laterale, in frazione della larghezza della mappa: tre colonne di voci a corpo leggibile in stampa
@@ -2367,7 +2488,9 @@ function run(preview,done){
     }catch(err){busy=false;btn.textContent=lbl;xInfo.textContent='Errore: '+err.message;console.error(err);window.__exportError=String(err&&err.stack||err);}},20);});
 }
 xGo.addEventListener('click',()=>run(false));xPrev.addEventListener('click',()=>run(true));
-xImg.addEventListener('click',()=>{const w=window.open();if(w)w.document.write(`<img src="${xImg.src}" style="width:100%">`);});
+// l'anteprima si apre nel visore interno (mai in una finestra o pagina nuova: su telefono sarebbe un vicolo cieco)
+xImg.addEventListener('click',openPreviewViewer);xImg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPreviewViewer();}});
+document.getElementById('mapFull').addEventListener('click',openMapViewer);
 // ---------- pannello della civiltà: strati componibili, anni simulati, anno civile; pannelli sempre allineati allo stato ----------
 const chipsEl=document.getElementById('chips'),chipNote=document.getElementById('chipNote'),civYearEl=document.getElementById('civYear'),civSpanEl=document.getElementById('civSpan'),
   civStateEl=document.getElementById('civState'),techLine=document.getElementById('techLine'),stateEl=document.getElementById('stateLine'),valOut=document.getElementById('xValOut');
@@ -2424,7 +2547,7 @@ let drag=null;
 globeC.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];globeC.setPointerCapture(e.pointerId);});
 globeC.addEventListener('pointermove',e=>{if(!drag)return;rotLon-=(e.clientX-drag[0])*0.4;rotLat=Math.max(-89,Math.min(89,rotLat+(e.clientY-drag[1])*0.4));drag=[e.clientX,e.clientY];drawGlobe();});
 globeC.addEventListener('pointerup',()=>drag=null);globeC.addEventListener('pointercancel',()=>drag=null);
-mapC.addEventListener('pointermove',e=>{
+const mapInfo=e=>{
   const r=mapC.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
   if(x<0||y<0||x>=W||y>=H||!snaps.length)return;const i=y*W+x,t=+timeEl.value,s=snapAt(t);
   if(t<phys.tCrust){document.getElementById('hover').textContent=`${LAT[i].toFixed(0)}° lat — superficie fusa, ${Math.round(1200+(1-t/phys.tCrust)*1800)} °C circa`;return;}
@@ -2436,7 +2559,13 @@ mapC.addEventListener('pointermove',e=>{
     if(V.owner[i]>=0)txt+=` · ${V.realms[V.owner[i]].name}`;if(V.burn[i]>0.06)txt+=' · terra bruciata';if(V.conta[i])txt+=' · zona contaminata';
     let best=null,bd=1.6;for(const st of V.settlements){const d=cdist(st.cell,i);if(d<bd){bd=d;best=st;}}
     if(best)txt+=` — ${best.name}: ${SYM_NAME[best.icon]||TYPE_IT[best.type]||best.type}${best.pop?`, ${Math.round(best.pop).toLocaleString('it')} ab.`:''} (${best.note}), ${STATE_IT[best.state]||best.state}`+(best.layers?`, ${best.layers} ${best.layers===1?'strato':'strati'} di rovine`:'')+(best.origRace!==best.race&&RACES[best.origRace]?`, eretto dai ${RACES[best.origRace].short}`:'');}
-  document.getElementById('hover').textContent=txt;});
+  document.getElementById('hover').textContent=txt;};
+mapC.addEventListener('pointermove',mapInfo);mapC.addEventListener('pointerdown',mapInfo);
+// niente menu contestuale del browser né trascinamento di immagini sulle parti interattive; restano liberi campi di testo e riquadri copiabili
+const COPIABILE='input,textarea,[contenteditable],#wlog,#wsum,#log,#xValOut,#testOut,#modelli,#xInfo,#hover,#stateLine,#techLine,#phys,#vInfo';
+document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest(COPIABILE)))e.preventDefault();});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('img,canvas,button,a'))e.preventDefault();});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 document.getElementById('envSel').addEventListener('change',ev=>{if(ev.target.value==='custom')return;applyEnv(ev.target.value);physics();climateCache=null;generate();});
 // ---------- TEST DI VERIFICA INTEGRATI: riproducibilità, sensibilità, passo, invarianza del tempo ----------

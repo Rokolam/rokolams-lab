@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.1.1';
+  Lab.VERSIONE = '1.2.1';
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
@@ -33,14 +33,71 @@
     spunta: '<path d="M5 12.5l4.5 4.5L19 7"/>', cerca: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', collega: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     penna: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/><path d="M14.5 6.5l3 3"/>', scintilla: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
     stampa: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/>', documento: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-    avviso: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>', freccia: '<path d="M5 12h14M13 6l6 6-6 6"/>' };
+    avviso: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>', freccia: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    altro: '<circle cx="5.5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="18.5" cy="12" r="1.25"/>', copia: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/>',
+    dialogo: '<path d="M4.5 5h15v10.5H11l-4.5 3.8v-3.8h-2z"/><path d="M8.5 9h7M8.5 12h4.5"/>' };
   const icona = (n, cls) => h('span.ico' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>` });
 
   // ---------- avvisi brevi ----------
   let tT;
-  function avviso(testo, tipo) {
+  // azione = { eti, fai }: un tasto dentro l'avviso (di solito «Annulla»), che resta piu' a lungo.
+  function avviso(testo, tipo, azione) {
     let el = document.getElementById('avviso'); if (!el) { el = h('div#avviso', { role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
-    el.textContent = testo; el.className = 'visibile' + (tipo ? ' ' + tipo : ''); clearTimeout(tT); tT = setTimeout(() => { el.className = ''; }, tipo === 'errore' ? 5200 : 2600);
+    const via = () => { el.className = ''; };
+    el.replaceChildren(...[h('span', testo), azione ? h('button', { onclick: () => { clearTimeout(tT); via(); azione.fai(); } }, azione.eti) : null].filter(Boolean));
+    el.className = 'visibile' + (tipo ? ' ' + tipo : '') + (azione ? ' con-azione' : ''); clearTimeout(tT); tT = setTimeout(via, azione ? 7000 : tipo === 'errore' ? 5200 : 2600);
+  }
+
+  // ---------- foglio dal basso: conferme, menu di azioni, una riga da scrivere ----------
+  // Mai confirm() o prompt() del browser: su telefono sono scomodi e non si possono annullare con un tocco fuori.
+  let aperto = null;
+  function chiudiFoglio(esito) {
+    const f = aperto; if (!f) return; aperto = null; f.velo.classList.remove('aperto'); removeEventListener('keydown', f.tasti, true);
+    setTimeout(() => f.velo.remove(), 240); if (f.prima && f.prima.isConnected) try { f.prima.focus({ preventScroll: true }); } catch { /* niente */ }
+    f.ok(esito);
+  }
+  function foglio(costruisci) {
+    if (aperto) chiudiFoglio(null);
+    return new Promise(ok => {
+      const pan = h('div.pannello', { role: 'dialog', 'aria-modal': 'true' }), velo = h('div.velo', pan), nato = Date.now();
+      const tasti = e => { if (e.key === 'Escape') { e.preventDefault(); chiudiFoglio(null); return; }
+        if (e.key !== 'Tab') return; const fz = [...pan.querySelectorAll('button:not([disabled]), input, select, textarea, a[href]')]; if (!fz.length) return;
+        const pr = fz[0], ul = fz[fz.length - 1]; if (!pan.contains(document.activeElement)) { e.preventDefault(); pr.focus(); } else if (e.shiftKey && document.activeElement === pr) { e.preventDefault(); ul.focus(); } else if (!e.shiftKey && document.activeElement === ul) { e.preventDefault(); pr.focus(); } };
+      aperto = { velo, ok, tasti, prima: document.activeElement };
+      pan.append(...[].concat(costruisci(chiudiFoglio)).filter(Boolean));
+      const tit = pan.querySelector('h2, .pannello-testa b'); if (tit) { tit.id = 'pannello-tit'; pan.setAttribute('aria-labelledby', 'pannello-tit'); }
+      // Il dito che ha appena fatto la pressione prolungata si alza sopra il velo: quel tocco non deve chiudere.
+      velo.addEventListener('click', e => { if (e.target === velo && Date.now() - nato > 380) chiudiFoglio(null); });
+      addEventListener('keydown', tasti, true); document.body.append(velo); requestAnimationFrame(() => velo.classList.add('aperto'));
+      const primo = pan.querySelector('[data-primo]') || pan.querySelector('button'); if (primo) setTimeout(() => { try { primo.focus({ preventScroll: true }); } catch { /* niente */ } }, 60);
+    });
+  }
+  const conferma = ({ titolo, testo, ok = 'Elimina', annulla = 'Annulla', pericolo = true }) => foglio(chiudi => [
+    h('h2', titolo), testo ? h('p', testo) : null,
+    h('div.pannello-azioni', h('button.btn', { 'data-primo': '', onclick: () => chiudi(false) }, annulla), h('button.btn' + (pericolo ? '.elimina' : '.pri'), { onclick: () => chiudi(true) }, ok))]).then(v => v === true);
+  // voci: [{ eti, icona, fai, pericolo, spento }]
+  const menu = (titolo, voci, sotto) => foglio(chiudi => [
+    h('div.pannello-testa', h('b', titolo), sotto ? h('small', sotto) : null),
+    h('div.pannello-voci', { role: 'menu' }, voci.filter(Boolean).map(v => h('button' + (v.pericolo ? '.peri' : ''), { role: 'menuitem', disabled: !!v.spento, onclick: () => { chiudi(null); setTimeout(v.fai, 0); } }, icona(v.icona || 'freccia'), h('span', v.eti)))),
+    h('button.btn.largo', { onclick: () => chiudi(null) }, 'Chiudi')]);
+  const chiedi = ({ titolo, valore, ph, ok = 'Salva' }) => foglio(chiudi => { const i = h('input', { type: 'text', placeholder: ph || '', autocomplete: 'off', 'aria-label': titolo, 'data-primo': '' }); i.value = valore || ''; i.addEventListener('keydown', e => { if (e.key === 'Enter') chiudi(i.value); });
+    return [h('h2', titolo), i, h('div.pannello-azioni', h('button.btn', { onclick: () => chiudi(null) }, 'Annulla'), h('button.btn.pri', { onclick: () => chiudi(i.value) }, ok))]; }).then(v => typeof v === 'string' ? v : null);
+
+  // ---------- pressione prolungata ----------
+  // Tocco breve = apre, come sempre. Dito fermo per mezzo secondo = menu, e il tocco di apertura non parte. Vale anche il tasto destro.
+  function pressione(el, suLunga, ms = 480) {
+    let t = null, x0 = 0, y0 = 0, lunga = false;
+    const via = () => { clearTimeout(t); t = null; el.classList.remove('premuto'); };
+    el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; if (e.target.closest('input, textarea, select, [data-no-lunga]')) return;
+      lunga = false; x0 = e.clientX; y0 = e.clientY; via(); el.classList.add('premuto');
+      t = setTimeout(() => { t = null; lunga = true; el.classList.remove('premuto'); try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* niente */ } suLunga(e); }, ms); });
+    el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) via(); });
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(n, () => { via(); if (lunga) setTimeout(() => { lunga = false; }, 450); });
+    el.addEventListener('click', e => { if (lunga) { lunga = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    el.addEventListener('contextmenu', e => { if (e.target.closest('input, textarea, select')) return; e.preventDefault(); if (!lunga) { via(); suLunga(e); } });
+    el.addEventListener('dragstart', e => e.preventDefault());
+    el.classList.add('lunga');
+    return el;
   }
 
   // ---------- archivio locale (IndexedDB) ----------
@@ -84,5 +141,9 @@
   const leggiTesto = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsText(f); });
   const nomeFile = s => String(s || 'progetto').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 48) || 'progetto';
 
-  Object.assign(Lab, { h, uid, antirimbalzo, dataBreve, icona, avviso, Archivio, preparaImmagine, scarica, scegliFile, tastoFile, leggiTesto, nomeFile });
+  Object.assign(Lab, { h, uid, antirimbalzo, dataBreve, icona, avviso, conferma, menu, chiedi, pressione, chiudiFoglio: () => chiudiFoglio(null), Archivio, preparaImmagine, scarica, scegliFile, tastoFile, leggiTesto, nomeFile });
+  // Tocco: la pressione lunga sulla cornice dell'app (barre, pulsanti, icone, collegamenti) non apre il menu del browser. Col mouse il tasto destro resta.
+  let ultimoPunt = 'mouse'; addEventListener('pointerdown', e => { ultimoPunt = e.pointerType || 'mouse'; }, true);
+  addEventListener('contextmenu', e => { if (ultimoPunt === 'mouse') return; const t = e.target; if (!t || !t.closest || t.closest('input, textarea, select, [contenteditable], .foglio')) return;
+    if (t.closest('a, button, .btn, .barra, nav, summary, img, svg, .riga, .chip, .cattura')) e.preventDefault(); });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
