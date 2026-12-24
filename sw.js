@@ -1,16 +1,16 @@
 // Rokolam's Lab: service worker. Prima la rete (cosi' gli aggiornamenti arrivano subito), poi la copia locale quando la rete manca.
-const NOME = 'rokolams-lab-v14';
-const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/stampa.js', 'js/dungeon-viste.js',
+const NOME = 'rokolams-lab-v15';
+const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/indizi.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/stampa.js', 'js/dungeon-viste.js',
   'demo/demo.js', 'demo/mappa-demo.js', 'icone/icona-192.png', 'icone/icona-180.png'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(NOME).then(c => c.addAll(GUSCIO).then(() => Promise.all(['simulatore/', '__lab/stato'].map(f => c.add(f).catch(() => { }))))).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(NOME).then(c => c.addAll(GUSCIO).then(() => Promise.all(['simulatore/', '__lab/stato', 'motori/elenco.json'].map(f => c.add(f).catch(() => { }))))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== NOME).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   // Hub e simulatore (se c'e', viene messo da parte anche lui). Le rotte di sviluppo e le chiamate all'AI passano dritte.
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/__dev')) return;
-  const sim = u.pathname.includes('/simulatore');
+  const sim = u.pathname.includes('/simulatore') || u.pathname.includes('/motori/');
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copia = r.clone(); caches.open(NOME).then(c => c.put(e.request, copia)); } return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (sim || u.pathname.includes('/__') ? Response.error() : caches.match('index.html')))));
 });

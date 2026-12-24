@@ -59,7 +59,7 @@
       else if (r[0] === 'story') pagina = await paginaStory();
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
       else if (r[0] === 'dungeon') { pagina = await Lab.DungeonViste.pagina(r.slice(1)); if (mio !== giro) return; }
-      else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(); }
+      else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(r[1]); }
       else pagina = await paginaHub();
     } catch (e) { console.error(e); pagina = { barra: barra({ titolo: "Rokolam's Lab", indietro: () => vai('') }), main: h('main', h('div.vuoto', h('h2', 'Qualcosa non ha funzionato'), h('p', String(e && e.message || e)), h('div.fila', h('a.btn', { href: '#/' }, 'Torna alla Home')))) }; }
     if (mio !== giro) return;
@@ -81,10 +81,27 @@
   async function statoSim() {
     if (S.sim !== null) return S.sim;
     if (location.protocol === 'file:') { S.sim = { ok: true, url: '../Simulatore%20Planetario/simulatore-planetario.html', incornicia: false }; return S.sim; }
-    try { const r = await fetch('__lab/stato', { cache: 'no-store' }); const j = await r.json(); S.sim = { ok: !!j.simulatore, url: 'simulatore/', incornicia: true }; }
+    try { const r = await fetch('__lab/stato', { cache: 'no-store' }); const j = await r.json(); S.sim = { ok: !!j.simulatore, url: 'simulatore/', incornicia: true, build: j.build || '', motori: [] };
+      // I motori conservati: servono a riaprire i mondi fatti con una build precedente.
+      try { const m = await (await fetch('motori/elenco.json', { cache: 'no-store' })).json(); if (Array.isArray(m)) S.sim.motori = m.filter(b => /^[\w-]+$/.test(b) && b !== S.sim.build); } catch { /* senza elenco resta solo quello attuale */ } }
     catch { S.sim = { ok: false, url: null, incornicia: false }; }
     return S.sim;
   }
+
+  Lab.statoSim = statoSim;
+  // Il mondo di un progetto è nato con una build precisa del simulatore. Se quella in uso è un'altra, lo stesso seme dà un mondo diverso: si dice prima di aprirlo.
+  const STESSO_MONDO = { '2026-12-23f': '2026-12-23g' };   // confrontate: stessi dati a parità di seme, cambia solo la visualizzazione
+  function motoreDi(M) { const mia = String(M && M.fonte && M.fonte.versione || '').match(/20\d\d-\d\d-\d\d[a-z]/), ora = S.sim && S.sim.build; if (!mia || !ora || mia[0] === ora) return null; const usa = [mia[0], STESSO_MONDO[mia[0]]].find(b => (S.sim.motori || []).includes(b)); return { mia: mia[0], ora, usa, conservato: !!usa }; }
+  Lab.motoreDi = motoreDi;
+  async function apriMondo(p) {
+    await statoSim(); const M = p.mappa, d = motoreDi(M), va = b => { S.mondo = M ? { seme: M.fonte.seme, eta: M.fonte.eta, titolo: p.titolo } : null; vai('simulatore' + (b ? '/' + b : '')); };
+    if (!d) return va('');
+    Lab.menu('Mondo fatto con un altro motore', [
+      d.conservato ? { eti: 'Apri con il motore ' + d.usa, icona: 'mappa', fai: () => va(d.usa) } : null,
+      { eti: 'Apri con quello attuale (' + d.ora + ')', icona: d.conservato ? 'freccia' : 'mappa', fai: () => va('') }].filter(Boolean),
+      'Il seme ' + M.fonte.seme + ' di questo progetto viene dal motore ' + d.mia + '. Con quello attuale lo stesso seme dà un mondo diverso.' + (d.conservato ? '' : ' Quel motore non è fra quelli conservati.'));
+  }
+  Lab.apriMondo = apriMondo;
 
   async function paginaHub() {
     const [prog, sim, nDg] = await Promise.all([elenca(), statoSim(), Lab.DungeonViste.conta().catch(() => 0)]);
@@ -219,9 +236,13 @@
   // Di quanto spostare la cornice: in alto sale sotto la barra di quanto il simulatore si scosta gia' da se'; sugli altri lati l'hub aggiunge solo quello che al simulatore manca.
   function scartiCornice(fuori, dentro) { return { su: Math.min(fuori[0], dentro[0]), destra: Math.max(0, fuori[1] - dentro[1]), giu: Math.max(0, fuori[2] - dentro[2]), sinistra: Math.max(0, fuori[3] - dentro[3]) }; }
   Lab.scartiCornice = scartiCornice;
-  function paginaSimulatore() {
-    const sim = S.sim || { ok: false };
-    const b = barra({ titolo: 'Simulatore di Mappe', sotto: "Rokolam's Lab", indietro: () => vai('') });
+  function paginaSimulatore(build) {
+    const sim = S.sim || { ok: false }, motori = sim.motori || [], vecchio = build && motori.includes(build) ? build : '', mondo = S.mondo; S.mondo = null;
+    const scegliMotore = () => Lab.menu('Motore del simulatore', [
+      { eti: sim.build + ' · attuale' + (vecchio ? '' : ' (in uso)'), icona: 'mappa', fai: () => vai('simulatore') },
+      ...motori.map(m => ({ eti: m + (m === vecchio ? ' (in uso)' : ''), icona: 'mappa', fai: () => vai('simulatore/' + m) }))], 'Con lo stesso seme ogni motore dà un mondo diverso. Quelli precedenti servono a riaprire i mondi fatti allora.');
+    const b = barra({ titolo: 'Simulatore di Mappe', sotto: vecchio ? 'Motore ' + vecchio + ', non quello attuale' : "Rokolam's Lab", indietro: () => vai(''),
+      azioni: sim.ok && sim.incornicia && motori.length ? h('button.btn.piccolo.nudo', { 'data-motore': '', 'aria-label': 'Scegli il motore del simulatore', onclick: scegliMotore }, 'Motore ' + (vecchio || sim.build).replace(/^20\d\d-\d\d-/, '')) : null });
     if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore qui non c\'è'), h('p', 'Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai a Story')))) };
     if (!sim.incornicia) { // aperto da file: niente cornice, si apre in una nuova scheda
       return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Apri il simulatore'), h('p', 'Si apre in una nuova scheda. Quando hai il mondo che ti serve, esporta in formato JSON (vista Master) e caricalo nella scheda Mappa del tuo progetto.'), h('div.fila', h('a.btn.pri', { href: sim.url, target: '_blank', rel: 'noopener' }, 'Apri il Simulatore di Mappe', icona('freccia'))))) };
@@ -231,8 +252,13 @@
       striscia.replaceChildren(...(zona ? [h('span', 'Zona esportata: ', h('b', S.zona.nome), '. È pronta per un dungeon.'), h('button.btn.piccolo.pri', { 'data-zona': '', onclick: async () => { const c = S.zona; S.zona = null; striscia.hidden = true; await Lab.DungeonViste.daZona(c.json); } }, 'Crea il dungeon')]
         : [h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')]),
       h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: () => { striscia.hidden = true; } }, icona('chiudi'))); };
+    // Aperto dal progetto: il seme del suo mondo è pronto. Si usa il campo e il bottone del simulatore, come farebbe l'utente.
+    const proponi = () => { if (!mondo || mondo.seme == null) return; striscia.hidden = false; const via = () => { striscia.hidden = true; };
+      striscia.replaceChildren(h('span', 'Mondo di ', h('b', mondo.titolo), ': seme ' + mondo.seme + '. Le altre impostazioni sono da rimettere come allora.'),
+        h('button.btn.piccolo.pri', { 'data-genera': '', onclick: () => { try { const d = frame.contentDocument, c = d.getElementById('seed'), g = d.getElementById('gen'); c.value = String(mondo.seme); c.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true })); if (String(c.value) !== String(mondo.seme)) throw 0; g.click(); via(); } catch { avviso('Scrivi tu il seme ' + mondo.seme + ' nel simulatore e premi «Genera nuovo pianeta».', 'errore'); } } }, 'Genera'),
+        h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: via }, icona('chiudi'))); };
     // web-share: il «Condividi» del visore del simulatore funziona anche dentro la cornice.
-    const frame = h('iframe.sim-cornice', { src: sim.url, title: 'Simulatore di Mappe', allow: 'web-share; fullscreen; clipboard-write', onload: () => { agganciaCattura(frame, mostra); adatta(); try { frame.contentWindow.addEventListener('resize', adatta); } catch { /* origine diversa */ } } });
+    const frame = h('iframe.sim-cornice', { src: vecchio ? 'motori/' + vecchio + '.html' : sim.url, title: 'Simulatore di Mappe', allow: 'web-share; fullscreen; clipboard-write', onload: () => { agganciaCattura(frame, mostra); proponi(); adatta(); try { frame.contentWindow.addEventListener('resize', adatta); } catch { /* origine diversa */ } } });
     // Safe-area: il simulatore si scosta gia' da solo da notch e barra di sistema. Se dentro la cornice vede gli stessi margini
     // dell'hub (Safari li passa alle cornici), la cornice sale sotto la barra dell'hub di quel tanto, cosi' non resta un vuoto doppio;
     // se non li vede, e' l'hub a tenere la cornice dentro i margini. Si misura, non si indovina.

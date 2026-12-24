@@ -49,7 +49,7 @@
 
     // --- Scene ---
     if (p.scene.length) {
-      const blocchi = p.scene.map((s, i) => { const ered = Motore.flagAttivi(p, s.id).filter(f => (master || !f.m) && (s.flagUsati == null || s.flagUsati.includes(f.t)));
+      const blocchi = p.scene.map((s, i) => { const att = Motore.flagAttivi(p, s.id), ered = (s.flagUsati == null ? Motore.flagPertinenti(p, s, att) : att.filter(f => s.flagUsati.includes(f.t))).filter(f => master || !f.m);
         const pg = (s.personaggi || []).map(nomeDi).filter(Boolean), tono = (Motore.TONI.find(t => t.id === s.tono) || {}).nome;
         const luogoM = s.luogo && s.luogo.t === 'mappa' && M ? Mappa.perId(M, s.luogo.id) : null, luogoSegreto = luogoM && luogoM.nascosto;
         const lascia = (s.flagSet || []).filter(f => f.t && (master || !f.m)), chiude = (s.flagClear || []).filter(t => master || !(Motore.flagAttivi(p, s.id).find(f => f.t === t) || {}).m);

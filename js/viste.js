@@ -184,12 +184,14 @@
       { eti: 'Elimina la scena', icona: 'cestino', pericolo: true, fai: () => eliminaScene(p, [s], base(p) + 'scene') }], 'Scena ' + (idx + 1) + ' di ' + p.scene.length);
 
     // --- lettura della scena e stato dei quattro pilastri ---
-    const usato = f => s.flagUsati == null || s.flagUsati.includes(f.t);
+    // Senza una scelta a mano valgono solo le conseguenze che c'entrano con questa scena: stessi personaggi, stesso luogo o stesso argomento.
+    const usati = () => s.flagUsati == null ? Motore.flagPertinenti(p, s, ereditati).map(f => f.t) : s.flagUsati, usato = f => usati().includes(f.t);
     const pilastri = h('div.pilastri'), letta = h('div.lettura');
     const selInt = h('select', { 'aria-label': 'Tipo di scena', onchange: () => { s.intento = selInt.value || null; tocca(); aggPil(); } },
       h('option', { value: '' }, 'Automatico: lo legge dal testo'), Motore.INTENTI.map(([id, n]) => h('option', { value: id, selected: s.intento === id }, n)));
     const pLett = piega('lettura', 'Lettura', '', false, letta, Lab.campo('Tipo di scena', selInt, 'di solito basta l\'automatico'));
-    const aggPil = () => { const x = Motore.pilastri(p, s), nf = ereditati.filter(usato).length, ai = Lab.AI.attiva();
+    let accendiFlag = () => { };
+    const aggPil = () => { accendiFlag(); const x = Motore.pilastri(p, s), nf = ereditati.filter(usato).length, ai = Lab.AI.attiva();
       pilastri.replaceChildren(
         h('div' + (x.lore ? '.ok' : ''), h('b', 'Lore'), x.lore ? p.lore.length + ' schede' : 'vuota'),
         h('div' + (x.mappa ? '.ok' : ''), h('b', 'Mappa'), !x.mappa ? 'non caricata' : x.mappaLuogo ? 'luogo agganciato' : 'caricata'),
@@ -205,9 +207,10 @@
         h('dl', riga('Chi', P ? [P.nome, P.eta ? P.eta + ' anni' : null, P.natura || null].filter(Boolean).join(', ') : 'nessun nome riconosciuto'),
           riga('Popolo', P && P.razza ? [P.sottorazza ? P.sottorazza + ' (' + P.razza + ')' : P.razza, P.naturaPopolo ? 'natura ' + P.naturaPopolo : null, P.longevita ? 'longevità ' + P.longevita : null, P.fase ? ({ giovane: 'giovane per i suoi', pieno: 'nel pieno', anziano: 'anziano anche per i suoi' })[P.fase] : null].filter(Boolean).join(' · ') : null),
           riga('Oggi', P && P.oggi), riga('Passato', P && P.passato ? P.passato + ' (memoria, non innesco)' : null),
+          riga('Fatto', L.caso ? L.caso.cose.join(', ') : null), riga('Accusato', L.caso && L.caso.accusato ? L.caso.accusato + (L.caso.dice ? ': «' + L.caso.dice + '»' : '') : null),
           riga('Con', L.controparte ? L.controparte.nome + (L.controparte.implicita ? ' (implicita)' : '') : null), riga("C'è anche", L.presenti.length ? L.presenti.join(', ') : null),
           riga('Conto aperto', L.conto ? L.conto.tra.join(' e ') + ': «' + L.conto.fatto + '» (' + L.conto.fonte + ')' + (L.conto.attivo ? '' : ' · resta sullo sfondo') : null), riga('Dove', L.luogo ? L.luogo.nome + (L.luogo.dalTesto ? ' (dal testo)' : '') : null)),
-        h('p.nota', daConto ? (L.conto.dalleSchede ? 'Tra i due c\'è un conto aperto scritto nelle schede: le tre strade nascono da lì, a parole e senza scontri.' : 'Il testo mette i due davanti a un conto aperto: le tre strade nascono da lì, a parole e senza scontri.')
+        h('p.nota', L.caso && L.caso.pieno ? 'Nel testo ci sono un fatto, una prova o una spiegazione, e qualcuno a cui chiederne conto: le tre strade usano quegli oggetti, e chi è accusato parla in tutte e tre.' : daConto ? (L.conto.dalleSchede ? 'Tra i due c\'è un conto aperto scritto nelle schede: le tre strade nascono da lì, a parole e senza scontri.' : 'Il testo mette i due davanti a un conto aperto: le tre strade nascono da lì, a parole e senza scontri.')
           : L.livello >= 2 ? 'Nel testo c\'è una minaccia o uno scontro in atto: le strade ne tengono conto.' : 'Nessuna minaccia in atto nel testo: le tre strade restano su parole, cautela e scelte, senza scontri.' + (L.memoria ? ' Il passato citato pesa come sottotesto.' : '')),
         // Parla solo chi ha una scheda Personaggio o è stato scelto: un nome senza scheda viene mostrato qui, con il modo più corto per farlo entrare.
         ...L.senzaScheda.map(n => h('p.nota.senza-scheda', h('span', '«' + n + '» è nel testo ma non ha una scheda Personaggio: in scena non parla.'), ' ',
@@ -216,7 +219,7 @@
 
     // --- personaggi ---
     const inScena = () => s.personaggi.filter(id => p.lore.some(c => c.id === id)).length;
-    const cambiaPg = c => { const i = s.personaggi.indexOf(c.id); if (i >= 0) s.personaggi.splice(i, 1); else s.personaggi.push(c.id); tocca(); return i < 0; };
+    const cambiaPg = c => { const i = s.personaggi.indexOf(c.id); if (i >= 0) s.personaggi.splice(i, 1); else s.personaggi.push(c.id); tocca(); accendiFlag(); return i < 0; };
     const menuPg = c => Lab.menu(c.nome || 'Senza nome', [
       { eti: 'Apri la scheda', icona: 'lore', fai: () => Lab.vai(base(p) + 'scheda/' + c.id) },
       { eti: s.personaggi.includes(c.id) ? 'Togli dalla scena' : 'Metti in scena', icona: s.personaggi.includes(c.id) ? 'chiudi' : 'piu', fai: () => { cambiaPg(c); ridisegna(); } },
@@ -247,8 +250,10 @@
     // --- flag ereditati ---
     const flagVis = ereditati.filter(f => S.master || !f.m);
     const statoFlag = () => flagVis.filter(usato).length + ' di ' + flagVis.length + (flagVis.length === 1 ? ' attivo' : ' attivi');
-    const pFlag = flagVis.length ? piega('flag', 'Flag ereditati', statoFlag(), false, h('div.chips', flagVis.map(f => h('button.chip' + (f.m ? '.m' : ''), { 'aria-pressed': String(usato(f)), title: 'Dalla scena: ' + (f.daTitolo || ''), onclick: e => { if (s.flagUsati == null) s.flagUsati = ereditati.map(x => x.t); const i = s.flagUsati.indexOf(f.t); if (i >= 0) s.flagUsati.splice(i, 1); else s.flagUsati.push(f.t); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); tocca(); pFlag.stato(statoFlag()); aggPil(); } }, f.m ? icona('lucchetto') : null, f.t))),
-      h('p.nota', 'Conseguenze delle scene precedenti. Spegni quelle che qui non contano.')) : null;
+    const chipFlag = new Map();
+    const pFlag = flagVis.length ? piega('flag', 'Flag ereditati', statoFlag(), false, h('div.chips', flagVis.map(f => { const b = h('button.chip' + (f.m ? '.m' : ''), { 'aria-pressed': String(usato(f)), title: 'Dalla scena: ' + (f.daTitolo || ''), onclick: e => { if (s.flagUsati == null) s.flagUsati = usati(); const i = s.flagUsati.indexOf(f.t); if (i >= 0) s.flagUsati.splice(i, 1); else s.flagUsati.push(f.t); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); tocca(); pFlag.stato(statoFlag()); aggPil(); } }, f.m ? icona('lucchetto') : null, f.t); chipFlag.set(f.t, b); return b; })),
+      h('p.nota', 'Conseguenze delle scene precedenti. Si accendono da sole quelle più legate a questa scena per personaggi, luogo o argomento; le altre le accendi o le spegni a mano.')) : null;
+    if (pFlag) accendiFlag = () => { const u = new Set(usati()); for (const [t, b] of chipFlag) b.setAttribute('aria-pressed', String(u.has(t))); pFlag.stato(statoFlag()); };
 
     // --- immagini ---
     const aggiungiFoto = async files => { let n = 0;
@@ -543,12 +548,14 @@
     const togli = () => { const usi = p.scene.filter(s => s.luogo && s.luogo.t === 'mappa').length + p.lore.filter(c => c.mappa).length;
       elimina(p, { titolo: 'Togliere la mappa dal progetto?', testo: 'Spariscono i luoghi importati dal JSON del simulatore.' + (usi ? ' ' + usi + (usi === 1 ? ' aggancio di scene e schede resta' : ' agganci di scene e schede restano') + ' come nome, senza più i dati della mappa.' : ''), ok: 'Togli la mappa', fai: () => { p.mappa = null; S.ui.mappaSel = null; }, fatto: 'Mappa tolta' }); };
     const menuMappa = () => Lab.menu('Mappa del progetto', [
-      { eti: 'Apri il simulatore', icona: 'mappa', fai: () => Lab.vai('simulatore') },
+      { eti: 'Apri nel simulatore', icona: 'mappa', fai: () => Lab.apriMondo(p) },
       { eti: 'Sostituisci con un altro file', icona: 'esporta', fai: () => { const i = document.querySelector('main label.btn input[type=file]'); if (i) i.click(); } },
       { eti: 'Togli la mappa', icona: 'cestino', pericolo: true, fai: togli }], 'Seme ' + M.fonte.seme + ' · ' + M.fonte.file);
+    // Mondo nato con un'altra build del simulatore: lo si dice qui, prima che qualcuno lo riapra e ne trovi uno diverso.
+    const motore = h('div', { hidden: true }); Lab.statoSim().then(() => { const d = Lab.motoreDi(M); if (!d) return; motore.hidden = false; motore.replaceChildren(h('div.avvertenza', icona('avviso'), h('span', 'Mondo fatto con il motore ' + d.mia + '. Quello attuale è ' + d.ora + ' e con lo stesso seme (' + M.fonte.seme + ') dà un mondo diverso. Qui la mappa resta com\'è.' + (d.conservato ? '' : ' Quel motore non è fra quelli conservati.'))), ...(d.conservato ? [h('div.fila', { style: 'margin-top:10px' }, h('button.btn.piccolo', { 'data-riapri': '', onclick: () => Lab.apriMondo(p) }, icona('mappa', 'p'), 'Riapri nel simulatore'))] : [])); });
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Mappa'), h('p.sotto', 'Seme ' + M.fonte.seme + (M.fonte.eta != null ? ' · ' + M.fonte.eta + ' milioni di anni' : '') + (M.fonte.anno != null ? ' · anno ' + M.fonte.anno : '') + ' · ' + (M.fonte.formato === 'master' ? 'JSON Master, ' : 'esportata in ') + 'vista ' + M.fonte.vista + ' · ' + Lab.dataBreve(M.fonte.importata))),
-      catturata,
+      catturata, motore,
       M.avvisi.map(a => h('div.avvertenza', icona('avviso'), h('span', a))),
       h('div.mini-mappa', cv, h('button.apri', { 'aria-label': 'Ingrandisci la mappa', onclick: () => { const g = h('canvas', { width: 2400, height: 1200 }); disegnaMappa(g, M, S.master, selVoce());
         Lab.visore({ titolo: 'Mappa di ' + p.titolo, sotto: 'Vista ' + (S.master ? 'Master' : 'Giocatore') + ' · seme ' + M.fonte.seme, elemento: g, nomeFile: Lab.nomeFile(p.titolo + '-mappa-' + (S.master ? 'master' : 'giocatore')) + '.png',
@@ -558,7 +565,7 @@
       h('div.conta', h('div', h('b', String(c.regni)), h('small', c.regni === 1 ? 'regno' : 'regni')), h('div', h('b', String(c.insediamenti)), h('small', 'insediamenti')), h('div', h('b', String(c.rovine + (S.master ? c.caverne : 0))), h('small', S.master ? 'rovine e segreti' : 'rovine')), h('div', h('b', String(c.conflitti)), h('small', c.conflitti === 1 ? 'guerra' : 'guerre'))),
       h('div', { style: 'margin-top:22px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista),
       Lab.sez('File della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Origine: ' + M.fonte.file + (M.fonte.formato === 'master' ? ' (JSON Master a ' + M.fonte.passo + '° per cella)' : '') + '. Del file restano i dati narrativi e un rilievo compatto (quota e bioma per cella' + (M.rilievo && M.rilievo.n ? ', nazione e regione' : '') + ')' + (M.rilievo ? '' : ': questa mappa è stata importata prima e non lo ha, reimporta il JSON per averlo') + '.'),
-        h('div.fila', { style: 'margin-top:12px' }, Lab.tastoFile('.btn.piccolo', '.json,application/json', false, f => scegliMappa(p, f), 'Sostituisci'), h('a.btn.piccolo', { href: '#/simulatore' }, 'Apri il simulatore'),
+        h('div.fila', { style: 'margin-top:12px' }, Lab.tastoFile('.btn.piccolo', '.json,application/json', false, f => scegliMappa(p, f), 'Sostituisci'), h('button.btn.piccolo', { onclick: () => Lab.apriMondo(p) }, 'Apri nel simulatore'),
           h('button.btn.piccolo.peri', { onclick: togli }, icona('cestino', 'p'), 'Togli la mappa'))));
     return { barra: barraP(p, 'Mappa', null, tastoAltro('la mappa', menuMappa)), main, nav: nav(p, 'mappa'), dopo: ridis };
   }

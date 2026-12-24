@@ -2,15 +2,15 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.8.0';
+  Lab.VERSIONE = '1.9.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Simulatore di mappe: IL MOTORE È CAMBIATO DI NUOVO (build 2026-12-24c). A parità di seme e impostazioni il mondo non è quello della 1.7.0 né quello di prima: cambiano coste, quote, fiumi, centri e regni. Le mappe già importate nei progetti restano come sono.',
-    'Simulatore: rilievo tarato sulla Terra, con pianure vere e montagne meno alte. La quota mediana delle terre scende da circa 3 km a 500–730 m; la massima da circa 10 km a meno di 5 km (è la media di una cella larga circa 111 km, non una vetta).',
-    'Simulatore: il parametro «Crosta continentale iniziale (%)» ora si chiama «Crosta continentale (%)» e parte da 40.',
-    'Simulatore: dentro questa build, stesso seme e stesse impostazioni danno sempre lo stesso mondo.',
-    'Restano le novità della 1.7.0: immagini e JSON con lo stesso orientamento, fino a 12 razze e 12 popoli attivi, accampamenti per i popoli con pochi centri, una descrizione diversa per ogni grotta.',
-    'Mappa: accampamenti, piazzeforti e metropoli compaiono col loro nome nell\'elenco dei luoghi, nelle schede e nella stampa.'];
+    'Story: IL MOTORE DELLE SCENE È CAMBIATO. Se rigeneri una scena il testo può uscire diverso; quello già scritto resta com\'è.',
+    'Story: un sabotaggio, un furto o una prova scritti nella scena ora vengono letti come Indagine. Le tre strade usano quegli oggetti e chi è accusato ha sempre le sue battute.',
+    'Story: le conseguenze delle scene precedenti entrano solo se hanno in comune un personaggio, il luogo o l\'argomento, e ognuna in una strada sola. Puoi sempre accenderle o spegnerle a mano.',
+    'Story: niente più etichette delle schede nel testo («Rancori:», «protagonista»). Fra due personaggi vale solo il torto che li riguarda, riscritto nella frase. La razza collegata alla scheda vale come razza scelta.',
+    'Dungeon: ogni trappola ha un testo suo, diverso in tutti i piani. Le piante non cambiano; anche i dungeon già salvati mostrano i testi nuovi.',
+    'Simulatore: il motore è lo stesso della 1.8.0 (build 2026-12-24c). I motori precedenti (23g e 24b) ora si possono scegliere, e l\'hub avvisa prima di riaprire un mondo fatto con un\'altra versione.'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).

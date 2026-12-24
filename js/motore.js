@@ -10,6 +10,8 @@
   'use strict';
   const Mappa = root.Lab && root.Lab.Mappa ? root.Lab.Mappa : (typeof require !== 'undefined' ? require('./mappa.js') : null);
 
+  const Indizi = root.Lab && root.Lab.Indizi ? root.Lab.Indizi : (typeof require !== 'undefined' ? require('./indizi.js') : null);
+
   const TONI = [
     { id: 'teso', nome: 'Teso' }, { id: 'epico', nome: 'Epico' }, { id: 'cupo', nome: 'Cupo' }, { id: 'misterioso', nome: 'Misterioso' },
     { id: 'intimo', nome: 'Intimo' }, { id: 'ironico', nome: 'Ironico' }, { id: 'tragico', nome: 'Tragico' }, { id: 'avventuroso', nome: 'Avventuroso' }];
@@ -161,8 +163,15 @@
     ['industriale', 'Industriale', /\bcitta\b|officin|fabbric|fonder|ferrovi|cantier|mercat|quartier/, 'gente di officina e di mercato, che dà un prezzo e un tempo a ogni cosa', 'tra officine e mercati']];
   const formeP = nome => { const gli = /^([aeiou]|s[^aeiou]|z|gn|ps|x)/i.test(nome), fem = /e$/i.test(nome), a = fem ? 'le' : gli ? 'gli' : 'i'; return { nome, il: a + ' ' + nome, di: (fem ? 'delle' : gli ? 'degli' : 'dei') + ' ' + nome, a: (fem ? 'alle' : gli ? 'agli' : 'ai') + ' ' + nome }; };
   // Il popolo di un personaggio: la scheda razza scelta, la sua razza madre (se è una sottorazza), natura, longevità e tratti (ereditati dalla madre quando mancano).
+  // La razza collegata alla scheda (nei due versi) vale come razza scelta. Se sono più d'una, prima quella che la scheda nomina, poi la sottorazza, poi la prima.
+  function razzaCollegata(lore, card) {
+    const c = (lore || []).filter(r => r.tipo === 'razza' && r.nome && ((card.collegamenti || []).includes(r.id) || (r.collegamenti || []).includes(card.id))); if (!c.length) return null;
+    const t = frasi([card.sommario, card.ruolo, card.testo].filter(Boolean).join('. ')).filter(x => !RE_RANCORE.test(norm(x))).join(' '), detta = c.filter(r => citaRadici(t, r.nome));
+    const v = detta.length ? detta : c; return (v.find(r => r.madre && v.some(m => m.id === r.madre)) || v[0]).id;
+  }
   function popolo(lore, card) {
-    if (!card || card.virtuale || !card.razza) return null;
+    if (!card || card.virtuale) return null;
+    if (!card.razza) { const id = razzaCollegata(lore, card); if (!id) return null; card = { razza: id }; }
     const trova = id => id ? (lore || []).find(c => c.id === id && c.tipo === 'razza') || null : null, r = trova(card.razza); if (!r) return null;
     const m0 = trova(r.madre), madre = m0 && m0 !== r ? m0 : null, nat = NATURE.find(x => x[0] === r.natura) || (madre && NATURE.find(x => x[0] === madre.natura)) || null;
     const lt = String(r.longevita || (madre && madre.longevita) || '').trim(), mv = lt.match(/(\d{2,5})/), vita = mv ? +mv[1] : null;
@@ -181,7 +190,22 @@
   }
   // Etichette da sceneggiatura («protagonista», «PNG»): dicono il posto del personaggio nella storia, non che cosa fa nel mondo. Non entrano mai nel testo.
   const RUOLO_META = /^(co-?)?(protagonist\w*|antagonist\w*|deuteragonist\w*|comprimari\w*|spalla|png|pg|npc|comparsa|villain|boss|narrat\w+|principale|secondari\w+|personaggio(?: \w+){0,2})$/;
-  const ruoloVero = r => { r = String(r || '').trim(); return r && !RUOLO_META.test(norm(r)) ? r : ''; };
+  const ruoloVero = r => String(r || '').split(/[,;\/()|·–—]+/).map(x => x.trim()).filter(x => x && !RUOLO_META.test(norm(x)) && !/\b(protagonist|antagonist|comprimari|deuteragonist|personaggio (?:principale|secondario|giocante|non giocante))/.test(norm(x))).join(', ');
+  // Le etichette dei campi («Rancori:», «Carattere:») servono a chi compila la scheda: qui si tolgono, e le voci dell'elenco diventano frasi. Le voci sotto «Rancori» si ricordano a parte.
+  const ETICHETTE = "rancor[ei]|odi[o]?|nemic[oi]|conti aperti|conto aperto|tort[oi]|vendett[ae]|conflitt[oi]|tension[ei]|faid[ae]|debit[oi]|alleat[oi]|alleanze|amic[oi]|legam[ei]|relazion[ei]|rapport[oi]|aspetto|carattere|personalità|indole|storia|passato|origin[ei]|presente|oggi|ruolo|professione|mestiere|voce|obiettiv[oi]|scop[oi]|motivazion[ei]|desideri[o]?|paur[ae]|debolezz[ae]|difett[oi]|preg[i]|punt[oi] (?:di forza|debol[ei])|abilità|capacità|segret[oi]|motto|cultura|usanze|tradizioni|religione|credenze|valori|società|governo|territorio|habitat|tratti|descrizione|sommario|note|nota|razza|età|fazione|lingua|curiosità|memoria|dettagli|background|equipaggiamento";
+  const RE_ETI = new RegExp('(^|[.;!?\\n]\\s*|[-•*]\\s*)(' + ETICHETTE + ")(?:\\s+(?:di|del|della|dei|con|verso|contro|tra|e)\\s+[\\p{L}'’ ]{2,24})?\\s*:\\s*", 'giu'), RE_ETI_RANC = /^(rancor|odi|nemic|cont[oi] apert|tort|vendett|conflitt|tension|faid|debit)/;
+  function senzaEtichette(x) {
+    x = String(x || ''); const ranc = []; RE_ETI.lastIndex = 0; if (!RE_ETI.test(x) && !/^\s*[-•*]\s+/m.test(x)) return { x, ranc }; RE_ETI.lastIndex = 0;
+    const pezzi = []; let m, da = 0, eti = ''; while ((m = RE_ETI.exec(x))) { pezzi.push([eti, x.slice(da, m.index) + (/[.!?]/.test(m[1]) ? m[1].trim() : '')]); eti = norm(m[2]); da = RE_ETI.lastIndex; } pezzi.push([eti, x.slice(da)]);
+    const out = []; for (const [e, y] of pezzi) for (const r of (e ? y.split(/;|\n+/) : [y])) { const z = r.replace(/^\s*[-•*]\s*/gm, '').trim().replace(/[;,\s]+$/, ''); if (!z) continue; const f = frase(z); out.push(f); if (RE_ETI_RANC.test(e)) for (const w of frasi(f)) ranc.push(norm(w).replace(/[.!?]+$/, '')); }
+    return { x: out.join(' '), ranc };
+  }
+  // La scheda come la usa il motore: stessi campi, senza etichette. L'originale resta com'è.
+  function schedaPulita(c) {
+    const o = Object.assign({}, c, { _orig: c }), ranc = [];
+    for (const k of ['sommario', 'testo', 'passato', 'oggi', 'obiettivo', 'voce', 'tratti']) if (c[k]) { const p = senzaEtichette(c[k]); if (p.x !== String(c[k])) o[k] = k === 'sommario' || k === 'testo' ? p.x : p.x.replace(/\.$/, ''); ranc.push(...p.ranc); }
+    for (const k of ['passato', 'oggi']) if (o[k] && !ruoloVero(o[k])) o[k] = ''; o._ranc = new Set(ranc); return o;
+  }
   // Il campo «voce» non si ricopia: se ne legge il tratto e lo si fa vedere in scena.
   const TRATTI_VOCE = [
     ['breve', /\b(poche parole|frasi cort\w+|laconic\w+|asciutt\w+|secc[oa]|tacitur\w+|parla poco|essenzial\w+|monosillab\w+|telegrafic\w+|sbrigativ\w+)\b/, '{N} usa poche parole e le sceglie: qui ogni frase in più sarebbe una concessione.'],
@@ -206,7 +230,7 @@
   // Le appartenenze di un personaggio: fazioni e razze a cui è legato (collegamenti nei due versi, razza scelta) o che la sua scheda nomina senza ostilità.
   function appartenenze(lore, p) {
     if (!p || p.virtuale) return [];
-    const fr = frasi([p.sommario, p.ruolo, p.passato, p.oggi, p.testo].filter(Boolean).join('. ')).filter(x => !RE_RANCORE.test(norm(x))), blob = fr.join(' . ');
+    const fr = frasi([p.sommario, ruoloVero(p.ruolo), p.passato, p.oggi, p.testo].filter(Boolean).join('. ')).filter(x => !RE_RANCORE.test(norm(x))), blob = fr.join(' . ');
     return lore.filter(c => c !== p && (c.tipo === 'fazione' || c.tipo === 'razza') && c.nome && ((p.collegamenti || []).includes(c.id) || (c.collegamenti || []).includes(p.id) || p.razza === c.id || (c.tipo === 'fazione' ? cita(blob, c.nome) : citaRadici(blob, c.nome))));
   }
   // Cerca, per il protagonista e ognuno degli altri in scena, le frasi delle schede (loro, di razza, di fazione) che dicono un torto fra le due parti.
@@ -217,16 +241,17 @@
     for (const b of altri) { if (!b || b.virtuale) continue;
       const B = appartenenze(lore, b).filter(vedi), GA = A.filter(c => !B.includes(c)), GB = B.filter(c => !A.includes(c)), GAB = A.filter(c => B.includes(c)), gruppi = [...GA, ...GB, ...GAB], coinvolte = [lead, b, ...gruppi];
       const lato = c => c === lead || GA.includes(c) ? 'a' : c === b || GB.includes(c) ? 'b' : 'ab', nomina = (x, c) => c.tipo === 'razza' ? citaRadici(x, c.nome) : cita(x, c.nome), fatti = [];
-      const pesa = (x, da) => { const nx = norm(x); if (!RE_RANCORE.test(nx)) return;
+      const pesa = (x, da) => { const nx = norm(x), eti = !!(da && da._ranc && da._ranc.has(nx.replace(/[.!?]+$/, ''))); if (!eti && !RE_RANCORE.test(nx)) return;
         const nomi = coinvolte.filter(c => c !== da && nomina(x, c)), ov = radici(x).filter(w => rt.has(w)).length, ld = da ? lato(da) : 'scena';
         const cross = da ? (ld === 'ab' ? nomi.length > 0 : nomi.some(c => lato(c) !== ld)) : nomi.some(c => c.tipo !== 'personaggio');
         const soloPers = !!da && da.tipo === 'personaggio' && nomi.length > 0 && nomi.every(c => c.tipo === 'personaggio');
-        if (!(cross || (da && ov >= 2)) || (soloPers && !RE_RANCORE_PERS.test(nx))) return;
-        fatti.push({ x: pulita(x), da, lato: ld, ov, pers: soloPers, punti: (cross ? 3 : 0) + 2 * Math.min(nomi.length, 2) + Math.min(ov, 4) + (da && da.tipo !== 'personaggio' ? 1 : 0) }); };
+        if (!(cross || (da && ov >= 2)) || (soloPers && !eti && !RE_RANCORE_PERS.test(nx))) return;
+        fatti.push({ x: pulita(x), da, lato: ld, ov, cross, pers: soloPers, punti: (cross ? 3 : 0) + 2 * Math.min(nomi.length, 2) + Math.min(ov, 4) + (da && da.tipo !== 'personaggio' ? 1 : 0) }); };
       for (const c of coinvolte) for (const campo of [c.sommario, c.testo, c.passato]) for (const x of frasi(campo)) pesa(x, c);
       for (const x of frasi(momento)) { const i = x.indexOf(':'); pesa(i > 0 && RE_RANCORE.test(norm(x.slice(i + 1))) && coinvolte.some(c => c.tipo !== 'personaggio' && nomina(x, c)) ? x : x, null); }
       if (!fatti.length || !(gruppi.length || fatti.some(z => z.pers))) continue;
-      fatti.sort((x, y) => y.punti - x.punti);
+      // Restano i torti che nominano l'altra parte; quelli generici servono solo se non c'è altro.
+      fatti.sort((x, y) => y.punti - x.punti); { const propri = fatti.filter(z => !z.da || z.cross); if (propri.some(z => z.da)) fatti.splice(0, fatti.length, ...propri); }
       const nt = norm(momento), innesco = fatti.some(z => z.lato === 'scena') || gruppi.some(c => nomina(momento, c)) || /\b(riconosc\w+|rived\w+|ritrov\w+|faccia a faccia|di fronte a)\b/.test(nt) || fatti[0].ov >= 2;
       const r = { a: lead, b, GA, GB, GAB, fatti, innesco, punti: fatti[0].punti + (innesco ? 5 : 0) };
       if (!meglio || r.punti > meglio.punti) meglio = r; }
@@ -238,7 +263,7 @@
     for (const x of fr) {
       if (!out.det) { const m = x.match(/(?:^|[^\p{L}])(?:riconosc\p{L}+|nota|notano|ved[eo]n?o?|scopr\p{L}+|trov\p{L}+|sent[eo]n?o?|legg\p{L}+|osserv\p{L}+|fiss\p{L}+)\s+((?:il|lo|la|i|gli|le|un|uno|una)\s+[^.;:!?,]+|(?:l|un)['’][^.;:!?,]+)(?::\s*([^.;!?]+))?/iu);
         if (m) { out.det = pulita(m[1], 120); out.spiega = pulita(m[2] || '', 150);
-          const q = out.det.match(/^(il|lo|la|i|gli|le|un|uno|una|l['’]|un['’])\s*(\p{L}+)(?:\s+(\p{L}+))?/iu);
+          const q = out.det.match(/^(il(?=\s)|lo(?=\s)|la(?=\s)|i(?=\s)|gli(?=\s)|le(?=\s)|una(?=\s)|uno(?=\s)|un(?=\s)|l['’]|un['’])\s*(\p{L}+)(?:\s+(\p{L}+))?/iu);
           if (q) { const dim = { il: 'quel', lo: 'quello', la: 'quella', i: 'quei', gli: 'quegli', le: 'quelle', un: 'quel', uno: 'quello', una: 'quella' }[q[1].toLowerCase()] || "quell'", agg = /^(vecchi[oa]|stess[oa]|grande|piccol[oa]|prim[oa]|ultim[oa]|nuov[oa]|lung[oa]|stran[oa])$/i.test(q[2]) && q[3];
             out.quel = (dim.endsWith("'") ? dim + q[2] : dim + ' ' + q[2]) + (agg ? ' ' + q[3] : ''); }
           const c = out.spiega.match(/^(?:è|era|sono|erano)\s+(.+)$/i); if (c) out.cosa = c[1]; } }
@@ -251,7 +276,9 @@
   function profilo(card, testoScena, pop) {
     const blob = [card.eta, card.sommario, card.ruolo, card.testo, testoScena].filter(Boolean).join(' . '), nb = norm(blob);
     const mEta = String(card.eta || '').match(/(\d{1,4})/) || blob.match(/(\d{1,4})\s*ann[io]\b/i), eta = mEta ? +mEta[1] : null;
-    const mNat = blob.match(/\b(uman[oa]|elf[oa]|nan[oa]|orc[oa]|mezzelf[oa]|mezzorc[oa]|gnom[oa]|halfling|nomade)(\s+longev[oa])?/i);
+    // La natura si legge da come la scheda (o la parentesi nel testo) descrive il personaggio, non da una parola qualunque della scena; se ha un popolo, vale quello.
+    const par = card.nome ? String(testoScena || '').match(new RegExp(esc(card.nome) + '\\s*\\(([^)]*)\\)', 'iu')) : null, desc = pop ? '' : card.virtuale ? blob : [card.eta, card.sommario, card.ruolo, par && par[1], frasi(card.testo).filter(x => /^(?:è|era)\s|\s(?:è|era)\s+(?:un|una)\s/i.test(x)).join('. ')].filter(Boolean).join(' . ').replace(/\b(?:non è|contro|odia|padre|madre|figli[oa] di|fra|tra)\s+(?:(?:un|una|gli|le|i)\s+)?(?:uman|elf|nan|orc)\p{L}*/giu, ' ');
+    const mNat = desc.match(/\b(uman[oa]|elf[oa]|nan[oa]|orc[oa]|mezzelf[oa]|mezzorc[oa]|gnom[oa]|halfling|nomade)(\s+longev[oa])?/i);
     const longevo = /longev|immortal|secolar|millenari|non invecchia/.test(nb) || (eta != null && eta >= 100) || !!(pop && pop.vita >= 150);
     // L'età si legge sulla vita del suo popolo: 130 anni sono tanti per un umano, pochi per chi ne vive 700.
     const fase = pop && pop.vita && eta != null ? (eta / pop.vita < 0.2 ? 'giovane' : eta / pop.vita < 0.65 ? 'pieno' : 'anziano') : '';
@@ -298,6 +325,23 @@
     return [...att.values()];
   }
 
+  // Una conseguenza entra in scena da sola solo se c'entra: ha in comune con questa scena un personaggio, il luogo o l'argomento.
+  function flagPertinenti(progetto, scena, flag) {
+    const lore = progetto.lore || [], M = progetto.mappa, qui = [scena.momento, scena.titolo].filter(Boolean).join(' '), pers = lore.filter(c => c.tipo === 'personaggio' && c.nome), nomeId = id => { const c = lore.find(x => x.id === id), l = !c && M && id ? Mappa.perId(M, id) : null; return c ? c.nome : l ? l.nome : ''; };
+    const inScena = s => { const t = [s.momento, s.titolo].filter(Boolean).join(' '); return new Set(pers.filter(c => (s.personaggi || []).includes(c.id) || cita(t, c.nome) || cita(t, c.nome.split(/\s+/)[0])).map(c => c.id)); };
+    const luoghi = s => { const t = [s.momento, s.titolo].filter(Boolean).join(' '), l = s.luogo || {}, o = new Set(); const n = norm(senzaArt(l.nome || nomeId(l.id))); if (n) o.add(n); for (const c of lore) if (c.tipo === 'luogo' && cita(t, c.nome)) o.add(norm(senzaArt(c.nome))); if (M) for (const x of M.luoghi) if (cita(t, x.nome)) o.add(norm(senzaArt(x.nome))); return o; };
+    const P = inScena(scena), D = luoghi(scena), nomi = new Set(pers.concat(lore.filter(c => c.tipo === 'luogo')).flatMap(c => radici(c.nome))), R = new Set(radici(qui).filter(w => !nomi.has(w))), GENERICHE = /^(notte|giorn|mattin|sera|scen|qualc|person|nuov|vecch|grand|prim|ultim|punt|part|mond|temp|temt|cosa|dett|fatt|apert|chius|tutt|adess|insiem|domand|rispost)/;
+    const voti = flag.map((f, i) => { const s = (progetto.scene || []).find(x => x.id === f.da) || {}, tf = [f.t].join(' '); let v = 0;
+      for (const c of pers) if (P.has(c.id) && (cita(tf, c.nome) || cita(tf, c.nome.split(/\s+/)[0]))) v += 4;
+      for (const n of D) if (cita(tf, n)) v += 3;
+      if ([...inScena(s)].some(id => P.has(id))) v += 2; if ([...luoghi(s)].some(n => D.has(n))) v += 2;
+      const com = radici(tf).filter(w => R.has(w) && !GENERICHE.test(w)).length, comS = radici(s.momento).filter(w => R.has(w) && !nomi.has(w) && !GENERICHE.test(w)).length; v += com * 2 + (comS >= 2 ? 1 : 0);
+      return { f, v, i }; });
+    // Se qualcosa è nominato apertamente o torna in più modi, i legami deboli (solo una persona o solo il posto in comune) restano fuori; se ci sono solo quelli, ne basta uno.
+    const ok = voti.filter(x => x.v > 0).sort((a, b) => b.v - a.v || b.i - a.i), forti = ok.filter(x => x.v >= 3), primoDi = m => ok.filter(x => !!x.f.m === m).slice(0, 1);
+    return (forti.length ? forti : [...primoDi(false), ...primoDi(true)]).map(x => x.f);
+  }
+
   // ---------- contesto: tutto cio' che la scena puo' usare ----------
   const NON_NOMI = new Set('il lo la i gli le un una uno al allo alla alle ai agli nel nella nello nei tra fra dopo quando mentre durante dentro fuori sotto sopra arrivati arrivato arrivata arrivate qualcuno tutti nessuno ogni questa questo per con da di in su a davanti dietro lungo verso oggi ieri stanotte stasera finalmente poi ormai qui due tre quattro prima appena intanto ora adesso'.split(' '));
   // Un nome proprio all'inizio del testo, quando non e' stato scelto nessun personaggio: «Ludwig (130 anni...) arriva alle porte».
@@ -320,7 +364,7 @@
   }
   function contesto(progetto, scena, master = true) {
     // Le note d'autore sono appunti di chi scrive: non entrano mai in una scena.
-    const lore = (progetto.lore || []).filter(c => c.tipo !== 'nota'), M = progetto.mappa || null;
+    const lore = (progetto.lore || []).filter(c => c.tipo !== 'nota').map(schedaPulita), M = progetto.mappa || null;
     const ART = new Set(['il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'una']);
     NOMI = new Set(); for (const c of lore) { const p = norm(c.nome.split(/\s+/)[0]); if (!ART.has(p) && c.tipo === 'personaggio') NOMI.add(p); }
     if (M) { for (const l of M.luoghi) NOMI.add(norm(l.nome.split(/\s+/)[0])); for (const r of M.regni) NOMI.add(norm(r.nome.split(/\s+/).pop())); }
@@ -352,6 +396,10 @@
       if (m && lead && posiz(lead) < m.index) { const chi = pg.filter(p => p !== lead && posiz(p) > m.index && posiz(p) < 1e9).sort((a, b) => posiz(a) - posiz(b))[0]; if (chi) { ospite = lead; lead = chi; } } }
     const prof = lead ? profilo(lead, scena.momento, popolo(progetto.lore || [], lead) || popoloDaTesto(progetto.lore || [], lead, scena.momento)) : null;
 
+    // Fatti, prove e spiegazioni scritti nella scena. Con un accusato e qualcuno che gli chiede conto, le tre strade nascono da lì.
+    const lavoro = let0.id, daCaso = !scena.intento || /^(indagine|tensione|intrigo|dialogo|scoperta|perdita)$/.test(scena.intento), persone = lore.filter(c => c.tipo === 'personaggio' && vedi(c)).concat(pg.filter(p => p.virtuale));
+    let caso = daCaso && lavoro !== 'scontro' && let0.livello < 3 ? Indizi.leggi(scena.momento, persone, pg) : null;
+
     // Luogo
     let luogo = { nome: '', il: 'questo luogo', di: 'di questo luogo', a: 'in questo luogo', loc: 'qui', map: null, card: null, descr: '' };
     const sl = scena.luogo || {};
@@ -378,7 +426,8 @@
 
     // (3) flag: sono il presente della storia, quindi pesano sulla lettura.
     const tutti = flagAttivi(progetto, scena.id);
-    const scelti = scena.flagUsati == null ? tutti : tutti.filter(f => scena.flagUsati.includes(f.t));
+    // Se l'autore non ha scelto a mano, valgono solo quelle pertinenti.
+    const scelti = scena.flagUsati == null ? flagPertinenti(progetto, scena, tutti) : tutti.filter(f => scena.flagUsati.includes(f.t));
 
     // Lettura: intento e livello di conflitto. Flag ostili o una guerra nel luogo portano al massimo alla cautela, mai allo scontro.
     let livello = let0.livello, intento = let0.id, forzato = false;
@@ -387,15 +436,17 @@
     if (intento === 'scontro' && livello < 3) intento = livello === 2 ? 'tensione' : 'svolta';
     // Il conto aperto fra chi è in scena. Se la scena lo tocca (nomina una delle due parti, un riconoscimento, lo stesso fatto delle schede) è tensione a parole,
     // a meno che il testo dica chiaramente altro. Se non lo tocca resta un aggancio, non un innesco.
-    const conto = rancore(lore, lead, pg.filter(p => p !== lead), scena.momento, vedi), chiaro = let0.id !== 'svolta' && (let0.punti[let0.id] || 0) >= 2 && !/^(soglia|riposo|dialogo|viaggio|scoperta)$/.test(let0.id);
+    const casoPieno = !!(caso && caso.pieno); if (casoPieno && !caso.chiede.virtuale && lead === caso.accusato && pg.includes(caso.chiede)) lead = caso.chiede;
+    const conto = casoPieno ? rancore(lore, caso.chiede, [caso.accusato], scena.momento, vedi) : rancore(lore, lead, pg.filter(p => p !== lead), scena.momento, vedi), chiaro = let0.id !== 'svolta' && (let0.punti[let0.id] || 0) >= 2 && !/^(soglia|riposo|dialogo|viaggio|scoperta)$/.test(let0.id);
     if (conto && !forzato && conto.innesco && livello < 3 && !let0.accolto && !chiaro) { intento = 'tensione'; if (livello < 2) livello = 2; }
-    const contoAttivo = !!conto && intento === 'tensione', fatti = fattiScena(scena.momento, pg, presenti);
+    if (caso && !forzato && (casoPieno || (caso.ogg && !caso.debole))) { if (intento !== 'tensione' || !(let0.punti.tensione > 0)) intento = 'indagine'; livello = Math.max(casoPieno ? 2 : 0, Math.min(livello, 2)); }
+    const contoAttivo = !!conto && !casoPieno && intento === 'tensione', fatti = fattiScena(scena.momento, pg, presenti);
 
     // Antagonista: solo se la scena e' tesa, oppure se una fazione e' nominata nel testo. Una guerra passata non crea da sola un nemico in scena.
     let ant = null, antFonte = null;
     const fc = citate.find(c => c.tipo === 'fazione' && !fazPg.includes(c));
     if (fc) { ant = { forme: formeN(fc.nome, true), card: fc, citata: true }; antFonte = 'lore'; }
-    else if (livello >= 2 && !contoAttivo) {
+    else if (livello >= 2 && !contoAttivo && !casoPieno) {
       if (guerra) { ant = { forme: Mappa.forme(guerra.nemico.nome), regno: guerra.nemico }; antFonte = 'mappa'; }
       else { const altra = fazioni.find(f => !fazPg.includes(f)); if (altra) { ant = { forme: formeN(altra.nome, true), card: altra }; antFonte = 'lore'; } } }
     // Con un conto aperto fra i presenti l'avversario non è un terzo: è la parte di chi si ha davanti.
@@ -403,13 +454,17 @@
     // Terza parte: chi comanda nel luogo, o una fazione dei personaggi, o un'altra fazione.
     let ter = null;
     if (regnoLuogo && (!ant || ant.regno !== regnoLuogo)) ter = { forme: Mappa.forme(regnoLuogo.nome), regno: regnoLuogo };
-    else { const f = (contoAttivo && conto.GA.find(c => c.tipo === 'fazione')) || fazPg.find(x => !ant || x !== ant.card) || fazioni.find(x => !ant || x !== ant.card); if (f && (!ant || f !== ant.card)) ter = { forme: formeN(f.nome, true), card: f }; }
+    else { const f = (contoAttivo && conto.GA.find(c => c.tipo === 'fazione')) || fazPg.find(x => !ant || x !== ant.card) || (casoPieno ? fazioni.find(x => citate.includes(x)) : fazioni.find(x => !ant || x !== ant.card)); if (f && (!ant || f !== ant.card)) ter = { forme: formeN(f.nome, true), card: f }; }
 
     // Controparte: con chi parla il protagonista. Alla soglia e' chi sorveglia l'ingresso; altrove un altro personaggio, o un ruolo nominato nel testo.
     const altri = pg.filter(p => p !== lead), ruolo = ruoloNelTesto(let0.vivi, pg.map(p => norm([p.nome, p.ruolo, p.sommario].join(' '))));
     let contro = null;
-    if (intento === 'soglia') contro = ospite ? Object.assign(proprio(ospite.nome), { tipo: 'pg', eti: ospite.nome, card: ospite }) : ruolo || Object.assign(fissa('chi è di guardia'), { tipo: 'guardia', eti: 'Chi è di guardia', card: null, implicito: true });
-    else if (altri.length) { const o = conto ? conto.b : altri[0]; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
+    // Chi è al centro della scena: l'accusato, poi il più nominato e quello a cui il testo dà un'azione o una parola.
+    const centro = p => { const n = esc(norm(p.nome.split(/\s+/)[0])); return (nt.match(new RegExp('(^|[^a-z0-9])' + n + '(?![a-z0-9])', 'g')) || []).length + (new RegExp('(^|[^a-z0-9])' + n + '\\s+(?:non\\s+|si\\s+|gli\\s+|le\\s+)?[a-z]{2,}(?:a|e|isce|ano|ono)\\b').test(nt) ? 1 : 0); };
+    const centrali = [...altri].sort((a, b) => centro(b) - centro(a));
+    if (casoPieno) { const o = lead === caso.accusato ? caso.chiede : caso.accusato; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
+    else if (intento === 'soglia') contro = ospite ? Object.assign(proprio(ospite.nome), { tipo: 'pg', eti: ospite.nome, card: ospite }) : ruolo || Object.assign(fissa('chi è di guardia'), { tipo: 'guardia', eti: 'Chi è di guardia', card: null, implicito: true });
+    else if (altri.length) { const o = conto ? conto.b : centrali[0]; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
     else if (ruolo) contro = ruolo;
     const G = contro || Object.assign(conArt('altra parte', 'f', false), { tipo: 'altro', eti: "L'altra parte", generico: true });
 
@@ -434,7 +489,7 @@
       const v = fulcroForme ? null : Mappa.voci(M, master).find(x => x.id !== mapId && x.gruppo !== 'toponimi' && x.gruppo !== 'risorse' && cita(senza, x.nome));
       if (v) { fulcroMappa = v; const l = Mappa.perId(M, v.id); fulcroForme = v.id[0] === 's' ? (f => ({ nome: f.nome, il: f.il, di: f.di, a: f.a }))(Mappa.luogoForme(l)) : Mappa.forme(v.nome); } }
 
-    return { progetto, scena, master, M, lore, pg, lead, prof, presenti, senzaScheda, conto, contoAttivo, fatti, luogo, mapId, citate, collegate: [...collegate].map(carta).filter(Boolean), fazioni, ant, antFonte, ter, contro, G, rif, epoca,
+    return { progetto, scena, master, M, lore, pg, lead, prof, presenti, senzaScheda, conto, contoAttivo, caso, casoPieno, fatti, luogo, mapId, citate, collegate: [...collegate].map(carta).filter(Boolean), fazioni, ant, antFonte, ter, contro, G, rif, epoca,
       fulcro, fulcroForme, fulcroMappa, regole: lore.filter(c => (c.tipo === 'regola' || c.tipo === 'mondo') && vedi(c)),
       segreti: lore.filter(c => c.tipo === 'segreto' || c.soloMaster), razzeLore: lore.filter(c => c.tipo === 'razza'),
       flag: scelti.filter(f => master || !f.m), flagTutti: tutti, livello, forzato, accolto: let0.accolto, memoria: let0.memoria,
@@ -595,7 +650,7 @@
       : p.eta >= 60 ? `${chi} ha ${p.eta} anni e la calma di chi ha già visto come vanno a finire le cose fatte in fretta.` : p.eta >= 25 ? `${chi} ha ${p.eta} anni: abbastanza per sapere che cosa rischia.` : `${chi} ha ${p.eta} anni e la fretta di chi deve ancora dimostrare tutto.` });
     else if (p.longevo) out.push({ id: 'eta', per: 'A', et: N + ': longevità', x: `${chi} ha più anni di quanti ne mostri, e li usa.` });
     if (p.oggi && !p.daRuolo) out.push({ id: 'oggi', per: 'B', et: N + ': oggi', x: `Quello che ${N} è adesso conta più di quello che è stato: ${minuscola(p.oggi)}.` });
-    if (p.passato) out.push(ctx.livello >= 2 ? { id: 'passato', per: 'A', et: N + ': passato', x: `Quello che ${N} ha imparato come ${p.passato} non si dimentica, e adesso serve.` }
+    if (p.passato) out.push(ctx.livello >= 2 ? { id: 'passato', per: 'A', et: N + ': passato', x: /^(?:non )?(?:era|\p{L}+[aei]va)(?!\p{L})/iu.test(p.passato) ? `Un tempo ${N} ${p.passato}: non si dimentica, e adesso serve.` : `Quello che ${N} ha imparato come ${p.passato} non si dimentica, e adesso serve.` }
       : { id: 'passato', per: 'C', et: N + ': passato (sottotesto)', x: `Del passato di ${N} (${p.passato}) qui nessuno ha bisogno di sapere niente, finché non è ${N} a parlarne.` });
     // Il popolo: natura della sottorazza e luogo della scena. Entra nella prima strada rimasta senza ritratto.
     if (pop && (pop.gente || pop.tratti)) { const libera = ['B', 'C', 'A'].find(k => !out.some(o => o.per === k));
@@ -645,15 +700,19 @@
       ['X', 'Lo so. Ascolta lo stesso, e poi dimmi che cosa manca.'],
       ['Y', 'Manca quasi tutto. Ma non è il momento, e lo sai anche tu.']].concat(v.T ? [['T', v.tb ? 'Con calma, voi due. Io da qui non mi muovo.' : 'Quando avete finito, io sono qui.']] : []) };
   // Come si dice un fatto preso da una scheda, secondo da che parte sta la scheda.
+  // «Rancori: una milizia ha rifiutato i profughi» diventa «Kasimir non ha dimenticato che una milizia ha rifiutato i profughi»: subordinata se la voce ha un verbo certo, oggetto se è un nome, frase a sé negli altri casi.
+  const RE_VERBO = /(^|[^\p{L}])(è|sono|era|erano|ha|hanno|aveva|avevano|fu|furono|venne|vennero|rimase|rimasero|chiuse|chiusero|tenne|tennero|\p{L}{3,}(?:arono|irono|erono|ettero|ò))(?=$|[^\p{L}])/iu;
+  const RE_VERBO_SUO = /^(?:non\s+)?(?:(?:lo|la|li|le|gli|si|ne|ce)\s+)?(odia|perdona|detesta|accusa|incolpa|vuole|cerca|ha|disprezza|teme|deve|considera|ritiene|crede|sa|ricorda|rimprovera|dà|tradì|uccise|abbandonò|giurò|perse|rinfaccia|sospetta)(?=$|[^\p{L}])/iu;
   function fraseDelConto(ct, z) {
-    const X = ct.a.nome, Y = ct.b.nome, d = z.da, due = pre => z.x.includes(':') ? pre + '. ' + maiuscola(z.x) + '.' : pre + ': ' + minuscola(z.x) + '.';
+    const X = ct.a.nome, Y = ct.b.nome, d = z.da, x = z.x, c = minuscola(x), lungo = x.includes(':') || /^(ma|e|però|quella|quel|durante|quando|dopo|per|nel|nella)\s/i.test(x), due = pre => lungo ? pre + '. ' + maiuscola(x) + '.' : pre + ': ' + c + '.';
+    const lega = (chi, pl) => { const no = `${chi} non ${pl ? 'hanno' : 'ha'} dimenticato`; if (lungo) return no + '. ' + maiuscola(x) + '.'; if (!RE_VERBO_SUO.test(x) && RE_VERBO.test(x)) return no + ' che ' + c + '.';
+      return /^(il|lo|la|i|gli|le|un|una|uno)\s|^l['’]/i.test(x) && !RE_VERBO.test(x) && x.split(/\s+/).length <= 12 ? no + ' ' + c + '.' : no + '. ' + maiuscola(x) + '.'; };
     if (!d) return due('Una cosa è già successa e nessuno dei due può disfarla');
-    if (d === ct.a) return due(`${X} se lo porta dietro da allora`);
-    if (d === ct.b) return due(`Di ${Y} si sa questo`);
-    const f = d.tipo === 'razza' ? formeP(d.nome) : formeN(d.nome, true);
-    if (z.lato === 'b') return due(`Per ${X}, ${f.il} ${f.plurale || d.tipo === 'razza' ? 'vogliono' : 'vuol'} dire una cosa sola`);
-    if (z.lato === 'a') return due(d.tipo === 'razza' ? `${X} è ${f.di}, e lì la memoria è questa` : `${X} sta con ${f.il}, e lì la memoria è questa`);
-    return due(`Tra ${X} e ${Y} ${f.plurale || d.tipo === 'razza' ? 'ci sono' : "c'è"} ${f.il}`);
+    if (d === ct.a || d === ct.b) { const N = d === ct.a ? X : Y; if (RE_VERBO_SUO.test(x)) return N + ' ' + x[0].toLowerCase() + x.slice(1) + '.'; if (cita(x, N)) return maiuscola(x) + '.'; return d === ct.a ? lega(X) : due(`Di ${Y} si sa questo`); }
+    const f = d.tipo === 'razza' ? formeP(d.nome) : formeN(d.nome, true), pl = f.plurale || d.tipo === 'razza';
+    if (z.lato === 'b') return due(`Per ${X}, ${f.il} ${pl ? 'vogliono' : 'vuol'} dire una cosa sola`);
+    if (z.lato === 'a') { const chi = `${X} ${d.tipo === 'razza' ? 'è ' + f.di : 'sta con ' + f.il}`; return RE_VERBO_SUO.test(x) ? `${chi}, e anche per questo il conto resta aperto. ${maiuscola(x)}.` : chi + ', e ' + lega('chi viene da lì'); }
+    return due(`Tra ${X} e ${Y} ${pl ? 'ci sono' : "c'è"} ${f.il}`);
   }
   const RICHIAMO = {
     A: ['Torna a galla una cosa già successa, «{flag}»: stavolta non si può aggirare, va affrontata.', 'Il conto di «{flag}» arriva adesso, e si paga in fretta.'],
@@ -749,7 +808,7 @@
     const rz = S.luogo.map ? S.razzeLore.find(c => norm(c.nome).startsWith(norm(S.luogo.map.luogo.razza).slice(0, 4))) : null;
     if (rz && som(rz)) out.push({ id: rz.id, per: 'BC', et: rz.nome, x: `Qui valgono gli usi di chi abita il luogo (${rz.nome}): ${minuscola(som(rz))}.` });
     for (const c of S.regole) if (som(c)) out.push({ id: c.id, per: c.tipo === 'regola' ? 'CB' : 'BC', et: c.nome, x: `Vale una legge di questo mondo, «${c.nome}»: ${minuscola(som(c))}.` });
-    for (const f of S.fazioni) if (som(f) && (!S.ant || f !== S.ant.card) && (!S.ter || f !== S.ter.card) && !out.some(o => o.id === f.id) && !(S.contoAttivo && delConto.includes(f))) out.push({ id: f.id, per: 'BA', et: f.nome, x: `Sullo sfondo ${formeN(f.nome, true).plurale ? 'si muovono' : 'si muove'} ${formeN(f.nome, true).il}: ${minuscola(som(f))}.` });
+    for (const f of S.fazioni) if (som(f) && !(S.casoPieno && !S.citate.includes(f) && !S.collegate.includes(f)) && (!S.ant || f !== S.ant.card) && (!S.ter || f !== S.ter.card) && !out.some(o => o.id === f.id) && !(S.contoAttivo && delConto.includes(f))) out.push({ id: f.id, per: 'BA', et: f.nome, x: `Sullo sfondo ${formeN(f.nome, true).plurale ? 'si muovono' : 'si muove'} ${formeN(f.nome, true).il}: ${minuscola(som(f))}.` });
     for (const o of out) { const m = o.x.match(/^([^:.!?]+): ([^:.!?]+: .+)$/); if (m) o.x = m[1] + '. ' + maiuscola(m[2]); }
     return out;
   }
@@ -792,7 +851,7 @@
     if (ct) { const X = ct.a.nome, Y = ct.b.nome, carte = ct.fatti.filter(z => z.da), giro = carte.length ? carte.slice(variante % carte.length).concat(carte.slice(0, variante % carte.length)) : [], scenaF = ct.fatti.find(z => !z.da);
       const dalTesto = FS.det ? `Tutto sta in un dettaglio: ${FS.det}.` + (FS.spiega ? (FS.cosa ? ` Per ${X} ${minuscola(FS.spiega)}.` : ` Per ${X} vuol dire questo: ${minuscola(FS.spiega)}.`) : '') : scenaF ? fraseDelConto(ct, scenaF) : '';
       const pila = (dalTesto ? [{ x: dalTesto, et: 'Dal testo: ' + (FS.det || 'il fatto della scena') }] : []).concat(giro.map(z => ({ x: fraseDelConto(ct, z), et: z.da.nome, lore: true })));
-      const mio = pila[idx] || (idx === 2 && FS.det ? null : pila[(idx + variante) % Math.max(1, pila.length)]) || null, terzo = FS.terzi[0];
+      const mio = pila[idx] || (idx === 2 && (FS.det || pila.length > 1) ? null : pila[(idx + variante) % Math.max(1, pila.length)]) || null, terzo = FS.terzi[0];
       if (mio) (mio.lore ? agg.lore : agg.input).push(mio.et);
       agg.lore.push('Conto aperto: ' + X + ' e ' + Y);
       if (FS.vinc && lettera !== 'C') agg.input.push('Vincolo dal testo'); if (terzo && lettera === 'C') agg.lore.push(terzo.c.nome + ' (presente)');
@@ -812,9 +871,14 @@
     if (soglia && G.tipo === 'guardia' && idx === variante % 3) { pezzi.push(riempi(`${maiuscola(G.il)} <ha|hanno> ${ctx.epoca.prop}.`, {}, plur, gplur)); }
 
     // Mossa secondo l'intento letto nel testo. Le mosse che presuppongono un conflitto restano fuori quando il conflitto non c'e'.
-    const lista = ct ? RANCORE[lettera] : (MOSSE[lettera][ctx.arche.id] || MOSSE[lettera].svolta).filter(x => !(x[3] && x[3].lv) || lv >= x[3].lv);
+    const cs = ctx.casoPieno ? ctx.caso : null, lista = cs ? Indizi.strade(cs)[lettera] : ct ? RANCORE[lettera] : (MOSSE[lettera][ctx.arche.id] || MOSSE[lettera].svolta).filter(x => !(x[3] && x[3].lv) || lv >= x[3].lv);
     const m = lista[variante % lista.length], ex = m[3] || {};
-    pezzi.push(riempi(m[1], d, plur, gplur));
+    pezzi.push(cs ? m[1] : riempi(m[1], d, plur, gplur));
+    // Se fra chi chiede conto e chi è accusato c'è già un torto nelle schede, una strada sola lo richiama.
+    if (cs && ctx.conto && idx === (1 + variante) % 3) { const z = ctx.conto.fatti.find(y => y.da); if (z) { pezzi.push(`Tra ${cs.chiede.nome} e ${cs.accusato.nome} non è la prima volta. ` + fraseDelConto(ctx.conto, z)); agg.lore.push('Conto aperto: ' + cs.chiede.nome + ' e ' + cs.accusato.nome); } }
+    if (ctx.caso) agg.input.push('Dal testo: ' + ctx.caso.cose.join(', ')); if (ctx.caso && !cs) pezzi.push(Indizi.sparso[lettera](ctx.caso));
+    // Senza un caso né un conto, il dettaglio notato nel testo entra comunque nelle strade: non restano frasi buone per qualunque scena.
+    else if (!cs && !ct && ctx.fatti.quel && /^(scoperta|indagine|intrigo|perdita|tensione|svolta)$/.test(ctx.arche.id) && !(ctx.fulcroForme && norm(ctx.fatti.det).includes(norm(senzaArt(ctx.fulcroForme.nome)))) && !ctx.pg.concat(ctx.presenti).some(p => cita(ctx.fatti.det.split(/\s+/).slice(0, 3).join(' '), p.nome))) { pezzi.push({ A: `Il punto di partenza è uno solo: ${ctx.fatti.det}.`, B: `Chi vuole capire deve cominciare da qui: ${ctx.fatti.det}.`, C: `C'è qualcosa che non torna, e riguarda ${ctx.fatti.quel}.` }[lettera]); agg.input.push('Dal testo: ' + ctx.fatti.det); }
     agg.input.push(ctx.arche.nome + (ctx.forzato ? ' (scelto a mano)' : '')); if (norm(LIVELLI[lv]) !== norm(ctx.arche.nome)) agg.input.push(maiuscola(LIVELLI[lv]));
     if (ctx.epoca.fonte) agg.input.push('Epoca ' + ctx.epoca.nome + ' (' + ctx.epoca.fonte + ')');
     if (ctx.luogo.daTesto) agg.input.push('Luogo dal testo: ' + L.nome);
@@ -822,7 +886,7 @@
     // Ritratto del protagonista: eta' e presente in primo piano, passato come sottotesto.
     const rt = ritratti(ctx).find(x => x.per === lettera);
     if (rt) { pezzi.push(rt.x); (ctx.lead.virtuale ? agg.input : agg.lore).push(rt.et); }
-    if (ctx.fulcroForme && ct) { agg.input.push('cita ' + ctx.fulcroForme.nome); }
+    if (ctx.fulcroForme && (ct || cs)) { agg.input.push('cita ' + ctx.fulcroForme.nome); }
     else if (ctx.fulcroForme) { pezzi.push(riempi((calmo ? FULCRO_CALMO : FULCRO)[lettera], { F: ctx.fulcroForme.il, C: ctx.fulcroForme.plurale ? 'ci sono' : "c'è", E: ctx.fulcroForme.plurale ? 'sono' : 'è' }, plur)); agg.input.push('cita ' + ctx.fulcroForme.nome); (ctx.fulcroMappa ? agg.mappa : agg.lore).push(ctx.fulcroForme.nome); }
     if (ctx.ant && /\{ANT/.test(m[1])) (ctx.antFonte === 'mappa' ? agg.mappa : agg.lore).push(ctx.ant.forme.nome);
     if (ctx.rif && /\{RIF/.test(m[1])) (ctx.rif.fonte === 'mappa' ? agg.mappa : agg.lore).push(ctx.rif.nome);
@@ -833,10 +897,11 @@
     const al = scegli(agganciLore(ctx), lettera, usati.lore, variante); if (al) { pezzi.push(al.x); agg.lore.push(al.et); }
     // (3) flag
     let pagato = null;
-    const prendiFlag = lista => { if (!lista.length) return null; const liberi = lista.filter(f => !usati.flag.has(f.t)), da = liberi.length ? liberi : lista; const f = da[(idx + variante) % da.length]; usati.flag.add(f.t); return f; };
+    // Ogni conseguenza sta in una strada sola: con una soltanto, le altre due non ne parlano.
+    const prendiFlag = lista => lista[(idx + variante) % Math.max(3, lista.length)] || null;
     const fp = prendiFlag(ctx.flag.filter(f => !f.m)), fs = prendiFlag(ctx.flag.filter(f => f.m));
     if (fp) { const rc = RICHIAMO[lettera]; pezzi.push(riempi(rc[variante % rc.length], { flag: fp.t }, plur)); agg.flag.push(fp.t); if (lettera === 'A') pagato = fp.t; }
-    pezzi.push(riempi(m[2], d, plur, gplur));
+    pezzi.push(cs ? m[2] : riempi(m[2], d, plur, gplur));
 
     // Livello Master
     const mast = [];
@@ -849,7 +914,8 @@
     if (fs) { mast.push(lettera === 'C' ? `Flag segreto in gioco, «${fs.t}»: questa strada è l'occasione per farne trapelare un pezzo` : `Flag segreto in gioco, «${fs.t}»: i giocatori non lo sanno, ma pesa su come reagisce il mondo`); agg.flag.push(fs.t + ' (master)'); }
     if (lettera === 'C') { if (sm) { mast.push(sm.x + ' È il posto giusto per ciò che questa strada nasconde.'); agg.mappa.push('Segreto: ' + sm.et); } if (sl) { mast.push(sl.x); agg.lore.push(sl.et); } }
     else { if (sl) { mast.push(sl.x); agg.lore.push(sl.et); } else if (sm) { mast.push(sm.x); agg.mappa.push('Segreto: ' + sm.et); } }
-    const dq = (ct ? DIETRO_CONTO : calmo ? DIETRO_CALMO : DIETRO)[lettera]; mast.push(riempi(dq[variante % dq.length], d, plur, gplur));
+    if (cs) { d.X = cs.chiede.nome; d.Y = cs.accusato.nome; }
+    const dq = (cs ? Indizi.DIETRO : ct ? DIETRO_CONTO : calmo ? DIETRO_CALMO : DIETRO)[lettera]; mast.push(riempi(dq[variante % dq.length], d, plur, gplur));
 
     // Conseguenze: flag proposti. Le mosse nuove portano i propri; «Ostilità aperta» esiste solo se in scena c'e' tensione vera.
     const nomeAnt = ctx.ant ? ctx.ant.forme.con : '', nomeTer = ctx.ter ? ctx.ter.forme.con : '';
@@ -865,7 +931,8 @@
 
     // Dialoghi: battuta d'apertura e replica, pronte da ritoccare. Chi parla: il protagonista e chi ha davanti.
     const dialoghi = [], chiL = ctx.lead ? ctx.lead.nome : 'Qualcuno del gruppo', chiC = ctx.contro ? ctx.contro.eti : ex.c || ({ tensione: "L'altra parte", negoziato: "L'altra parte", dialogo: "L'altra persona", riposo: 'Chi divide il fuoco' })[ctx.arche.id] || (ctx.lead ? 'Chi è al suo fianco' : 'Un compagno');
-    if (ex.dr && vDial) { for (const [w, x] of DIALOGHI_CONTO[ex.dr](vDial)) dialoghi.push({ chi: w === 'X' ? ct.a.nome : w === 'Y' ? ct.b.nome : vDial.T, x }); }
+    if (cs) dialoghi.push(...Indizi.dialoghi(cs, ex.dr));
+    else if (ex.dr && vDial) { for (const [w, x] of DIALOGHI_CONTO[ex.dr](vDial)) dialoghi.push({ chi: w === 'X' ? ct.a.nome : w === 'Y' ? ct.b.nome : vDial.T, x }); }
     else if (typeof ex.d === 'string') { const p = ctx.prof || {};
       const righe = SOGLIA[ex.d]({ N: ctx.lead && ctx.lead.nome, gruppo: !ctx.lead, eta: p.eta, P: p.passato, io: p.io, so: p.so || 'Ho due mani e so lavorare', per: p.per || 'lavorare', rif: ctx.rif, E: ctx.epoca, dif: lv >= 2 ? 2 : ctx.accolto ? 0 : 1, v: variante % 2 });
       for (const [w, x] of righe) dialoghi.push({ chi: w === 'L' ? chiL : chiC, x: x.replace(/\s+/g, ' ').trim() }); }
@@ -913,6 +980,7 @@
       epoca: { id: c.epoca.id, nome: c.epoca.nome, fonte: c.epoca.fonte },
       protagonista: c.lead ? { nome: c.lead.nome, dalTesto: !!c.lead.virtuale, eta: p.eta, natura: p.natura, oggi: p.daRuolo ? '' : p.oggi, passato: p.passato,
         razza: p.pop ? p.pop.razza : '', sottorazza: p.pop ? p.pop.sottorazza || '' : '', naturaPopolo: p.pop ? p.pop.natura : '', longevita: p.pop ? p.pop.longevita : '', fase: p.fase } : null,
+      caso: c.caso ? { cose: c.caso.cose, fatto: c.caso.fatto, accusato: c.caso.accusato ? c.caso.accusato.nome : '', chiede: c.casoPieno ? c.caso.chiede.nome : '', dice: c.caso.dice || '', pieno: c.casoPieno } : null,
       controparte: c.contro ? { nome: c.contro.eti, implicita: !!c.contro.implicito } : null,
       presenti: c.presenti.map(x => x.nome), senzaScheda: c.senzaScheda,
       conto: c.conto ? (z => ({ tra: [c.conto.a.nome, c.conto.b.nome], fatto: z.x, fonte: z.da ? z.da.nome : 'testo della scena', dalleSchede: !!z.da, attivo: c.contoAttivo }))(c.conto.fatti.find(y => y.da) || c.conto.fatti[0]) : null,
@@ -929,7 +997,7 @@
   function contestoAI(progetto, scena) {
     const c = contesto(progetto, scena, true), M = c.M, r = [], p = c.prof;
     const nomeRz = id => { const z = id ? c.lore.find(y => y.id === id && y.tipo === 'razza') : null; return z ? z.nome : ''; };
-    const card = x => `- [${x.tipo === 'razza' && nomeRz(x.madre) ? 'sottorazza' : x.tipo}] ${x.nome}: ${[x.sommario, x.testo].filter(Boolean).join(' ').slice(0, 500)}` + (x.tipo === 'razza' && nomeRz(x.madre) ? ` | Razza madre: ${nomeRz(x.madre)}` : '') + (x.tipo === 'razza' && x.natura ? ` | Natura: ${x.natura}` : '') + (x.tipo === 'razza' && x.longevita ? ` | Longevità: ${x.longevita}` : '') + (x.tipo === 'razza' && x.tratti ? ` | Tratti: ${x.tratti}` : '') + (x.tipo === 'personaggio' && nomeRz(x.razza) ? ` | Popolo: ${nomeRz(x.razza)}` : '') + (x.eta ? ` | Età: ${x.eta}` : '') + (x.oggi ? ` | Oggi: ${x.oggi}` : '') + (x.passato ? ` | Passato (sottotesto): ${x.passato}` : '') + (x.voce ? ` | Voce: ${x.voce}` : '') + (x.ruolo ? ` | Ruolo: ${x.ruolo}` : '') + (x.obiettivo ? ` | Obiettivo: ${x.obiettivo}` : '') + (x.segreto ? ` | SEGRETO (solo master): ${x.segreto}` : '') + (x.soloMaster || x.tipo === 'segreto' ? ' | SOLO MASTER' : '');
+    const card = y => (x => `- [${x.tipo === 'razza' && nomeRz(x.madre) ? 'sottorazza' : x.tipo}] ${x.nome}: ${[x.sommario, x.testo].filter(Boolean).join(' ').slice(0, 500)}` + (x.tipo === 'razza' && nomeRz(x.madre) ? ` | Razza madre: ${nomeRz(x.madre)}` : '') + (x.tipo === 'razza' && x.natura ? ` | Natura: ${x.natura}` : '') + (x.tipo === 'razza' && x.longevita ? ` | Longevità: ${x.longevita}` : '') + (x.tipo === 'razza' && x.tratti ? ` | Tratti: ${x.tratti}` : '') + (x.tipo === 'personaggio' && nomeRz(x.razza) ? ` | Popolo: ${nomeRz(x.razza)}` : '') + (x.eta ? ` | Età: ${x.eta}` : '') + (x.oggi ? ` | Oggi: ${x.oggi}` : '') + (x.passato ? ` | Passato (sottotesto): ${x.passato}` : '') + (x.voce ? ` | Voce: ${x.voce}` : '') + (x.ruolo ? ` | Ruolo: ${x.ruolo}` : '') + (x.obiettivo ? ` | Obiettivo: ${x.obiettivo}` : '') + (x.segreto ? ` | SEGRETO (solo master): ${x.segreto}` : '') + (x.soloMaster || x.tipo === 'segreto' ? ' | SOLO MASTER' : ''))(y._orig || y);
     r.push('PROGETTO: ' + (progetto.titolo || 'Senza titolo'));
     r.push('\n## 0. LETTURA DELLA SCENA (vincolante)');
     r.push('Intento: ' + c.arche.nome + (c.forzato ? ' (scelto dall\'autore)' : '') + '.');
@@ -937,6 +1005,7 @@
     r.push('Epoca: ' + c.epoca.nome + '.');
     if (c.lead) r.push('Protagonista: ' + c.lead.nome + (p.natura ? ', ' + p.natura : '') + (p.pop ? ', ' + p.pop.forme.di + (p.pop.sottorazza ? ' (sottorazza ' + formeP(p.pop.razza).di + ')' : '') + (p.pop.naturaNome ? ', natura ' + p.pop.naturaNome.toLowerCase() : '') + (p.pop.longevita ? ', longevità ' + p.pop.longevita : '') : '') + (p.eta != null ? ', ' + p.eta + ' anni' : '') + (p.oggi ? '. Oggi: ' + p.oggi : '') + (p.passato ? '. Passato (solo sottotesto, mai innesco): ' + p.passato : '') + '.');
     r.push('Con chi parla: ' + (c.contro ? c.contro.il : '(nessuno indicato)') + '.');
+    if (c.caso) r.push('Fatti e prove scritti nella scena (devono comparire in tutte e tre le strade): ' + c.caso.cose.join(', ') + '.' + (c.caso.accusato ? ' Accusato, e deve parlare: ' + c.caso.accusato.nome + '.' : '') + (c.caso.dice ? ' ' + c.caso.dice + '.' : ''));
     if (c.conto) r.push('Conto aperto tra ' + c.conto.a.nome + ' e ' + c.conto.b.nome + ' (le tre strade devono nascere da qui): ' + c.conto.fatti.slice(0, 3).map(z => z.x + ' [' + (z.da ? z.da.nome : 'testo della scena') + ']').join(' | ') + '.');
     if (c.presenti.length) r.push('Presenti ma non protagonisti: ' + c.presenti.map(x => x.nome).join(', ') + '. Parlano solo i personaggi con scheda o scelti in scena.');
     r.push('\n## 1. LORE GLOBALE'); const rile = new Set([...c.pg.filter(x => !x.virtuale), ...c.citate, ...c.collegate, c.luogo.card, c.ant && c.ant.card, c.ter && c.ter.card].filter(Boolean));
@@ -953,7 +1022,7 @@
     return r.join('\n');
   }
 
-  const api = { TONI, APPROCCI, genera, rigeneraUno, contesto, contestoAI, flagAttivi, chiaveFlag, archetipo, pilastri, primaFrase, lettura, leggi, pulisci, popolo, LIVELLI, EPOCA_ID, NATURE: NATURE.map(x => [x[0], x[1], x[3]]),
+  const api = { TONI, APPROCCI, genera, rigeneraUno, contesto, contestoAI, flagAttivi, flagPertinenti, chiaveFlag, archetipo, pilastri, primaFrase, lettura, leggi, pulisci, popolo, LIVELLI, EPOCA_ID, NATURE: NATURE.map(x => [x[0], x[1], x[3]]),
     INTENTI: INTENTI.map(x => [x[0], x[1]]).concat([['svolta', 'Punto di svolta']]) };
   root.Lab = root.Lab || {}; root.Lab.Motore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
