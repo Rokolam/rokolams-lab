@@ -10,6 +10,7 @@
   'use strict';
   const Mappa = root.Lab && root.Lab.Mappa ? root.Lab.Mappa : (typeof require !== 'undefined' ? require('./mappa.js') : null);
 
+  const Morti = root.Lab && root.Lab.Morti ? root.Lab.Morti : (typeof require !== 'undefined' ? require('./morti.js') : null);
   const Indizi = root.Lab && root.Lab.Indizi ? root.Lab.Indizi : (typeof require !== 'undefined' ? require('./indizi.js') : null);
 
   const TONI = [
@@ -55,7 +56,7 @@
     ['indagine', 'Indagine', /\b(indag\w+|esamin\w+|ispezion\w+|interrog\w+|tracc\w+|indizi\w*|testimon\w+|chi e stato|frug\w+|perquis\w+|alibi|movente|sopralluog\w+|verific\w+)\b/],
     ['scoperta', 'Scoperta', /scopr|trov|mister|enigm|simbol|\bmapp|stran[oai]|antic|rovin|grott|cavern|sigill|reliqu|segret|tesor|iscrizion|tomb|artefatt/],
     ['intrigo', 'Intrigo', /tradi|\bspi[ae]|complott|corte|ricatt|menzogn|furto|rub|velen|assassin|lettera|sabot|inganno|doppio gioco|contrabband|corrott|falsific/],
-    ['perdita', 'Perdita', /mort[oaie]\b|(?:muore|muoiono)(?! (?:dal\b|dalla\b|di (?:fame|sete|sonno|noia|freddo|paura|vergogna|curiosita|invidia)))|ferit[oaie]\b|perd[eou]|perso|lutto|distrutt|bruci|cadut|sconfitt|scompar|rapit|incendi|crolla/],
+    ['perdita', 'Perdita', /ferit[oaie]\b|perd[eou]|perso|lutto|distrutt|bruci|cadut|sconfitt|scompar|rapit|incendi|crolla/],
     ['rito', 'Rito o soprannaturale', /\brit[oi]|ritual|magi[ac]|incant|maledi|\bdio\b|\bdei\b|dea\b|spirit|profezi|sogn|vision|sacerdot|tempio|evoc|ombra|presagi/],
     ['riposo', 'Riposo o accampamento', /\b(ripos\w+|si accamp\w+|accampat\w+|bivacc\w+|(?:attorno|intorno|accanto|davanti) al fuoco|falo|dorm\w+|vegli\w+|cen(?:a|ano)|mangi\w+|si cur\w+|cur(?:a|ano) le ferite|medic\w+ le ferite|ripar\w+|sost(?:a|ano|e)|per la notte|montano le tende|ricostrui\w+|lavor\w+|aiut\w+ a)\b/],
     ['viaggio', 'Viaggio', /viagg|attravers|sentier|\bpont|montagn|\bmare\b|\bnav[ei]|carovan|cammin|part[oe]n|partir|valic|guado|tempesta|deserto|forest|in marcia|\brotta\b/],
@@ -63,41 +64,30 @@
   const INTENTO_NOME = Object.fromEntries(INTENTI.map(x => [x[0], x[1]])); INTENTO_NOME.svolta = 'Punto di svolta';
   const LIVELLI = ['nessun conflitto in corso', 'cautela, nessuno scontro', 'tensione a parole', 'scontro in corso'];
 
-  // Una morte in scena: un corpo ritrovato, gli occhi chiusi a qualcuno, un addio. «Trova il corpo di Marzia» è una perdita, non una scoperta.
-  // Restituisce chi è morto (di = «di Marzia», «del fratello»), a chi va ancora detto (dire = «a Sesto», «alla madre»).
+  // Una morte in scena: chi è morto lo dice js/morti.js, leggendo tutto il testo. Qui si aggiunge a chi va ancora detto (dire = «a Sesto», «alla madre»).
   const PARENTI = 'madre|padre|figli[oa]|fratello|sorella|marito|moglie|compagn[oa]|amic[oa]|maestr[oa]|bambin[oa]|ragazz[oa]|nonn[oa]|zi[oa]|spos[oa]|vedov[oa]|famiglia|genitori|capitan[oa]|re|regina';
-  const RE_MORTO = new RegExp("(?<!\\p{L})corp[oi]\\s+(?:(?:senza vita|esanim[ei]|gelat[oi]|congelat[oi]|fredd[oi])\\s+)?((?:di|del|dello|della)\\s+(?:su[oa]\\s+)?(?:(?!Guardia|Polizia|Ballo|Spedizione)\\p{Lu}\\p{L}+|(?:" + PARENTI + ")(?!\\p{L}))|d['’]\\p{Lu}\\p{L}+)", 'u');
-  const RE_GESTO = /\b(trov\w+|scopr\w+|scort\w+|rinv\w+|recuper\w+|riport\w+|riconosc\w+|giac\w+|affior\w+|emerg\w+|ripesc\w+|seppell\w+|copr\w+|compon\w+|piang\w+|vegli\w+|sollev\w+|trascin\w+|scav\w+|ved[eo]n?o?|c'e|davanti|accanto|intorno|attorno)\b/;
-  const RE_SALMA = /\b(cadaver[ei]|salm[ae]|corp[oi] (?:senza vita|esanim[ei])|funeral[ei]|esequie|condoglianze|veglia funebre|in lutto|(?:le|gli|ne) (?:ri)?chiud\w+ (?:gli occhi|le palpebre)(?! con\b))\b/;
-  const RE_MUORE = /\b((?:e|sono) mort[oaie]|muore|muoiono|non respira(?:no)? piu|smesso di respirare|(?:ha|hanno) perso la vita|(?:l'|il suo )ultimo respiro)\b(?! (?:dalla|dal|di (?:fame|sete|sonno|noia|freddo|paura|vergogna|curiosita|invidia))\b)/;
-  function lutto(testo) {
-    const tx = String(testo || '').normalize('NFC'), nt = norm(tx); if (/\b(respira(?:no)? ancora|ancora viv[oaie]|e viv[oa]|svenut[oaie]|priv[oaie] di sensi)\b/.test(nt)) return null;
-    const antico = /\b(antic\w+|mummi\w+|scheletr\w+|sarcofag\w+|secol\w+|millen\w+)\b/.test(nt); let o = null, m;
-    for (const c of tx.split(/[.;:!?()«»"]|,|\s+(?:ma|però|mentre|poi|quindi|che|dove|quando)\s+/)) { const n = norm(c).trim(), cessa = /smesso di respirare/.test(n); if (!n || (RE_PASSATO.test(n) && !cessa && !/non respira/.test(n)) || /^(?:e )?se\b/.test(n)) continue;
-      if ((m = c.match(RE_MORTO)) && (RE_GESTO.test(n) || RE_SALMA.test(n))) { o = Object.assign(o || {}, { di: (o && o.di) || m[1].replace(/\s+/g, ' ') }); continue; }
-      if ((m = c.match(/(?<!\p{L})chiud\p{L}+\s+gli\s+occhi\s+((?:a|ad|di)\s+\p{Lu}\p{L}+)/u))) { o = Object.assign(o || {}, { di: (o && o.di) || m[1].replace(/^\S+\s+/, 'di ') }); continue; }
-      if ((m = n.match(RE_SALMA)) && !negata(n, m.index)) { if (antico && !/funeral|esequie|condogl|lutto|chiud/.test(m[0])) continue; const chi = c.match(/(?<!\p{L})(?:cadaver[ei]|salm[ae]|funeral[ei]|esequie)\s+(d(?:i|el|ella)\s+\p{Lu}\p{L}+)/u); o = Object.assign(o || {}, { di: (o && o.di) || (chi ? chi[1].replace(/\s+/g, ' ') : '') }); continue; }
-      if ((m = n.match(RE_MUORE)) && !negata(n, m.index) && !/\b(luce|fuoco|fiamma|giorno|sole|vento|sera|strada|sentiero|lingua|fiume|rumore|voce|eco|suono)\b/.test(n.slice(0, m.index))) { const chi = c.match(/(?<!\p{L})(\p{Lu}\p{L}+)\s+(?:è|e'|muore|non\s+respira|ha)(?!\p{L})/u);
-        o = Object.assign(o || {}, { di: (o && o.di) || (chi ? 'di ' + chi[1] : '') }); } }
-    if (!o) return null; o.di = o.di || '';
-    // A chi va detto: «nessuno sa chi lo dirà a Sesto», «bisogna avvisare la madre».
-    // Se qualcuno glielo sta già dicendo («Pio lo dice a Sesto»), non è più una notizia da portare.
+  function lutto(testo, mo) {
+    if (!mo.evento) return null; const tx = String(testo || '').normalize('NFC'), o = { di: mo.di, dire: '', fase: mo.fase, uccisore: mo.uccisore, nomi: mo.morti.filter(x => x.ora).map(x => x.nome) };
+    if (!o.fase && /\b(spirat\w+|spir[ao]|spent[oa]|nel sonno|decedut\w+|tra le braccia|malatt\w+|febbr\w+|capezzale|letto)\b/.test(norm(tx)) && !/\b(corp[oi]|cadaver[ei]|salm[ae])\b/.test(norm(tx))) o.fase = 'quieta';
+    if (o.fase === 'addio') return o;
+    // «nessuno sa chi lo dirà a Sesto», «bisogna avvisare la madre». Se qualcuno glielo sta già dicendo («Pio lo dice a Sesto»), non è più una notizia da portare.
     const q = /(?<!\p{L})(?:dic(?:e|ono)|annuncia(?:no)?|racconta(?:no)?|comunica(?:no)?|avvisa(?:no)?|avvert(?:e|ono)|informa(?:no)?)(?!\p{L})/u.test(tx) ? null : tx.match(new RegExp("(?<!\\p{L})(?:dir|dic|dett|avvis|avvert|inform|notizi|raccont|annunci|comunic)\\p{L}*\\s+(?:\\p{Ll}+\\s+){0,2}?((?:a|ad)\\s+(?:su[oa]\\s+)?(?:\\p{Lu}\\p{L}+|(?:" + PARENTI + ")(?!\\p{L}))|(?:al|alla|allo|ai|agli|alle)\\s+(?:su[oa]\\s+)?(?:" + PARENTI + ")(?!\\p{L}))", 'u')), q2 = q ? null : tx.match(/(?<!\p{L})(?:avvis|avvert|inform)(?:are|ire|er[aà]|ir[aà])\s+(\p{Lu}\p{L}+)/u);
-    o.dire = q ? q[1].replace(/\s+/g, ' ') : q2 ? 'a ' + q2[1] : ''; if (o.dire && o.dire.split(' ').pop() === o.di.split(/ |['’]/).pop()) o.dire = '';
+    o.dire = q ? q[1].replace(/\s+/g, ' ') : q2 ? 'a ' + q2[1] : ''; const u = norm(o.dire.split(' ').pop()); if (o.dire && (mo.morti.some(x => norm(x.nome.split(/\s+/)[0]) === u) || norm(o.di).split(/ |'/).pop() === u)) o.dire = '';
     return o;
   }
   // Letture che una morte in scena supera: il corpo ritrovato conta più del modo in cui lo si è trovato. Uno scontro, un'accusa, una fuga o un'indagine restano tali.
   const CEDONO = /^(scoperta|dialogo|viaggio|riposo|soglia|svolta|rito|negoziato)$/;
 
-  function leggi(testo) {
-    const cl = clausole(testo), vivi = cl.filter(c => !RE_PASSATO.test(c));
+  function leggi(testo, persone) {
+    const mo = Morti.leggi(testo, persone), cl = clausole(mo.pulito), vivi = cl.filter(c => !RE_PASSATO.test(c));
     const conta = (re, guardia) => { let n = 0; const g = new RegExp(re.source, 'g'); for (const c of vivi) { let m; g.lastIndex = 0; while ((m = g.exec(c))) { if (!guardia || !negata(c, m.index)) n++; if (m.index === g.lastIndex) g.lastIndex++; } } return n; };
-    const viol = conta(RE_VIOL, true), tens = conta(RE_TENS, true), caut = conta(RE_CAUT, false), punti = {};
+    // Chi urla davanti a un morto non sta litigando.
+    const viol = conta(RE_VIOL, true), tens = mo.evento && !vivi.some(c => RE_TENS.test(c.replace(/\b(?:url|grid)(?:a|ano)\b(?! (?:contro|addosso|a|ad|al|alla)\b)/g, ' '))) ? 0 : conta(RE_TENS, true), caut = conta(RE_CAUT, false), punti = {};
     for (const [id, , re] of INTENTI) punti[id] = id === 'scontro' ? viol : id === 'tensione' ? tens : conta(re, false);
     let best = 'svolta', bn = 0; for (const [id] of INTENTI) if (punti[id] > bn) { bn = punti[id]; best = id; }
-    const lu = lutto(testo); if (lu) { punti.perdita++; if (CEDONO.test(best)) best = 'perdita'; }
+    const lu = lutto(testo, mo); if (lu) { punti.perdita++; if (CEDONO.test(best)) best = 'perdita'; }
     const memoria = cl.some(c => RE_PASSATO.test(c) && (RE_VIOL.test(c) || /guerr|soldat|arm[ai]\b|mercenari|assassin|milizi/.test(c)));
-    return { id: best, nome: INTENTO_NOME[best], punti, lutto: lu, livello: viol ? 3 : (tens || punti.fuga) ? 2 : caut ? 1 : 0, memoria,
+    return { id: best, nome: INTENTO_NOME[best], punti, lutto: lu, morti: mo.morti, ruoliMorti: mo.ruoli, livello: viol ? 3 : (tens || punti.fuga) ? 2 : caut ? 1 : 0, memoria,
       accolto: /\b(accolt\w+|accogli\w+|benvenut\w+|attes[oaie]|invitat\w+)\b/.test(vivi.join(' . ')), vivi };
   }
   // Compatibilita': l'intento della scena letto dal solo testo.
@@ -162,8 +152,8 @@
     [/\bmedico\b/, 'sapiente', 'm'], [/\bguaritor[ei]\b/, 'sapiente', 'm'], [/\bguaritrice\b/, 'sapiente', 'f'], [/\bcerusico\b/, 'sapiente', 'm'], [/\barchivista\b/, 'sapiente', 'm'], [/\bbibliotecari[oa]\b/, 'sapiente'], [/\bcartograf[oa]\b/, 'sapiente'], [/\bingegnere\b/, 'sapiente', 'm'], [/\bmaestr[oa]\b/, 'sapiente'],
     [/\bcontadin[oa]\b/, 'popolo'], [/\bpastore\b/, 'popolo', 'm'], [/\bpescatore\b/, 'popolo', 'm'], [/\babitanti\b/, 'popolo', 'm', true, 'Un abitante'], [/\bprofughi\b/, 'popolo', 'm', true, 'Un profugo'], [/\boperai\b/, 'popolo', 'm', true, 'Un operaio'], [/\bbambin[oa]\b/, 'popolo'],
     [/\bstranier[oa]\b/, 'sconosciuto'], [/\bviandante\b/, 'sconosciuto', 'm'], [/\bsconosciut[oa]\b/, 'sconosciuto'], [/\bforestier[oa]\b/, 'sconosciuto'], [/\bpellegrin[oa]\b/, 'sconosciuto']];
-  function ruoloNelTesto(vivi, esclusi) {
-    for (const c of vivi) for (const [re, tipo, gen, plur, eti] of RUOLI) { const m = c.match(re); if (!m || esclusi.some(e => e.includes(m[0]))) continue;
+  function ruoloNelTesto(vivi, esclusi, morti) {
+    for (const c of vivi) for (const [re, tipo, gen, plur, eti] of RUOLI) { const m = c.match(re); if (!m || (morti || []).includes(m[0]) || esclusi.some(e => e.includes(m[0]))) continue;
       const f = conArt(m[0], gen || (/a$/.test(m[0]) ? 'f' : 'm'), !!plur); return Object.assign(f, { tipo, eti: eti || maiuscola(f.il), card: null }); }
     return null;
   }
@@ -247,7 +237,7 @@
     for (const [id, re, x] of TRATTI_VOCE) { if (re.test(id === 'acceso' ? v.replace(/non alza (?:mai )?la voce/g, ' ') : v)) out.push({ id, x }); } return out; }
 
   // ---------- rancori: il conto aperto tra due personaggi in scena, letto dalle loro schede e da quelle di razza e fazione ----------
-  const RE_RANCORE = /\b(nemic\w+|odi[ao]\w*|rancor\w+|vendett\w+|vendic\w+|guerr\w+|tradi\w+|respin\w+|chius[oaie]|chiuser\w+|massacr\w+|uccis\w+|uccid\w+|mort[oaie]|morir\w+|cacci\w+|scacci\w+|perdon\w+|persegu\w+|esili\w+|schiav\w+|bruci\w+|stermin\w+|abbandon\w+|condann\w+|giustizi\w+|sangue|debito|colp[ae]|colpevol\w+|accus\w+|rifiut\w+|sconfi\w+|invas\w+|occup\w+|deport\w+|razzi\w+|saccheggi\w+|ostil\w+|faida|torto|offes\w+|umili\w+|rub\w+|ingann\w+|menti\w+|ha perso|hanno perso|perdut\w+)\b/;
+  const RE_RANCORE = /\b(nemic\w+|odi[ao]\w*|rancor\w+|vendett\w+|vendic\w+|guerr\w+|tradi\w+|respin\w+|chius[oaie]|chiuser\w+|massacr\w+|uccis\w+|uccid\w+|mort[oaie] per (?:mano|colpa|causa)|a morte|cacci\w+|scacci\w+|perdon\w+|persegu\w+|esili\w+|schiav\w+|bruci\w+|stermin\w+|abbandon\w+|condann\w+|giustizi\w+|sangue|debito|colp[ae]|colpevol\w+|accus\w+|rifiut\w+|sconfi\w+|invas\w+|occup\w+|deport\w+|razzi\w+|saccheggi\w+|ostil\w+|faida|torto|offes\w+|umili\w+|rub\w+|ingann\w+|menti\w+|ha perso|hanno perso|perdut\w+)\b/;
   const RE_RANCORE_PERS = /\b(nemic\w+|odi[ao]\w*|rancor\w+|vendett\w+|vendic\w+|tradi\w+|accus\w+|colp[ae]|colpevol\w+|perdon\w+|uccis\w+|abbandon\w+|torto|offes\w+|umili\w+|ingann\w+|menti\w+|rub\w+|debito)\b/;
   const VUOTE = new Set('della dello delle degli dell alla allo alle agli nella nello nelle negli dalla dallo dalle dagli sulla sullo sulle sugli come dove quando mentre anche ancora molto molti molte tutti tutte ogni sono erano stato stata stati essere aveva avevano hanno questo questa questi queste quello quella quelli quelle loro dopo prima senza durante contro verso sotto sopra davanti dietro perche pero quindi allora sempre solo cosa cose volta'.split(' '));
   const radici = x => [...new Set(norm(x).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !VUOTE.has(w)).map(w => w.replace(/[aeiou]+$/, '')).filter(w => w.length >= 3))];
@@ -264,11 +254,11 @@
   // Vale anche una frase della scena stessa che nomina una delle due parti. Restituisce il conto più pesante, o null.
   function rancore(lore, lead, altri, momento, vedi) {
     if (!lead || lead.virtuale) return null;
-    const rt = new Set(radici(momento)), A = appartenenze(lore, lead).filter(vedi); let meglio = null;
+    const rt = new Set(radici(Morti.maschera(momento))), A = appartenenze(lore, lead).filter(vedi); let meglio = null;
     for (const b of altri) { if (!b || b.virtuale) continue;
       const B = appartenenze(lore, b).filter(vedi), GA = A.filter(c => !B.includes(c)), GB = B.filter(c => !A.includes(c)), GAB = A.filter(c => B.includes(c)), gruppi = [...GA, ...GB, ...GAB], coinvolte = [lead, b, ...gruppi];
       const lato = c => c === lead || GA.includes(c) ? 'a' : c === b || GB.includes(c) ? 'b' : 'ab', nomina = (x, c) => c.tipo === 'razza' ? citaRadici(x, c.nome) : cita(x, c.nome), fatti = [];
-      const pesa = (x, da) => { const nx = norm(x), eti = !!(da && da._ranc && da._ranc.has(nx.replace(/[.!?]+$/, ''))); if (!eti && !RE_RANCORE.test(nx)) return;
+      const pesa = (x, da) => { const nx = Morti.maschera(x), eti = !!(da && da._ranc && da._ranc.has(nx.replace(/[.!?]+$/, ''))); if (!eti && !RE_RANCORE.test(nx)) return;
         const nomi = coinvolte.filter(c => c !== da && nomina(x, c)), ov = radici(x).filter(w => rt.has(w)).length, ld = da ? lato(da) : 'scena';
         const cross = da ? (ld === 'ab' ? nomi.length > 0 : nomi.some(c => lato(c) !== ld)) : nomi.some(c => c.tipo !== 'personaggio');
         const soloPers = !!da && da.tipo === 'personaggio' && nomi.length > 0 && nomi.every(c => c.tipo === 'personaggio');
@@ -353,17 +343,16 @@
   }
 
   // Una conseguenza entra in scena da sola solo se c'entra: nomina qualcuno, il luogo o l'argomento di questa scena, oppure nasce da una scena con gli stessi personaggi.
-  // Essere nata nello stesso posto non basta. Se nomina soltanto qualcuno che qui non c'è, al massimo si accenna (debole).
+  // Il luogo in comune non basta, nemmeno quando la conseguenza lo nomina: rafforza soltanto un legame che c'è già. Se nomina soltanto qualcuno che qui non c'è, al massimo si accenna (debole).
   function flagPertinenti(progetto, scena, flag) {
     const lore = progetto.lore || [], M = progetto.mappa, qui = [scena.momento, scena.titolo].filter(Boolean).join(' '), pers = lore.filter(c => c.tipo === 'personaggio' && c.nome), nomeId = id => { const c = lore.find(x => x.id === id), l = !c && M && id ? Mappa.perId(M, id) : null; return c ? c.nome : l ? l.nome : ''; };
     const inScena = s => { const t = [s.momento, s.titolo].filter(Boolean).join(' '); return new Set(pers.filter(c => (s.personaggi || []).includes(c.id) || cita(t, c.nome) || cita(t, c.nome.split(/\s+/)[0])).map(c => c.id)); };
     const luoghi = s => { const t = [s.momento, s.titolo].filter(Boolean).join(' '), l = s.luogo || {}, o = new Set(); const n = norm(senzaArt(l.nome || nomeId(l.id))); if (n) o.add(n); for (const c of lore) if (c.tipo === 'luogo' && cita(t, c.nome)) o.add(norm(senzaArt(c.nome))); if (M) for (const x of M.luoghi) if (cita(t, x.nome)) o.add(norm(senzaArt(x.nome))); return o; };
-    const P = inScena(scena), D = luoghi(scena), nomi = new Set(pers.concat(lore.filter(c => c.tipo === 'luogo')).flatMap(c => radici(c.nome))), R = new Set(radici(qui).filter(w => !nomi.has(w))), GENERICHE = /^(notte|giorn|mattin|sera|scen|qualc|person|nuov|vecch|grand|prim|ultim|punt|part|mond|temp|temt|cosa|dett|fatt|apert|chius|tutt|adess|insiem|domand|rispost|chiest|chied|cont$)/;
+    const P = inScena(scena), D = luoghi(scena), nomi = new Set([...pers.map(c => c.nome), ...lore.filter(c => c.tipo === 'luogo').map(c => c.nome), ...D, ...(M ? M.luoghi.map(l => l.nome) : []), LUOGHI_M.replace(/\|/g, ' '), LUOGHI_F.replace(/\|/g, ' '), 'cripta pozzo strada sentiero cancello porta porte portone fiume riva molo muro mura casa stanza sala cortile galleria tenda campo'].flatMap(radici)), R = new Set(radici(qui).filter(w => !nomi.has(w))), GENERICHE = /^(notte|giorn|mattin|sera|scen|qualc|person|nuov|vecch|grand|prim|ultim|punt|part|mond|temp|temt|cosa|dett|fatt|apert|chius|tutt|adess|insiem|domand|rispost|chiest|chied|cont$)/;
     const voti = flag.map((f, i) => { const s = (progetto.scene || []).find(x => x.id === f.da) || {}, tf = [f.t].join(' '); let v = 0, assente = false;
       for (const c of pers) if (cita(tf, c.nome) || cita(tf, c.nome.split(/\s+/)[0])) { if (P.has(c.id)) v += 4; else assente = true; }
-      for (const n of D) if (cita(tf, n)) v += 3;
       const com = radici(tf).filter(w => R.has(w) && !GENERICHE.test(w)).length, comS = radici(s.momento).filter(w => R.has(w) && !nomi.has(w) && !GENERICHE.test(w)).length; v += com * 2; const debole = assente && !v;
-      if ([...inScena(s)].some(id => P.has(id))) v += 2; if (v && [...luoghi(s)].some(n => D.has(n))) v++; if (v && comS >= 2) v++;
+      if ([...inScena(s)].some(id => P.has(id))) v += 2; if (v && [...D].some(n => cita(tf, n))) v++; if (v && [...luoghi(s)].some(n => D.has(n))) v++; if (v && comS >= 2) v++;
       return { f: debole ? Object.assign({}, f, { debole }) : f, v: debole ? Math.min(v, 2) : v, i }; });
     // Se qualcosa è nominato apertamente o torna in più modi, i legami deboli (solo una persona in comune) restano fuori; se ci sono solo quelli, ne basta uno.
     const ok = voti.filter(x => x.v > 0).sort((a, b) => b.v - a.v || b.i - a.i), forti = ok.filter(x => x.v >= 3), primoDi = m => ok.filter(x => !!x.f.m === m).slice(0, 1);
@@ -402,32 +391,36 @@
     TESTI = [testo].concat(lore.map(c => [c.sommario, c.testo].filter(Boolean).join(' '))).join(' . ');
     // I nomi interi delle schede che non sono persone e dei luoghi della mappa non contano come parole della scena.
     const nomiCose = lore.filter(c => c.tipo !== 'personaggio' && c.nome).map(c => c.nome).concat(M ? M.luoghi.map(l => l.nome) : [], M ? M.regni.map(r => r.nome) : []);
-    const let0 = leggi(senzaNomi(testo, nomiCose, ' '));
+    const let0 = leggi(senzaNomi(testo, nomiCose, ' '), lore.filter(c => c.tipo === 'personaggio').map(c => c.nome));
 
     // Attori: quelli scelti; se non ne e' stato scelto nessuno, i personaggi della Lore nominati nel testo, o un nome proprio in apertura.
     const posiz = c => { const i = nt.indexOf(norm(c.nome.split(/\s+/)[0])); return i < 0 ? 1e9 : i; };
     const finto = (n, i) => ({ id: '_testo' + i, tipo: 'personaggio', nome: n, sommario: '', testo: '', ruolo: '', voce: '', obiettivo: '', segreto: '', collegamenti: [], virtuale: true });
-    // Chi è morto non parla e non è un presente: resta la persona di cui si parla. Chi deve ancora saperlo è altrove, a meno che non sia stato scelto in scena.
-    const nomeMorto = let0.lutto && let0.lutto.di ? let0.lutto.di.split(/ |['’]/).pop() : '', perNome = n => n ? lore.find(c => c.tipo === 'personaggio' && norm(c.nome.split(/\s+/)[0]) === norm(n)) || null : null, morto = perNome(nomeMorto), altrove = let0.lutto ? perNome(let0.lutto.dire.split(' ').pop()) : null;
-    let pg = (scena.personaggi || []).map(carta).filter(c => c && c !== morto);
+    // Chi è morto non parla e non fa da protagonista, nemmeno se è stato scelto: resta la persona di cui si parla. Unica eccezione, chi torna come spirito.
+    // Chi deve ancora saperlo è altrove, a meno che non sia stato scelto in scena.
+    const primo = n => norm(String(n || '').split(/\s+/)[0]), perNome = n => n ? lore.find(c => c.tipo === 'personaggio' && (norm(c.nome) === norm(n) || primo(c.nome) === norm(n))) || null : null, torna = /\b(spirit[oi]|fantasm[ai]|spettr[oi]|apparizion\w+|risort\w+|resuscit\w+)\b/.test(nt),
+      nomiMorti = let0.morti.filter(x => x.ora || !torna).map(x => x.nome), morti = new Set(nomiMorti.map(perNome).filter(Boolean)), eMorto = c => morti.has(c), altrove = let0.lutto ? perNome(let0.lutto.dire.split(' ').pop()) : null;
+    let pg = (scena.personaggi || []).map(carta).filter(c => c && !eMorto(c));
     // Parla solo chi ha una scheda Personaggio o è stato scelto in scena. Un nome proprio senza scheda diventa una voce soltanto quando la scena non ha nessun altro da far parlare.
-    if (!pg.length) { pg = lore.filter(c => c.tipo === 'personaggio' && c !== morto && c !== altrove && vedi(c) && cita(testo, c.nome)).sort((a, b) => posiz(a) - posiz(b));
+    if (!pg.length) { pg = lore.filter(c => c.tipo === 'personaggio' && !eMorto(c) && c !== altrove && vedi(c) && cita(testo, c.nome)).sort((a, b) => posiz(a) - posiz(b));
       if (!pg.length) { const pezzi = new Set(); for (const n of nomiCose) for (const w of norm(n).split(/[^a-z0-9]+/)) if (w.length >= 3) pezzi.add(w);
-        pg = nomiDalTesto(senzaNomi(scena.momento, nomiCose, 'xx')).filter(n => !pezzi.has(norm(n.split(' ')[0])) && !(nomeMorto && norm(n) === norm(nomeMorto))).map(finto); } }
+        pg = nomiDalTesto(senzaNomi(scena.momento, nomiCose, 'xx')).filter(n => !pezzi.has(norm(n.split(' ')[0])) && !nomiMorti.some(x => primo(x) === primo(n))).map(finto); } }
     // Chi ha una scheda Personaggio ed è nominato nel testo senza essere stato scelto è presente, ma non è il soggetto della scena.
-    else if (pg.length === 1) pg = pg.concat(lore.filter(c => c.tipo === 'personaggio' && c !== morto && c !== altrove && vedi(c) && !pg.includes(c) && cita(testo, c.nome)).sort((a, b) => posiz(a) - posiz(b)).slice(0, 2));
-    const presenti = lore.filter(c => c.tipo === 'personaggio' && c !== morto && c !== altrove && vedi(c) && !pg.includes(c) && cita(testo, c.nome));
+    else if (pg.length === 1) pg = pg.concat(lore.filter(c => c.tipo === 'personaggio' && !eMorto(c) && c !== altrove && vedi(c) && !pg.includes(c) && cita(testo, c.nome)).sort((a, b) => posiz(a) - posiz(b)).slice(0, 2));
+    const presenti = lore.filter(c => c.tipo === 'personaggio' && !eMorto(c) && c !== altrove && vedi(c) && !pg.includes(c) && cita(testo, c.nome));
     const senzaScheda = pg.some(p => !p.virtuale) ? (() => { const noti = new Set(); for (const c of lore) for (const w of norm(c.nome).split(/[^a-z0-9]+/)) if (w.length >= 3) noti.add(w);
-      return nomiDalTesto(senzaNomi(scena.momento, nomiCose.concat(pg.map(p => p.nome)), 'xx')).filter(n => !noti.has(norm(n.split(' ')[0]))); })() : [];
+      return nomiDalTesto(senzaNomi(scena.momento, nomiCose.concat(pg.map(p => p.nome)), 'xx')).filter(n => !noti.has(norm(n.split(' ')[0])) && !nomiMorti.some(x => primo(x) === primo(n))); })() : [];
     for (const p of pg) NOMI.add(norm(p.nome.split(/\s+/)[0]));
     let lead = pg.length ? [...pg].sort((a, b) => posiz(a) - posiz(b))[0] : null, ospite = null;
     // Chi accoglie non e' chi arriva: «Mara accoglie Ludwig» mette Ludwig alla soglia e Mara a riceverlo.
     { const m = nt.match(/\b(accoglie|accolgono|riceve|ricevono|fa entrare|fanno entrare|lascia entrare|lasciano entrare|ospita|ospitano|apr(?:e|ono) (?:la porta|il cancello|le porte) a)\b/);
       if (m && lead && posiz(lead) < m.index) { const chi = pg.filter(p => p !== lead && posiz(p) > m.index && posiz(p) < 1e9).sort((a, b) => posiz(a) - posiz(b))[0]; if (chi) { ospite = lead; lead = chi; } } }
+    // Se qualcuno ha ucciso e non è solo, la scena è di chi gli sta davanti.
+    const colpevole = let0.lutto && let0.lutto.uccisore ? pg.find(p => primo(p.nome) === primo(let0.lutto.uccisore)) || null : null; if (colpevole && lead === colpevole) { const x = pg.filter(p => p !== colpevole).sort((a, b) => posiz(a) - posiz(b))[0]; if (x && !(let0.livello >= 3)) lead = x; }
     const prof = lead ? profilo(lead, scena.momento, popolo(progetto.lore || [], lead) || popoloDaTesto(progetto.lore || [], lead, scena.momento)) : null;
 
     // Fatti, prove e spiegazioni scritti nella scena. Con un accusato e qualcuno che gli chiede conto, le tre strade nascono da lì.
-    const lavoro = let0.id, daCaso = !scena.intento || /^(indagine|tensione|intrigo|dialogo|scoperta|perdita)$/.test(scena.intento), persone = lore.filter(c => c.tipo === 'personaggio' && vedi(c)).concat(pg.filter(p => p.virtuale));
+    const lavoro = let0.id, daCaso = !scena.intento || /^(indagine|tensione|intrigo|dialogo|scoperta|perdita)$/.test(scena.intento), persone = lore.filter(c => c.tipo === 'personaggio' && vedi(c) && !eMorto(c)).concat(pg.filter(p => p.virtuale));
     let caso = daCaso && lavoro !== 'scontro' && let0.livello < 3 ? Indizi.leggi(scena.momento, persone, pg) : null;
 
     // Luogo
@@ -472,7 +465,7 @@
     if (caso && !forzato && (casoPieno || (caso.ogg && !caso.debole))) { if (intento !== 'tensione' || !(let0.punti.tensione > 0)) intento = 'indagine'; livello = Math.max(casoPieno ? 2 : 0, Math.min(livello, 2)); }
     // Il lutto ha strade sue. Se chi deve saperlo è già in scena, non c'è una notizia da portare.
     const lt = let0.lutto && intento === 'perdita' && !casoPieno ? let0.lutto : null, saQua = lt && lt.dire && pg.some(p => norm(p.nome.split(/\s+/)[0]) === norm(lt.dire.split(' ').pop()));
-    const luttoScena = lt ? { di: lt.di, dire: saQua ? '' : lt.dire, morto } : null;
+    const luttoScena = lt ? { di: lt.di, dire: saQua ? '' : lt.dire, tipo: lt.fase !== 'ucciso' ? lt.fase : !colpevole ? '' : lead === colpevole ? 'colpa' : 'davanti' } : null;
     const contoAttivo = !!conto && !casoPieno && intento === 'tensione', fatti = fattiScena(scena.momento, pg, presenti);
 
     // Antagonista: solo se la scena e' tesa, oppure se una fazione e' nominata nel testo. Una guerra passata non crea da sola un nemico in scena.
@@ -490,20 +483,20 @@
     else { const f = (contoAttivo && conto.GA.find(c => c.tipo === 'fazione')) || fazPg.find(x => !ant || x !== ant.card) || (casoPieno ? fazioni.find(x => citate.includes(x)) : fazioni.find(x => !ant || x !== ant.card)); if (f && (!ant || f !== ant.card)) ter = { forme: formeN(f.nome, true), card: f }; }
 
     // Controparte: con chi parla il protagonista. Alla soglia e' chi sorveglia l'ingresso; altrove un altro personaggio, o un ruolo nominato nel testo.
-    const altri = pg.filter(p => p !== lead), ruolo = ruoloNelTesto(let0.vivi, pg.map(p => norm([p.nome, p.ruolo, p.sommario].join(' '))));
+    const altri = pg.filter(p => p !== lead), ruolo = ruoloNelTesto(let0.vivi, pg.map(p => norm([p.nome, p.ruolo, p.sommario].join(' '))), let0.ruoliMorti);
     let contro = null;
     // Chi è al centro della scena: l'accusato, poi il più nominato e quello a cui il testo dà un'azione o una parola.
     const centro = p => { const n = esc(norm(p.nome.split(/\s+/)[0])); return (nt.match(new RegExp('(^|[^a-z0-9])' + n + '(?![a-z0-9])', 'g')) || []).length + (new RegExp('(^|[^a-z0-9])' + n + '\\s+(?:non\\s+|si\\s+|gli\\s+|le\\s+)?[a-z]{2,}(?:a|e|isce|ano|ono)\\b').test(nt) ? 1 : 0); };
     const centrali = [...altri].sort((a, b) => centro(b) - centro(a));
     if (casoPieno) { const o = lead === caso.accusato ? caso.chiede : caso.accusato; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
     else if (intento === 'soglia') contro = ospite ? Object.assign(proprio(ospite.nome), { tipo: 'pg', eti: ospite.nome, card: ospite }) : ruolo || Object.assign(fissa('chi è di guardia'), { tipo: 'guardia', eti: 'Chi è di guardia', card: null, implicito: true });
-    else if (altri.length) { const o = conto ? conto.b : centrali[0]; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
+    else if (altri.length) { const o = luttoScena && luttoScena.tipo === 'davanti' ? colpevole : conto ? conto.b : centrali[0]; contro = Object.assign(proprio(o.nome), { tipo: 'pg', eti: o.nome, card: o }); }
     else if (ruolo) contro = ruolo;
     const G = contro || Object.assign(conArt('altra parte', 'f', false), { tipo: 'altro', eti: "L'altra parte", generico: true });
 
     // Riferimento: un nome da spendere (strada C alla soglia). Prima chi e' nominato o legato al protagonista, poi chi comanda nel luogo.
     let rif = null;
-    const candid = [...citate, ...(lead ? (lead.collegamenti || []).map(carta).filter(Boolean) : [])].filter(c => (c.tipo === 'personaggio' || c.tipo === 'fazione') && c !== morto && vedi(c) && !pg.includes(c));
+    const candid = [...citate, ...(lead ? (lead.collegamenti || []).map(carta).filter(Boolean) : [])].filter(c => (c.tipo === 'personaggio' || c.tipo === 'fazione') && !eMorto(c) && vedi(c) && !pg.includes(c));
     if (candid.length) rif = Object.assign(candid[0].tipo === 'personaggio' ? proprio(candid[0].nome) : formeN(candid[0].nome, true), { nome: candid[0].nome, fonte: 'lore' });
     else if (ter) rif = Object.assign({}, ter.forme, { fonte: ter.regno ? 'mappa' : 'lore', autorita: true });
 
@@ -522,7 +515,7 @@
       const v = fulcroForme ? null : Mappa.voci(M, master).find(x => x.id !== mapId && x.gruppo !== 'toponimi' && x.gruppo !== 'risorse' && cita(senza, x.nome));
       if (v) { fulcroMappa = v; const l = Mappa.perId(M, v.id); fulcroForme = v.id[0] === 's' ? (f => ({ nome: f.nome, il: f.il, di: f.di, a: f.a }))(Mappa.luogoForme(l)) : Mappa.forme(v.nome); } }
 
-    return { progetto, scena, master, M, lore, pg, lead, prof, presenti, senzaScheda, conto, contoAttivo, caso, casoPieno, fatti, lutto: luttoScena, morto, luogo, mapId, citate, collegate: [...collegate].map(carta).filter(Boolean), fazioni, ant, antFonte, ter, contro, G, rif, epoca,
+    return { progetto, scena, master, M, lore, pg, lead, prof, presenti, senzaScheda, conto, contoAttivo, caso, casoPieno, fatti, lutto: luttoScena, morti, morte: let0.morti.map(x => ({ nome: x.nome, ora: x.ora, torna: !x.ora && torna })), ignoto: let0.lutto && !let0.lutto.nomi.length ? let0.lutto.di || 'senza nome' : '', luogo, mapId, citate, collegate: [...collegate].map(carta).filter(Boolean), fazioni, ant, antFonte, ter, contro, G, rif, epoca,
       fulcro, fulcroForme, fulcroMappa, regole: lore.filter(c => (c.tipo === 'regola' || c.tipo === 'mondo') && vedi(c)),
       segreti: lore.filter(c => c.tipo === 'segreto' || c.soloMaster), razzeLore: lore.filter(c => c.tipo === 'razza'),
       flag: scelti.filter(f => master || !f.m), flagTutti: tutti, livello, forzato, accolto: let0.accolto, memoria: let0.memoria,
@@ -694,6 +687,7 @@
     return out;
   }
 
+  const APERTURE_LUTTO = ['{Lx} le voci si abbassano da sole.', '{Lx} per un momento nessuno ha fretta.', '{Lx} contano i gesti piccoli, quelli che si fanno quando le parole non bastano.'];
   const APERTURE_CALME = ['{Lx} nessuno parla più del necessario.', '{Lx} chi arriva viene guardato prima di essere salutato.', '{Lx} le parole si pesano una per una.'];
   const FULCRO = { A: 'Il bersaglio è chiaro: {F}.', B: 'La leva su cui fare forza {E} {F}.', C: 'E di mezzo, ancora una volta, {C} {F}.' };
   const FULCRO_CALMO = { A: 'Al centro di tutto {C} {F}.', B: 'La leva su cui fare forza {E} {F}.', C: 'E di mezzo, ancora una volta, {C} {F}.' };
@@ -749,12 +743,50 @@
   }
   // Strade di un lutto. {Mdi} = « di Marzia» (vuoto se non si sa chi è), {Qa} = «a Sesto» o «a chi ancora non lo sa».
   const LUTTO = {
-    A: [['Dirlo di persona', "{S} [decide|decidono] che la notizia non può aspettare e non deve arrivare per caso: [va|vanno] {Qa} e [dice|dicono] le cose come stanno, senza girarci intorno.", 'Se va bene, il dolore trova qualcuno accanto. Se va male, chi porta la notizia diventa la persona a cui dare la colpa.', { p: 'A viso aperto', r: 'Prendersi addosso il dolore di altri', f: ['Morte{Mdi} detta {Qa}'], d: ['Lo dico io {Qa}. Oggi, prima che arrivi da qualcun altro.', 'Allora ci andiamo insieme. Una notizia così non si porta da soli.'] }],
+    A: [['Dirlo di persona', "{S} [decide|decidono] che la notizia della morte{Mdi} non può aspettare e non deve arrivare per caso: [va|vanno] {Qa} e [dice|dicono] le cose come stanno, senza girarci intorno.", 'Se va bene, il dolore trova qualcuno accanto. Se va male, chi porta la notizia diventa la persona a cui dare la colpa.', { p: 'A viso aperto', r: 'Prendersi addosso il dolore di altri', f: ['Morte{Mdi} detta {Qa}'], d: ['Lo dico io{Qd}. Oggi, prima che arrivi da qualcun altro.', 'Allora ci andiamo insieme. Una notizia così non si porta da soli.'] }],
       ['Riportare il corpo', "{S} non [lascia|lasciano] il corpo{Mdi} dov'è: si [mette|mettono] in cammino con quel peso, anche se rallenta tutti.", "Se va bene, ci sarà un addio vero. Se va male, la strada chiede forze che servivano ai vivi.", { p: 'Un gesto prima delle parole', r: 'Fatica, tempo, strada allo scoperto', f: ['Corpo{Mdi} riportato indietro'], d: ['Non resta qui. Si torna tutti.', 'La strada è lunga. Facciamo a turno.'] }]],
     B: [['Capire che cosa è successo', "Prima di portare la notizia, {S} [guarda|guardano] con rispetto quello che il corpo può ancora dire: da quanto è lì, da dove arrivava, che cosa aveva con sé.", 'Se va bene, a chi chiederà come è successo si potrà rispondere. Se va male, il tempo passa e la voce arriva prima.', { p: 'Attenzione, senza fretta', r: 'Arrivare tardi con la verità', f: ['Morte{Mdi}: resta da capire come'], d: ["La prima domanda sarà com'è successo. Voglio avere una risposta.", 'E se la risposta fa più male del silenzio?'] }],
       ['Scegliere le parole', "{S} non si [muove|muovono] subito: prima [decide|decidono] chi parla, che cosa si dice {Qa} e che cosa invece si tace.", 'Se va bene, arriva una voce sola, detta con cura. Se va male, quello che si è taciuto viene fuori comunque, e pesa il doppio.', { p: 'Cura delle parole', r: 'Una verità detta a metà', f: ['Versione concordata sulla morte{Mdi}'], d: ['Prima di andare: chi parla, e che cosa diciamo.', 'E che cosa non diciamo. Anche quello va deciso adesso.'] }]],
     C: [['Una cosa di troppo', "Accanto al corpo{Mdi} c'è un oggetto che non dovrebbe essere lì: qualcuno è passato prima, e non ha chiamato nessuno.", "Se lo si segue, porta a chi c'era. Se lo si tiene per sé, prima o poi qualcuno lo riconosce.", { p: 'Una domanda in mezzo al dolore', r: "Trasformare l'addio in un sospetto", f: ['Oggetto estraneo accanto al corpo{Mdi}'], d: ['Guarda qui. Questo non è suo.', 'Allora qualcuno è stato qui. E se ne è andato in silenzio.'] }],
       ['La notizia è già arrivata', "Prima che {S} [decida|decidano] come dirlo, la notizia è già arrivata {Qa}: qualcuno ha visto, e ha parlato.", 'Se si cerca chi ha parlato, si trova un testimone. Se si lascia perdere, resta da capire perché non si è fermato ad aiutare.', { p: 'Presi in contropiede', r: 'Arrivare secondi, e doverlo spiegare', f: ["C'è un testimone della morte{Mdi}"], d: ['Come fa a saperlo? Eravamo soli.', 'A quanto pare no.'] }]] };
+  // Chi se n'è andato davanti agli altri, un addio già in corso, un morto senza nome, chi ha ucciso: ogni caso ha le sue strade. {K} = chi ha ucciso.
+  const ADDIO = {
+    A: [['Dire due parole', "{S} [prende|prendono] la parola davanti a tutti e [dice|dicono] che cosa lascia questa morte, senza abbellirla.", 'Se va bene, chi ascolta si sente meno solo. Se va male, una parola sbagliata resta addosso per anni.', { p: 'A voce alta, davanti a tutti', r: 'Dire troppo, o troppo poco', f: ['Addio pubblico: parole che non si dimenticano'], d: ['Qualcuno deve parlare, e parlo io. Dirò solo cose vere.', 'Allora parla piano. Ti ascoltano tutti.'] }],
+      ['Una promessa', "Prima che tutti se ne vadano {S} [fa|fanno] una promessa ad alta voce, e adesso ci sono dei testimoni.", 'Se va bene, il dolore trova una direzione. Se va male, è una promessa che qualcuno verrà a riscuotere.', { p: 'Un impegno preso in pubblico', r: 'Promettere più di quanto si può', f: ["Promessa fatta nel giorno dell'addio"], d: ['Quello che resta da fare lo finisco io. Lo dico davanti a tutti.', 'Ti abbiamo sentito. Ce ne ricorderemo.'] }]],
+    B: [['Restare accanto a chi resta', "{S} non [cerca|cercano] parole grandi: [resta|restano] vicino a chi sta peggio e [pensa|pensano] alle cose pratiche, la cena, il fuoco, la porta da chiudere.", 'Se va bene, si crea un legame che reggerà più avanti. Se va male, la gentilezza viene presa per pena.', { p: 'Presenza, poche parole', r: 'Farsi carico di tutti', f: ['Vicinanza che non si dimentica'], d: ['Stasera nessuno resta solo. Al fuoco penso io.', 'Grazie. Non sapevo come chiederlo.'] }],
+      ['Quello che resta da decidere', "C'è da stabilire che cosa fare di ciò che rimane: gli oggetti, un debito, un posto vuoto. {S} [propone|propongono] di parlarne finché ci sono tutti.", 'Se va bene, ognuno esce sapendo che cosa gli tocca. Se va male, si litiga per un oggetto e si parla di altro.', { p: 'Ordine nel momento sbagliato', r: 'Sembrare interessati', f: ["Cose{Mdi} da dividere"], d: ['Meglio parlarne adesso, che siamo tutti qui.', 'Adesso? Va bene. Ma nessuno tocchi niente prima.'] }]],
+    C: [['Una presenza che nessuno aspettava', "In fondo c'è una persona che nessuno conosce. Non si avvicina, lascia un oggetto e se ne va prima della fine.", 'Se la si segue, racconta un pezzo di vita che qui nessuno sapeva. Se la si lascia andare, resta l\'oggetto, e non è un fiore.', { p: 'Uno sguardo verso il fondo', r: "Rompere il silenzio dell'addio", f: ["Una presenza sconosciuta all'addio"], d: ['Chi era quella persona?', 'Non lo so. Ma piangeva più di noi.'] }],
+      ['Una cosa mai detta', "Tra le ultime cose{Mdi} viene fuori un oggetto che nessuno sa spiegare: c'era una parte di quella vita che era rimasta nascosta.", 'Se se ne parla, cambia il ricordo di tutti. Se si tace, qualcuno resta da solo con quello che ha visto.', { p: 'Un segreto fuori tempo', r: 'Rovinare un ricordo', f: ['Segreto scoperto dopo la morte{Mdi}'], d: ['Tu lo sapevi?', 'No. E adesso non so se avrei voluto saperlo.'] }]] };
+  const QUIETA = {
+    A: [LUTTO.A[0], ['Restare a vegliare', "{S} non [si allontana|si allontanano]: [resta|restano] lì ancora un po', in silenzio, prima che cominci tutto quello che va fatto.", 'Se va bene, l\'addio ha il suo tempo. Se va male, fuori la notizia corre da sola.', { p: 'Silenzio, senza fretta', r: 'Lasciare che la voce arrivi prima', f: ['Veglia{Mdi}'], d: ['Ancora un momento. Poi apriamo la porta.', 'Prenditi il tempo che serve. Fuori possono aspettare.'] }]],
+    B: [LUTTO.B[1], ADDIO.B[0]], C: [ADDIO.C[1], LUTTO.C[1]] };
+  const IGNOTO = {
+    A: [['Dare un nome', "{S} [cerca|cercano] un segno che dica chi era: una cucitura, una moneta, un oggetto tenuto stretto.", "Se va bene, da qualche parte qualcuno potrà smettere di aspettare. Se va male, resta un corpo senza nome, e bisogna decidere lo stesso che cosa farne.", { p: 'Rispetto, e occhi aperti', r: 'Farsi trovare a frugare un morto', f: ['Un segno può dire chi era il morto'], d: ['Qualcuno sta aspettando notizie. Cerchiamo un nome.', 'E se il nome non ci piace?'] }],
+      ['Non lasciarlo lì', "Nessuno merita di restare così: {S} [cerca|cercano] un riparo, [copre|coprono] il corpo e [segna|segnano] il posto.", 'Se va bene, chi verrà a cercare saprà dove andare. Se va male, chi passa adesso vede solo qualcuno che nasconde un corpo.', { p: 'Un gesto dovuto', r: 'Essere visti nel momento sbagliato', f: ['Corpo coperto e posto segnato'], d: ['Chiunque fosse, non resta qui così.', 'Allora facciamo in fretta. Ci vedono da lontano.'] }]],
+    B: [['Chiedere chi manca', "Prima di parlare di un morto, {S} [chiede|chiedono] in giro se manca qualcuno, e [ascolta|ascoltano] chi risponde troppo in fretta.", 'Se va bene, un nome arriva da solo. Se va male, la domanda mette in allarme chi sa già la risposta.', { p: 'Domande larghe', r: 'Far capire troppo presto', f: ['Qualcuno sa chi manca'], d: ['Prima chiediamo chi manca. Poi diciamo perché.', 'Chi risponde subito sa già qualcosa.'] }],
+      ['Dirlo a chi di dovere', "{S} [lascia|lasciano] tutto com'è e [va|vanno] da chi ha il compito di occuparsene, con un racconto semplice e completo.", 'Se va bene, la faccenda ha un responsabile. Se va male, le prime domande sono per chi ha trovato il corpo.', { p: 'Trasparenza', r: 'Diventare i primi sospettati', f: ['Ritrovamento denunciato'], d: ['Diciamo dove, quando e che non abbiamo toccato niente.', 'Ci chiederanno perché eravamo lì. Prepariamoci.'] }]],
+    C: [['Un segno già visto', "Niente dice chi era, tranne un particolare: {S} [l'ha già visto|l'hanno già visto], uguale, addosso a una persona viva.", 'Se si va da quella persona, la notizia può essere un colpo o una conferma. Se si aspetta, sarà lei a fare domande.', { p: 'Una memoria che torna', r: 'Bussare alla porta sbagliata', f: ['Segno familiare sul corpo'], d: ['Questo segno io lo conosco.', 'Allora sappiamo a chi chiedere. Purtroppo.'] }],
+      ["Non era un posto solitario", "Intorno al corpo ci sono altre tracce, più fresche: qualcuno è rimasto lì a lungo, poi se n'è andato camminando.", "Se le si segue, portano a un testimone o a un colpevole. Se si aspetta la pioggia, non portano più da nessuna parte.", { p: 'Occhi a terra', r: 'Seguire chi non vuole essere seguito', f: ["Tracce di un'altra persona accanto al corpo"], d: ["Qui c'era qualcuno. Seduto, e per ore.", 'Vegliava, o aspettava?'] }]] };
+  const DAVANTI = {
+    A: [['Chiedere perché', "{S} [resta|restano] davanti a {K} e [vuole|vogliono] sentire una cosa sola: perché. Il resto può aspettare, il corpo{Mdi} no.", 'Se va bene, esce una verità che si può giudicare. Se va male, {K} si chiude, e il silenzio pesa come una confessione.', { p: 'A viso aperto, senza armi', r: 'Sentire una risposta che non si vuole', f: ['{K} deve una spiegazione per la morte{Mdi}'], d: ['Guardami, e dimmi perché.', "Perché non ho visto un'altra strada. Se tu la vedi, dimmela."] }],
+      ['Prima il gesto, poi le parole', "Le parole vengono dopo. {S} [chiede|chiedono] a {K} di fare tre passi indietro, lontano dal corpo{Mdi}, e di restare dove tutti possono vedere.", 'Se va bene, nessun altro si fa male. Se va male, {K} lo prende come un verdetto già scritto.', { p: 'Fermezza', r: 'Una distanza che non si ricuce', f: ['{K} resta sotto gli occhi di tutti'], d: ['Tre passi indietro. Poi parliamo.', 'Li faccio. Ma dopo mi ascolti fino in fondo.'] }]],
+    B: [['Decidere chi giudica', "{S} non [lascia|lasciano] decidere alla rabbia: prima si stabilisce chi ha il diritto di giudicare, e fino ad allora nessuno tocca {K}.", 'Se va bene, ci sarà un giudizio e non una vendetta. Se va male, chi voleva vendetta se la prende con chi ha preso tempo.', { p: 'Sangue freddo', r: 'Passare per complici', f: ['{K} in attesa di giudizio'], d: ['Nessuno tocca nessuno. Prima si decide chi giudica.', 'E se chi giudica ha già deciso?'] }],
+      ['Una versione sola', "Prima che la notizia esca di qui, {S} e {K} devono mettersi d'accordo su che cosa si racconta: tutto, o quasi.", 'Se va bene, la verità arriva intera e una volta sola. Se va male, basta una domanda in più per farla crollare.', { p: 'Parole pesate', r: 'Coprire qualcosa senza volerlo', f: ['Versione concordata sulla morte{Mdi}'], d: ['Questa cosa si racconta una volta sola, e tutta.', 'Anche la parte che non piacerà a nessuno?'] }]],
+    C: [["La ferita non torna", "C'è un particolare che non torna: la ferita{Mdi} non è quella che {K} dovrebbe aver fatto.", "Se lo si dice, la colpa si sposta su qualcun altro. Se lo si tace, {K} paga per una cosa che forse non ha fatto.", { p: 'Un dubbio al momento sbagliato', r: 'Difendere la persona sbagliata', f: ['La morte{Mdi} non è andata come sembra'], d: ["Questa ferita non l'hai fatta tu.", 'Lascia stare. È meglio per tutti se la colpa resta mia.'] }],
+      ['Un testimone', "Qualcuno ha visto tutto e non si è mosso. {S} se ne [accorge|accorgono] prima di {K}.", 'Se il testimone parla, si saprà com\'è andata. Se {K} arriva prima, forse no.', { p: 'Uno sguardo di lato', r: 'Mettere in pericolo chi ha visto', f: ["C'è un testimone della morte{Mdi}"], d: ["C'era qualcun altro, vero?", 'Se te lo dico, finisce nei guai anche quella persona.'] }]] };
+  const COLPA = {
+    A: [['Non andarsene', "{S} non si allontana dal corpo{Mdi}: aspetta che arrivi qualcuno e dice com'è andata prima che glielo chiedano.", 'Se va bene, la verità detta subito vale qualcosa. Se va male, nessuno ascolta oltre la prima frase.', { p: 'A viso aperto', r: 'La propria libertà', f: ['{S} ammette la morte{Mdi}'], d: ['La colpa è mia. Non cercate altri.', "Allora comincia dall'inizio, e non saltare niente."] }],
+      ['Andare da chi lo piangerà', "{S} [va|vanno] a cercare chi ha più diritto di saperlo, e lo dice di persona, senza chiedere niente in cambio.", 'Se va bene, resta un filo di rispetto. Se va male, è una porta che si chiude per sempre.', { p: 'Senza difese', r: 'Trovarsi davanti a un dolore che chiede un colpevole', f: ['Morte{Mdi} confessata a chi resta'], d: ['Devo dirtelo io, e devo dirtelo adesso.', "Aspetta. Prima dimmi se c'è ancora qualcosa da fare."] }]],
+    B: [['La prima domanda', "{S} ha poco tempo per decidere che cosa rispondere alla prima domanda: la verità intera, o una versione che regga.", 'Se va bene, le parole tengono. Se va male, ogni dettaglio inventato ne chiede un altro.', { p: 'Freddezza, almeno fuori', r: 'Contraddirsi', f: ['Versione di {S} sulla morte{Mdi}'], d: ['Mi chiederanno. Voglio sapere prima che cosa rispondo.', 'La verità è più facile da ricordare.'] }],
+      ['Cercare una persona fidata', "Prima di tutti gli altri, {S} [cerca|cercano] una persona sola a cui dirlo: qualcuno che sappia ascoltare e poi consigliare.", 'Se va bene, quel peso si porta in due. Se va male, da qui in poi il segreto dipende da un altro.', { p: 'Una confidenza pericolosa', r: 'Un segreto in due', f: ['Qualcuno sa che cosa ha fatto {S}'], d: ["Ti dico una cosa, e dopo potrai anche andartene.", 'Dilla. Poi vediamo se me ne vado.'] }]],
+    C: [['Qualcuno ha visto', "Un rumore, un passo che si ferma: qualcuno era lì, ha visto {S}, e non è scappato.", 'Se gli si parla, può diventare un alleato o un ricatto. Se lo si lascia andare, porta via la storia con sé.', { p: 'Presi alla sprovvista', r: 'Dipendere dal silenzio di un altro', f: ["C'è un testimone della morte{Mdi}"], d: ['Quanto hai visto?', 'Abbastanza. E non sono qui per denunciarti.'] }],
+      ['Una ferita più vecchia', "Sul corpo{Mdi} c'è un'altra ferita, di prima: qualcuno aveva già cominciato.", 'Se lo si dimostra, la colpa si divide. Se nessuno ci crede, sembra una scusa.', { p: 'Uno sguardo in più', r: 'Sembrare in cerca di alibi', f: ['Una seconda ferita sul corpo{Mdi}'], d: ['Questa non è mia.', 'Allora qualcuno voleva che finissi tu il lavoro.'] }]] };
+  const LUTTI = { '': LUTTO, addio: ADDIO, quieta: QUIETA, ignoto: IGNOTO, davanti: DAVANTI, colpa: COLPA };
+  const DIETRO_ALTRI = {
+    addio: { A: ['Dietro le quinte: qualcuno, qui, avrebbe voluto parlare e non lo ha fatto. Decidi chi, e che cosa ha taciuto.'], B: ['Dietro le quinte: tra chi piange c\'è una persona che da questa morte ci guadagna. Decidi se lo sa.'], C: ['Dietro le quinte: quello che viene fuori adesso era stato nascosto apposta. Decidi da chi, e per proteggere chi.'] },
+    ignoto: { A: ['Dietro le quinte: decidi adesso chi era, e chi lo sta cercando.'], B: ['Dietro le quinte: una persona del posto sa già chi è. Decidi perché non lo dice.'], C: ['Dietro le quinte: il corpo è stato lasciato dove qualcuno poteva trovarlo. Decidi se è stata pietà o un messaggio.'] },
+    colpa: { A: ["Dietro le quinte: decidi se è stata una scelta, un errore o una difesa. Le parole di chi ha ucciso devono poter reggere tutte e tre le letture."], B: ['Dietro le quinte: qualcuno ha interesse a chiudere in fretta. Decidi chi, e che cosa teme che venga fuori.'], C: ["Dietro le quinte: chi ha colpito non è l'unico responsabile. Decidi chi ha creato le condizioni perché succedesse."] } };
+  DIETRO_ALTRI.davanti = DIETRO_ALTRI.colpa;
   const DIETRO_LUTTO = { A: ['Dietro le quinte: chi riceve la notizia la temeva già, per un motivo preciso. Decidi quale, e se lo dice.'], B: ["Dietro le quinte: in questa morte c'è un particolare che cambia il modo di raccontarla. Decidi se è stata una disgrazia o una scelta di qualcuno."], C: ['Dietro le quinte: qualcuno era lì prima. Decidi chi, e perché non ha chiesto aiuto.'] };
   // Una conseguenza che nomina soltanto qualcuno che qui non c'è: si accenna e resta aperta.
   const ACCENNO = { A: 'Sullo sfondo resta «{flag}»: non si risolve qui, ma nessuno se ne è dimenticato.', B: '«{flag}» resta sullo sfondo: riguarda altri, e per ora può aspettare.', C: 'Qualcuno pensa a «{flag}», ma non è questo il momento di parlarne.' };
@@ -846,8 +878,8 @@
     }
     if (S.ant && S.ant.card && som(S.ant.card)) out.push({ id: S.ant.card.id, per: 'A', et: S.ant.card.nome, x: `Di fronte ${S.ant.forme.plurale ? 'ci sono' : "c'è"} ${S.ant.forme.il}: ${minuscola(som(S.ant.card))}.` });
     if (S.ter && S.ter.card && som(S.ter.card)) out.push({ id: S.ter.card.id, per: 'B', et: S.ter.card.nome, x: `${maiuscola(S.ter.forme.il)} ${S.ter.forme.plurale ? 'hanno' : 'ha'} interesse a come va a finire: ${minuscola(som(S.ter.card))}.` });
-    for (const c of S.citate) if (som(c) && c !== S.morto && c.tipo !== 'segreto' && !c.soloMaster && (!S.ant || c !== S.ant.card) && (!S.ter || c !== S.ter.card)) out.push({ id: c.id, per: 'ABC', et: c.nome, x: c.tipo === 'razza' ? `Entrano in gioco ${formeP(c.nome).il}: ${minuscola(som(c))}.` : `${formeN(c.nome, c.tipo === 'fazione').plurale ? 'Entrano' : 'Entra'} in gioco ${c.tipo === 'personaggio' ? c.nome : formeN(c.nome, c.tipo === 'fazione').il}: ${minuscola(som(c))}.` });
-    for (const c of S.collegate) if (som(c) && c !== S.morto && c.tipo !== 'segreto' && !c.soloMaster && !S.pg.includes(c) && c !== S.luogo.card && (!S.contro || c !== S.contro.card) && (!S.ant || c !== S.ant.card) && (!S.ter || c !== S.ter.card) && !S.citate.includes(c)) out.push({ id: c.id, per: 'BAC', et: c.nome, x: `C'è un legame da tenere presente, ${c.tipo === 'personaggio' ? c.nome : c.tipo === 'razza' ? formeP(c.nome).il : formeN(c.nome, c.tipo === 'fazione').il}: ${minuscola(som(c))}.` });
+    for (const c of S.citate) if (som(c) && !S.morti.has(c) && c.tipo !== 'segreto' && !c.soloMaster && (!S.ant || c !== S.ant.card) && (!S.ter || c !== S.ter.card)) out.push({ id: c.id, per: 'ABC', et: c.nome, x: c.tipo === 'razza' ? `Entrano in gioco ${formeP(c.nome).il}: ${minuscola(som(c))}.` : `${formeN(c.nome, c.tipo === 'fazione').plurale ? 'Entrano' : 'Entra'} in gioco ${c.tipo === 'personaggio' ? c.nome : formeN(c.nome, c.tipo === 'fazione').il}: ${minuscola(som(c))}.` });
+    for (const c of S.collegate) if (som(c) && !S.morti.has(c) && c.tipo !== 'segreto' && !c.soloMaster && !S.pg.includes(c) && c !== S.luogo.card && (!S.contro || c !== S.contro.card) && (!S.ant || c !== S.ant.card) && (!S.ter || c !== S.ter.card) && !S.citate.includes(c)) out.push({ id: c.id, per: 'BAC', et: c.nome, x: `C'è un legame da tenere presente, ${c.tipo === 'personaggio' ? c.nome : c.tipo === 'razza' ? formeP(c.nome).il : formeN(c.nome, c.tipo === 'fazione').il}: ${minuscola(som(c))}.` });
     if (S.luogo.card && som(S.luogo.card)) out.push({ id: S.luogo.card.id, per: 'CAB', et: S.luogo.card.nome, x: `Il luogo pesa sulla scena: ${minuscola(som(S.luogo.card))}.` });
     const rz = S.luogo.map ? S.razzeLore.find(c => norm(c.nome).startsWith(norm(S.luogo.map.luogo.razza).slice(0, 4))) : null;
     if (rz && som(rz)) out.push({ id: rz.id, per: 'BC', et: rz.nome, x: `Qui valgono gli usi di chi abita il luogo (${rz.nome}): ${minuscola(som(rz))}.` });
@@ -905,7 +937,7 @@
       const gb = ct.GB.find(c => c.tipo === 'fazione'), ha = (p, id) => trattiVoce(p.voce).some(z => z.id === id);
       vDial = { quel: FS.quel, cosa: FS.cosa, gbdi: gb ? formeN(gb.nome, true).di : '', bx: ha(ct.a, 'breve'), by: ha(ct.b, 'breve'), T: terzo ? terzo.c.nome : '', tb: !!terzo && ha(terzo.c, 'bonario') }; }
     // Apertura: tono + dettaglio del luogo (dalla mappa quando c'e')
-    const ap = calmo && ctx.tono === 'teso' ? APERTURE_CALME : (APERTURE[ctx.tono] || APERTURE.teso);
+    const ap = ctx.lutto && !/^(davanti|colpa)$/.test(ctx.lutto.tipo) && /^(teso|tragico)$/.test(ctx.tono) ? APERTURE_LUTTO : calmo && ctx.tono === 'teso' ? APERTURE_CALME : (APERTURE[ctx.tono] || APERTURE.teso);
     const Lx = L.nome ? maiuscola(loc) + (L.descr && idx === variante % 3 ? ', ' + L.descr + ',' : '') : 'Qui';
     pezzi.push(riempi(ap[(idx + variante) % ap.length], { Lx }, plur));
     const bio = L.map && L.map.luogo.bioma && BIOMA_FRASE[L.map.luogo.bioma];
@@ -915,14 +947,14 @@
     if (soglia && G.tipo === 'guardia' && idx === variante % 3) { pezzi.push(riempi(`${maiuscola(G.il)} <ha|hanno> ${ctx.epoca.prop}.`, {}, plur, gplur)); }
 
     // Mossa secondo l'intento letto nel testo. Le mosse che presuppongono un conflitto restano fuori quando il conflitto non c'e'.
-    const lu = ctx.lutto; if (lu) { d.Mdi = lu.di ? ' ' + lu.di : ''; d.Qa = lu.dire || 'a chi ancora non lo sa'; }
-    const cs = ctx.casoPieno ? ctx.caso : null, lista = cs ? Indizi.strade(cs)[lettera] : ct ? RANCORE[lettera] : lu ? LUTTO[lettera] : (MOSSE[lettera][ctx.arche.id] || MOSSE[lettera].svolta).filter(x => !(x[3] && x[3].lv) || lv >= x[3].lv);
+    const lu = ctx.lutto; if (lu) { d.Mdi = lu.di ? ' ' + lu.di : ''; d.Qa = lu.dire || 'a chi ancora non lo sa'; d.Qd = lu.dire ? ' ' + lu.dire : ''; d.K = G.nome || G.il; }
+    const cs = ctx.casoPieno ? ctx.caso : null, lista = cs ? Indizi.strade(cs)[lettera] : ct ? RANCORE[lettera] : lu ? (LUTTI[lu.tipo] || LUTTO)[lettera] : (MOSSE[lettera][ctx.arche.id] || MOSSE[lettera].svolta).filter(x => !(x[3] && x[3].lv) || lv >= x[3].lv);
     const m = lista[variante % lista.length], ex = m[3] || {};
     pezzi.push(cs ? m[1] : riempi(m[1], d, plur, gplur));
     // Se fra chi chiede conto e chi è accusato c'è già un torto nelle schede, una strada sola lo richiama.
     if (cs && ctx.conto && idx === (1 + variante) % 3) { const z = ctx.conto.fatti.find(y => y.da); if (z) { pezzi.push(`Tra ${cs.chiede.nome} e ${cs.accusato.nome} non è la prima volta. ` + fraseDelConto(ctx.conto, z)); agg.lore.push('Conto aperto: ' + cs.chiede.nome + ' e ' + cs.accusato.nome); } }
     if (lu) agg.input.push(lu.di ? 'Dal testo: la morte ' + lu.di : 'Dal testo: una morte');
-    if (lu && lettera !== 'C' && /(?:^|[^a-z])(?:corp[oi]|salm[ae]|cadaver[ei])(?:[^a-z]|$)/.test(norm(ctx.fatti.det))) pezzi.push(lettera === 'A' ? `Negli occhi resta una cosa sola: ${ctx.fatti.det}.` : `Si parte da quello che si vede: ${ctx.fatti.det}.`);
+    if (lu && lettera !== 'C' && lu.tipo !== 'addio' && /(?:^|[^a-z])(?:corp[oi]|salm[ae]|cadaver[ei])(?:[^a-z]|$)/.test(norm(ctx.fatti.det))) pezzi.push(lettera === 'A' ? `Negli occhi resta una cosa sola: ${ctx.fatti.det}.` : `Si parte da quello che si vede: ${ctx.fatti.det}.`);
     if (ctx.caso) agg.input.push('Dal testo: ' + ctx.caso.cose.join(', ')); if (ctx.caso && !cs) pezzi.push(Indizi.sparso[lettera](ctx.caso));
     // Senza un caso né un conto, il dettaglio notato nel testo entra comunque nelle strade: non restano frasi buone per qualunque scena.
     else if (!cs && !ct && !lu && ctx.fatti.quel && /^(scoperta|indagine|intrigo|perdita|tensione|svolta)$/.test(ctx.arche.id) && !(ctx.fulcroForme && norm(ctx.fatti.det).includes(norm(senzaArt(ctx.fulcroForme.nome)))) && !ctx.pg.concat(ctx.presenti).some(p => cita(ctx.fatti.det.split(/\s+/).slice(0, 3).join(' '), p.nome))) { pezzi.push({ A: `Il punto di partenza è uno solo: ${ctx.fatti.det}.`, B: `Chi vuole capire deve cominciare da qui: ${ctx.fatti.det}.`, C: `C'è qualcosa che non torna, e riguarda ${ctx.fatti.quel}.` }[lettera]); agg.input.push('Dal testo: ' + ctx.fatti.det); }
@@ -963,7 +995,7 @@
     if (lettera === 'C') { if (sm) { mast.push(sm.x + ' È il posto giusto per ciò che questa strada nasconde.'); agg.mappa.push('Segreto: ' + sm.et); } if (sl) { mast.push(sl.x); agg.lore.push(sl.et); } }
     else { if (sl) { mast.push(sl.x); agg.lore.push(sl.et); } else if (sm) { mast.push(sm.x); agg.mappa.push('Segreto: ' + sm.et); } }
     if (cs) { d.X = cs.chiede.nome; d.Y = cs.accusato.nome; }
-    const dq = (cs ? Indizi.DIETRO : ct ? DIETRO_CONTO : lu ? DIETRO_LUTTO : calmo ? DIETRO_CALMO : DIETRO)[lettera]; mast.push(riempi(dq[variante % dq.length], d, plur, gplur));
+    const dq = (cs ? Indizi.DIETRO : ct ? DIETRO_CONTO : lu ? DIETRO_ALTRI[lu.tipo] || DIETRO_LUTTO : calmo ? DIETRO_CALMO : DIETRO)[lettera]; mast.push(riempi(dq[variante % dq.length], d, plur, gplur));
 
     // Conseguenze: flag proposti. Le mosse nuove portano i propri; «Ostilità aperta» esiste solo se in scena c'e' tensione vera.
     const nomeAnt = ctx.ant ? ctx.ant.forme.con : '', nomeTer = ctx.ter ? ctx.ter.forme.con : '';
@@ -1030,7 +1062,7 @@
         razza: p.pop ? p.pop.razza : '', sottorazza: p.pop ? p.pop.sottorazza || '' : '', naturaPopolo: p.pop ? p.pop.natura : '', longevita: p.pop ? p.pop.longevita : '', fase: p.fase } : null,
       caso: c.caso ? { cose: c.caso.cose, fatto: c.caso.fatto, accusato: c.caso.accusato ? c.caso.accusato.nome : '', chiede: c.casoPieno ? c.caso.chiede.nome : '', dice: c.caso.dice || '', pieno: c.casoPieno } : null,
       controparte: c.contro ? { nome: c.contro.eti, implicita: !!c.contro.implicito } : null,
-      presenti: c.presenti.map(x => x.nome), senzaScheda: c.senzaScheda,
+      presenti: c.presenti.map(x => x.nome), senzaScheda: c.senzaScheda, morti: c.morte, mortoIgnoto: c.ignoto,
       conto: c.conto ? (z => ({ tra: [c.conto.a.nome, c.conto.b.nome], fatto: z.x, fonte: z.da ? z.da.nome : 'testo della scena', dalleSchede: !!z.da, attivo: c.contoAttivo }))(c.conto.fatti.find(y => y.da) || c.conto.fatti[0]) : null,
       luogo: c.luogo.nome ? { nome: c.luogo.nome, dalTesto: !!c.luogo.daTesto } : null };
   }
@@ -1055,6 +1087,7 @@
     r.push('Con chi parla: ' + (c.contro ? c.contro.il : '(nessuno indicato)') + '.');
     if (c.caso) r.push('Fatti e prove scritti nella scena (devono comparire in tutte e tre le strade): ' + c.caso.cose.join(', ') + '.' + (c.caso.accusato ? ' Accusato, e deve parlare: ' + c.caso.accusato.nome + '.' : '') + (c.caso.dice ? ' ' + c.caso.dice + '.' : ''));
     if (c.conto) r.push('Conto aperto tra ' + c.conto.a.nome + ' e ' + c.conto.b.nome + ' (le tre strade devono nascere da qui): ' + c.conto.fatti.slice(0, 3).map(z => z.x + ' [' + (z.da ? z.da.nome : 'testo della scena') + ']').join(' | ') + '.');
+    if (c.morte.length || c.ignoto) r.push('Chi è morto: ' + (c.morte.map(x => x.nome + (x.ora ? '' : x.torna ? ' (morte passata, può apparire come spirito)' : ' (morte passata)')).concat(c.ignoto ? ['una persona, ' + c.ignoto] : []).join(', ')) + '. Chi è morto non parla e non agisce.');
     if (c.presenti.length) r.push('Presenti ma non protagonisti: ' + c.presenti.map(x => x.nome).join(', ') + '. Parlano solo i personaggi con scheda o scelti in scena.');
     r.push('\n## 1. LORE GLOBALE'); const rile = new Set([...c.pg.filter(x => !x.virtuale), ...c.citate, ...c.collegate, c.luogo.card, c.ant && c.ant.card, c.ter && c.ter.card].filter(Boolean));
     const resto = c.lore.filter(x => !rile.has(x)); r.push('Schede direttamente in scena:'); r.push([...rile].map(card).join('\n') || '(nessuna)'); r.push('Altre schede del mondo:'); r.push(resto.slice(0, 40).map(card).join('\n') || '(nessuna)');

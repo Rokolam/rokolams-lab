@@ -2,11 +2,13 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.9.2';
+  Lab.VERSIONE = '1.9.3';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Story: una morte in scena (un corpo ritrovato, gli occhi chiusi a qualcuno, un funerale) si legge come «Perdita», non più come «Scoperta», e ha tre strade sue: dare la notizia, capire che cosa è successo, che cosa non torna. Chi è morto non parla.',
-    'Story: una conseguenza nata nello stesso luogo, ma senza altro in comune, resta spenta. Se nomina solo qualcuno che non è in scena viene appena accennata e resta aperta. Quelle accese a mano entrano sempre.',
+    'Story: prima di tutto si riconosce chi è morto, in molti modi di dirlo (morto, spirato, ucciso, sepolto, «funerale di», «corpo di», «non ce l\'ha fatta»). Chi è morto non fa da protagonista e non parla, nemmeno se è fra i personaggi scelti. La Lettura lo mostra alla riga «Chi è morto».',
+    'Story: «non è morto», «stanco morto», «crede che sia morto» e una morte di anni fa non fanno più una «Perdita», e la parola «morto» da sola non crea un rancore.',
+    'Story: la «Perdita» ha strade diverse per un addio o una sepoltura, per chi si è spento davanti agli altri, per un corpo senza nome e per chi ha ucciso.',
+    'Story: una conseguenza che ha in comune con la scena solo il luogo resta spenta, anche se lo nomina. Quelle accese a mano entrano sempre.',
     'Le strade già scritte non cambiano: per avere le nuove, tocca «Rigenera».',
     'Dalla 1.9.1, simulatore: build 2026-12-24d. A parità di seme e impostazioni i mondi sono gli stessi della 24c.',
     'Mappa: i JSON esportati da questa build contengono tutte le impostazioni del mondo (cursori, clima, popoli, anni). «Apri nel simulatore» lo rigenera da solo e controlla che sia identico.',
