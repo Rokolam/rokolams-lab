@@ -4,9 +4,11 @@
   const Lab = root.Lab, { h, icona, avviso, Archivio, uid, Mappa, Motore } = Lab, S = Lab.S, Viste = Lab.Viste;
   const tocca = () => Lab.tocca(), ridisegna = () => Lab.ridisegna();
 
-  const TIPI = [['mondo', 'Mondo', 'Mondo'], ['fazione', 'Fazione', 'Fazioni'], ['razza', 'Razza', 'Razze'], ['personaggio', 'Personaggio', 'Personaggi'], ['luogo', 'Luogo', 'Luoghi'], ['regola', 'Regola', 'Regole'], ['segreto', 'Segreto del master', 'Segreti']];
+  const TIPI = [['mondo', 'Mondo', 'Mondo'], ['fazione', 'Fazione', 'Fazioni'], ['razza', 'Razza', 'Razze'], ['personaggio', 'Personaggio', 'Personaggi'], ['luogo', 'Luogo', 'Luoghi'], ['regola', 'Regola', 'Regole'], ['segreto', 'Segreto del master', 'Segreti'], ['nota', "Nota d'autore", "Note d'autore"]];
+  // Segreti e note d'autore sono sempre e solo del master. Una nota, in più, non entra mai in una scena: è un appunto di chi scrive.
+  const riservato = tipo => tipo === 'segreto' || tipo === 'nota';
   const tipoNome = t => (TIPI.find(x => x[0] === t) || TIPI[0])[1];
-  const eSegreta = c => c.soloMaster || c.tipo === 'segreto';
+  const eSegreta = c => c.soloMaster || riservato(c.tipo);
   const nuovaScheda = (tipo, nome, extra) => Object.assign({ id: uid('l'), tipo, nome: nome || '', sommario: '', testo: '', segreto: '', voce: '', ruolo: '', eta: '', oggi: '', passato: '', obiettivo: '', collegamenti: [], mappa: null, soloMaster: false, razza: null, madre: null, natura: '', longevita: '', tratti: '' }, extra);
   const titoloScena = (p, s) => s.titolo || (s.momento ? Motore.primaFrase(s.momento, 46) : 'Scena ' + (p.scene.indexOf(s) + 1));
   const base = p => 'p/' + p.id + '/';
@@ -72,7 +74,7 @@
       fai: () => { const via = new Set(schede.map(c => c.id)); p.lore = p.lore.filter(c => !via.has(c.id)); },
       fatto: uno ? 'Scheda eliminata' : schede.length + ' schede eliminate', vaiA }); };
   const cambiaTipo = (p, schede) => Lab.menu(schede.length === 1 ? 'Sposta «' + (schede[0].nome || 'senza nome') + '» in' : 'Sposta ' + schede.length + ' schede in',
-    TIPI.filter(t => S.master || t[0] !== 'segreto').map(t => ({ eti: t[2], icona: 'lore', fai: () => { for (const c of schede) { c.tipo = t[0]; if (t[0] === 'segreto') c.soloMaster = true; } tocca(); avviso((schede.length === 1 ? 'Scheda spostata in ' : schede.length + ' schede spostate in ') + t[2]); ridisegna(); } })));
+    TIPI.filter(t => S.master || !riservato(t[0])).map(t => ({ eti: t[2], icona: 'lore', fai: () => { for (const c of schede) { c.tipo = t[0]; if (riservato(t[0])) c.soloMaster = true; } tocca(); avviso((schede.length === 1 ? 'Scheda spostata in ' : schede.length + ' schede spostate in ') + t[2]); ridisegna(); } })));
 
   function nav(p, att) {
     const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null }, icona(ic), n);
@@ -196,14 +198,20 @@
         h('div' + (ai ? '.ok' : ''), h('b', 'AI'), ai ? 'attiva' : 'off'));
       if (!x.input) { pLett.stato('scrivi la scena'); letta.replaceChildren(h('p.nota', { style: 'margin-top:0' }, 'Quando scrivi cosa succede, qui vedi come viene letta la scena: che tipo di momento è, se c\'è un conflitto in corso, chi parla con chi.')); return; }
       const L = Motore.lettura(p, s), P = L.protagonista, riga = (k, v) => v ? [h('dt', k), h('dd', v)] : null;
-      pLett.stato(L.intento.nome + ' · ' + L.livelloNome);
+      const stesso = L.intento.nome.toLowerCase() === L.livelloNome.toLowerCase(), daConto = !!(L.conto && L.conto.attivo);
+      pLett.stato(stesso ? L.intento.nome : L.intento.nome + ' · ' + L.livelloNome);
       letta.replaceChildren(
-        h('div.chips', h('span.tag.a', L.intento.nome + (L.forzato ? ' (scelto da te)' : '')), h('span.tag' + (L.livello >= 2 ? '.m' : ''), L.livelloNome), h('span.tag', 'epoca ' + L.epoca.nome.toLowerCase())),
+        h('div.chips', h('span.tag.a', L.intento.nome + (L.forzato ? ' (scelto da te)' : '')), stesso ? null : h('span.tag' + (L.livello >= 2 ? '.m' : ''), L.livelloNome), h('span.tag', 'epoca ' + L.epoca.nome.toLowerCase())),
         h('dl', riga('Chi', P ? [P.nome, P.eta ? P.eta + ' anni' : null, P.natura || null].filter(Boolean).join(', ') : 'nessun nome riconosciuto'),
           riga('Popolo', P && P.razza ? [P.sottorazza ? P.sottorazza + ' (' + P.razza + ')' : P.razza, P.naturaPopolo ? 'natura ' + P.naturaPopolo : null, P.longevita ? 'longevità ' + P.longevita : null, P.fase ? ({ giovane: 'giovane per i suoi', pieno: 'nel pieno', anziano: 'anziano anche per i suoi' })[P.fase] : null].filter(Boolean).join(' · ') : null),
           riga('Oggi', P && P.oggi), riga('Passato', P && P.passato ? P.passato + ' (memoria, non innesco)' : null),
-          riga('Con', L.controparte ? L.controparte.nome + (L.controparte.implicita ? ' (implicita)' : '') : null), riga('Dove', L.luogo ? L.luogo.nome + (L.luogo.dalTesto ? ' (dal testo)' : '') : null)),
-        h('p.nota', L.livello >= 2 ? 'Nel testo c\'è una minaccia o uno scontro in atto: le strade ne tengono conto.' : 'Nessuna minaccia in atto nel testo: le tre strade restano su parole, cautela e scelte, senza scontri.' + (L.memoria ? ' Il passato citato pesa come sottotesto.' : '')));
+          riga('Con', L.controparte ? L.controparte.nome + (L.controparte.implicita ? ' (implicita)' : '') : null), riga("C'è anche", L.presenti.length ? L.presenti.join(', ') : null),
+          riga('Conto aperto', L.conto ? L.conto.tra.join(' e ') + ': «' + L.conto.fatto + '» (' + L.conto.fonte + ')' + (L.conto.attivo ? '' : ' · resta sullo sfondo') : null), riga('Dove', L.luogo ? L.luogo.nome + (L.luogo.dalTesto ? ' (dal testo)' : '') : null)),
+        h('p.nota', daConto ? (L.conto.dalleSchede ? 'Tra i due c\'è un conto aperto scritto nelle schede: le tre strade nascono da lì, a parole e senza scontri.' : 'Il testo mette i due davanti a un conto aperto: le tre strade nascono da lì, a parole e senza scontri.')
+          : L.livello >= 2 ? 'Nel testo c\'è una minaccia o uno scontro in atto: le strade ne tengono conto.' : 'Nessuna minaccia in atto nel testo: le tre strade restano su parole, cautela e scelte, senza scontri.' + (L.memoria ? ' Il passato citato pesa come sottotesto.' : '')),
+        // Parla solo chi ha una scheda Personaggio o è stato scelto: un nome senza scheda viene mostrato qui, con il modo più corto per farlo entrare.
+        ...L.senzaScheda.map(n => h('p.nota.senza-scheda', h('span', '«' + n + '» è nel testo ma non ha una scheda Personaggio: in scena non parla.'), ' ',
+          h('button.btn.piccolo', { onclick: () => { const c = nuovaScheda('personaggio', n); p.lore.push(c); if (!s.personaggi.includes(c.id)) s.personaggi.push(c.id); tocca(); avviso('Scheda di ' + n + ' creata e messa in scena'); ridisegna(); } }, 'Crea la scheda'))));
     };
 
     // --- personaggi ---
@@ -386,10 +394,10 @@
       if (sel) { const su = sel.has(c.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(c.id); else sel.add(c.id); ridisegna(); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi), h('span.fine', tag)); }
       return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + base(p) + 'scheda/' + c.id, draggable: 'false' }, ...testi), h('span.fine', tag, tastoAltro(c.nome || 'la scheda', () => menuScheda(c)))), () => menuScheda(c)); };
     const dis = () => { const el = filtrate(); lista.replaceChildren(...(el.length ? el.map(riga) : [h('p.nota', { style: 'padding:18px 2px' }, vis.length ? 'Nessuna scheda corrisponde.' : '')])); };
-    const filtri = h('div.chips.scorri', [['tutte', '', 'Tutte'], ...TIPI].filter(t => S.master || t[0] !== 'segreto').map(t => { const n = t[0] === 'tutte' ? vis.length : vis.filter(c => c.tipo === t[0]).length;
+    const filtri = h('div.chips.scorri', [['tutte', '', 'Tutte'], ...TIPI].filter(t => S.master || !riservato(t[0])).map(t => { const n = t[0] === 'tutte' ? vis.length : vis.filter(c => c.tipo === t[0]).length;
       return h('button.chip', { 'aria-pressed': String(ui.loreTipo === t[0]), onclick: e => { ui.loreTipo = t[0]; filtri.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, t[2] + (n ? ' ' + n : '')); }));
     const q = h('input', { type: 'search', placeholder: 'Cerca nella Lore', 'aria-label': 'Cerca nella Lore', autocomplete: 'off', oninput: () => { ui.loreQ = q.value; dis(); } }); q.value = ui.loreQ;
-    const crea = () => { const tipo = ui.loreTipo === 'tutte' ? 'personaggio' : ui.loreTipo, c = nuovaScheda(tipo, ''); if (tipo === 'segreto') c.soloMaster = true; p.lore.push(c); tocca(); Lab.vai(base(p) + 'scheda/' + c.id); };
+    const crea = () => { const tipo = ui.loreTipo === 'tutte' ? 'personaggio' : ui.loreTipo, c = nuovaScheda(tipo, ''); if (riservato(tipo)) c.soloMaster = true; p.lore.push(c); tocca(); Lab.vai(base(p) + 'scheda/' + c.id); };
     const daMappa = () => { let n = 0; const ha = nome => p.lore.some(c => c.nome.toLowerCase() === nome.toLowerCase());
       for (const r of p.mappa.regni) if (!ha(r.nome)) { const cap = p.mappa.luoghi.find(l => l.sid === r.capitale); p.lore.push(nuovaScheda('fazione', r.nome, { sommario: r.profilo + (cap ? ', con capitale a ' + cap.nome : '') + '.', mappa: cap ? cap.id : null })); n++; }
       const conta = (a, r) => a + ' insediamenti e ' + r + (r === 1 ? ' regno' : ' regni') + ' sulla mappa.';
@@ -436,7 +444,7 @@
       q.addEventListener('input', f); f(); pan = h('div.scegli', h('div.cerca', icona('cerca'), q), es); }
     const voceM = c.mappa && p.mappa ? Mappa.voci(p.mappa, true).find(v => v.id === c.mappa) : null;
     const compare = p.scene.filter(s => (s.personaggi || []).includes(c.id) || (s.luogo && s.luogo.t === 'lore' && s.luogo.id === c.id));
-    const tipoSel = h('select', { 'aria-label': 'Tipo di scheda', onchange: () => { c.tipo = tipoSel.value; if (c.tipo === 'segreto') c.soloMaster = true; tocca(); ridisegna(); } }, TIPI.map(t => h('option', { value: t[0], selected: t[0] === c.tipo }, t[1])));
+    const tipoSel = h('select', { 'aria-label': 'Tipo di scheda', onchange: () => { c.tipo = tipoSel.value; if (riservato(c.tipo)) c.soloMaster = true; tocca(); ridisegna(); } }, TIPI.filter(t => S.master || !riservato(t[0]) || t[0] === c.tipo).map(t => h('option', { value: t[0], selected: t[0] === c.tipo }, t[1])));
     const duplica = () => { Lab.salvaSubito(); const n = duplicaScheda(p, c); avviso('Scheda duplicata'); Lab.vai(base(p) + 'scheda/' + n.id); };
     const menuScheda = () => Lab.menu(c.nome || 'Senza nome', [
       { eti: 'Duplica', icona: 'copia', fai: duplica },
@@ -446,7 +454,8 @@
     const main = h('main',
       Lab.campo('Nome', Lab.testo(c.nome, v => { c.nome = v; tocca(); }, { cls: '.grande', ph: per ? 'Nome del personaggio' : 'Nome' })),
       Lab.campo('Tipo', tipoSel),
-      Lab.campo('In una frase', Lab.area(c.sommario, v => { c.sommario = v; tocca(); }, { righe: 2, ph: per ? 'Chi è, in una riga.' : 'L\'essenziale, in una riga. È la frase che entra nelle scene.' }), 'entra nelle scene'),
+      c.tipo === 'nota' ? h('p.nota', { style: 'margin-top:0' }, "Appunti per te: una nota d'autore non entra mai nelle scene, nei dialoghi né nel testo passato all'AI, e i giocatori non la vedono. Usala per le cose non ancora decise.") : null,
+      Lab.campo('In una frase', Lab.area(c.sommario, v => { c.sommario = v; tocca(); }, { righe: 2, ph: per ? 'Chi è, in una riga.' : c.tipo === 'nota' ? 'La cosa da decidere, in una riga.' : 'L\'essenziale, in una riga. È la frase che entra nelle scene.' }), c.tipo === 'nota' ? 'resta fuori dalle scene' : 'entra nelle scene'),
       per ? Lab.campo('Ruolo', Lab.testo(c.ruolo, v => { c.ruolo = v; tocca(); }, { ph: 'Cosa sa fare, che posto occupa' })) : null,
       per ? Lab.campo('Razza o sottorazza', selRazza, razze.length ? (popC ? [popC.naturaNome ? 'natura ' + popC.naturaNome.toLowerCase() : null, popC.longevita ? 'longevità ' + popC.longevita : null].filter(Boolean).join(' · ') || 'dalle schede Razza' : 'dalle schede Razza') : 'crea prima una scheda di tipo Razza') : null,
       per ? Lab.campo('Età', Lab.testo(c.eta, v => { c.eta = v; tocca(); }, { ph: 'Per esempio: 130 anni' }), popC && popC.vita ? 'si legge sulla vita del suo popolo (' + popC.vita + ' anni)' : 'se conta') : null,
@@ -463,7 +472,7 @@
       per ? Lab.campo('Obiettivo', Lab.area(c.obiettivo, v => { c.obiettivo = v; tocca(); }, { righe: 2, ph: 'Cosa vuole adesso.' })) : null,
       Lab.campo('Dettagli', Lab.area(c.testo, v => { c.testo = v; tocca(); }, { cls: '.prosa', righe: 4, ph: 'Tutto il resto: storia, aspetto, rapporti.' })),
       h('div.solo-master', h('div.eti', icona('lucchetto'), 'Segreto, solo master'), Lab.area(c.segreto, v => { c.segreto = v; tocca(); }, { righe: 2, ph: 'Quello che i giocatori non devono sapere.', aria: 'Segreto' }),
-        h('label.spunta', (() => { const i = h('input', { type: 'checkbox', checked: !!c.soloMaster, disabled: c.tipo === 'segreto', onchange: () => { c.soloMaster = i.checked; tocca(); } }); return i; })(), h('span', 'Tutta la scheda è solo per il master', h('small', 'Sparisce dalla vista Giocatore e dal PDF dei giocatori.')))),
+        h('label.spunta', (() => { const i = h('input', { type: 'checkbox', checked: !!c.soloMaster, disabled: riservato(c.tipo), onchange: () => { c.soloMaster = i.checked; tocca(); } }); return i; })(), h('span', 'Tutta la scheda è solo per il master', h('small', 'Sparisce dalla vista Giocatore e dal PDF dei giocatori.')))),
       Lab.sez('Schede collegate', h('button', { onclick: () => { ui.collega = !ui.collega; ridisegna(); } }, ui.collega ? 'Chiudi' : 'Collega'),
         legate.length ? h('div.chips', legate.map(o => h('span.chip' + (eSegreta(o) ? '.m' : '.on'), h('a', { href: '#/' + base(p) + 'scheda/' + o.id, style: 'color:inherit;text-decoration:none' }, o.nome || 'Senza nome'), h('button.x', { 'aria-label': 'Scollega ' + o.nome, onclick: () => stacca(o) }, icona('chiudi'))))) : h('p.nota', { style: 'margin-top:0' }, 'Nessun collegamento. I collegamenti dicono al motore chi sta con chi.'), pan),
       p.mappa ? Lab.sez('Sulla mappa', c.mappa ? h('button', { onclick: () => { c.mappa = null; tocca(); ridisegna(); } }, 'Stacca') : null,

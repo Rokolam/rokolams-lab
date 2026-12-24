@@ -3,8 +3,8 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab, { h, icona, Mappa, Motore, Archivio } = Lab;
-  const TIPI = [['mondo', 'Il mondo'], ['fazione', 'Fazioni'], ['razza', 'Razze'], ['personaggio', 'Personaggi'], ['luogo', 'Luoghi'], ['regola', 'Regole'], ['segreto', 'Segreti del master']];
-  const eSegreta = c => c.soloMaster || c.tipo === 'segreto';
+  const TIPI = [['mondo', 'Il mondo'], ['fazione', 'Fazioni'], ['razza', 'Razze'], ['personaggio', 'Personaggi'], ['luogo', 'Luoghi'], ['regola', 'Regole'], ['segreto', 'Segreti del master'], ['nota', "Note d'autore"]];
+  const eSegreta = c => c.soloMaster || c.tipo === 'segreto' || c.tipo === 'nota';
   const par = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => h('p', x));
   const riservato = (eti, ...figli) => h('aside.riservato', h('div.eti-r', eti), ...figli);
 

@@ -270,6 +270,7 @@
         h('p.sotto', 'Su iPhone apri l\'indirizzo dell\'hub in Safari, tocca Condividi e poi «Aggiungi alla schermata Home»: si apre a tutto schermo come un\'app. I dati restano nel telefono: usa il backup per spostarli.')),
       Lab.sez('Dati', null, spazio,
         h('div.fila', { style: 'margin-top:12px' }, h('a.btn', { href: '#/story' }, 'Progetti e backup'))),
+      Lab.sez('Novità della ' + Lab.VERSIONE, null, h('ul.novita', { style: 'margin:0;padding-left:20px;color:var(--testo-2);font-size:14.5px;line-height:1.5' }, (Lab.NOVITA || []).map(x => h('li', { style: 'margin:0 0 7px' }, x)))),
       h('p.versione', { style: 'margin-top:28px;color:var(--testo-3);font-size:12.5px' }, "Rokolam's Lab " + Lab.VERSIONE));
     return { barra: barra({ titolo: 'Impostazioni', sotto: "Rokolam's Lab", indietro: () => Lab.indietro('') }), main };
   }

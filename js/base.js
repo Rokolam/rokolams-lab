@@ -2,7 +2,18 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.5.1';
+  Lab.VERSIONE = '1.6.0';
+  // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
+  Lab.NOVITA = [
+    'Story: i nomi composti delle schede restano interi. «Last Descent» è un luogo e «Guardia dei Bastioni» una fazione, non due persone.',
+    'Story: nelle scene parla solo chi ha una scheda Personaggio o è stato scelto. Un nome senza scheda viene segnalato, con il tasto per crearla.',
+    'Story: il motore legge i conti aperti dalle schede dei personaggi, della loro razza e della loro fazione, e ci costruisce sopra le tre strade.',
+    'Story: ogni strada cita un fatto preciso della scena o delle schede. Voce, obiettivo e ruolo non vengono più ricopiati nel testo.',
+    "Story: nuovo tipo di scheda «Nota d'autore», per le cose non ancora decise. Non entra mai in una scena.",
+    'Motore delle scene cambiato: rigenerando una scena già scritta il testo può uscire diverso da prima. Le strade già salvate restano come sono.',
+    'Dungeon: fino a 6 piani, con le scale che combaciano fra un piano e l\'altro.',
+    'Dungeon: il JSON porta un numero di versione del formato (versione_formato: 1). Le piante a un piano e i semi di prima non cambiano.',
+    'Simulatore di mappe: è lo stesso di prima (motore 2026-12-23g). A parità di seme e impostazioni il mondo resta uguale.'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).

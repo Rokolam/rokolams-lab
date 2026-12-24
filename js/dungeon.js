@@ -14,6 +14,11 @@
   const F_NUOTO = 1, F_CORRENTE = 2, F_PORTA = 4, F_SEGRETA = 8, F_DIFFICILE = 16;
   const BANDIERA =  [0,   0,  0,   F_PORTA, F_SEGRETA, 0, F_DIFFICILE, 0, F_NUOTO, 0, F_DIFFICILE, 0, 0, 0, F_NUOTO | F_CORRENTE, 0];
   const METRI = 1.5;   // lato di un quadretto
+  // Piu' piani: solo dove c'e' un «sotto» (sotterranei e complessi murati). All'aperto, negli avamposti e in acqua il piano resta uno.
+  const FORMATO = 1;   // versione del formato del JSON esportato: sale solo quando la struttura cambia
+  const MAX_PIANI = 6, SOTTO = { chiuso: 1, rovine: 1, caverna: 1, fluviale: 1 };
+  const ammettePiani = amb => !!SOTTO[amb];
+  const pianiDi = par => par && ammettePiani(par.ambiente) ? Math.max(1, Math.min(MAX_PIANI, par.piani | 0 || 1)) : 1;
 
   const AMBIENTI = [
     ['aperto', "All'aperto", 'Radure, sentieri, creste, boschi che coprono e linee di vista lunghe.'],
@@ -70,7 +75,7 @@
   const zonaDa = (tipo, celle, altro) => Object.assign({ tipo, celle }, altro || {});
 
   // ---------- al chiuso: stanze, corridoi, porte ----------
-  function chiuso(r, W, H, n, conSegreto) {
+  function chiuso(r, W, H, n, conSegreto, interno) {   // interno: piano sotto il primo, senza uscita verso l'esterno (ci si arriva dalla scala)
     const c = new Uint8Array(W * H), stanze = [], nSale = n >= 7 ? 2 : 1;
     for (let prove = 0; stanze.length < n && prove < 900; prove++) {
       const sala = stanze.length < nSale, w = sala ? r.tra(9, 13) : r.tra(4, 8), h = sala ? r.tra(6, 9) : r.tra(3, 6), x = r.tra(3, W - w - 4), y = r.tra(3, H - h - 4);
@@ -90,7 +95,8 @@
     // ingresso: la stanza piu' vicina a un bordo, con un corridoio che esce dritto
     let ing = 0, lato = 0, bd = 1e9; stanze.forEach((s, k) => { [s.x, W - s.x - s.w, s.y, H - s.y - s.h].forEach((d, l) => { if (d < bd) { bd = d; ing = k; lato = l; } }); });
     { const s = stanze[ing], dx = lato === 0 ? -1 : lato === 1 ? 1 : 0, dy = lato === 2 ? -1 : lato === 3 ? 1 : 0; let x = dx ? (dx < 0 ? s.x - 1 : s.x + s.w) : s.cx, y = dy ? (dy < 0 ? s.y - 1 : s.y + s.h) : s.cy;
-      c[y * W + x] = T.PORTA; s.porte.push(y * W + x); for (x += dx, y += dy; x >= 0 && y >= 0 && x < W && y < H; x += dx, y += dy) c[y * W + x] = T.CORR; s.soglia = [Math.max(0, Math.min(W - 1, x - dx)), Math.max(0, Math.min(H - 1, y - dy))]; }
+      if (interno) s.soglia = [s.cx, s.cy];
+      else { c[y * W + x] = T.PORTA; s.porte.push(y * W + x); for (x += dx, y += dy; x >= 0 && y >= 0 && x < W && y < H; x += dx, y += dy) c[y * W + x] = T.CORR; s.soglia = [Math.max(0, Math.min(W - 1, x - dx)), Math.max(0, Math.min(H - 1, y - dy))]; } }
     // colonne nelle sale, ingombri nelle stanze: mai due attaccati, mai contro un muro, quindi non chiudono nulla
     const libero8 = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (c[(y + b) * W + x + a] !== T.PAV) return false; return true; };
     for (const s of stanze) { if (s.sala) { for (let y = s.y + 2; y < s.y + s.h - 2; y += 3) for (let x = s.x + 2; x < s.x + s.w - 2; x += 3) if (libero8(x, y)) c[y * W + x] = T.COPERTURA; }
@@ -103,14 +109,15 @@
   }
 
   // ---------- rovine: un complesso al chiuso, crollato e scoperchiato ----------
-  function rovine(r, W, H, n) {
-    const g = chiuso(r, W, H, n, true), c = g.c, verde = rumore(r.figlio('verde'), W, H, 6);
-    for (let i = 0; i < c.length; i++) if (c[i] === T.MURO && !g.anello[i]) c[i] = verde[i] > 0.6 ? T.BOSCO : T.ERBA;
+  function rovine(r, W, H, n, interno) {
+    const g = chiuso(r, W, H, n, true, interno), c = g.c, verde = rumore(r.figlio('verde'), W, H, 6);
+    if (!interno) for (let i = 0; i < c.length; i++) if (c[i] === T.MURO && !g.anello[i]) c[i] = verde[i] > 0.6 ? T.BOSCO : T.ERBA;
     const rc = r.figlio('crolli');
     g.zone.forEach((z, k) => { if (z.segreta) return; const [x, y, w, h] = z.rett;
       for (let b = rc.tra(0, 2); b > 0; b--) { const oriz = rc.prob(0.5), lung = rc.tra(2, 4), sopra = rc.prob(0.5);   // breccia nel muro
         for (let q = 0; q < lung; q++) { const px = oriz ? Math.min(x + w - 1, x + rc.int(w) + q) : (sopra ? x - 1 : x + w), py = oriz ? (sopra ? y - 1 : y + h) : Math.min(y + h - 1, y + rc.int(h) + q); if (c[py * W + px] === T.MURO) c[py * W + px] = T.MACERIE; } }
       for (const i of z.celle) if (c[i] === T.PAV && rc.prob(0.07)) c[i] = T.MACERIE;
+      if (interno) return;   // sotto il primo piano non ci sono cortili: è un sotterraneo
       if (k !== g.ingresso && rc.prob(0.35)) { z.tipo = 'cortile'; z.scoperta = true; } else if (rc.prob(0.4)) z.scoperta = true; });
     for (let i = 0; i < c.length; i++) if (c[i] === T.PORTA && rc.prob(0.5)) c[i] = T.CORR;   // la porta non c'e' piu': resta il varco
     for (let k = rc.tra(2, 4); k > 0; k--) { const x = rc.tra(3, W - 8), y = rc.tra(3, H - 8), oriz = rc.prob(0.5); for (let q = 0, L = rc.tra(2, 4); q < L; q++) { const i = (y + (oriz ? 0 : q)) * W + x + (oriz ? q : 0); if (c[i] === T.ERBA) c[i] = T.MACERIE; } }
@@ -187,7 +194,7 @@
   }
 
   // ---------- caverna: automa cellulare, camere nei punti piu' larghi ----------
-  function caverna(r, W, H, n, fiume) {
+  function caverna(r, W, H, n, fiume, interno) {
     let c, grande = null;
     for (let tent = 0; tent < 5; tent++) { const rc = r.figlio('roccia' + tent), p = 0.45 - tent * 0.02; c = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c[y * W + x] = (x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || rc() < p) ? T.MURO : T.PAV;
@@ -207,7 +214,7 @@
     for (const s of scelti) { const R = dm[s] + 2, sx = s % W, sy = (s - sx) / W, pila = [s], celle = []; occupata[s] = 2; while (pila.length) { const u = pila.pop(); celle.push(u); const ux = u % W, uy = (u - ux) / W; for (const [dx, dy] of D4) { const x = ux + dx, y = uy + dy, v = y * W + x; if (c[v] === T.PAV && !occupata[v] && Math.hypot(x - sx, y - sy) <= R) { occupata[v] = 2; pila.push(v); } } } zone.push(zonaDa('camera', celle.sort((a, b) => a - b), { larga: dm[s] })); }
     // ingresso: dalla camera piu' vicina a un bordo si scava fino a fuori
     let ing = 0, soglia = [0, 0], bd = 1e9; scelti.forEach((s, k) => { const x = s % W, y = (s - x) / W; [[0, y, x], [W - 1, y, W - 1 - x], [x, 0, y], [x, H - 1, H - 1 - y]].forEach(([ex, ey, d]) => { if (d < bd) { bd = d; ing = k; soglia = [ex, ey]; } }); });
-    for (const v of retta(W, soglia[1] * W + soglia[0], scelti[ing])) if (c[v] === T.MURO) c[v] = T.CORR;
+    if (!interno) for (const v of retta(W, soglia[1] * W + soglia[0], scelti[ing])) if (c[v] === T.MURO) c[v] = T.CORR;
     return { c, zone, ingresso: ing, soglia, occupata };
   }
 
@@ -267,7 +274,8 @@
     camera: { a: ["Camera d'ingresso", 'Sala delle stalattiti', 'Camera del lago', 'Sala bassa', "Camera dell'eco", 'Galleria larga', 'Sala dei crolli', 'Camera delle ossa', 'Sala del camino', 'Antro', 'Sala umida'], t: ["Camera d'ingresso", 'Sala delle stalattiti', 'Camera del lago', 'Sala bassa', "Camera dell'eco", 'Galleria larga', 'Sala dei crolli', 'Camera dei binari', 'Sala del pozzo', 'Antro', 'Sala umida'] },
     banchina: { a: ['Banchina', 'Approdo'], t: ['Banchina', 'Molo di carico'] }, secca: { a: ['Secca', 'Banco di sabbia', 'Bassofondo'], t: ['Secca', 'Banco di sabbia', 'Bassofondo'] },
     isolotto: { a: ['Isolotto', 'Scoglio piatto', 'Lingua di terra'], t: ['Isolotto', 'Piattaforma di cemento', 'Scoglio piatto'] }, relitto: { a: ['Relitto', 'Relitto di poppa', 'Chiatta arenata'], t: ['Relitto', 'Chiatta affondata', 'Scafo arrugginito'] },
-    sommersa: { a: ['Sala sommersa'], t: ['Locale allagato'] }, nascondiglio: { a: ['Nascondiglio', 'Covo murato'], t: ['Nascondiglio', 'Rifugio sigillato'] } };
+    sommersa: { a: ['Sala sommersa'], t: ['Locale allagato'] }, nascondiglio: { a: ['Nascondiglio', 'Covo murato'], t: ['Nascondiglio', 'Rifugio sigillato'] },
+    pianerottolo: { a: ['Pianerottolo', 'Vano della scala'], t: ['Pianerottolo', 'Vano scale'] } };
   const PRESENZE = {
     fantasy: [['topi grossi come gatti', 'un eremita diffidente', 'pipistrelli a nugoli', 'un mercante smarrito'], ['una pattuglia di goblin', 'scheletri di guardia', 'un branco di lupi', 'cultisti in veglia'], ['un troll di guardia', 'uno spettro legato al luogo', 'una chimera in tana', 'un negromante con i suoi servi']],
     storico: [['un pastore con il cane', 'pellegrini di passaggio', 'un contrabbandiere solo', 'un vecchio custode'], ['briganti accampati', 'una pattuglia di soldati', 'un orso', 'bracconieri armati'], ['una compagnia di mercenari', 'disertori armati e disperati', 'il capobanda con la sua guardia', 'un drappello con balestre']],
@@ -287,36 +295,91 @@
   const TIPO_ARCO = { aperto: 'sentiero', chiuso: 'corridoio', acqua: 'guado', caverna: 'cunicolo', rovine: 'passaggio' };
 
   // ---------- generazione completa ----------
-  function genera(par) {
+  // La generazione va in due tempi, cosi' piu' piani possono accordarsi sulle scale prima di ricevere i contenuti:
+  // 1) pianta(): geometria, zone, riparazioni e validazione; 2) contenuti(): nomi, schede tattiche, elementi.
+  // Con un piano solo i due tempi fanno, nello stesso ordine e con gli stessi flussi di caso, quello che genera() faceva in un colpo.
+  function normalizza(par) {
     par = Object.assign({ seme: 1, ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2 }, par || {});
     if (!AMBIENTI.some(a => a[0] === par.ambiente)) par.ambiente = 'chiuso'; if (!TAGLIE[par.taglia]) par.taglia = 'medio'; if (!PRESENZE[par.strato]) par.strato = 'fantasy'; par.pericolo = Math.max(1, Math.min(3, par.pericolo | 0 || 2));
-    const [W, H, n] = TAGLIE[par.taglia], r = prng(hash(par.seme + '|' + par.ambiente + '|' + par.taglia)), fam = FAMIGLIA[par.ambiente], rp = r.figlio('pianta');
-    const g = par.ambiente === 'chiuso' ? chiuso(rp, W, H, n, true) : par.ambiente === 'rovine' ? rovine(rp, W, H, n) : par.ambiente === 'aperto' ? aperto(rp, W, H, n) : par.ambiente === 'avamposto' ? avamposto(rp, W, H, n)
-      : par.ambiente === 'acqua' ? acqua(rp, W, H, n) : caverna(rp, W, H, n, par.ambiente === 'fluviale');
-    const c = g.c, zone = g.zone; let riparazioni = 0;
+    const np = pianiDi(par); if (np > 1) par.piani = np; else delete par.piani;   // un piano solo: il parametro non lascia traccia, il dungeon e' quello di sempre
+    return par;
+  }
+  // Primo tempo. seme: quello del piano (il primo usa par.seme, gli altri un seme derivato); interno: piano senza uscita verso l'esterno.
+  function pianta(par, seme, interno) {
+    const [W, H, n] = TAGLIE[par.taglia], r = prng(hash(seme + '|' + par.ambiente + '|' + par.taglia)), fam = FAMIGLIA[par.ambiente], rp = r.figlio('pianta');
+    const g = par.ambiente === 'chiuso' ? chiuso(rp, W, H, n, true, interno) : par.ambiente === 'rovine' ? rovine(rp, W, H, n, interno) : par.ambiente === 'aperto' ? aperto(rp, W, H, n) : par.ambiente === 'avamposto' ? avamposto(rp, W, H, n)
+      : par.ambiente === 'acqua' ? acqua(rp, W, H, n) : caverna(rp, W, H, n, par.ambiente === 'fluviale', interno);
+    const c = g.c, zone = g.zone;
     // nascondiglio segreto dove la pianta non ne ha gia' uno
     if (!zone.some(z => z.segreta) && zone.length >= 4 && g.occupata) { const z = nascondiglio(r.figlio('segreto'), c, W, H, g.occupata, fam === 'caverna' ? T.MURO : T.ROCCIA, fam === 'acqua' ? T.ACQUA : T.PAV, fam === 'caverna'); if (z) zone.push(z); }
     for (const z of zone) z.cset = new Set(z.celle);
+    return valida({ W, H, r, fam, g, c, zone, riparazioni: 0 });
+  }
+  // Validazione di una pianta: grafo, riparazioni, zone segrete. Si puo' rilanciare dopo uno scavo: se tutto e' gia' collegato non tocca nulla.
+  function valida(S) {
+    const { W, H, fam, g, c, zone } = S;
     // validazione: ogni zona si raggiunge dall'ingresso. Se no, si scava e si conta la riparazione.
     let archi = grafo(c, W, H, zone, true);
     for (let giro = 0; giro < 4; giro++) { const ok = raggiunte(zone.length, archi, g.ingresso); if (ok.size === zone.length) break;
-      zone.forEach((z, k) => { if (ok.has(k)) return; riparazioni++; let visti = 0; for (const v of retta(W, centro(z, W), centro(zone[g.ingresso], W))) { const t = c[v]; if (t === T.SEGRETA) continue; if (COSTO[t] <= 0) { if (z.segreta && !visti++) c[v] = T.SEGRETA; else c[v] = fam === 'acqua' ? T.SECCA : T.CORR; } } });
+      zone.forEach((z, k) => { if (ok.has(k)) return; S.riparazioni++; let visti = 0; for (const v of retta(W, centro(z, W), centro(zone[g.ingresso], W))) { const t = c[v]; if (t === T.SEGRETA) continue; if (COSTO[t] <= 0) { if (z.segreta && !visti++) c[v] = T.SEGRETA; else c[v] = fam === 'acqua' ? T.SECCA : T.CORR; } } });
       archi = grafo(c, W, H, zone, true); }
-    const connesso = raggiunte(zone.length, archi, g.ingresso).size === zone.length;
+    S.connesso = raggiunte(zone.length, archi, g.ingresso).size === zone.length;
     // vista Giocatore: senza passaggi nascosti. Una zona che resta tagliata fuori diventa segreta anche lei.
     let archiG = grafo(c, W, H, zone, false);
     { const segr = new Set(zone.map((z, k) => z.segreta ? k : -1).filter(k => k >= 0)), ok = raggiunte(zone.length, archiG, g.ingresso, segr); let cambiato = false; zone.forEach((z, k) => { if (!z.segreta && !ok.has(k)) { z.segreta = true; cambiato = true; } }); if (cambiato) archiG = grafo(c, W, H, zone, false); }
     const palesi = zone.map((z, k) => z.segreta ? -1 : k).filter(k => k >= 0), okG = raggiunte(zone.length, archiG, g.ingresso, new Set(zone.map((z, k) => z.segreta ? k : -1)));
-    const connessoGiocatore = palesi.every(k => okG.has(k));
-    // meta: la zona palese piu' lontana dall'ingresso
-    const dist = distanze(zone.length, archi, g.ingresso); let meta = g.ingresso; for (const k of palesi) if (dist[k] < 1e9 && dist[k] > dist[meta]) meta = k;
+    S.connessoGiocatore = palesi.every(k => okG.has(k)); S.archi = archi; S.palesi = palesi;
+    return S;
+  }
+
+  // ---------- scale tra un piano e quello sotto: la stessa casella (stessa x, stessa y) nelle due piante ----------
+  // Si cerca una casella di pavimento che stia in una zona palese in tutti e due i piani, nella zona piu' lontana (nel grafo) dall'arrivo
+  // del piano di sopra: cosi' il piano va attraversato. Dentro la zona si preferisce una casella lontana dai centri, dove stanno i numeri.
+  // Le zone palesi di un piano sono tutte collegate fra loro senza passaggi nascosti: da qualunque di esse si arrivi, segrete e connessione non cambiano.
+  // Se i due piani non hanno caselle in comune si scava un pianerottolo nel piano di sotto e lo si collega: e' una riparazione, e si conta.
+  function collega(A, B, arrivoA, vietata) {
+    const W = A.W, H = A.H, N = W * H, lontano = (i, q) => Math.hypot(i % W - q % W, Math.floor(i / W) - Math.floor(q / W));
+    const dist = distanze(A.zone.length, A.archi, arrivoA), ordine = A.palesi.filter(k => dist[k] < 1e9).sort((p, q) => dist[q] - dist[p] || p - q), cenA = A.zone.map(z => centro(z, W));
+    { const zonaB = new Int16Array(N).fill(-1), cenB = B.zone.map(z => centro(z, W)); B.zone.forEach((z, k) => { if (!z.segreta) for (const i of z.celle) zonaB[i] = k; });
+      for (const k of ordine) { let best = -1, bp = -1;
+        for (const i of A.zone[k].celle) { if (i === vietata || A.c[i] !== T.PAV || zonaB[i] < 0 || B.c[i] !== T.PAV) continue; const p = Math.min(3, lontano(i, cenA[k]), lontano(i, cenB[zonaB[i]]), vietata >= 0 ? lontano(i, vietata) : 3); if (p > bp) { bp = p; best = i; } }
+        if (best >= 0) return { cella: best, zonaA: k, zonaB: zonaB[best], scavo: false }; } }
+    // nessuna casella in comune: pianerottolo di 3 x 3 nel piano di sotto, lontano dalle zone segrete, in un punto dove non c'e' gia' una zona.
+    // La scala sta in un angolo del pianerottolo, cosi' il numero della zona (al centro) non le finisce sopra.
+    const prima = B.c.slice(), eraSegreta = B.zone.map(z => z.segreta), rip = B.riparazioni;
+    const stato = () => { const nascosto = new Uint8Array(N), inZona = new Uint8Array(N); B.zone.forEach(z => { for (const i of z.celle) { inZona[i] = 1; if (z.segreta) nascosto[i] = 1; } }); for (let i = 0; i < N; i++) if (B.c[i] === T.SEGRETA) nascosto[i] = 1; return { nascosto, inZona }; };
+    for (const k of ordine) { const { nascosto, inZona } = stato(); let best = -1, bp = -1;
+      for (const i of A.zone[k].celle) { if (i === vietata || A.c[i] !== T.PAV) continue; const x = i % W, y = (i - x) / W; if (x < 3 || y < 3 || x > W - 6 || y > H - 6) continue; let ok = true;
+        for (let b = -1; b <= 3 && ok; b++) for (let a = -1; a <= 3; a++) { const j = (y + b) * W + x + a; if (nascosto[j] || (a >= 0 && a <= 2 && b >= 0 && b <= 2 && inZona[j])) { ok = false; break; } }
+        if (!ok) continue; const p = Math.min(3, lontano(i, cenA[k]), vietata >= 0 ? lontano(i, vietata) : 3); if (p > bp) { bp = p; best = i; } }
+      if (best < 0) continue;
+      const x = best % W, y = (best - x) / W, celle = []; for (let b = 0; b <= 2; b++) for (let a = 0; a <= 2; a++) { const j = (y + b) * W + x + a; B.c[j] = T.PAV; celle.push(j); }
+      const z = zonaDa('pianerottolo', celle); z.cset = new Set(celle); B.zone.push(z); B.riparazioni++;
+      // corridoio fino alla zona di riferimento del piano: riusa i passaggi che trova, scava il resto, gira alla larga da cio' che e' nascosto
+      const vicino = i => { const px = i % W, py = (i - px) / W; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (nascosto[(py + b) * W + px + a]) return true; return false; };
+      const costo = i => { const px = i % W, py = (i - px) / W; if (px < 2 || py < 2 || px > W - 3 || py > H - 3 || B.c[i] === T.COPERTURA || vicino(i)) return 0; return COSTO[B.c[i]] > 0 ? 0.3 : 3; };
+      const via = cammino(W, H, best, centro(B.zone[B.g.ingresso], W), costo);
+      if (via) { for (const v of via.slice(0, -1)) if (COSTO[B.c[v]] <= 0) B.c[v] = T.CORR; valida(B); if (B.connesso && B.connessoGiocatore && !z.segreta) return { cella: best, zonaA: k, zonaB: B.zone.length - 1, scavo: true }; }
+      // non e' andata: si rimette tutto com'era e si prova dalla zona successiva
+      B.c.set(prima); B.zone.pop(); B.zone.forEach((q, j) => { q.segreta = eraSegreta[j]; }); B.riparazioni = rip; valida(B); }
+    return null;
+  }
+  const testoScala = s => 'Scala che ' + (s.verso === 'giu' ? 'scende' : 'sale') + ' al piano ' + s.alPiano;
+
+  // Secondo tempo: nomi, schede, elementi. o.arrivo: zona da cui si entra nel piano; o.esterno: ci si entra da fuori (primo piano);
+  // o.ultimo: qui sta la meta; o.scale: le scale di questo piano [{ verso, cella, zona, alPiano }]; o.piano: numero del piano, solo nei dungeon a piu' piani.
+  function contenuti(S, par, o) {
+    const { W, H, r, fam, g, c, zone, archi, palesi } = S, ing = o.arrivo, scale = o.scale || [], discesa = scale.find(s => s.verso === 'giu');
+    // meta: la zona palese piu' lontana dall'ingresso. Nei piani da cui si scende ancora non c'e': il posto da tenere e' la scala che scende.
+    const dist = distanze(zone.length, archi, ing); let meta = ing; for (const k of palesi) if (dist[k] < 1e9 && dist[k] > dist[meta]) meta = k;
+    if (!o.ultimo) meta = -1; const presidio = o.ultimo ? meta : discesa ? discesa.zona : -1;
     const cen = zone.map(z => centro(z, W)), grado = zone.map((_, k) => archi.filter(e => e.a === k || e.b === k).length);
     const tipoArco = e => e.band & F_SEGRETA ? 'passaggio segreto' : e.band & F_CORRENTE ? 'controcorrente' : e.band & F_NUOTO ? 'a nuoto' : e.band & F_PORTA ? 'porta' : TIPO_ARCO[fam];
     // schede tattiche: numeri letti dalla pianta, non inventati
     const rn = r.figlio('nomi'), rz = r.figlio('contenuti'), rc = r.figlio('civilta'), civ = par.civilta ? String(par.civilta).trim() : '', diCiv = civ ? (/^[aeiou]/i.test(civ) ? 'degli ' : 'dei ') + civ : '', usati = {}, gruppo = TECNICO[par.strato] ? 't' : 'a', elementi = [];
     const mazzi = {}, pesca = tipo => { const lista = (NOMI[tipo] || NOMI.stanza)[gruppo]; let m = mazzi[tipo]; if (!m) { m = mazzi[tipo] = { ord: lista.map((_, i) => i), k: 0 }; for (let i = m.ord.length - 1; i > 0; i--) { const j = rn.int(i + 1), t = m.ord[i]; m.ord[i] = m.ord[j]; m.ord[j] = t; } } return lista[m.ord[m.k++ % m.ord.length]]; };
     zone.forEach((z, k) => {
-      let nome = pesca(z.tipo); if (k === g.ingresso && fam === 'chiuso') nome = gruppo === 't' ? 'Ingresso' : 'Atrio';
+      let nome = pesca(z.tipo); if (k === ing && fam === 'chiuso' && o.esterno) nome = gruppo === 't' ? 'Ingresso' : 'Atrio';
       usati[nome] = (usati[nome] || 0) + 1; z.nome = usati[nome] > 1 ? nome + ' ' + ['', '', 'seconda', 'terza', 'quarta', 'quinta'][Math.min(5, usati[nome])] : nome; if (usati[nome] > 1 && /^(Corpo|Dormitorio|Archivio|Magazzino|Laboratorio|Scrittoio|Deposito|Spogliatoio|Ufficio|Locale|Relitto|Banco|Bassofondo|Isolotto|Scoglio|Belvedere|Sperone|Costone|Terrapieno|Cortile|Chiostro|Piazzale|Spiazzo|Vecchio|Bivacco|Cerchio|Crocevia|Frutteto|Prato|Campo|Cantiere|Recinto|Antro|Nascondiglio|Covo|Rifugio|Capannone|Atrio|Refettorio|Molo|Approdo)/.test(nome)) z.nome = nome + ' ' + ['', '', 'secondo', 'terzo', 'quarto', 'quinto'][Math.min(5, usati[nome])];
       z.id = k + 1; z.cx = cen[k] % W; z.cy = Math.floor(cen[k] / W);
       let ripari = 0, difficile = 0, bagnato = 0; const visti = new Set();
@@ -326,39 +389,68 @@
       const campo = tot ? Math.round(100 * vis / tot) : 0, verso = []; zone.forEach((o, j) => { if (j !== k && !o.segreta && !z.segreta && vede(c, W, cen[k], cen[j], z.alta)) verso.push(j + 1); });
       const uscite = archi.filter(e => e.a === k || e.b === k).map(e => ({ a: (e.a === k ? e.b : e.a) + 1, tipo: tipoArco(e), passi: Math.max(1, Math.round(e.passi)), fronte: e.fronte, segreta: !!(e.band & F_SEGRETA) || zone[e.a === k ? e.b : e.a].segreta }));
       const palesiU = uscite.filter(u => !u.segreta), stretto = palesiU.length ? Math.min(...palesiU.map(u => u.tipo === 'porta' || u.tipo === 'corridoio' ? 1 : u.fronte)) : 0;
-      const ruoli = []; if (k === g.ingresso) ruoli.push('ingresso'); if (k === meta) ruoli.push('meta'); if (z.segreta) ruoli.push('segreta'); if (palesiU.length >= 3) ruoli.push('snodo'); if (palesiU.length === 1 && k !== g.ingresso) ruoli.push('vicolo cieco'); if (z.alta) ruoli.push('posizione dominante');
-      const luce = z.tipo === 'sommersa' ? "buio sott'acqua" : fam === 'caverna' ? 'buio' : fam === 'chiuso' ? (par.strato === 'moderno' ? "luci d'emergenza" : par.strato === 'industriale' && z.tipo === 'sala' ? 'lampade a gas' : 'buio') : fam === 'rovine' ? (z.scoperta ? 'giorno' : 'penombra') : z.tipo === 'relitto' ? (z.sommerso ? 'penombra sotto coperta' : 'giorno') : z.tipo === 'stanza' ? 'penombra' : (difficile > z.celle.length * 0.4 ? 'ombra fitta' : 'giorno');
+      const ruoli = []; if (k === ing) ruoli.push(o.esterno ? 'ingresso' : 'arrivo'); if (k === meta) ruoli.push('meta'); if (discesa && k === discesa.zona) ruoli.push('discesa'); if (z.segreta) ruoli.push('segreta'); if (palesiU.length >= 3) ruoli.push('snodo'); if (palesiU.length === 1 && k !== ing) ruoli.push('vicolo cieco'); if (z.alta) ruoli.push('posizione dominante');
+      const luce = z.tipo === 'sommersa' ? "buio sott'acqua" : fam === 'caverna' ? 'buio' : fam === 'chiuso' ? (par.strato === 'moderno' ? "luci d'emergenza" : par.strato === 'industriale' && z.tipo === 'sala' ? 'lampade a gas' : 'buio') : fam === 'rovine' ? (!o.esterno ? 'buio' : z.scoperta ? 'giorno' : 'penombra') : z.tipo === 'relitto' ? (z.sommerso ? 'penombra sotto coperta' : 'giorno') : z.tipo === 'stanza' ? 'penombra' : (difficile > z.celle.length * 0.4 ? 'ombra fitta' : 'giorno');
       const frasi = [];
       if (z.alta) frasi.push('Posizione dominante: da qui si tiene sotto tiro ' + (verso.length ? (verso.length === 1 ? 'la zona ' : 'le zone ') + verso.join(', ') : 'il terreno attorno') + '.');
-      if (palesiU.length === 1 && k !== g.ingresso) frasi.push('Vicolo cieco: chi entra ha una sola via di ritirata.'); else if (palesiU.length >= 3) frasi.push('Snodo con ' + palesiU.length + ' uscite: difficile da tenere, facile da aggirare.');
+      if (palesiU.length === 1 && k !== ing) frasi.push('Vicolo cieco: chi entra ha una sola via di ritirata.'); else if (palesiU.length >= 3) frasi.push('Snodo con ' + palesiU.length + ' uscite: difficile da tenere, facile da aggirare.');
       if (stretto === 1 && palesiU.length) frasi.push("L'accesso più stretto è largo un quadretto: due difensori lo chiudono.");
       if (bagnato > z.celle.length * 0.4) frasi.push(TECNICO[par.strato] ? 'Si nuota: equipaggiamento pesante ed elettronica sono un problema.' : 'Si nuota: armature pesanti e archi bagnati sono un problema.');
       else if (campo >= 70 && !z.alta) frasi.push('Campo aperto: chi tira da lontano comanda.'); else if (campo < 40) frasi.push('Vista corta: si combatte a pochi passi.');
       if (ripari >= 6 && frasi.length < 3) frasi.push('Molti ripari (' + ripari + '): ci si avvicina a balzi.'); else if (!ripari && frasi.length < 3) frasi.push('Nessun riparo: chi arriva per secondo è allo scoperto.');
       if (!frasi.length) frasi.push(palesiU.length === 2 ? 'Passaggio obbligato tra due zone: chi lo tiene decide chi passa.' : 'Spazio senza vantaggi evidenti: decide chi arriva per primo.');
-      const liv = k === meta ? Math.min(3, par.pericolo + 1) : k === g.ingresso ? Math.max(1, par.pericolo - 1) : par.pericolo, tiro = rz();
-      let presenza = k === g.ingresso && par.pericolo < 3 ? null : (tiro < 0.3 && k !== meta ? null : PRESENZE[par.strato][Math.max(0, Math.min(2, liv - (tiro > 0.85 ? 0 : 1)))][rz.int(4)]);
+      const liv = k === presidio ? Math.min(3, par.pericolo + 1) : k === ing ? Math.max(1, par.pericolo - 1) : par.pericolo, tiro = rz();
+      let presenza = k === ing && par.pericolo < 3 ? null : (tiro < 0.3 && k !== presidio ? null : PRESENZE[par.strato][Math.max(0, Math.min(2, liv - (tiro > 0.85 ? 0 : 1)))][rz.int(4)]);
       if (civ) { const t = rc(); if (presenza && !z.segreta && t < 0.55) presenza = (k === meta ? 'chi comanda qui per conto ' : liv >= 3 ? 'una squadra scelta ' : t < 0.25 ? 'due sentinelle ' : 'una pattuglia ') + diCiv; }
       const pericolo = rz.prob(0.2 + par.pericolo * 0.12) ? PERICOLI[fam][rz.int(4)] : null, bottino = (k === meta || z.segreta || rz.prob(0.22)) ? BOTTINO[par.strato][rz.int(4)] : null;
       z.scheda = { area: z.celle.length, mq: Math.round(z.celle.length * METRI * METRI), uscite, ripari, campo, vede: verso, stretto, luce, difficile: Math.round(100 * difficile / z.celle.length), acqua: Math.round(100 * bagnato / z.celle.length), ruoli, tattica: frasi.slice(0, 3).join(' '), presenza, pericolo, bottino,
         master: z.segreta ? SEGRETI[rz.int(SEGRETI.length)] : k === meta ? "Qui sta ciò per cui vale la pena entrare: decidi che cos'è prima di cominciare." : null };
+      // scale della zona, dette in chiaro: il campo c'e' solo dove c'e' una scala
+      const qui = scale.filter(s => s.zona === k); if (qui.length) z.scheda.scale = qui.map(s => ({ verso: s.verso, alPiano: s.alPiano, x: s.cella % W, y: Math.floor(s.cella / W), testo: testoScala(s) }));
     });
-    // elementi sulla pianta: ingresso, meta, trappole (solo Master), bottino
-    elementi.push({ tipo: 'ingresso', x: g.soglia[0], y: g.soglia[1] }, { tipo: 'meta', x: zone[meta].cx, y: zone[meta].cy });
+    // elementi sulla pianta: ingresso, meta, scale, trappole (solo Master), bottino
+    if (o.esterno) elementi.push({ tipo: 'ingresso', x: g.soglia[0], y: g.soglia[1] }); if (meta >= 0) elementi.push({ tipo: 'meta', x: zone[meta].cx, y: zone[meta].cy });
+    for (const s of scale) elementi.push({ tipo: 'scala', verso: s.verso, x: s.cella % W, y: Math.floor(s.cella / W), zona: s.zona + 1, alPiano: s.alPiano, nota: testoScala(s) });
     { const rt = r.figlio('trappole'), cand = []; for (let i = 0; i < c.length; i++) if (c[i] === T.CORR || c[i] === T.PORTA || c[i] === T.SECCA) cand.push(i); for (let k = par.pericolo, prove = 0; k > 0 && cand.length && prove < 30; prove++) { const i = cand[rt.int(cand.length)]; if (elementi.some(e => Math.hypot(e.x - i % W, e.y - Math.floor(i / W)) < 5)) continue; elementi.push({ tipo: 'trappola', x: i % W, y: Math.floor(i / W), segreto: true, nota: TRAPPOLE[par.strato] }); k--; } }
     zone.forEach(z => { if (z.scheda.bottino) elementi.push({ tipo: 'bottino', x: z.cx, y: z.cy, zona: z.id, segreto: !!z.segreta }); });
     let calp = 0; for (let i = 0; i < c.length; i++) if (COSTO[c[i]] > 0) calp++;
     const lista = e => ({ a: e.a + 1, b: e.b + 1, tipo: tipoArco(e), passi: Math.max(1, Math.round(e.passi)), fronte: e.fronte, segreto: !!(e.band & F_SEGRETA) || zone[e.a].segreta || zone[e.b].segreta });
     const correnti = {}; for (const k of Object.keys(g.correnti || {})) if (c[k] === T.CORRENTE) correnti[k] = g.correnti[k];
-    return { v: VERSIONE, par, W, H, metri: METRI, celle: Array.from(c), correnti, ingresso: g.ingresso + 1, meta: meta + 1,
+    const out = { v: VERSIONE, par, W, H, metri: METRI, celle: Array.from(c), correnti, ingresso: ing + 1, meta: meta >= 0 ? meta + 1 : null,
       zone: zone.map(z => ({ id: z.id, nome: z.nome, tipo: z.tipo, cx: z.cx, cy: z.cy, celle: z.celle, segreta: !!z.segreta, alta: !!z.alta, scoperta: !!z.scoperta, sommerso: !!z.sommerso, scheda: z.scheda })),
       archi: archi.map(lista), elementi,
-      rapporto: { zone: zone.length, archi: archi.length, connesso, connessoGiocatore, riparazioni, segrete: zone.filter(z => z.segreta).length, calpestabile: Math.round(100 * calp / c.length), aNuoto: archi.filter(e => e.band & F_NUOTO).length, trappole: elementi.filter(e => e.tipo === 'trappola').length } };
+      rapporto: { zone: zone.length, archi: archi.length, connesso: S.connesso, connessoGiocatore: S.connessoGiocatore, riparazioni: S.riparazioni, segrete: zone.filter(z => z.segreta).length, calpestabile: Math.round(100 * calp / c.length), aNuoto: archi.filter(e => e.band & F_NUOTO).length, trappole: elementi.filter(e => e.tipo === 'trappola').length } };
+    if (o.piano) out.piano = o.piano;
+    return out;
+  }
+  // Un dungeon. Con par.piani > 1 (solo negli ambienti che hanno un «sotto») restituisce il piano 1 con la forma di sempre e in piu':
+  //   piani: [piano 1, piano 2, …]   ognuno con la forma di un dungeon, piu' piano: n. L'ultimo ha la meta; negli altri meta e' null.
+  //   scale: [{ da: { piano, zona, cella }, a: { piano, zona, cella } }]   zona = id della zona, cella = y * W + x, uguale nei due piani.
+  // Il piano n >= 2 nasce dallo stesso generatore con il seme par.seme + '#p' + n; ci si arriva dalla scala che sale (ingresso = zona d'arrivo).
+  function genera(par) {
+    par = normalizza(par); const N = par.piani || 1, P = [pianta(par, par.seme, false)];
+    for (let n = 2; n <= N; n++) P.push(pianta(par, par.seme + '#p' + n, true));
+    const arrivi = [P[0].g.ingresso], legami = [];
+    for (let n = 0; n < P.length - 1; n++) { const s = collega(P[n], P[n + 1], arrivi[n], n ? legami[n - 1].cella : -1);
+      if (!s) { P.length = n + 1; if (P.length > 1) par.piani = P.length; else delete par.piani; break; }   // non dovrebbe succedere: nessun punto dove far passare la scala. Il dungeon si ferma al piano che ha.
+      legami.push(s); arrivi.push(s.zonaB); }
+    if (P.length === 1) return contenuti(P[0], par, { arrivo: arrivi[0], esterno: true, ultimo: true });
+    const piani = P.map((S, n) => { const scale = [];
+      if (n) scale.push({ verso: 'su', cella: legami[n - 1].cella, zona: arrivi[n], alPiano: n });
+      if (n < P.length - 1) scale.push({ verso: 'giu', cella: legami[n].cella, zona: legami[n].zonaA, alPiano: n + 2 });
+      return contenuti(S, par, { piano: n + 1, arrivo: arrivi[n], esterno: !n, ultimo: n === P.length - 1, scale }); });
+    const scale = legami.map((s, n) => ({ da: { piano: n + 1, zona: s.zonaA + 1, cella: s.cella }, a: { piano: n + 2, zona: s.zonaB + 1, cella: s.cella } }));
+    return Object.assign({}, piani[0], { piani, scale, rapporto: Object.assign({}, piani[0].rapporto, { piani: piani.length, scale: scale.length, scavi: legami.filter(s => s.scavo).length }) });
   }
 
   // ---------- vista Giocatore: quello che il Master non mostra sparisce dai dati, non solo dallo schermo ----------
+  // Vale per ogni piano: zone segrete e loro contenuto spariscono da tutti. Le scale restano: non stanno mai in una zona segreta.
   function vista(d, master) {
     if (master) return d;
+    const v = vistaPiano(d); if (d.piani) v.piani = d.piani.map(vistaPiano);
+    return v;
+  }
+  function vistaPiano(d) {
     const celle = d.celle.slice(), pieno = /^(aperto|avamposto|acqua)$/.test(d.par.ambiente) ? T.ROCCIA : T.MURO, via = new Set(d.zone.filter(z => z.segreta).map(z => z.id));
     for (const z of d.zone) if (z.segreta) for (const i of z.celle) celle[i] = pieno; for (let i = 0; i < celle.length; i++) if (celle[i] === T.SEGRETA) celle[i] = pieno;
     { const W = d.W, ing = d.zone.find(z => z.id === d.ingresso), visto = new Uint8Array(celle.length), pila = [ing.cy * W + ing.cx]; visto[pila[0]] = 1;
@@ -370,8 +462,25 @@
       rapporto: Object.assign({}, d.rapporto, { segrete: 0, trappole: 0, zone: d.zone.filter(z => !z.segreta).length, archi: d.archi.filter(e => !e.segreto).length }) });
   }
   // Controllo indipendente dal grafo: dal punto d'ingresso si allaga la pianta e si guarda quali zone si toccano.
+  // Con piu' piani: { ok, fuori (del piano 1), piani: [{ piano, ok, fuori }], scale: true|false, scaleRotte: [n. d'ordine] }.
+  // ok vuol dire che ogni piano e' connesso dal proprio arrivo e che ogni scala ha la gemella nella stessa casella del piano sotto.
+  // Su un piano preso da solo (d.piani[n]) risponde { ok, fuori } di quel piano.
   function verifica(d) {
-    const W = d.W, c = d.celle, visto = new Uint8Array(c.length), ing = d.zone.find(z => z.id === d.ingresso), pila = [ing.cy * W + ing.cx]; visto[pila[0]] = 1;
+    const v = verificaPiano(d); if (!d.piani) return v;
+    const piani = d.piani.map(p => Object.assign({ piano: p.piano }, verificaPiano(p))), scale = d.scale || [], scaleRotte = scale.map((s, k) => combacia(d, s) ? 0 : k + 1).filter(Boolean), combaciano = !scaleRotte.length && scale.length === d.piani.length - 1;
+    return { ok: piani.every(p => p.ok) && combaciano, fuori: v.fuori, piani, scale: combaciano, scaleRotte };
+  }
+  // Una scala combacia se nei due piani (uno sotto l'altro, stessa griglia) sta nella stessa casella, calpestabile, dentro una zona non segreta,
+  // con il suo segno su tutte e due le piante, e se il piano di sotto parte proprio da li'.
+  function combacia(d, s) {
+    const A = d.piani[s.da.piano - 1], B = d.piani[s.a.piano - 1]; if (!A || !B || s.a.piano !== s.da.piano + 1 || A.W !== B.W || A.H !== B.H || s.da.cella !== s.a.cella) return false;
+    const i = s.da.cella, x = i % A.W, y = (i - x) / A.W, zA = A.zone.find(z => z.id === s.da.zona), zB = B.zone.find(z => z.id === s.a.zona), segno = (p, verso) => p.elementi.some(e => e.tipo === 'scala' && e.verso === verso && e.x === x && e.y === y);
+    return COSTO[A.celle[i]] > 0 && COSTO[B.celle[i]] > 0 && !!zA && !!zB && !zA.segreta && !zB.segreta && zA.celle.includes(i) && zB.celle.includes(i) && B.ingresso === s.a.zona && segno(A, 'giu') && segno(B, 'su');
+  }
+  function verificaPiano(d) {
+    // nei piani sotto il primo si parte dalla scala che sale, non dal centro della zona d'arrivo
+    const su = d.piano > 1 ? d.elementi.find(e => e.tipo === 'scala' && e.verso === 'su') : null;
+    const W = d.W, c = d.celle, visto = new Uint8Array(c.length), ing = d.zone.find(z => z.id === d.ingresso), pila = [su ? su.y * W + su.x : ing.cy * W + ing.cx]; visto[pila[0]] = 1;
     while (pila.length) { const u = pila.pop(), ux = u % W, uy = (u - ux) / W; for (const [dx, dy] of D4) { const x = ux + dx, y = uy + dy; if (x < 0 || y < 0 || x >= W || y >= d.H) continue; const v = y * W + x; if (!visto[v] && COSTO[c[v]] > 0) { visto[v] = 1; pila.push(v); } } }
     const fuori = d.zone.filter(z => !z.celle.some(i => visto[i])).map(z => z.id); return { ok: !fuori.length, fuori };
   }
@@ -396,5 +505,5 @@
   }
   const semeDa = (...parti) => String(hash(parti.join('|')) % 1000000);
 
-  Lab.Dungeon = { VERSIONE, T, COSTO, AMBIENTI, TAGLIE, STRATI, METRI, prng, hash, genera, vista, verifica, suggerisci, suggerisciPunto, semeDa };
+  Lab.Dungeon = { VERSIONE, FORMATO, MAX_PIANI, T, COSTO, AMBIENTI, TAGLIE, STRATI, METRI, prng, hash, genera, vista, verifica, ammettePiani, pianiDi, suggerisci, suggerisciPunto, semeDa };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -112,13 +112,19 @@
     for (const z of d.zone) { const [cx, cy] = centro(z.cx, z.cy), ke = o.numeri || 1, r = c * ke * (z.id > 9 ? 0.86 : 0.78), ing = z.id === d.ingresso, meta = d.meta && z.id === d.meta;
       g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = ing ? st.acc : meta ? st.oro : st.disco; g.fill(); g.lineWidth = Math.max(1.5, c * 0.12); g.strokeStyle = z.segreta ? st.oro : st.orlo; if (z.segreta) g.setLineDash([c * 0.24, c * 0.2]); g.stroke(); g.setLineDash([]);
       g.fillStyle = ing || meta ? st.ink : st.cifra; g.font = '700 ' + Math.round(c * ke * (z.id > 9 ? 0.8 : 0.93)) + 'px ' + st.carattere; g.fillText(String(z.id), cx, cy + c * ke * 0.05); }
+    // scale tra i piani: targhetta con il profilo dei gradini e una freccia (in giù per chi scende, in su per chi sale). Sopra i numeri, così non restano mai nascoste.
+    for (const e of d.elementi) { if (e.tipo !== 'scala') continue; const [cx, cy] = centro(e.x, e.y), s = c * 1.3, x0 = cx - s / 2, y0 = cy - s / 2, giu = e.verso === 'giu', P = (u, v) => [x0 + u * s, y0 + (giu ? v : 1 - v) * s];
+      g.fillStyle = st.acc; g.strokeStyle = st.ink; g.lineWidth = Math.max(1, c * 0.1); g.beginPath(); g.rect(x0, y0, s, s); g.fill(); g.stroke();
+      g.lineWidth = Math.max(1.2, c * 0.12); g.beginPath(); [[0.16, 0.3], [0.38, 0.3], [0.38, 0.52], [0.6, 0.52], [0.6, 0.74], [0.84, 0.74]].forEach(([u, v], k) => { const p = P(u, v); if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke();
+      const a = P(0.74, 0.46), b = P(0.6, 0.18), q = P(0.88, 0.18); g.fillStyle = st.ink; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(q[0], q[1]); g.closePath(); g.fill(); }
     return cv;
   }
 
   // voci della legenda: solo ciò che su questa pianta c'è davvero
   function voci(d, st) {
-    const presenti = new Set(d.celle), segni = [['IN', 'Ingresso', st.acc]];
-    if (d.meta) segni.push(['◆', 'Meta e bottino', st.oro]); if (d.elementi.some(e => e.tipo === 'trappola')) segni.push(['✕', 'Trappola', st.rosso]);
+    const presenti = new Set(d.celle), ha = (tipo, verso) => d.elementi.some(e => e.tipo === tipo && (!verso || e.verso === verso)), segni = ha('ingresso') ? [['IN', 'Ingresso', st.acc]] : [];
+    if (ha('scala', 'su')) segni.push(['▲', 'Scala che sale', st.acc]); if (ha('scala', 'giu')) segni.push(['▼', 'Scala che scende', st.acc]);
+    if (d.meta) segni.push(['◆', 'Meta e bottino', st.oro]); else if (ha('bottino')) segni.push(['◆', 'Bottino', st.oro]); if (ha('trappola')) segni.push(['✕', 'Trappola', st.rosso]);
     return { terreni: LEGENDA.filter(l => presenti.has(l[0])).map(([t, n]) => [t, n, t === T.PORTA ? st.porta : t === T.SEGRETA ? st.oro : t === T.COPERTURA ? st.tratto || scurisci(st.pal[t], 0.6) : st.pal[t]]), segni };
   }
   const virgola = n => String(Math.round(n * 10) / 10).replace('.', ',');

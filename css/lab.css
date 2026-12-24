@@ -605,3 +605,18 @@ html.visore-aperto, html.visore-aperto body { overflow: hidden; }
   .dg-mappa { display: grid; place-items: center; }
   .dg-mappa canvas { width: auto; max-width: 100%; max-height: calc(100dvh - 128px); }
 }
+
+/* dungeon a più piani */
+/* fila «Piano 1 … Piano N»: su una riga sola; se non ci sta scorre dentro di sé, la pagina resta ferma */
+.dg-piani { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; margin-top: 14px; padding: 2px 0 4px; scrollbar-width: none; }
+.dg-piani::-webkit-scrollbar { display: none; }
+.dg-piani + .dg-mappa { margin-top: 8px; }
+.dg-verifica + .dg-verifica { margin-top: 6px; }
+/* scale nella scheda tattica: testo in chiaro e tasto per passare al piano dall'altra parte */
+.dg-scheda dd ul.dg-scale li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.dg-scheda dd ul.dg-scale li > span { flex: 1 1 12em; min-width: 0; }
+.dg-scheda dd ul.dg-scale .btn { min-height: 40px; padding: 0 13px; flex: none; white-space: nowrap; overflow-wrap: normal; }
+/* stampa: ogni piano dal secondo in giù comincia su una pagina sua, con il titolo «Piano n» */
+.dg-doc .dg-piano-tit { margin: 12mm 0 5mm; padding-bottom: 2.4mm; border-bottom: 2.5pt solid currentColor; font-size: 22pt; font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; break-before: page; page-break-before: always; break-after: avoid; page-break-after: avoid; }
+.dg-doc .dg-piano-tit[data-piano="1"] { margin-top: 0; break-before: auto; page-break-before: auto; }
+.dg-doc .dg-piano-tit small { display: block; margin-bottom: 1.2mm; font: 700 7.4pt/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
