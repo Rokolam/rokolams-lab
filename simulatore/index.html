@@ -360,7 +360,7 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       <p><b>Accrescimento:</b> energia di legame U = 3GM²/5R; ΔT = U/(M·c<sub>p</sub>) → oceano di magma; il ferro affonda (differenziazione).</p>
       <p><b>Raffreddamento:</b> irraggiamento di Stefan-Boltzmann; la crosta si forma quando la superficie scende sotto il solidus, gli oceani si condensano sotto 100 °C (a 1 bar).</p>
       <p><b>Tettonica:</b> ogni placca ruota attorno a un polo di Eulero (v = ω × r). Margini divergenti → nuova crosta oceanica; convergenti → subduzione (la crosta più densa e più vecchia affonda), archi vulcanici, fosse e orogenesi da collisione continentale. Rift periodici spezzano i continenti (ciclo dei supercontinenti).</p>
-      <p><b>Quote:</b> isostasia di Airy (ρ<sub>crosta</sub> 2,85, ρ<sub>mantello</sub> 3,3 g/cm³); fondali per raffreddamento del semispazio: profondità = 2,5 + 0,35·√età km; montagne limitate da h<sub>max</sub> ∝ 1/g; erosione per diffusione.</p>
+      <p><b>Quote:</b> isostasia di Airy (ρ<sub>crosta</sub> 2,85, ρ<sub>mantello</sub> 3,3 g/cm³); fondali per raffreddamento: profondità = 2,5 + 0,35·√età km, fino a 5,6 km (modello a placca); montagne limitate da h<sub>max</sub> ∝ 1/g (la media di una cella di 111 km arriva a metà); erosione fino al livello del mare, con i sedimenti che costruiscono pianure costiere e piattaforme.</p>
       <p><b>Oceani:</b> livello del mare calcolato dal volume d'acqua disponibile riempiendo i bacini.</p>
       <p><b>Clima:</b> T<sub>eq</sub> = 278,6·L<sup>¼</sup>(1−A)<sup>¼</sup>/√d K + effetto serra; gradiente latitudinale ridotto dall'inclinazione assiale; −6,5 °C/km di quota; celle di Hadley più larghe se il pianeta ruota lento; piogge con Clausius-Clapeyron (+7 %/°C), distanza dal mare e ombra pluviometrica sui venti dominanti; biomi di Whittaker.</p>
       <p><b>Atmosfera:</b> parametro di Jeans v<sub>fuga</sub>/v<sub>termica</sub>(H₂O, 1000 K) &gt; 6 per trattenere l'acqua. Sotto ~0,3 masse terrestri o senza acqua: coperchio stagnante, niente placche.</p>
@@ -492,6 +492,18 @@ function mathScarto(){let mx=0,a=987654321;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;
 const G=6.674e-11, ME=5.972e24, RE=6.371e6, SIGMA=5.670e-8;
 const W=360, H=180, N=W*H, DEG=Math.PI/180;
 const RHO_C=2.85, RHO_M=3.3, ISO=1-RHO_C/RHO_M;
+// Taratura del rilievo sulla Terra. KEEL: la litosfera continentale, spessa e fredda, pesa sul galleggiamento della crosta (km);
+// con dorsale a −2,5 km la crosta media dei continenti (39 km) sta a ≈ +0,9 km e un altopiano di 70 km a ≈ +5 km, come sulla Terra.
+// PLAT: la quota media di una cella di 1° (≈ 111 km) è una frazione della vetta più alta che la roccia regge (Tibet ≈ 5,2 km, Everest 8,85 km).
+const KEEL=0.9, PLAT=0.5;
+// T_EQ: spessore a cui l'erosione riporta la crosta continentale (km). OCE_MAX: profondità a cui il fondale vecchio smette di sprofondare
+// (modello a placca GDH1 di Stein e Stein 1992: asintoto a 5,65 km).
+const T_EQ=35,OCE_MAX=-5.6,T_SHELF=33;
+// Livello di base (bordo libero costante, Wise 1974): dove c'è un oceano l'erosione spiana i continenti fino a poco sopra il mare e la crosta
+// stabile si assottiglia di conseguenza. FREE = quota della piattaforma stabile sul mare (km; mediana delle terre emerse sulla Terra ≈ 0,4).
+// T_MIN = spessore minimo a cui può ridursi la crosta stabile (km). KX = abbassamento dei continenti che ne deriva (km), ricalcolato a ogni istantanea:
+// equivale a uno spessore di equilibrio T_EQ − KX/ISO; resta 0 sui pianeti senza oceani.
+const FREE=0.4,T_MIN=22;let KX=0;
 
 // ---------- parametri ----------
 const P=[
@@ -503,7 +515,7 @@ const P=[
   {id:'tilt',  n:'Inclinazione assiale (°)', min:0, max:60, st:0.5, v:23.5},
   {id:'rot',   n:'Durata del giorno (ore)', min:6, max:240, st:1, v:24},
   {id:'plates',n:'Numero di placche iniziali', min:4, max:18, st:1, v:10},
-  {id:'cont',  n:'Crosta continentale iniziale (%)', min:5, max:45, st:1, v:22},
+  {id:'cont',  n:'Crosta continentale (%)', min:5, max:60, st:1, v:40},
   {id:'seed',  n:'Seme', min:1, max:99999, st:1, v:4242},
 ];
 const par={}; P.forEach(p=>par[p.id]=p.v);par.races=0;   // il numero di razze non è più un cursore: lo decide il registro dei popoli
@@ -619,16 +631,25 @@ function step(){
         if(thick[i]>=26){nThick[i]=thick[i]*0.8;nAge[i]=age[i];}else{nThick[i]=7;nAge[i]=0;}}
       else{nPlate[i]=wi;nThick[i]=wt;nAge[i]=wa;
         if(cnt>1){
-          if(wt>=20&&lt>=20){nThick[i]=wt+lt*0.8;nOro[i]=Math.min(1,nOro[i]+0.5);}        // collisione continentale
+          if(wt>=20&&lt>=20){nThick[i]=wt+lt;nOro[i]=Math.min(1,nOro[i]+0.5);}        // collisione continentale
           else if(wt>=20){nThick[i]=wt+0.9*ENVF.volc;nOro[i]=Math.min(1,nOro[i]+0.35);nTr[i]=1;}      // subduzione sotto continente
           else{nThick[i]=wt+1.1*ENVF.volc;nOro[i]=Math.min(1,nOro[i]+0.25);nTr[i]=1;}                  // arco insulare
         }}
     }}
   // erosione, isostasia, età
-  const hm=phys.hmax, maxT=7+(hm+2.5)/ISO;
+  const tEq=T_EQ,hm=phys.hmax, maxT=tEq+PLAT*hm/ISO;let eros=0,aTot=0,aCont=0,vCont=0;
   for(let i=0;i<N;i++){nAge[i]+=DT;nOro[i]*=0.85;
-    if(nThick[i]>35)nThick[i]=35+(nThick[i]-35)*DM.exp(-DT/ENVF.tau);
-    if(nThick[i]>maxT)nThick[i]=maxT;}
+    if(nThick[i]>maxT){eros+=(nThick[i]-maxT)*COS[i];nThick[i]=maxT;}
+    if(nThick[i]>tEq){const t1=tEq+(nThick[i]-tEq)*DM.exp(-DT/ENVF.tau);eros+=(nThick[i]-t1)*COS[i];nThick[i]=t1;}
+    aTot+=COS[i];if(nThick[i]>=20){aCont+=COS[i];vCont+=nThick[i]*COS[i];}}
+  // la roccia erosa va al mare e riempie lo spazio disponibile fino al livello di base: prima le piattaforme sommerse, poi il fondale accanto ai
+  // continenti, che si ispessisce fino a diventare piattaforma e pianura costiera. Il fondale diventa crosta continentale solo finché questa è
+  // sotto la quota impostata (par.cont) e i sedimenti si depositano solo finché il volume dei continenti è sotto quota × T_EQ; il resto torna
+  // nel mantello con la subduzione: crescita agli archi e riciclo in equilibrio (Armstrong 1981).
+  if(eros>0&&phys.liquid&&simT>=phys.tOcean&&vCont/aTot<par.cont/100*T_EQ){const M=[],grow=aCont/aTot*100<par.cont;let aw=0;
+    for(let y=1;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,t=nThick[i];if(t>=T_SHELF)continue;
+      if(t>=20||(grow&&(nThick[y*W+(x+W-1)%W]>=20||nThick[y*W+(x+1)%W]>=20||nThick[i-W]>=20||nThick[i+W]>=20))){M.push(i);aw+=COS[i];}}
+    if(aw>0){const d=eros/aw;for(const i of M)nThick[i]=Math.min(T_SHELF,nThick[i]+d);}}
   // diffusione laterale della crosta spessa (erosione e collasso gravitazionale)
   const t2=nThick.slice();
   for(let y=1;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x;if(t2[i]<20)continue;
@@ -660,12 +681,15 @@ function step(){
 
 function elevation(i,t,a,o,tr){
   let h;
-  if(t>=20)h=-2.5+(t-7)*ISO+DETAIL[i]*(0.4+o*1.2);
-  else{h=-2.5-0.35*Math.sqrt(a);if(h<-6.5)h=-6.5;h+=(t-7)*ISO+DETAIL[i]*0.3;if(tr)h-=2.5;}
+  if(t>=20)h=-2.5-KEEL-KX+(t-7)*ISO+DETAIL[i]*(0.4+o*1.2);
+  else{h=-2.5-0.35*Math.sqrt(a);if(h<OCE_MAX)h=OCE_MAX;h+=(t-7)*ISO+DETAIL[i]*0.3;if(tr)h-=2.5;}
   return h;}
 
 function snapshot(){
-  let f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=elevation(i,thick[i],age[i],oro[i],trench[i])*1000;
+  let f=new Float32Array(N);KX=0;for(let i=0;i<N;i++)f[i]=elevation(i,thick[i],age[i],oro[i],trench[i])*1000;
+  if(phys.liquid&&simT>=phys.tOcean&&par.water>0){const plat=-2.5-KEEL+(T_EQ-7)*ISO,kmax=(T_EQ-T_MIN)*ISO;
+    for(let it=0;it<4;it++){const k=Math.min(kmax,Math.max(0,plat-FREE-seaLevel(f)/1000));if(k===KX)break;KX=k;
+      for(let i=0;i<N;i++)f[i]=elevation(i,thick[i],age[i],oro[i],trench[i])*1000;}}
   // filtro di visualizzazione: toglie il rumore della griglia (più largo vicino ai poli)
   for(let pass=0;pass<2;pass++){const g=new Float32Array(N);for(let y=0;y<H;y++){const k=Math.min(10,Math.max(1,Math.round(1/Math.max(0.1,COS[y*W]))));
     for(let x=0;x<W;x++){const i=y*W+x;const u=y>0?i-W:i,d=y<H-1?i+W:i;g[i]=(f[i]*2+f[y*W+(x+k)%W]+f[y*W+(x-k+W*10)%W]+f[u]+f[d])/6;}}f=g;}
@@ -1894,7 +1918,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-24b';
+const VERSIONE='2026-12-24c';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -1923,6 +1947,7 @@ const MODELLI=[
  ['Circolazione atmosferica','celle di Hadley, Ferrel e polari come fasce di venti e di pioggia per latitudine; ampiezza di Hadley ∝ √(durata del giorno)','fasce prescritte: non è un modello di circolazione generale, non risolve le equazioni del moto'],
  ['Piogge','trasporto di umidità lungo i venti dominanti, pioggia orografica e ombra pluviometrica; Clausius-Clapeyron (+7 % per °C)','un solo livello d\'aria, nessuna stagionalità'],
  ['Tettonica','placche rigide che ruotano attorno a poli di Eulero (v = ω × r); isostasia di Airy; fondali ∝ √età','regole cinematiche ai margini; nessuna convezione del mantello'],
+ ['Rilievo tarato sulla Terra','isostasia di Airy con il peso della litosfera continentale (crosta di 39 km a ≈ +0,9 km, 70 km a ≈ +5 km); fondali che smettono di sprofondare a 5,6 km (modello a placca GDH1, Stein e Stein 1992); collisioni che conservano il volume della crosta; rilievi che si consumano con tempo caratteristico di 120 milioni di anni nel clima temperato (ordine di grandezza di Ahnert 1970); i sedimenti riempiono piattaforme e margini fino al livello di base; crosta continentale in equilibrio tra crescita e riciclo (Armstrong 1981); dove c\'è un oceano la piattaforma stabile sta a 400 m sul mare (bordo libero, Wise 1974)','la quota di una cella è la media su circa 111 km, non la vetta: il tetto è metà della montagna più alta che la roccia regge; bordo libero e bilancio della crosta sono chiusure tarate sulla Terra, non ricavate da un modello del mantello'],
  ['Erosione','rilassamento esponenziale del rilievo e diffusione dei versanti','nessuna incisione fluviale (legge della potenza del flusso)'],
  ['Idrologia','riempimento delle depressioni (priority-flood, Barnes 2014), deflusso D8, portata accumulata sulla rete; evapotraspirazione di Holland (1978) e curva di Budyko (1974); laghi con bilancio afflusso−evaporazione','griglia di 1°: sono cartografati i corsi con portata media ≥ 150 m³/s (al più il 10 % delle celle); nessuna falda'],
  ['Biomassa','produttività primaria netta con il modello Miami (Lieth 1975) da temperatura e piogge, più l\'acqua dei fiumi per l\'irrigazione','suoli e nutrienti non simulati'],
@@ -2981,13 +3006,13 @@ function validationHtml(v){const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&am
       return head+`<div>${mark} ${esc(x.test)}${x.errori!=null?`: ${x.errori}/${x.su}`:''}${x.dettaglio?` <span style="opacity:.75">· ${esc(x.dettaglio)}</span>`:''}</div>`;}).join('');}
 // ---------- AMBIENTAZIONI GEOGRAFICHE: guidano parametri fisici reali ----------
 const ENVS={
-  temperato:{n:'Temperato',p:{gh:33,water:1,tilt:23.5,cont:22,plates:10},rain:1,tau:300,volc:1},
-  arido:{n:'Arido',p:{gh:40,water:0.55,tilt:20,cont:32,plates:9},rain:0.55,tau:500,volc:1},
-  glaciale:{n:'Glaciale',p:{gh:16,water:1,tilt:28,cont:24,plates:10},rain:0.8,tau:200,volc:1},
-  vulcanico:{n:'Vulcanico / giovane',p:{gh:45,water:1,tilt:23.5,cont:16,plates:16},rain:1.1,tau:450,volc:1.6},
-  arcipelago:{n:'Arcipelago',p:{gh:34,water:1.7,tilt:23.5,cont:14,plates:14},rain:1.2,tau:300,volc:1.3}};
-let ENVK='temperato',ENVF={rain:1,tau:300,volc:1};
-function applyEnv(k){ENVK=k;const E=ENVS[k];if(!E){ENVF={rain:1,tau:300,volc:1};return;}ENVF={rain:E.rain,tau:E.tau,volc:E.volc};
+  temperato:{n:'Temperato',p:{gh:33,water:1,tilt:23.5,cont:40,plates:10},rain:1,tau:120,volc:1},
+  arido:{n:'Arido',p:{gh:40,water:0.55,tilt:20,cont:50,plates:9},rain:0.55,tau:200,volc:1},
+  glaciale:{n:'Glaciale',p:{gh:16,water:1,tilt:28,cont:42,plates:10},rain:0.8,tau:80,volc:1},
+  vulcanico:{n:'Vulcanico / giovane',p:{gh:45,water:1,tilt:23.5,cont:30,plates:16},rain:1.1,tau:180,volc:1.6},
+  arcipelago:{n:'Arcipelago',p:{gh:34,water:1.7,tilt:23.5,cont:24,plates:14},rain:1.2,tau:120,volc:1.3}};
+let ENVK='temperato',ENVF={rain:1,tau:120,volc:1};
+function applyEnv(k){ENVK=k;const E=ENVS[k];if(!E){ENVF={rain:1,tau:120,volc:1};return;}ENVF={rain:E.rain,tau:E.tau,volc:E.volc};
   for(const [id,v] of Object.entries(E.p)){const el=document.getElementById(id);if(!el)continue;el.value=v;par[id]=v;const lb=document.getElementById('v_'+id);if(lb)lb.textContent=v;}}
 
 // ---------- TINTA D'ATMOSFERA DEGLI STRATI (facoltativa, spenta di serie) ----------

@@ -2,17 +2,15 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.7.0';
+  Lab.VERSIONE = '1.8.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Simulatore di mappe: IL MOTORE È CAMBIATO (build 2026-12-24b). A parità di seme e impostazioni il mondo non è più quello di prima: i centri sono meno e più distanziati, ci sono gli accampamenti dei popoli e le grotte stanno in altri punti. Le mappe già importate nei progetti restano come sono.',
-    'Simulatore: da questa build, stesso seme e stesse impostazioni danno di nuovo sempre lo stesso mondo.',
-    'Simulatore: le immagini esportate hanno lo stesso orientamento dei JSON (bordo sinistro a −180°, nord in alto). In Export la casella «Centra la carta sull\'oceano» rimette la carta centrata, e la rotazione è scritta nel file.',
-    'Simulatore: fino a 12 razze e 12 popoli attivi insieme.',
-    'Simulatore: un popolo attivo con meno di 3 centri riceve accampamenti stabili (piazzeforti per i nomadi), se c\'è posto alle distanze dei borghi.',
-    'Simulatore: ogni grotta ha la sua descrizione, presa dal terreno: imbocco, roccia, aria, acqua, chilometri di gallerie e centro abitato più vicino.',
-    'Mappa: accampamenti, piazzeforti e metropoli compaiono col loro nome nell\'elenco dei luoghi, nelle schede e nella stampa.',
-    'Mappa: un mondo senza guerre mostra «0 guerre» invece di una casella vuota.'];
+    'Simulatore di mappe: IL MOTORE È CAMBIATO DI NUOVO (build 2026-12-24c). A parità di seme e impostazioni il mondo non è quello della 1.7.0 né quello di prima: cambiano coste, quote, fiumi, centri e regni. Le mappe già importate nei progetti restano come sono.',
+    'Simulatore: rilievo tarato sulla Terra, con pianure vere e montagne meno alte. La quota mediana delle terre scende da circa 3 km a 500–730 m; la massima da circa 10 km a meno di 5 km (è la media di una cella larga circa 111 km, non una vetta).',
+    'Simulatore: il parametro «Crosta continentale iniziale (%)» ora si chiama «Crosta continentale (%)» e parte da 40.',
+    'Simulatore: dentro questa build, stesso seme e stesse impostazioni danno sempre lo stesso mondo.',
+    'Restano le novità della 1.7.0: immagini e JSON con lo stesso orientamento, fino a 12 razze e 12 popoli attivi, accampamenti per i popoli con pochi centri, una descrizione diversa per ogni grotta.',
+    'Mappa: accampamenti, piazzeforti e metropoli compaiono col loro nome nell\'elenco dei luoghi, nelle schede e nella stampa.'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
