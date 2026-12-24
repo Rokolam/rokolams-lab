@@ -63,6 +63,8 @@
   }
 
   const TIPO_IT = { city: 'città', village: 'villaggio', outpost: 'avamposto', ruin: 'rovine', cave: 'caverna' };
+  // Il nome del tipo di un luogo, in minuscolo. Dalla build 2026-12-24b il simulatore dice anche la classe del centro e se è un accampamento stabile.
+  const tipoLuogo = l => l.capitale ? 'capitale' : l.accampamento && l.tipo === 'outpost' ? 'piazzaforte' : l.accampamento && l.tipo === 'village' ? 'accampamento' : l.tipo === 'city' && l.classe === 'metropoli' ? 'metropoli' : TIPO_IT[l.tipo];
   const STATO_IT = { active: 'integro', damaged: 'danneggiato', destroyed: 'distrutto', reconquered: 'conquistato di recente', hidden: 'nascosto' };
   // Come nominare un luogo della mappa dentro una frase.
   function luogoForme(l) {
@@ -196,6 +198,7 @@
         cronaca: s.cronaca || [], lat: s.lat, lon: s.lon, terra: terraDi(p), monti: montiDi(p),
         bioma: bio && biomi[bio[i]] ? biomi[bio[i]] : null, temp: T ? T[i] : null, pioggia: Pr ? Pr[i] : null };
       if (s.regione != null && regionePerId.has(s.regione)) o.regione = regionePerId.get(s.regione).nome; if (s.popolazione) o.pop = s.popolazione; if (s.porto) o.porto = true; if (s.fortezza) o.fortezza = true;
+      if (s.accampamento) o.accampamento = true; if (s.classe) o.classe = s.classe;
       return o;
     });
     const perSid = new Map(luoghi.map(l => [l.sid, l]));
@@ -335,7 +338,7 @@
     for (const l of M.luoghi) { if (l.nascosto && !master) continue;
       const rg = regno(M, l.regno);
       out.push({ id: l.id, gruppo: l.tipo === 'ruin' ? 'rovine' : l.tipo === 'cave' ? 'caverne' : 'insediamenti', nome: l.nome, segreto: l.nascosto,
-        sotto: [l.capitale ? 'capitale' : TIPO_IT[l.tipo], rg ? rg.nome : null, l.terra].filter(Boolean).join(' · '), lat: l.lat, lon: l.lon }); }
+        sotto: [tipoLuogo(l), rg ? rg.nome : null, l.terra].filter(Boolean).join(' · '), lat: l.lat, lon: l.lon }); }
     for (const g of M.regioni || []) { const rg = regno(M, g.regno); out.push({ id: g.id, gruppo: 'regioni', nome: g.nome, sotto: [rg ? rg.nome : null, g.capitale ? 'regione della capitale' : g.marca ? 'marca staccata' : null, g.pop ? migliaia(g.pop) + ' abitanti' : null].filter(Boolean).join(' · '), lat: g.lat, lon: g.lon }); }
     for (const z of M.fazioni || []) { const sede = z.sede ? M.luoghi.find(l => l.nome === z.sede && (master || !l.nascosto)) : null; out.push({ id: z.id, gruppo: 'fazioni', nome: z.nome, sotto: [z.tipo, z.popolo, z.att].filter(Boolean).join(' · '), lat: sede ? sede.lat : null, lon: sede ? sede.lon : null }); }
     for (const f of M.fiumi) out.push({ id: f.id, gruppo: 'fiumi', nome: f.nome, sotto: [kmTesto(f.lung).replace('circa ', '~'), fineFiume(f), f.terra].filter(Boolean).join(' · '), lat: f.foce.lat, lon: f.foce.lon });
@@ -368,7 +371,7 @@
     const righe = [];
     if (id[0] === 's') {
       const a = attorno(M, id, master), l = a.luogo;
-      righe.push([l.capitale ? 'Capitale' : TIPO_IT[l.tipo][0].toUpperCase() + TIPO_IT[l.tipo].slice(1), l.descr]);
+      righe.push([tipoLuogo(l)[0].toUpperCase() + tipoLuogo(l).slice(1), l.descr]);
       if (a.regno) righe.push(['Regno', a.regno.nome + (a.regno.profilo ? ' (' + a.regno.profilo + ')' : '')]);
       if (l.regione) righe.push(['Regione', l.regione]);
       if (l.pop) righe.push(['Abitanti', [migliaia(l.pop), l.porto ? 'porto' : null, l.fortezza ? 'fortezza' : null].filter(Boolean).join(' · ')]);
@@ -416,7 +419,7 @@
       interrotte: M.strade.filter(s => s.stato !== 'attiva').length, toponimi: M.toponimi.length, regioni: (M.regioni || []).length, fazioni: (M.fazioni || []).length };
   }
 
-  const api = { importa, eMappaSimulatore, eMaster, eZona, daZona, politica, punto, quota, campo, gradi, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT };
+  const api = { importa, eMappaSimulatore, eMaster, eZona, daZona, politica, punto, quota, campo, gradi, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT, tipoLuogo };
   root.Lab = root.Lab || {}; root.Lab.Mappa = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

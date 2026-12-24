@@ -2,18 +2,17 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.6.0';
+  Lab.VERSIONE = '1.7.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Story: i nomi composti delle schede restano interi. «Last Descent» è un luogo e «Guardia dei Bastioni» una fazione, non due persone.',
-    'Story: nelle scene parla solo chi ha una scheda Personaggio o è stato scelto. Un nome senza scheda viene segnalato, con il tasto per crearla.',
-    'Story: il motore legge i conti aperti dalle schede dei personaggi, della loro razza e della loro fazione, e ci costruisce sopra le tre strade.',
-    'Story: ogni strada cita un fatto preciso della scena o delle schede. Voce, obiettivo e ruolo non vengono più ricopiati nel testo.',
-    "Story: nuovo tipo di scheda «Nota d'autore», per le cose non ancora decise. Non entra mai in una scena.",
-    'Motore delle scene cambiato: rigenerando una scena già scritta il testo può uscire diverso da prima. Le strade già salvate restano come sono.',
-    'Dungeon: fino a 6 piani, con le scale che combaciano fra un piano e l\'altro.',
-    'Dungeon: il JSON porta un numero di versione del formato (versione_formato: 1). Le piante a un piano e i semi di prima non cambiano.',
-    'Simulatore di mappe: è lo stesso di prima (motore 2026-12-23g). A parità di seme e impostazioni il mondo resta uguale.'];
+    'Simulatore di mappe: IL MOTORE È CAMBIATO (build 2026-12-24b). A parità di seme e impostazioni il mondo non è più quello di prima: i centri sono meno e più distanziati, ci sono gli accampamenti dei popoli e le grotte stanno in altri punti. Le mappe già importate nei progetti restano come sono.',
+    'Simulatore: da questa build, stesso seme e stesse impostazioni danno di nuovo sempre lo stesso mondo.',
+    'Simulatore: le immagini esportate hanno lo stesso orientamento dei JSON (bordo sinistro a −180°, nord in alto). In Export la casella «Centra la carta sull\'oceano» rimette la carta centrata, e la rotazione è scritta nel file.',
+    'Simulatore: fino a 12 razze e 12 popoli attivi insieme.',
+    'Simulatore: un popolo attivo con meno di 3 centri riceve accampamenti stabili (piazzeforti per i nomadi), se c\'è posto alle distanze dei borghi.',
+    'Simulatore: ogni grotta ha la sua descrizione, presa dal terreno: imbocco, roccia, aria, acqua, chilometri di gallerie e centro abitato più vicino.',
+    'Mappa: accampamenti, piazzeforti e metropoli compaiono col loro nome nell\'elenco dei luoghi, nelle schede e nella stampa.',
+    'Mappa: un mondo senza guerre mostra «0 guerre» invece di una casella vuota.'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
