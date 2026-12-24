@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.12.0';
+  Lab.VERSIONE = '1.12.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Misura Volto, orecchio a punta: dopo i tre punti l\'app chiede di toccare anche la punta dell\'orecchio e il lobo, e gira e allunga tutte le curve dell\'orecchio su quei due punti. Vale anche per i volti già iniziati; si rifà dai tre puntini.',
     'Misura Volto, orecchio: nove curve in più (elice interna, radice dell\'elice, antelice con i due rami, fossetta triangolare, trago, antitrago, attaccatura alla testa). Si sceglie fra orecchio umano e a punta: a punta le curve partono allungate e il bordo arriva fino alla punta.',
     'Misura Volto, occhio: ci sono anche pupilla, bordo umido della palpebra e angolo interno.',
     'Misura Volto: «Rughe» e «Segni». Le rughe si disegnano con un dito, con tipo, larghezza e profondità da 1 a 5; nei, lentiggini e macchie si mettono con un tocco e hanno il loro diametro. Finiscono nel JSON.',

@@ -140,12 +140,39 @@
   }
   const arr = n => Math.round(n * 100) / 100;
   const matrice = v => affine(riferimenti(v.vista, v.orecchio).map(x => x.m), v.riferimenti || riferimentiSupposti(v.vista, v.w, v.h, v.orecchio));
+  // ---------- orecchio a punta: la punta e il lobo toccati sulla foto ----------
+  // v.orPunti = { sinistro: { punta, lobo }, destro: … }. Dall'alto la punta è già fra i tre punti, dal basso non si vede.
+  const PUNTA3 = l => [l === 'destro' ? -1.49 : 1.49, -1.05, -2.1], LOBO3 = l => R[l === 'destro' ? 'ld' : 'ls'][2], TRAGO3 = l => R[l === 'destro' ? 'td' : 'ts'][2];
+  const lobiNoti = v => v.vista === 'nuca' && !!v.riferimenti;
+  // Che cosa resta da toccare in questa vista, orecchio per orecchio. Da dietro i lobi sono già due dei tre punti.
+  function puntiOrecchio(v) {
+    if (v.orecchio !== 'punta' || v.vista === 'dall_alto' || v.vista === 'dal_basso') return [];
+    return LATI.filter(l => v.curve['orecchio_' + l + '.bordo_esterno'].stato !== 'non_visibile').flatMap(l => (lobiNoti(v) ? ['punta'] : ['punta', 'lobo']).map(che => ({ id: che + '_orecchio_' + l, lato: l, che, testo: che === 'punta' ? "la punta dell'orecchio " + l : 'il lobo ' + l + ', nel punto più basso', m: proietta(v.vista, (che === 'punta' ? PUNTA3 : LOBO3)(l)) })));
+  }
+  // Salva punta e lobo di un orecchio. false = i due punti non possono andare insieme.
+  function segnaOrecchio(v, lato, punta, lobo) {
+    const l = lobo || (lobiNoti(v) ? v.riferimenti[lato === 'destro' ? 1 : 0] : null); if (!punta || !l) return false;
+    const m = matrice(v), a = applica(m, proietta(v.vista, PUNTA3(lato))), b = applica(m, proietta(v.vista, LOBO3(lato))), r = Math.hypot(punta[0] - l[0], punta[1] - l[1]) / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1); if (!(r > .15 && r < 6)) return false;
+    // Più di 150 gradi dalla posizione attesa: punta e lobo toccati al contrario.
+    if (((a[0] - b[0]) * (punta[0] - l[0]) + (a[1] - b[1]) * (punta[1] - l[1])) / (Math.hypot(a[0] - b[0], a[1] - b[1]) * Math.hypot(punta[0] - l[0], punta[1] - l[1])) < -.866) return false;
+    v.orPunti = Object.assign({}, v.orPunti, { [lato]: { punta: punta.map(arr), lobo: l.map(arr) } }); return true;
+  }
+  // Gira e allunga tutto l'orecchio sulla linea dal lobo alla punta. La larghezza cresce molto meno della lunghezza.
+  // Il trago resta fermo (di profilo è uno dei tre punti già toccati, altrove si sposta solo con il lobo): così la base rimane attaccata alla testa e la parte alta si piega all'indietro.
+  function suOrecchio(v, lato, m) {
+    const e = v.orecchio === 'punta' && v.orPunti && v.orPunti[lato]; if (!e || v.vista === 'dall_alto' || v.vista === 'dal_basso') return null;
+    const su = p => applica(m, proietta(v.vista, p)), l0 = su(LOBO3(lato)), p0 = su(PUNTA3(lato)), a0 = [p0[0] - l0[0], p0[1] - l0[1]], a1 = [e.punta[0] - e.lobo[0], e.punta[1] - e.lobo[1]], L0 = Math.hypot(a0[0], a0[1]), L1 = Math.hypot(a1[0], a1[1]); if (L0 < 1e-6 || L1 < 1e-6) return null;
+    const largo = Math.cbrt(L1 / L0) * L0 / L1, lungo = q => ((q[0] - l0[0]) * a0[0] + (q[1] - l0[1]) * a0[1]) / (L0 * L0);
+    const gira = q => { const s = lungo(q), n = ((q[1] - l0[1]) * a0[0] - (q[0] - l0[0]) * a0[1]) / (L0 * L0) * largo; return [e.lobo[0] + s * a1[0] - n * a1[1], e.lobo[1] + s * a1[1] + n * a1[0]]; };
+    const noto = v.vista.startsWith('profilo') && v.riferimenti, t = su(TRAGO3(lato)), st = Math.max(.05, Math.min(.6, lungo(t))), g = gira(t), d = noto ? [t[0] - g[0], t[1] - g[1]] : [t[0] + e.lobo[0] - l0[0] - g[0], t[1] + e.lobo[1] - l0[1] - g[1]], z = (1 - st) / st, peso = s => s <= 0 || s >= 1 ? 0 : s / st * Math.pow((1 - s) / (1 - st), z);
+    return q => { const o = gira(q), w = peso(lungo(q)); return [o[0] + d[0] * w, o[1] + d[1] * w]; };
+  }
   // Dove cadrebbe una curva pronta in questa vista.
-  function modelloSu(v, id) { const c = PER_ID[id], m = matrice(v); if (c.cerchio) { const p = applica(m, proietta(v.vista, c.modello.c)); return { centro: p.map(arr), raggio: arr(c.modello.r * scalaDi(m)) }; } return { punti: modello3D(v.vista, c, v.orecchio).map(p => applica(m, proietta(v.vista, p)).map(arr)) }; }
+  function modelloSu(v, id) { const c = PER_ID[id], m = matrice(v); if (c.cerchio) { const p = applica(m, proietta(v.vista, c.modello.c)); return { centro: p.map(arr), raggio: arr(c.modello.r * scalaDi(m)) }; } const f = c.famiglia === 'orecchio' && suOrecchio(v, c.lato, m); return { punti: modello3D(v.vista, c, v.orecchio).map(p => { const q = applica(m, proietta(v.vista, p)); return (f ? f(q) : q).map(arr); }) }; }
 
   // ---------- la vista e le sue curve ----------
   // stato: 'da_posizionare' (proposta, mai toccata), 'posizionata', 'non_visibile'
-  function nuovaVista(vista, foglio, r, tipoOrecchio) { const v = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), vista, foglio: foglio || null, ritaglio: r ? { x: r.x, y: r.y } : null, w: r ? r.w : 0, h: r ? r.h : 0, orecchio: tipoOrecchio === 'punta' ? 'punta' : 'umano', riferimenti: null, asse: null, curve: {}, rughe: [], segni: [], volumi: [], note: [], render: null }; ricomincia(v); return v; }
+  function nuovaVista(vista, foglio, r, tipoOrecchio) { const v = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), vista, foglio: foglio || null, ritaglio: r ? { x: r.x, y: r.y } : null, w: r ? r.w : 0, h: r ? r.h : 0, orecchio: tipoOrecchio === 'punta' ? 'punta' : 'umano', riferimenti: null, orPunti: null, asse: null, curve: {}, rughe: [], segni: [], volumi: [], note: [], render: null }; ricomincia(v); return v; }
   function ricomincia(v) { v.curve = {}; for (const c of CURVE) v.curve[c.id] = Object.assign({ stato: nascosta(v.vista, c) ? 'non_visibile' : 'da_posizionare' }, modelloSu(v, c.id)); }
   // Rimette al loro posto le proposte non ancora toccate, dopo i tre punti di riferimento.
   function riposiziona(v) { for (const c of CURVE) { const k = v.curve[c.id]; if (k.stato !== 'posizionata' && !k.toccata) Object.assign(k, modelloSu(v, c.id)); } }
@@ -160,7 +187,7 @@
   function trasla(v, dx, dy) {
     const s = p => [arr(p[0] + dx), arr(p[1] + dy)];
     for (const k of Object.values(v.curve)) { if (k.punti) k.punti = k.punti.map(s); if (k.centro) k.centro = s(k.centro); }
-    if (v.riferimenti) v.riferimenti = v.riferimenti.map(s); if (v.rifAltri) v.rifAltri = v.rifAltri.map(s); if (v.asse) v.asse = v.asse.map(s);
+    if (v.riferimenti) v.riferimenti = v.riferimenti.map(s); if (v.rifAltri) v.rifAltri = v.rifAltri.map(s); if (v.orPunti) for (const e of Object.values(v.orPunti)) { e.punta = s(e.punta); e.lobo = s(e.lobo); } if (v.asse) v.asse = v.asse.map(s);
     for (const r of v.rughe) r.punti = r.punti.map(s); for (const g of v.segni) g.centro = s(g.centro);
     for (const z of v.volumi) z.punti = z.punti.map(s); for (const n of v.note) n.contorno = n.contorno.map(s);
     if (v.render) { v.render.x = arr(v.render.x + dx); v.render.y = arr(v.render.y + dy); }
@@ -250,7 +277,7 @@
       fogli: p.fogli.map(f => ({ id: f.id, nome: f.nome, larghezza: f.w, altezza: f.h })),
       viste: p.viste.map((v, i) => { const f = p.fogli.find(x => x.id === v.foglio); return { id: v.id, nome: v.vista, etichetta: vistaDi(v.vista).nome, file: file[i], larghezza: v.w, altezza: v.h,
         ritaglio: v.ritaglio ? { foglio: f ? f.nome : v.foglioNome || null, foglio_id: v.foglio || null, x: v.ritaglio.x, y: v.ritaglio.y, larghezza: v.w, altezza: v.h } : null,
-        riferimenti: v.riferimenti ? riferimenti(v.vista, v.orecchio).map((r, j) => ({ id: r.id, punto: px(v.riferimenti[j]) })) : null, asse: v.asse ? v.asse.map(px) : null,
+        riferimenti: v.riferimenti ? riferimenti(v.vista, v.orecchio).map((r, j) => ({ id: r.id, punto: px(v.riferimenti[j]) })) : null, orecchio_punti: v.orPunti && Object.keys(v.orPunti).length ? LATI.filter(l => v.orPunti[l]).map(l => ({ lato: l, punta: px(v.orPunti[l].punta), lobo: px(v.orPunti[l].lobo) })) : null, asse: v.asse ? v.asse.map(px) : null,
         curve: CURVE.map(c => { const k = v.curve[c.id], o = { id: c.id, gruppo: c.gruppo, nome: c.nome, lato: c.lato, stato: k.stato, visibile: k.stato !== 'non_visibile' }; if (k.stato !== 'posizionata' && !(k.stato === 'non_visibile' && k.toccata)) return o; if (k.specchiata) o.specchiata = true;
           if (c.cerchio) return Object.assign(o, { tipo: 'cerchio', centro: px(k.centro), raggio: arr(k.raggio) }); const ch = chiusaIn(v.vista, c); return Object.assign(o, { tipo: 'curva', chiusa: ch, punti: k.punti.map(px), tracciato: traccia(k.punti, ch, 8).punti.map(px) }); }),
         rughe: v.rughe.map((r, j) => ({ numero: j + 1, tipo: r.tipo, larghezza: r.larghezza, profondita: r.profondita, punti: r.punti.map(px), tracciato: traccia(r.punti, false, 8).punti.map(px) })),
@@ -270,7 +297,7 @@
     j.viste.forEach((q, i) => { const dove = 'Vista ' + (i + 1); if (!q || !vistaDi(q.nome)) { avvisi.push(dove + ': nome «' + (q && q.nome) + '» non riconosciuto, saltata.'); return; } if (!(num(q.larghezza) && num(q.altezza) && q.larghezza >= 1 && q.altezza >= 1 && q.larghezza <= 30000 && q.altezza <= 30000)) { avvisi.push(dove + ': dimensioni mancanti, saltata.'); return; }
       const v = nuovaVista(q.nome, null, { x: 0, y: 0, w: Math.round(q.larghezza), h: Math.round(q.altezza) }, p.orecchio), nm = vistaDi(q.nome).nome; if (typeof q.id === 'string' && /^[\w-]{2,40}$/.test(q.id) && !p.viste.some(x => x.id === q.id)) v.id = q.id;
       v.ritaglio = q.ritaglio && num(q.ritaglio.x) && num(q.ritaglio.y) ? { x: q.ritaglio.x, y: q.ritaglio.y } : null; v.foglioNome = q.ritaglio && q.ritaglio.foglio ? String(q.ritaglio.foglio) : null; v.foglio = q.ritaglio && p.fogli.some(f => f.id === q.ritaglio.foglio_id) ? q.ritaglio.foglio_id : null;
-      const rif = Array.isArray(q.riferimenti) ? punti(q.riferimenti.map(r => r && r.punto), 3) : null; if (rif && riferimentiValidi(q.nome, rif, v.w, v.h, v.orecchio)) v.riferimenti = rif; const as = punti(q.asse, 2); if (as && as.length === 2) v.asse = as; ricomincia(v);
+      const rif = Array.isArray(q.riferimenti) ? punti(q.riferimenti.map(r => r && r.punto), 3) : null; if (rif && riferimentiValidi(q.nome, rif, v.w, v.h, v.orecchio)) v.riferimenti = rif; for (const e of Array.isArray(q.orecchio_punti) ? q.orecchio_punti : []) { const a = e && punto(e.punta), b = e && punto(e.lobo); if (a && b && LATI.includes(e.lato) && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1) v.orPunti = Object.assign({}, v.orPunti, { [e.lato]: { punta: a, lobo: b } }); else avvisi.push(nm + ": punta e lobo di un orecchio non si leggono, saltati."); } const as = punti(q.asse, 2); if (as && as.length === 2) v.asse = as; ricomincia(v);
       for (const k of Array.isArray(q.curve) ? q.curve : []) { const c = k && PER_ID[k.id]; if (!c) { avvisi.push(`${nm}: curva «${k && k.id}» sconosciuta, saltata.`); continue; }
         const dati = c.cerchio ? (punto(k.centro) && num(k.raggio) && k.raggio > 0 ? { centro: punto(k.centro), raggio: arr(k.raggio) } : null) : (x => x ? { punti: x } : null)(punti(k.punti, chiusaIn(q.nome, c) ? 3 : 2)), via = k.stato === 'non_visibile' || k.visibile === false;
         if (via) v.curve[c.id] = Object.assign({ stato: 'non_visibile' }, dati ? Object.assign(dati, { toccata: true }) : modelloSu(v, c.id)); else if (dati) v.curve[c.id] = Object.assign({ stato: 'posizionata', toccata: true }, k.specchiata === true ? { specchiata: true } : null, dati); else { if (k.stato === 'posizionata') avvisi.push(`${nm}: «${c.nome}» non ha punti leggibili, resta da posizionare.`); v.curve[c.id] = Object.assign({ stato: 'da_posizionare' }, modelloSu(v, c.id)); } }
@@ -314,6 +341,6 @@
     return out;
   }
 
-  const V = { FORMATO, FORMATO_V, VISTE, vistaDi, GRUPPI, CURVE, PER_ID, gemella, nascosta, riferimenti, riferimentiValidi, riferimentiSupposti, affine, applica, matrice, scalaDi, modelloSu, chiusaIn, nuovaVista, ricomincia, riposiziona, completa, orecchie, cambiaOrecchio, rifaiOrecchie, TIPI_RUGA, TIPI_SEGNO, semplifica, specchiaRuga, pngStrisce, trasla, avanzamento, traccia, vicino, limiti, limitiCurva, asseDi, riflesso, specchia, specchiaIn, simmetrica, sfoltisci, cancella, indovinaVista, nomiFile, esporta, importa, crc32, zip, leggiZip, arr };
+  const V = { FORMATO, FORMATO_V, VISTE, vistaDi, GRUPPI, CURVE, PER_ID, gemella, nascosta, riferimenti, riferimentiValidi, riferimentiSupposti, puntiOrecchio, segnaOrecchio, affine, applica, matrice, scalaDi, modelloSu, chiusaIn, nuovaVista, ricomincia, riposiziona, completa, orecchie, cambiaOrecchio, rifaiOrecchie, TIPI_RUGA, TIPI_SEGNO, semplifica, specchiaRuga, pngStrisce, trasla, avanzamento, traccia, vicino, limiti, limitiCurva, asseDi, riflesso, specchia, specchiaIn, simmetrica, sfoltisci, cancella, indovinaVista, nomiFile, esporta, importa, crc32, zip, leggiZip, arr };
   if (typeof module === 'object' && module.exports) module.exports = V; else (root.Lab = root.Lab || {}).Volto = V;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
