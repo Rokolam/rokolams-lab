@@ -2,15 +2,14 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.9.0';
+  Lab.VERSIONE = '1.9.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Story: IL MOTORE DELLE SCENE È CAMBIATO. Se rigeneri una scena il testo può uscire diverso; quello già scritto resta com\'è.',
-    'Story: un sabotaggio, un furto o una prova scritti nella scena ora vengono letti come Indagine. Le tre strade usano quegli oggetti e chi è accusato ha sempre le sue battute.',
-    'Story: le conseguenze delle scene precedenti entrano solo se hanno in comune un personaggio, il luogo o l\'argomento, e ognuna in una strada sola. Puoi sempre accenderle o spegnerle a mano.',
-    'Story: niente più etichette delle schede nel testo («Rancori:», «protagonista»). Fra due personaggi vale solo il torto che li riguarda, riscritto nella frase. La razza collegata alla scheda vale come razza scelta.',
-    'Dungeon: ogni trappola ha un testo suo, diverso in tutti i piani. Le piante non cambiano; anche i dungeon già salvati mostrano i testi nuovi.',
-    'Simulatore: il motore è lo stesso della 1.8.0 (build 2026-12-24c). I motori precedenti (23g e 24b) ora si possono scegliere, e l\'hub avvisa prima di riaprire un mondo fatto con un\'altra versione.'];
+    'Simulatore: build 2026-12-24d. A parità di seme e impostazioni i mondi sono gli stessi della 24c.',
+    'Mappa: i JSON esportati da questa build contengono tutte le impostazioni del mondo (cursori, clima, popoli, anni). «Apri nel simulatore» lo rigenera da solo e controlla che sia identico.',
+    'Per i mondi esportati prima resta solo il seme: se avevi spostato i cursori, vanno rimessi a mano. Per avere la riapertura completa, rigenerali ed esportali di nuovo.',
+    'Simulatore: corretto un difetto della 24c. Muovere i cursori del clima mentre il pianeta si formava dava un mondo che poi non si poteva rifare.',
+    'Restano le novità della 1.9.0: scene d\'indagine con prove e accusato che parla, conseguenze solo se c\'entrano, trappole tutte diverse, motori precedenti selezionabili (ora anche la 24c).'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).

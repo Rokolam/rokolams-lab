@@ -90,11 +90,11 @@
 
   Lab.statoSim = statoSim;
   // Il mondo di un progetto è nato con una build precisa del simulatore. Se quella in uso è un'altra, lo stesso seme dà un mondo diverso: si dice prima di aprirlo.
-  const STESSO_MONDO = { '2026-12-23f': '2026-12-23g' };   // confrontate: stessi dati a parità di seme, cambia solo la visualizzazione
-  function motoreDi(M) { const mia = String(M && M.fonte && M.fonte.versione || '').match(/20\d\d-\d\d-\d\d[a-z]/), ora = S.sim && S.sim.build; if (!mia || !ora || mia[0] === ora) return null; const usa = [mia[0], STESSO_MONDO[mia[0]]].find(b => (S.sim.motori || []).includes(b)); return { mia: mia[0], ora, usa, conservato: !!usa }; }
+  const STESSO_MONDO = { '2026-12-23f': '2026-12-23g', '2026-12-24c': '2026-12-24d' };   // confrontate: stessi dati a parità di seme
+  function motoreDi(M) { const mia = String(M && M.fonte && M.fonte.versione || '').match(/20\d\d-\d\d-\d\d[a-z]/), ora = S.sim && S.sim.build; if (!mia || !ora || mia[0] === ora || STESSO_MONDO[mia[0]] === ora) return null; const usa = [mia[0], STESSO_MONDO[mia[0]]].find(b => (S.sim.motori || []).includes(b)); return { mia: mia[0], ora, usa, conservato: !!usa }; }
   Lab.motoreDi = motoreDi;
   async function apriMondo(p) {
-    await statoSim(); const M = p.mappa, d = motoreDi(M), va = b => { S.mondo = M ? { seme: M.fonte.seme, eta: M.fonte.eta, titolo: p.titolo } : null; vai('simulatore' + (b ? '/' + b : '')); };
+    await statoSim(); const M = p.mappa, d = motoreDi(M), va = b => { S.mondo = M ? { seme: M.fonte.seme, eta: M.fonte.eta, titolo: p.titolo, ricetta: M.fonte.ricetta || null } : null; vai('simulatore' + (b ? '/' + b : '')); };
     if (!d) return va('');
     Lab.menu('Mondo fatto con un altro motore', [
       d.conservato ? { eti: 'Apri con il motore ' + d.usa, icona: 'mappa', fai: () => va(d.usa) } : null,
@@ -240,7 +240,7 @@
     const sim = S.sim || { ok: false }, motori = sim.motori || [], vecchio = build && motori.includes(build) ? build : '', mondo = S.mondo; S.mondo = null;
     const scegliMotore = () => Lab.menu('Motore del simulatore', [
       { eti: sim.build + ' · attuale' + (vecchio ? '' : ' (in uso)'), icona: 'mappa', fai: () => vai('simulatore') },
-      ...motori.map(m => ({ eti: m + (m === vecchio ? ' (in uso)' : ''), icona: 'mappa', fai: () => vai('simulatore/' + m) }))], 'Con lo stesso seme ogni motore dà un mondo diverso. Quelli precedenti servono a riaprire i mondi fatti allora.');
+      ...motori.map(m => ({ eti: m + (m === vecchio ? ' (in uso)' : ''), icona: 'mappa', fai: () => vai('simulatore/' + m) }))], 'Con lo stesso seme motori diversi possono dare mondi diversi. Quelli precedenti servono a riaprire i mondi fatti allora.');
     const b = barra({ titolo: 'Simulatore di Mappe', sotto: vecchio ? 'Motore ' + vecchio + ', non quello attuale' : "Rokolam's Lab", indietro: () => vai(''),
       azioni: sim.ok && sim.incornicia && motori.length ? h('button.btn.piccolo.nudo', { 'data-motore': '', 'aria-label': 'Scegli il motore del simulatore', onclick: scegliMotore }, 'Motore ' + (vecchio || sim.build).replace(/^20\d\d-\d\d-/, '')) : null });
     if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore qui non c\'è'), h('p', 'Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai a Story')))) };
@@ -253,10 +253,16 @@
         : [h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')]),
       h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: () => { striscia.hidden = true; } }, icona('chiudi'))); };
     // Aperto dal progetto: il seme del suo mondo è pronto. Si usa il campo e il bottone del simulatore, come farebbe l'utente.
+    // Con la ricetta (file dalla build 24d) il simulatore rigenera il mondo intero da solo e ne controlla l'impronta. Senza, resta il seme.
     const proponi = () => { if (!mondo || mondo.seme == null) return; striscia.hidden = false; const via = () => { striscia.hidden = true; };
+      const w = frame.contentWindow, chiudi = () => h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: via }, icona('chiudi'));
+      if (mondo.ricetta && typeof w.riapriMondo === 'function') {
+        const dillo = testo => { if (frame.isConnected) { striscia.hidden = false; striscia.replaceChildren(h('span', { 'data-esito': '' }, testo), chiudi()); } };
+        dillo('Rigenero il mondo di ' + mondo.titolo + ' (seme ' + mondo.seme + ') con le sue impostazioni…');
+        Promise.resolve().then(() => w.riapriMondo(mondo.ricetta)).then(e => dillo(typeof w.ricettaEsito === 'function' ? w.ricettaEsito(e) : e.ok ? 'Mondo ' + e.seme + ' riaperto.' : e.errore)).catch(() => dillo('Non sono riuscito a riaprire il mondo. Il seme è ' + mondo.seme + '.')); return; }
       striscia.replaceChildren(h('span', 'Mondo di ', h('b', mondo.titolo), ': seme ' + mondo.seme + '. Le altre impostazioni sono da rimettere come allora.'),
         h('button.btn.piccolo.pri', { 'data-genera': '', onclick: () => { try { const d = frame.contentDocument, c = d.getElementById('seed'), g = d.getElementById('gen'); c.value = String(mondo.seme); c.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true })); if (String(c.value) !== String(mondo.seme)) throw 0; g.click(); via(); } catch { avviso('Scrivi tu il seme ' + mondo.seme + ' nel simulatore e premi «Genera nuovo pianeta».', 'errore'); } } }, 'Genera'),
-        h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: via }, icona('chiudi'))); };
+        chiudi()); };
     // web-share: il «Condividi» del visore del simulatore funziona anche dentro la cornice.
     const frame = h('iframe.sim-cornice', { src: vecchio ? 'motori/' + vecchio + '.html' : sim.url, title: 'Simulatore di Mappe', allow: 'web-share; fullscreen; clipboard-write', onload: () => { agganciaCattura(frame, mostra); proponi(); adatta(); try { frame.contentWindow.addEventListener('resize', adatta); } catch { /* origine diversa */ } } });
     // Safe-area: il simulatore si scosta gia' da solo da notch e barra di sistema. Se dentro la cornice vede gli stessi margini

@@ -258,7 +258,8 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
       <label class="p"><span>Ambientazione geografica</span><span></span>
         <select id="envSel" style="grid-column:1/3"><option value="temperato">Temperato</option><option value="arido">Arido</option><option value="glaciale">Glaciale</option><option value="vulcanico">Vulcanico / giovane</option><option value="arcipelago">Arcipelago</option><option value="custom">Personalizzata (cursori liberi)</option></select></label>
       <div id="params"></div>
-      <div class="bar"><button id="gen" class="on">Genera nuovo pianeta</button><button id="rnd">Seme casuale</button></div>
+      <div class="bar"><button id="gen" class="on">Genera nuovo pianeta</button><button id="rnd">Seme casuale</button><button id="apriMondo">Riapri da JSON</button><input type="file" id="apriFile" accept=".json,application/json" hidden></div>
+      <p class="hint" id="apriNota" role="status" aria-live="polite">«Riapri da JSON» rigenera un mondo esportato (Master o base dati) con tutti i suoi cursori e controlla che sia identico.</p>
     </div>
     <div class="box" id="boxPopoli" data-tab="popoli">
       <h2>Popoli: razze e sottorazze</h2>
@@ -523,7 +524,7 @@ const par={}; P.forEach(p=>par[p.id]=p.v);par.races=0;   // il numero di razze n
 let GEN={...par,env:'temperato'};
 const pbox=document.getElementById('params');
 pbox.innerHTML=P.map(p=>`<label class="p"><span>${p.n}</span><span id="v_${p.id}">${p.v}</span><input type="range" id="${p.id}" min="${p.min}" max="${p.max}" step="${p.st}" value="${p.v}"></label>`).join('');
-P.forEach(p=>{const e=document.getElementById(p.id);e.addEventListener('input',()=>{par[p.id]=+e.value;document.getElementById('v_'+p.id).textContent=e.value;if(['gh','tilt','rot','water','dist','lum'].includes(p.id)){physics();climateCache=null;render();}if(typeof onConfigChange==='function')onConfigChange(p.id);});});
+P.forEach(p=>{const e=document.getElementById(p.id);e.addEventListener('input',()=>{par[p.id]=+e.value;document.getElementById('v_'+p.id).textContent=e.value;if(['gh','tilt','rot','water','dist','lum'].includes(p.id)){physicsNow();climateCache=null;render();}if(typeof onConfigChange==='function')onConfigChange(p.id);});});
 
 // ---------- rng e rumore ----------
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
@@ -582,8 +583,12 @@ function newPlate(rng,sp){let ax=rng()*2-1,ay=rng()*2-1,az=rng()*2-1,l=DM.hypot(
   const v=(2+rng()*7)*sp; // cm/anno
   return {ax:ax/l,ay:ay/l,az:az/l,w:v/(0.1*phys.R/1000)*(rng()<0.5?-1:1),v,col:[60+rng()*170|0,60+rng()*170|0,60+rng()*170|0]};}
 
+// Valori congelati all'avvio della generazione: geologia e mari del passato non devono dipendere da un cursore mosso mentre il pianeta si forma.
+let GPH=null;
+// fisica del pianeta mostrato dopo un cambio di clima: la massa resta quella con cui è stato generato
+function physicsNow(){const m=par.mass;if(typeof GEN==='object'&&GEN&&GEN.mass!=null)par.mass=GEN.mass;physics();par.mass=m;}
 function init(){
-  physics(); SEED=par.seed|0; rng=mulberry(SEED*7919+13); GEN={...par,env:typeof ENVK==='string'?ENVK:'temperato'}; s0super=false;
+  physics(); GPH={...phys}; SEED=par.seed|0; rng=mulberry(SEED*7919+13); GEN={...par,env:typeof ENVK==='string'?ENVK:'temperato'}; s0super=false;
   plate=new Uint8Array(N);thick=new Float32Array(N);age=new Float32Array(N);oro=new Float32Array(N);trench=new Uint8Array(N);DETAIL=new Float32Array(N);
   logs=[];snaps=[];simT=phys.tPlates;
   // placche: semi sulla sfera, confini irregolari con rumore
@@ -609,6 +614,7 @@ function init(){
 function plateCount(){const c=new Int32Array(plates.length);for(let i=0;i<N;i++)c[plate[i]]++;return c;}
 
 function step(){
+  const phys=GPH,par=GEN;
   const np=plates.length, mats=plates.map(p=>rotM(p.ax,p.ay,p.az,-p.w*DT));
   const nPlate=new Uint8Array(N),nThick=new Float32Array(N),nAge=new Float32Array(N),nOro=new Float32Array(N),nTr=new Uint8Array(N);
   const seen=new Int32Array(np).fill(-1);
@@ -686,9 +692,10 @@ function elevation(i,t,a,o,tr){
   return h;}
 
 function snapshot(){
+  const phys=GPH,par=GEN;
   let f=new Float32Array(N);KX=0;for(let i=0;i<N;i++)f[i]=elevation(i,thick[i],age[i],oro[i],trench[i])*1000;
   if(phys.liquid&&simT>=phys.tOcean&&par.water>0){const plat=-2.5-KEEL+(T_EQ-7)*ISO,kmax=(T_EQ-T_MIN)*ISO;
-    for(let it=0;it<4;it++){const k=Math.min(kmax,Math.max(0,plat-FREE-seaLevel(f)/1000));if(k===KX)break;KX=k;
+    for(let it=0;it<4;it++){const k=Math.min(kmax,Math.max(0,plat-FREE-seaLevel(f,phys,par.water)/1000));if(k===KX)break;KX=k;
       for(let i=0;i<N;i++)f[i]=elevation(i,thick[i],age[i],oro[i],trench[i])*1000;}}
   // filtro di visualizzazione: toglie il rumore della griglia (più largo vicino ai poli)
   for(let pass=0;pass<2;pass++){const g=new Float32Array(N);for(let y=0;y<H;y++){const k=Math.min(10,Math.max(1,Math.round(1/Math.max(0.1,COS[y*W]))));
@@ -696,7 +703,7 @@ function snapshot(){
   const e=new Int16Array(N);for(let i=0;i<N;i++)e[i]=Math.round(f[i]);
   const s={t:simT,e,plate:plate.slice(),age:new Uint16Array(age.map(a=>Math.min(65000,a))),oro:new Uint8Array(oro.map(o=>o*255)),plates:plates.map(p=>({...p}))};
   // supercontinente: componente di terre emerse più grande
-  if(phys.liquid&&snaps.length>0){const sl=seaLevel(e);const big=largestLand(e,sl);
+  if(phys.liquid&&snaps.length>0){const sl=seaLevel(e,phys,par.water);const big=largestLand(e,sl);
     if(big>0.7&&!s0super){s0super=true;addLog(simT,`Supercontinente: ${Math.round(big*100)} % delle terre unite in un solo blocco.`);}
     if(big<0.45&&s0super){s0super=false;addLog(simT,'Il supercontinente si è frammentato in continenti separati.');}}
   snaps.push(s);
@@ -710,9 +717,9 @@ function largestLand(e,sl){const vis=new Uint8Array(N);let tot=0,best=0;const st
     tot+=a;if(a>best)best=a;}
   return tot?best/tot:0;}
 
-function seaLevel(e){ // m, riempie i bacini col volume d'acqua
-  const Rk=phys.R/1000, cellA=(2*Math.PI*Rk/W)*(Math.PI*Rk/H); // km²
-  const target=par.water*1.335e9*sq(Rk/6371); // km³ scalato con la superficie
+function seaLevel(e,ph,wat){ // m, riempie i bacini col volume d'acqua (ph, wat: valori congelati della generazione; senza, quelli attuali)
+  const Rk=(ph||phys).R/1000, cellA=(2*Math.PI*Rk/W)*(Math.PI*Rk/H); // km²
+  const target=(wat==null?par.water:wat)*1.335e9*sq(Rk/6371); // km³ scalato con la superficie
   if(target<=0)return -1e5;
   let lo=-12000,hi=12000;
   for(let it=0;it<32;it++){const s=(lo+hi)/2;let V=0;for(let i=0;i<N;i++){const d=s-e[i];if(d>0)V+=d*COS[i];}
@@ -1918,7 +1925,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-24c';
+const VERSIONE='2026-12-24d';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -3754,7 +3761,7 @@ function masterHydro(hy,rivers){const T=hydroTerrain(hy),sl=hy.sl,r1=v=>+(+v).to
 // quota, versante e spianata di un luogo (cella del motore)
 function masterSite(hy,cell){const T=hydroTerrain(hy),a=T.aspect(cell);return {quota_slm_m:Math.round(T.quota[cell]-hy.sl),forma:FORMA_IT[T.forma[cell]],dislivello_locale_m:Math.round(hy.slope[cell]),esposizione_gradi:a.dir};}
 function masterJson(st,V,opt){opt=opt||{};const s=st.s,ds=MASTER_DS.includes(opt.ds)?opt.ds:2,cl=climate(s),ll=c=>{const q=cellLL(c);return {lat:+q[0].toFixed(2),lon:+q[1].toFixed(2)};},r2=v=>+(+v).toFixed(2);
-  const J={formato:'rokolam-master',versione:1,generatore:'Simulatore planetario',versione_algoritmi:VERSIONE,seme:st.seed,stato:stateLine(st),eta_Ma:s.t,anno_civile:V?V.year:null,vista:V?(V.master?'master':'giocatore'):null,
+  const J={formato:'rokolam-master',versione:1,generatore:'Simulatore planetario',versione_algoritmi:VERSIONE,seme:st.seed,stato:stateLine(st),ricetta:mondoRicetta(st,V),eta_Ma:s.t,anno_civile:V?V.year:null,vista:V?(V.master?'master':'giocatore'):null,
     pianeta:{raggio_km:Math.round(phys.R/1000),km_per_grado:r2(2*Math.PI*phys.R/1000/360),gravita:r2(phys.g),livello_mare_m:cl.wet?Math.round(cl.sl):null},
     cartografia:{orientamento:orientMeta(s),quota_minima_km:LOD_ALT_MIN,campo_visivo_gradi:LOD_FOV,fasce:LOD_BANDS.map((b,i)=>({chiave:b.k,nome:b.n,quota_da_km:b.min||LOD_ALT_MIN,quota_a_km:i?LOD_BANDS[i-1].min:null})),
       nota:'sotto la cella del motore (1°) il terreno è procedurale e deterministico: stesso seme e stesse coordinate, stesso dettaglio (vedi «zona»)'},
@@ -3827,6 +3834,63 @@ function zonaJson(lat,lon,side){const st=activeState(),G=lodGeo(st),n=65,lato=2*
     if(!LOD.open){LOD.G=keep;LOD.V=kv;LOD.st=kst;LOD.geo=kg;}}
   else{const p=G.probe(lat,lon);Z.punto={lat,lon,quota_m:Math.round(p.h-G.sl),temperatura_C:+p.T.toFixed(1),pioggia_mm:Math.round(p.P)};}
   return Z;}
+// ---------- RICETTA DEL MONDO: tutto ciò che serve per rigenerarlo identico (sta in ogni JSON esportato) ----------
+function mondoRicetta(st,V){const g={},c={};for(const p of P)g[p.id]=GEN[p.id];for(const k of CLIMA_KEYS)c[k]=par[k];
+  return {formato:'rokolam-ricetta',versione:1,motore:VERSIONE,seme:GEN.seed,ambientazione:GEN.env,generazione:g,clima:c,epoca_Ma:st.t,
+    civilta:{strati:civLayers.slice(),anni_simulati:civSpan,anno_civile:civYear,distanze:civDist,popoli:JSON.parse(JSON.stringify(POP))},
+    impronta_mondo:V&&V.w?V.w.hash:null,
+    nota:'«generazione» = cursori al momento di «Genera nuovo pianeta»; «clima» = cursori applicati dopo. Stesso motore e stessa ricetta danno lo stesso mondo (stessa impronta_mondo).'};}
+// legge una ricetta da: ricetta sola, JSON Master, JSON dei dati, metadati di un'immagine. Valori fuori scala riportati nei limiti dei cursori.
+function ricettaLeggi(src){let j=src;if(typeof j==='string'){try{j=JSON.parse(j);}catch(e){return {errore:'Il file non è un JSON valido.'};}}
+  if(!j||typeof j!=='object')return {errore:'Il file non contiene un mondo.'};
+  const r=j.formato==='rokolam-ricetta'?j:j.ricetta||(j.stato&&j.stato.ricetta);
+  if(!r||typeof r!=='object'||r.formato!=='rokolam-ricetta'||!r.generazione||typeof r.generazione!=='object')
+    return {errore:'Questo file non contiene la ricetta del mondo'+(j.versione_algoritmi?` (esportato con la build ${String(j.versione_algoritmi).slice(0,24)}, precedente alla 2026-12-24d)`:'')+'. '+(Number.isFinite(+j.seme)&&j.seme!=null?`C'è solo il seme: ${+j.seme}.`:'')};
+  const num=(o,p,d)=>{const v=o&&o[p.id];if(v==null||!Number.isFinite(+v))return d;const q=p.st>=1?Math.round(+v):+v;return Math.min(p.max,Math.max(p.min,q));};
+  const gen={},clima={},manca=[];for(const p of P){if(r.generazione[p.id]==null||!Number.isFinite(+r.generazione[p.id]))manca.push(p.n);gen[p.id]=num(r.generazione,p,p.v);}
+  for(const k of CLIMA_KEYS)clima[k]=num(r.clima,P.find(p=>p.id===k),gen[k]);
+  const c=r.civilta&&typeof r.civilta==='object'?r.civilta:{},opz=(el,v,d)=>[...el.options].some(o=>+o.value===+v)?+v:d;
+  const span=opz(civSpanEl,c.anni_simulati,civSpan),anno=Number.isFinite(+c.anno_civile)&&c.anno_civile!=null?Math.min(span,Math.max(0,Math.round(+c.anno_civile))):span;
+  const ep=Number.isFinite(+r.epoca_Ma)&&r.epoca_Ma!=null?Math.min(TEND,Math.max(0,Math.round(+r.epoca_Ma))):TEND;
+  return {motore:String(r.motore||'').slice(0,24),env:ENVS[r.ambientazione]?r.ambientazione:'temperato',gen,clima,epoca:ep,span,anno,manca,
+    strati:(Array.isArray(c.strati)?c.strati:[]).filter((k,i,a)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(LAYERS_CIV,k)&&a.indexOf(k)===i).slice(0,LAYER_MAX),dist:opz(civDistEl,c.distanze,1),
+    popoli:c.popoli&&typeof c.popoli==='object'?c.popoli:null,impronta:typeof r.impronta_mondo==='string'?r.impronta_mondo.slice(0,16):null};}
+let ricettaAttesa=null;
+function parSet(o){for(const k of Object.keys(o)){par[k]=o[k];const e=document.getElementById(k),l=document.getElementById('v_'+k);if(e)e.value=o[k];if(l)l.textContent=o[k];}}
+// Rigenera il mondo descritto e controlla l'impronta. Restituisce una Promise con l'esito; la usa anche l'hub: frame.contentWindow.riapriMondo(json)
+function riapriMondo(src){const R=ricettaLeggi(src);if(R.errore)return Promise.resolve({ok:false,errore:R.errore});
+  if(ricettaAttesa){ricettaAttesa.fine({ok:false,errore:'Interrotto: è stato aperto un altro mondo.'});}
+  return new Promise(res=>{
+    applyEnv(R.env);document.getElementById('envSel').value=R.env;parSet(R.gen);
+    civLayers=R.strati.slice();civSpan=R.span;civYear=R.anno;civDist=R.dist;chipWarn='';
+    civSpanEl.value=String(R.span);civYearEl.max=R.span;civYearEl.value=R.anno;civDistEl.value=String(R.dist);drawChips();
+    if(R.popoli){POP_DRAFT=popSanitize(R.popoli);if(popCount(POP_DRAFT)<1)POP_DRAFT=popFromPreset('classico');POP_HIDE.clear();popOpen='';popApply();}
+    generate();ricettaAttesa={R,gen:genToken,fine:x=>{ricettaAttesa=null;res(x);}};});}
+// chiamata quando il pianeta è completo
+function ricettaPronta(){const A=ricettaAttesa;if(!A)return;const R=A.R;
+  if(A.gen!==genToken){A.fine({ok:false,errore:'Interrotto: è stato generato un altro pianeta.'});return;}
+  parSet(R.clima);physicsNow();climateCache=null;
+  setState('PAUSED','mondo riaperto');timeEl.value=R.epoca;playEpoch=clampTime();holdTime();updTrack();render();
+  const t0=performance.now(),mio=genToken;
+  const attendi=()=>{if(ricettaAttesa!==A)return;if(mio!==genToken){A.fine({ok:false,errore:'Interrotto: è stato generato un altro pianeta.'});return;}
+    const st=activeState();let h=null;if(st.civ){const cfg=civConfig(),w=WCACHE.find(x=>x.s===st.s&&x.key===cfg.key);
+      if(!w&&!(worldFail&&worldFail.tag===cfg.key+'@'+st.s.t)&&performance.now()-t0<90000){setTimeout(attendi,120);return;}h=w&&w.ok?w.hash:null;}
+    const stesso=R.motore===VERSIONE,uguale=R.impronta&&h?R.impronta===h:null;
+    A.fine({ok:true,seme:GEN.seed,motore_file:R.motore,motore:VERSIONE,stesso_motore:stesso,impronta_attesa:R.impronta,impronta:h,uguale,civilta:st.civ,parametri_mancanti:R.manca});};
+  setTimeout(attendi,60);}
+function ricettaEsito(x){if(!x.ok)return x.errore;
+  const m=x.parametri_mancanti.length?` Nel file mancavano: ${x.parametri_mancanti.join(', ')} (usati i valori predefiniti).`:'';
+  if(x.uguale===true)return `Mondo ${x.seme} riaperto: identico all'originale (impronta ${x.impronta}).`+m;
+  if(!x.stesso_motore)return `Mondo ${x.seme} rigenerato con le stesse impostazioni, ma il file viene dal motore ${x.motore_file||'sconosciuto'} e questo è il ${x.motore}: coste e centri possono essere diversi.`+m;
+  if(x.uguale===false)return `Mondo ${x.seme} rigenerato, ma l'impronta non coincide (file ${x.impronta_attesa}, qui ${x.impronta}): non è lo stesso mondo.`+m;
+  return `Mondo ${x.seme} riaperto. ${x.civilta&&!x.impronta?'Il calcolo della civiltà non è arrivato in fondo: impronta non controllata.':'Nel file o a questo stato non c\'è un\'impronta da confrontare.'}`+m;}
+{const f=document.getElementById('apriFile'),b=document.getElementById('apriMondo'),n=document.getElementById('apriNota');
+  b.addEventListener('click',()=>f.click());
+  f.addEventListener('change',async()=>{const x=f.files&&f.files[0];f.value='';if(!x)return;
+    if(x.size>80e6){n.textContent='File troppo grande (oltre 80 MB).';return;}
+    b.disabled=true;n.textContent='Rigenero il mondo dal file…';
+    try{n.textContent=ricettaEsito(await riapriMondo(await x.text()));}catch(e){n.textContent='Non riesco ad aprire il file: '+e.message;console.error(e);}
+    b.disabled=false;});}
 // ---------- VISORE A SCHERMO INTERO ----------
 // La mappa non si apre mai in una finestra o in una pagina nuova: resta dentro l'app, in un riquadro modale.
 // Si esce con il pulsante Chiudi, con Esc, oppure con Indietro (tasto o gesto di sistema): l'apertura aggiunge una voce alla cronologia.
@@ -3940,7 +4004,7 @@ function exportMeta(st,o,V,ls,im){
     strati:st.civ?st.blend.keys.map((k,i)=>({strato:LAYERS_CIV[k].n,peso:st.blend.w[i]})):[],parametri_effettivi:V?V.tech:null,razze:V?[...new Set(V.races.map(r=>RACES[raceParent(r)].short))]:[],sottorazze:V?V.races.map(r=>({chiave:r,nome:RACES[r].short,natura:RACES[r].arch})):[],popoli_firma:V?V.w.cfg.popSig:null,popoli_nascosti_sulla_carta:[...POP_HIDE],
     popolazione:V&&V.pop?Math.round(V.pop.tot.reduce((a,b)=>a+b,0)):null,regni_vivi:V?V.realms.filter(R=>R.alive).length:null,guerre:V?V.wars.length:null,impronta_mondo:w?w.hash:null,
     stile:o.style,vista:o.master?'master':'giocatore',impaginazione:im?{disposizione:im.layout,mappa_px:im.mappa,legenda_px:im.legenda,voci:im.voci,voci_disegnate:im.disegnate}:null,etichette:ls||null,
-    parametri:effParams(),chiave_stato:st.key,validazione:{superati:val.superati,da_controllare:val.falliti,non_applicabili:val.non_applicabili},test:T?{riproducibilita:T.riproducibilita,sensibilita:T.sensibilita,passo:T.passo,tempo:T.tempo}:'non eseguiti su questo stato'};}
+    parametri:effParams(),ricetta:mondoRicetta(st,V),chiave_stato:st.key,validazione:{superati:val.superati,da_controllare:val.falliti,non_applicabili:val.non_applicabili},test:T?{riproducibilita:T.riproducibilita,sensibilita:T.sensibilita,passo:T.passo,tempo:T.tempo}:'non eseguiti su questo stato'};}
 function legendMeta(st,o,V){
   const sub=[`${ENVS[st.env]?ENVS[st.env].n:st.env} · ${st.t.toLocaleString('it')} Ma · ${st.phase}`];
   if(V){sub.push(`Anno civile ${V.year} di ${V.span}`);sub.push('Strati: '+V.blend.label);}else sub.push('Civiltà e idrologia: '+(st.civ?'non calcolate':st.why));
@@ -4033,7 +4097,7 @@ civSpanEl.addEventListener('change',()=>{civSpan=+civSpanEl.value;civYear=civSpa
 civYearEl.addEventListener('input',()=>{civYear=+civYearEl.value;render();});
 // chiamata da ogni cursore dei parametri: i cursori del clima hanno già ridisegnato, gli altri no
 function onConfigChange(id){if(!CLIMA_KEYS.includes(id))render();}
-function onPlanetReady(){holdTime();}
+function onPlanetReady(){holdTime();ricettaPronta();}
 
 function renderWorldLog(V,note){
   const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),sum=document.getElementById('wsum'),lg=document.getElementById('wlog');

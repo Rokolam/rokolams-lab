@@ -128,6 +128,8 @@
   function importa(j, nomeFile, opz) {
     if (j && j.formato === 'rokolam-zona') throw new Error('Questo è il file di una zona di Esplora: si apre da Dungeon di Zona, non come mappa del mondo.');
     if (!eMappaSimulatore(j)) throw new Error('Questo file non sembra un JSON esportato dal Simulatore di Mappe.');
+    // Dalla build 2026-12-24d il file porta la ricetta del mondo (cursori, clima, popoli): con quella il simulatore lo rigenera identico. Si tiene com'e'.
+    const ric = j.ricetta || (j.stato && j.stato.ricetta), ricetta = ric && typeof ric === 'object' && ric.formato === 'rokolam-ricetta' ? ric : null;
     if (eMaster(j)) j = daMaster(j);
     const X = j.extra || {};
     const W = j.griglia?.larghezza || 360, H = j.griglia?.altezza || 180, R = j.pianeta?.raggio_km || 6371;
@@ -247,7 +249,7 @@
     if (vista !== 'master' && j.mondo) avvisi.push('Questo file è stato esportato in vista Giocatore: caverne e luoghi segreti non ci sono. Per averli, nel simulatore scegli «Master» prima di esportare.');
 
     const fuori = {}; if (X.master) { fuori.regioni = regioni; fuori.fazioni = fazioni; fuori.punti = punti; }
-    return Object.assign({ fonte: Object.assign({ file: nomeFile || 'mappa.json', seme: j.seme ?? null, eta: j.eta_Ma ?? null, versione: j.versione_algoritmi || null, vista, importata: new Date().toISOString() }, X.master ? { formato: 'master', passo: X.passo || 360 / W } : null, m.anno_civile != null ? { anno: m.anno_civile } : null),
+    return Object.assign({ fonte: Object.assign({ file: nomeFile || 'mappa.json', seme: j.seme ?? null, eta: j.eta_Ma ?? null, versione: j.versione_algoritmi || null, vista, importata: new Date().toISOString() }, X.master ? { formato: 'master', passo: X.passo || 360 / W } : null, m.anno_civile != null ? { anno: m.anno_civile } : null, ricetta ? { ricetta } : null),
       pianeta: { raggio: R, gravita: j.pianeta?.gravita ?? null, temp: j.pianeta?.temperatura_media_C ?? null }, maschera, rilievo, toponimi: topo,
       razze: (m.razze || []).map(r => Object.assign({ razza: r.razza, abitati: r.abitati, regni: r.regni != null ? r.regni : r.regni_vivi != null ? r.regni_vivi : 0, longevita: r.longevita_anni != null ? Math.round(r.longevita_anni) : null, profilo: r.profilo || null, colore: tinta(r.colore),
         sottorazze: (r.sottorazze || []).filter(s => s && s.nome).map(s => ({ chiave: s.chiave || null, nome: s.nome, natura: s.natura || null, tratti: s.tratti || '', abitati: s.abitati != null ? s.abitati : null, regni: s.regni_vivi != null ? s.regni_vivi : null, culla: s.culla && s.culla.massa_nome ? s.culla.massa_nome : null })) }, r.chiave ? { chiave: r.chiave } : null, r.stile_di_vita ? { stile: r.stile_di_vita_nome || r.stile_di_vita } : null, r.bioma_preferito ? { biomaPref: r.bioma_preferito } : null, r.personalizzata ? { personalizzata: true } : null)), regni, luoghi, fiumi, conflitti, strade, risorse, storia,

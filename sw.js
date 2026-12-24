@@ -1,5 +1,5 @@
 // Rokolam's Lab: service worker. Prima la rete (cosi' gli aggiornamenti arrivano subito), poi la copia locale quando la rete manca.
-const NOME = 'rokolams-lab-v15';
+const NOME = 'rokolams-lab-v16';
 const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/indizi.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/stampa.js', 'js/dungeon-viste.js',
   'demo/demo.js', 'demo/mappa-demo.js', 'icone/icona-192.png', 'icone/icona-180.png'];
 
