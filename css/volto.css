@@ -52,6 +52,7 @@ body.vl main { flex: 1; min-height: 0; max-width: none; padding: 0; display: fle
 .vl-voce { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 8px; border-radius: 8px; font-size: 15px; }
 .vl-voce i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .vl-voce span { flex: 1; }
+.vl-voce .ico { flex: none; color: var(--testo-3); margin-left: -4px; }
 .vl-voce small { font-size: 12.5px; color: var(--testo-3); }
 .vl-voce[data-stato="posizionata"] small { color: var(--accento); }
 .vl-voce[data-stato="non_visibile"] { color: var(--testo-3); }
@@ -87,3 +88,19 @@ body.vl #avviso { bottom: auto; top: calc(var(--barra) + var(--st) + 10px); }
 .vl-ora .tasto:active { background: var(--bg-3); }
 .vl-int > * { min-width: 0; }
 .vl-int > .btn { flex: none; }
+/* Cinque modi di lavoro in una riga: larghezza secondo la parola, non tutti uguali. */
+.segmento.vl-modi { grid-auto-columns: auto; justify-content: stretch; }
+.segmento.vl-modi button { padding: 0 6px; }
+@media (max-width: 400px), (orientation: landscape) and (min-width: 640px) and (max-width: 1099px) { .segmento.vl-modi { gap: 1px; } .segmento.vl-modi button { padding: 0 3px; font-size: 13px; } }
+.vl-tinta.tonda { border-radius: 50%; }
+.vl-liv > span { width: 76px; flex: none; }
+.vl-liv .segmento button { min-height: 40px; }
+.vl-az { gap: 6px; }
+.vl-tre.vl-az > .btn.piccolo { padding: 0 8px; }
+.vl-az .btn[disabled] { opacity: 0.4; }
+.vl-due { min-height: 44px; display: flex; align-items: center; }
+@media (max-width: 400px) { .vl-tre.vl-az > .btn.piccolo { padding: 0 5px; font-size: 13.5px; } }
+@media (max-height: 700px) and (orientation: portrait) { .vl-pan .segmento button { min-height: 38px; } .vl-pan { gap: 7px; } }
+.vl-az .btn[aria-label] { font-size: 20px; font-weight: 500; }
+.vl-az .btn[aria-pressed="true"] { background: var(--accento-fondo); border-color: var(--accento-2); color: var(--accento); }
+.vl-ora .tasto[disabled] { opacity: 0.3; }

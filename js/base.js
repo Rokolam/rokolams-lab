@@ -2,9 +2,13 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.11.0';
+  Lab.VERSIONE = '1.12.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Misura Volto, orecchio: nove curve in più (elice interna, radice dell\'elice, antelice con i due rami, fossetta triangolare, trago, antitrago, attaccatura alla testa). Si sceglie fra orecchio umano e a punta: a punta le curve partono allungate e il bordo arriva fino alla punta.',
+    'Misura Volto, occhio: ci sono anche pupilla, bordo umido della palpebra e angolo interno.',
+    'Misura Volto: «Rughe» e «Segni». Le rughe si disegnano con un dito, con tipo, larghezza e profondità da 1 a 5; nei, lentiggini e macchie si mettono con un tocco e hanno il loro diametro. Finiscono nel JSON.',
+    'Misura Volto: i fogli pesanti si caricano (provati fino a 89 MB) e anche i ritagli enormi escono identici all\'originale. I volti e i file della 1.11.0 si aprono come prima: le curve nuove compaiono da posizionare.',
     'Nuovo: Misura Volto. Ritagli le viste di un volto da un foglio, segni labbra, occhi, naso, viso e orecchie con curve già pronte, dipingi dove sporge e dove rientra, confronti con i render del modello ed esporti uno ZIP con PNG e misure in pixel.',
     'Dalla 1.10.0, Story ha un tutorial: circa quattro minuti sull\'app vera, con una storia già pronta. Scrivi una scena, scegli una strada e vedi la tua scelta tornare nella scena dopo. Si può interrompere e riprendere.',
     'Story: il tasto «?» in alto spiega la pagina in cui sei e riapre il tutorial.',
