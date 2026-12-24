@@ -57,7 +57,9 @@
     try {
       if (r[0] === 'p') { const p = await caricaProgetto(r[1]); if (mio !== giro) return; pagina = p ? Viste.progetto(p, r.slice(2)) : await paginaStory('Progetto non trovato su questo dispositivo.'); }
       else if (r[0] === 'story') pagina = await paginaStory();
+      else if (r[0] === 'guida') pagina = Lab.Guida.pagina();
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
+      else if (r[0] === 'volto') { pagina = await Lab.VoltoViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'dungeon') { pagina = await Lab.DungeonViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(r[1]); }
       else pagina = await paginaHub();
@@ -68,6 +70,7 @@
     if (!stessaRotta) { S.rottaPrec = S.rottaAtt || ''; S.rottaAtt = chiave; scrollTo(0, 0); } else scrollTo(0, y);
     Lab.cresciTutte();
     if (pagina.dopo) pagina.dopo();
+    dispatchEvent(new Event('lab:disegnata'));
   }
   Lab.ridisegna = () => disegna(true);
   addEventListener('hashchange', () => disegna());
@@ -75,6 +78,7 @@
 
   // ---------- Home dell'hub ----------
   const ARTE_DUNGEON = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="38" height="28" rx="2"/><rect x="72" y="20" width="34" height="24" rx="2" fill="currentColor" fill-opacity=".14"/><rect x="20" y="72" width="30" height="32" rx="2"/><rect x="68" y="66" width="40" height="38" rx="2"/><path d="M52 28h20M34 42v30M88 44v22M50 88h18" stroke-dasharray="3 4"/><circle cx="33" cy="28" r="6" fill="currentColor" fill-opacity=".2"/><path d="M79 78l6 6m0-6l-6 6"/><path d="M95 86l5 5-5 5-5-5z" fill="currentColor" fill-opacity=".3"/><path d="M4 28h10"/><path d="M8 24l-4 4 4 4"/></svg>';
+  const ARTE_VOLTO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46c0-22 13-34 30-34s30 12 30 34c0 14-3 26-9 37-6 10-13 18-21 18s-15-8-21-18c-6-11-9-23-9-37z" fill="currentColor" fill-opacity=".08"/><path d="M39 52c4-5 11-5 15 0-4 4-11 4-15 0zM66 52c4-5 11-5 15 0-4 4-11 4-15 0z"/><path d="M58 55l-4 15c2 3 10 3 12 0"/><path d="M48 83c5-4 9-3 12-1 3-2 7-3 12 1-7 6-17 6-24 0z" fill="currentColor" fill-opacity=".16"/><path d="M60 6v108M20 52h80" stroke-dasharray="2 5" opacity=".6"/><g fill="var(--bg-2)"><circle cx="39" cy="52" r="3"/><circle cx="81" cy="52" r="3"/><circle cx="48" cy="83" r="3"/><circle cx="72" cy="83" r="3"/><circle cx="60" cy="101" r="3"/></g></svg>';
   const ARTE_GLOBO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="60" cy="60" r="43"/><ellipse cx="60" cy="60" rx="19" ry="43" opacity=".55"/><path d="M17 60h86M24 38h72M24 82h72" opacity=".55"/><path d="M40 44c5-6 13-7 18-3 4 3 9 2 12 6 3 5-1 9-6 10-5 2-6 8-12 9-7 1-9-6-13-9-4-4-3-9 1-13z" fill="currentColor" fill-opacity=".16"/><path d="M72 72c4-2 9-1 11 3s-2 8-6 8-8-6-5-11z" fill="currentColor" fill-opacity=".16"/><circle cx="52" cy="52" r="2.2" fill="currentColor" stroke="none"/><circle cx="79" cy="77" r="1.8" fill="currentColor" stroke="none"/><path d="M52 52q12 14 27 25" stroke-dasharray="2 4"/><path d="M8 78c18 26 78 32 104 -6" opacity=".3" stroke-dasharray="1 5"/></svg>';
   const ARTE_BIVI = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 60h26"/><circle cx="40" cy="60" r="4.5" fill="currentColor" fill-opacity=".2"/><path d="M44 58C62 50 62 26 84 24"/><path d="M45 60h39"/><path d="M44 62c18 8 18 32 40 34"/><circle cx="96" cy="24" r="11"/><circle cx="96" cy="60" r="11" fill="currentColor" fill-opacity=".16"/><circle cx="96" cy="96" r="11"/><g fill="currentColor" stroke="none" font-family="Georgia, serif" font-size="13" text-anchor="middle"><text x="96" y="28.6">A</text><text x="96" y="64.6">B</text><text x="96" y="100.6">C</text></g><path d="M14 44h14M14 76h10" opacity=".4"/></svg>';
 
@@ -104,8 +108,8 @@
   Lab.apriMondo = apriMondo;
 
   async function paginaHub() {
-    const [prog, sim, nDg] = await Promise.all([elenca(), statoSim(), Lab.DungeonViste.conta().catch(() => 0)]);
-    const ult = prog[0];
+    const [prog, sim, nDg, nVo] = await Promise.all([elenca(), statoSim(), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0)]);
+    const ult = prog.find(p => !p.guida) || prog[0];
     const main = h('main.hub',
       h('div.marchio', h('span.eti', 'Hub Suite'), h('span.eti', { style: 'color:var(--testo-3)' }, 'v' + Lab.VERSIONE)),
       h('h1', "Rokolam's ", h('em', 'Lab')),
@@ -114,12 +118,15 @@
       h('div.moduli',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
-        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Story & Sceneggiatura'), h('p', 'Lore, scene a tre strade e continuità, agganciate alla mappa vera.'),
+        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Story & Sceneggiatura'), h('p', 'Scrivi una scena e scegli fra tre strade: la storia si ricorda delle tue scelte.'),
           h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))),
         h('a.modulo', { href: '#/dungeon' }, h('span.n', '03'), h('span.arte', { html: ARTE_DUNGEON }), h('h2', 'Dungeon di Zona'), h('p', 'Piante da un seme per ogni ambiente, con schede tattiche e vista Master o Giocatore.'),
-          h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia'))))),
+          h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia')))),
+        h('a.modulo', { href: '#/volto' }, h('span.n', '04'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
+          h('span.stato', nVo ? (nVo === 1 ? '1 volto salvato' : nVo + ' volti salvati') : 'Nessun volto ancora', h('span.apri', nVo ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.piede',
         prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutti i progetti', h('small', prog.length === 1 ? '1 progetto' : prog.length + ' progetti')) : null,
+        h('a', { href: '#/guida' }, icona('aiuto'), 'Guida a Story', h('small', 'Tutorial e domande')),
         h('a', { href: '#/impostazioni' }, icona('ingranaggio'), 'Impostazioni', h('small', Lab.AI.attiva() ? 'AI collegata' : 'Modalità locale, senza AI'))),
       h('p.versione', 'Funziona per intero senza rete e senza AI.'));
     return { main, classe: 'hub-pagina' };
@@ -206,19 +213,20 @@
     const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
     const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + (S.cattura ? '/mappa' : '/scene')); };
     const main = h('main',
-      h('div.testa', h('h1.titolone', 'Progetti'), h('p.sotto', 'Ogni progetto ha la sua Lore, la sua mappa e le sue scene.')),
+      h('div.testa', h('h1.titolone', prog.length ? 'Progetti' : 'Story'), prog.length ? h('p.sotto', 'Ogni progetto è una storia, con le sue scene, le sue schede e la sua mappa.') : null),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
       S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri il progetto che deve riceverla.' : '. Crea un progetto qui sotto: la trovi subito nella sua scheda Mappa.')) : null,
+      prog.length && !sel ? Lab.Guida.invito() : null,
       prog.length ? h('div', h('div.lista', prog.map(rigaProg)), sel ? null : h('p.nota', 'Tieni premuto un progetto, o tocca i tre puntini, per duplicarlo, rinominarlo o eliminarlo.'))
-        : h('div.vuoto', h('h2', 'Ancora nessun progetto'), h('p', 'Crea il tuo, oppure apri l\'esempio: una piccola campagna già agganciata a una mappa vera, per vedere come funziona.')),
-      Lab.sez('Nuovo progetto', null, h('div.fila', h('div.cresce', nome), h('button.btn.pri', { onclick: crea }, icona('piu'), 'Crea'))),
+        : S.cattura ? null : Lab.Guida.benvenuto(),
+      Lab.sez(prog.length || S.cattura ? 'Nuovo progetto' : 'Oppure comincia subito il tuo', null, h('div.fila', h('div.cresce', nome), h('button.btn.pri', { onclick: crea }, icona('piu'), 'Crea'))),
       Lab.sez('Altro', null, h('div.fila',
         h('button.btn', { onclick: caricaEsempio }, icona('stella'), 'Apri l\'esempio'),
         Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))),
       sel ? Lab.barraSel(scelti.length, ['progetto', 'progetti'], [
         h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], fine) : null);
     return { barra: barra({ titolo: 'Story & Sceneggiatura', sotto: "Rokolam's Lab", indietro: () => vai(''),
-      azioni: prog.length > 1 ? h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona') : null }), main, classe: sel ? 'con-sel' : '' };
+      azioni: !prog.length ? null : [sel ? null : h('a.altro.gd-tasto', { href: '#/guida', 'aria-label': 'Guida a Story' }, icona('aiuto')), prog.length < 2 ? null : h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona')] }), main, classe: sel ? 'con-sel' : '' };
   }
 
   // ---------- simulatore ----------

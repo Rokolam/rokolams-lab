@@ -73,7 +73,9 @@
     for (const f of frasi(momento)) { if (PASSATO.test(norm(f))) continue;
       // 1. il fatto: «la fune di Grask è stata tagliata a metà», «qualcuno ha rubato la mappa», «manca la cassa»
       if (!c.ogg) { let m = f.match(new RegExp('^(.*?)(?:^|[^' + L + "])((?:" + ART + ")[^.,;:!?]*?)\\s+(?:è|sono|era|erano)\\s+(stat[oaie]\\s+)?((?:" + GUASTI + '|' + ASSENTI + ')[oaie]?(?![' + L + '])[^.,;:!?]*)', 'iu'));
-        if (m) { const taglio = m[2].match(/^.*(?:^|\s)(?:che|dove|perché|e)\s+((?:il|lo|la|i|gli|le|un|uno|una)\s.+|(?:l|un)['’].+)$/iu), nome = taglio ? taglio[1] : m[2], forte = !!m[3] || !DEBOLI.test(norm(m[4]));
+        // «la barca che gli aveva prestato è sparita»: la cosa è la barca, il «gli» dopo il «che» non è un articolo.
+        const rel = m && m[2].match(/^(.+?)\s+che\s+(?:.*\s)?(?:gli|le|lo|la|li|mi|ti|ci|vi)\s+(?:aveva|avevano|ha|hanno)\s+\p{L}+$/iu);
+        if (m) { const taglio = m[2].match(/^.*(?:^|\s)(?:che|dove|perché|e)\s+((?:il|lo|la|i|gli|le|un|uno|una)\s.+|(?:l|un)['’].+)$/iu), nome = rel ? rel[1] : taglio ? taglio[1] : m[2], forte = !!m[3] || !DEBOLI.test(norm(m[4]));
           if (forte && mette(nome, m[4])) { c.fatto = determinata(nome).il + ' ' + f.slice(f.indexOf(m[2]) + m[2].length).trim().split(/[.,;:!?]/)[0]; const v = f.slice(0, f.indexOf(nome)); if (new RegExp(RE_TROVA + '(?![' + L + '])', 'iu').test(v)) c.scopre = soggetto(v.replace(new RegExp(RE_TROVA + '.*$', 'iu'), '')); } }
         if (!c.ogg && (m = f.match(new RegExp('^(.*?)(?:^|[^' + L + '])(ha|hanno|aver|avere)\\s+(?:già\\s+|appena\\s+)?((?:' + GUASTI + '|' + ASSENTI + ')o?)\\s+((?:' + ART + ')[^.,;:!?]+)', 'iu')))) {
           const nome = m[4].trim(), o = determinata(nome), part = norm(m[3]).replace(/o$/, '') + (o && o.gen === 'f' ? (o.plur ? 'e' : 'a') : o && o.plur ? 'i' : 'o');

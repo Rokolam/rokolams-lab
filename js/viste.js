@@ -13,6 +13,8 @@
   const titoloScena = (p, s) => s.titolo || (s.momento ? Motore.primaFrase(s.momento, 46) : 'Scena ' + (p.scene.indexOf(s) + 1));
   const base = p => 'p/' + p.id + '/';
 
+  const segna = (el, k) => { if (el) el.dataset.g = k; return el; };   // nome fisso di un pezzo di pagina: lo usa il tutorial (js/guida.js)
+  Lab.nuovaScheda = nuovaScheda;
   const copia = o => JSON.parse(JSON.stringify(o));
   const telefono = () => innerWidth < 960;
 
@@ -52,7 +54,7 @@
   function piega(chiave, titolo, stato, aperta, ...figli) {
     const st = h('span.stato', stato || '');
     const d = h('details.sez.piega', { open: chiave in PIEGHE ? PIEGHE[chiave] : (aperta || !telefono()) }, h('summary', h('span.eti', titolo), st, icona('giu', 'p')), h('div.piega-corpo', ...figli));
-    d.addEventListener('toggle', () => { PIEGHE[chiave] = d.open; try { localStorage.setItem('lab.pieghe', JSON.stringify(PIEGHE)); } catch { /* spazio pieno: pazienza */ } if (d.open) Lab.cresciTutte(d); });
+    d.addEventListener('toggle', () => { if (Lab.Guida.attiva()) { if (d.open) Lab.cresciTutte(d); return; } PIEGHE[chiave] = d.open; try { localStorage.setItem('lab.pieghe', JSON.stringify(PIEGHE)); } catch { /* spazio pieno: pazienza */ } if (d.open) Lab.cresciTutte(d); });
     d.stato = t => { st.textContent = t || ''; };
     return d;
   }
@@ -77,10 +79,10 @@
     TIPI.filter(t => S.master || !riservato(t[0])).map(t => ({ eti: t[2], icona: 'lore', fai: () => { for (const c of schede) { c.tipo = t[0]; if (riservato(t[0])) c.soloMaster = true; } tocca(); avviso((schede.length === 1 ? 'Scheda spostata in ' : schede.length + ' schede spostate in ') + t[2]); ridisegna(); } })));
 
   function nav(p, att) {
-    const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null }, icona(ic), n);
+    const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null, 'data-g': 'nav-' + r }, icona(ic), n);
     return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('scene', 'Scene', 'scene'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
   }
-  const barraP = (p, sotto, indietro, azioni) => Lab.barra({ titolo: p.titolo, sotto, indietro: indietro || (() => Lab.vai('story')), vista: true, azioni });
+  const barraP = (p, sotto, indietro, azioni, aiuto) => Lab.barra({ titolo: p.titolo, sotto, indietro: indietro || (() => Lab.vai('story')), vista: true, azioni: [Lab.Guida.tasto(aiuto || sotto.toLowerCase()), azioni] });
 
   Viste.progetto = (p, r) => {
     const v = r[0] || 'scene';
@@ -98,7 +100,7 @@
   // =====================================================================
   function nuovaScena(p, extra) {
     const u = p.scene[p.scene.length - 1];
-    const s = Object.assign({ id: uid('s'), titolo: '', momento: '', personaggi: u ? [...u.personaggi] : [], luogo: u ? Object.assign({}, u.luogo) : { t: 'libero', id: null, nome: '' }, tono: u ? u.tono : 'teso', flagUsati: null,
+    const s = Object.assign({ id: Lab.Guida.attiva() && p.scene.length === 1 ? 'g_s2' : uid('s'), titolo: '', momento: '', personaggi: u ? [...u.personaggi] : [], luogo: u ? Object.assign({}, u.luogo) : { t: 'libero', id: null, nome: '' }, tono: u ? u.tono : 'teso', flagUsati: null,
       immagini: [], rami: null, scelta: null, variante: 0, esito: '', notaMaster: '', flagSet: [], flagClear: [] }, extra);
     p.scene.push(s); tocca(); return s;
   }
@@ -129,12 +131,13 @@
           h('span.sposta', h('button', { 'aria-label': 'Sposta su', disabled: i === 0, onclick: () => sposta(i, -1) }, icona('su')), h('button', { 'aria-label': 'Sposta giù', disabled: i === p.scene.length - 1, onclick: () => sposta(i, 1) }, icona('giu'))),
           tastoAltro(titoloScena(p, s), () => menuScena(s, i)))), () => menuScena(s, i)); };
     const scelte = sel ? p.scene.filter(s => sel.has(s.id)) : [], fine = () => { ui.selScene = null; ridisegna(); };
+    const passi = sel ? null : Lab.Guida.primiPassi(p);
     const main = h('main',
-      h('div.testa', h('h1.titolone', 'Scene'), h('p.sotto', p.scene.length ? 'In ordine di storia. Ogni scena eredita i flag di quelle che la precedono.' : 'La storia si costruisce un pezzo alla volta.')),
-      h('div.fila', h('button.btn.pri.cresce', { onclick: () => { const s = nuovaScena(p); Lab.vai(base(p) + 'scena/' + s.id); } }, icona('piu'), 'Nuova scena'),
+      h('div.testa', h('h1.titolone', 'Scene'), h('p.sotto', p.scene.length ? 'In ordine di storia. Ogni scena riceve le conseguenze di quelle prima.' : 'La storia si costruisce un pezzo alla volta.')),
+      h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: () => { const s = nuovaScena(p); Lab.vai(base(p) + 'scena/' + s.id); } }, icona('piu'), 'Nuova scena'),
         p.scene.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selScene = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
-      p.scene.length ? h('div.lista', { style: 'margin-top:20px' }, p.scene.map(riga))
-        : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi cosa sta succedendo, scegli chi c\'è e dove, e fatti proporre tre strade: diretta, tattica, imprevista. Conviene prima mettere due o tre schede nella Lore e caricare una mappa: le proposte si agganciano a quelle.'),
+      passi, p.scene.length ? h('div.lista', { style: 'margin-top:20px' }, p.scene.map(riga))
+        : passi ? null : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi cosa sta succedendo, scegli chi c\'è e dove, e fatti proporre tre strade: diretta, tattica, imprevista. Conviene prima mettere due o tre schede nella Lore e caricare una mappa: le proposte si agganciano a quelle.'),
           h('div.fila', h('a.btn', { href: '#/' + base(p) + 'lore' }, 'Apri la Lore'), h('a.btn', { href: '#/' + base(p) + 'mappa' }, 'Apri la Mappa'))),
       p.scene.length && !sel ? h('p.nota', 'Tieni premuta una scena, o tocca i tre puntini, per duplicarla, spostarla o eliminarla.') : null,
       vis.length ? Lab.sez('Continuità: flag attivi adesso', null, h('div.chips', vis.map(f => h('span.tag' + (f.m ? '.m' : ''), f.m ? icona('lucchetto') : null, f.t))), h('p.nota', 'Sono le conseguenze ancora aperte alla fine dell\'ultima scena.')) : null,
@@ -225,7 +228,7 @@
       { eti: s.personaggi.includes(c.id) ? 'Togli dalla scena' : 'Metti in scena', icona: s.personaggi.includes(c.id) ? 'chiudi' : 'piu', fai: () => { cambiaPg(c); ridisegna(); } },
       { eti: 'Duplica', icona: 'copia', fai: () => { duplicaScheda(p, c); avviso('Scheda duplicata'); ridisegna(); } },
       { eti: 'Elimina dalla Lore', icona: 'cestino', pericolo: true, fai: () => eliminaSchede(p, [c]) }], 'Personaggio');
-    const selPg = h('div.chips', pgs.map(c => Lab.pressione(h('button.chip', { 'aria-pressed': String(s.personaggi.includes(c.id)), onclick: e => { e.currentTarget.setAttribute('aria-pressed', String(cambiaPg(c))); statoPg(); aggPil(); } }, c.nome || 'Senza nome'), () => menuPg(c))),
+    const selPg = h('div.chips', pgs.map(c => Lab.pressione(h('button.chip', { 'data-pg': c.id, 'aria-pressed': String(s.personaggi.includes(c.id)), onclick: e => { e.currentTarget.setAttribute('aria-pressed', String(cambiaPg(c))); statoPg(); aggPil(); } }, c.nome || 'Senza nome'), () => menuPg(c))),
       ui.nuovoPg ? null : h('button.chip.tratto', { onclick: () => { ui.nuovoPg = true; ridisegna(); } }, icona('piu'), 'Nuovo'));
     const nuovoPg = ui.nuovoPg ? (() => { const i = h('input', { type: 'text', placeholder: 'Nome del personaggio', autocomplete: 'off', 'aria-label': 'Nome del nuovo personaggio' });
       const ok = () => { const n = i.value.trim(); ui.nuovoPg = false; if (n) { const c = nuovaScheda('personaggio', n); p.lore.push(c); s.personaggi.push(c.id); tocca(); avviso('Personaggio aggiunto alla Lore'); } ridisegna(); };
@@ -305,11 +308,11 @@
     aggPil();
     const colForm = h('div.col-form',
       Lab.campo('Titolo della scena', Lab.testo(s.titolo, v => { s.titolo = v; tocca(); }, { cls: '.grande', ph: 'Scena ' + (idx + 1) })),
-      Lab.campo('Cosa sta succedendo in questo momento?', Lab.area(s.momento, v => { s.momento = v; tocca(); aggPil(); }, { cls: '.prosa', righe: 4, ph: 'Due o tre frasi: chi fa cosa, cosa c\'è in gioco. Nomina luoghi, fazioni e personaggi: vengono riconosciuti.' })),
-      h('div.pieghe', pLett, pPg, pLuogo, pTono, pFlag, pFoto),
+      segna(Lab.campo('Cosa sta succedendo in questo momento?', Lab.area(s.momento, v => { s.momento = v; tocca(); aggPil(); }, { cls: '.prosa', righe: 4, ph: 'Due o tre frasi: chi fa cosa, cosa c\'è in gioco. Nomina luoghi, fazioni e personaggi: vengono riconosciuti.' })), 'momento'),
+      h('div.pieghe', segna(pLett, 'lettura'), segna(pPg, 'personaggi'), pLuogo, pTono, segna(pFlag, 'ereditati'), pFoto),
       pilastri,
       h('div.genera',
-        h('button.btn.pri.largo', { onclick: generaLocale }, icona('rigenera'), s.rami ? 'Rigenera le 3 strade' : 'Genera le 3 strade'),
+        h('button.btn.pri.largo', { 'data-g': 'genera', onclick: generaLocale }, icona('rigenera'), s.rami ? 'Rigenera le 3 strade' : 'Genera le 3 strade'),
         Lab.AI.attiva() ? h('button.btn.largo', { onclick: generaAI }, icona('scintilla'), 'Genera con AI') : null,
         h('p.nota', { style: 'margin-top:2px' }, Lab.AI.attiva() ? 'La prima usa il motore locale, senza rete. La seconda manda Lore, mappa e scena alla tua AI.' : 'Motore locale: nessuna rete, nessun costo. Incrocia Lore, mappa, flag e il tuo testo. AI facoltativa: spenta.')));
 
@@ -365,17 +368,17 @@
     // esito e continuita'
     colRami.append(Lab.sez('Esito e continuità', null,
       Lab.campo('Com\'è andata davvero', Lab.area(s.esito, v => { s.esito = v; tocca(); }, { cls: '.prosa', righe: 3, ph: 'Facoltativo: quello che è successo al tavolo o nella tua stesura.' }), 'facoltativo'),
-      h('div', { style: 'margin-top:18px' }, h('div.eti', 'Flag lasciati da questa scena'), editorFlag(s.flagSet, () => tocca()), h('p.nota', 'Le scene successive li ereditano finché una scena non li chiude.')),
+      h('div', { 'data-g': 'lasciati', style: 'margin-top:18px' }, h('div.eti', 'Flag lasciati da questa scena'), editorFlag(s.flagSet, () => tocca()), h('p.nota', 'Le scene successive li ereditano finché una scena non li chiude.')),
       h('div.solo-master', h('div.eti', icona('lucchetto'), 'Nota del master'), Lab.area(s.notaMaster, v => { s.notaMaster = v; tocca(); }, { righe: 2, ph: 'Cosa sai tu e loro no.', aria: 'Nota del master' }))));
 
     const precedente = p.scene[idx - 1], successiva = p.scene[idx + 1];
     colRami.append(h('div.fila', { style: 'margin-top:30px' },
       precedente ? h('a.btn.piccolo', { href: '#/' + base(p) + 'scena/' + precedente.id }, icona('indietro', 'p'), 'Precedente') : null,
-      successiva ? h('a.btn.piccolo', { href: '#/' + base(p) + 'scena/' + successiva.id }, 'Successiva', icona('freccia', 'p')) : h('button.btn.piccolo', { onclick: () => { Lab.salvaSubito(); const n = nuovaScena(p); Lab.vai(base(p) + 'scena/' + n.id); } }, icona('piu', 'p'), 'Scena successiva'),
+      successiva ? h('a.btn.piccolo', { 'data-g': 'successiva', href: '#/' + base(p) + 'scena/' + successiva.id }, 'Successiva', icona('freccia', 'p')) : h('button.btn.piccolo', { 'data-g': 'successiva', onclick: () => { Lab.salvaSubito(); const n = nuovaScena(p); Lab.vai(base(p) + 'scena/' + n.id); } }, icona('piu', 'p'), 'Scena successiva'),
       h('span.cresce'),
       h('button.btn.piccolo.peri', { onclick: () => eliminaScene(p, [s], base(p) + 'scene') }, icona('cestino', 'p'), 'Elimina')));
 
-    return { barra: barraP(p, 'Scena ' + (idx + 1) + ' di ' + p.scene.length, () => Lab.vai(base(p) + 'scene'), tastoAltro('la scena', menuScena)), main: h('main', h('div.scena-griglia', colForm, colRami)), nav: nav(p, 'scene'), classe: 'largo' };
+    return { barra: barraP(p, 'Scena ' + (idx + 1) + ' di ' + p.scene.length, () => Lab.vai(base(p) + 'scene'), tastoAltro('la scena', menuScena), 'scena'), main: h('main', h('div.scena-griglia', colForm, colRami)), nav: nav(p, 'scene'), classe: 'largo' };
   }
 
   // =====================================================================
@@ -397,7 +400,7 @@
         { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => eliminaSchede(p, [c]) }], tipoNome(c.tipo) + (usi ? ' · in ' + usi + (usi === 1 ? ' scena' : ' scene') : '')); };
     const riga = c => { const testi = [h('b', c.nome || 'Senza nome'), h('small.due', c.sommario || 'Scheda da completare')], madreC = c.tipo === 'razza' && c.madre ? p.lore.find(x => x.id === c.madre && x.tipo === 'razza') : null, tag = eSegreta(c) ? h('span.tag.m', icona('lucchetto'), 'master') : h('span.tag', madreC ? 'Sottorazza · ' + madreC.nome : tipoNome(c.tipo));
       if (sel) { const su = sel.has(c.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(c.id); else sel.add(c.id); ridisegna(); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi), h('span.fine', tag)); }
-      return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + base(p) + 'scheda/' + c.id, draggable: 'false' }, ...testi), h('span.fine', tag, tastoAltro(c.nome || 'la scheda', () => menuScheda(c)))), () => menuScheda(c)); };
+      return Lab.pressione(h('div.riga', { 'data-scheda': c.id }, h('a.corpo', { href: '#/' + base(p) + 'scheda/' + c.id, draggable: 'false' }, ...testi), h('span.fine', tag, tastoAltro(c.nome || 'la scheda', () => menuScheda(c)))), () => menuScheda(c)); };
     const dis = () => { const el = filtrate(); lista.replaceChildren(...(el.length ? el.map(riga) : [h('p.nota', { style: 'padding:18px 2px' }, vis.length ? 'Nessuna scheda corrisponde.' : '')])); };
     const filtri = h('div.chips.scorri', [['tutte', '', 'Tutte'], ...TIPI].filter(t => S.master || !riservato(t[0])).map(t => { const n = t[0] === 'tutte' ? vis.length : vis.filter(c => c.tipo === t[0]).length;
       return h('button.chip', { 'aria-pressed': String(ui.loreTipo === t[0]), onclick: e => { ui.loreTipo = t[0]; filtri.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, t[2] + (n ? ' ' + n : '')); }));
@@ -413,10 +416,11 @@
       tocca(); avviso(n ? n + ' schede create dalla mappa' : 'Le schede dei regni e delle razze ci sono già'); ridisegna(); };
     dis();
     const scelte = sel ? p.lore.filter(c => sel.has(c.id)) : [], fine = () => { ui.selLore = null; ridisegna(); };
+    const passi = sel ? null : Lab.Guida.primiPassi(p, true);
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Lore'), h('p.sotto', 'Il mondo in schede collegate. Le scene pescano da qui.')),
-      h('div.fila', h('button.btn.pri.cresce', { onclick: crea }, icona('piu'), 'Nuova scheda'), p.mappa ? h('button.btn', { onclick: daMappa, title: 'Crea le schede di regni e razze dalla mappa' }, icona('mappa'), 'Dalla mappa') : null,
-        vis.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selLore = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
+      h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: crea }, icona('piu'), 'Nuova scheda'), p.mappa ? h('button.btn', { onclick: daMappa, title: 'Crea le schede di regni e razze dalla mappa' }, icona('mappa'), 'Dalla mappa') : null,
+        vis.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selLore = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null), passi,
       vis.length ? h('div', { style: 'margin-top:20px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista,
         sel ? null : h('p.nota', 'Tieni premuta una scheda, o tocca i tre puntini, per duplicarla, spostarla o eliminarla.'))
         : h('div.vuoto', h('h2', 'La Lore è vuota'), h('p', 'Comincia da poco: un personaggio con il suo modo di parlare, una fazione che vuole qualcosa, una regola del mondo. Bastano tre schede perché le scene abbiano materiale vero.')),
@@ -473,10 +477,10 @@
       rz && figlie.length ? h('div.campo', h('span', 'Sottorazze'), h('div.chips', figlie.map(o => h('a.chip.on', { href: '#/' + base(p) + 'scheda/' + o.id, style: 'text-decoration:none' }, o.nome || 'Senza nome')))) : null,
       per ? Lab.campo('Oggi', Lab.area(c.oggi, v => { c.oggi = v; tocca(); }, { righe: 2, ph: 'Che cosa fa adesso, a che cosa si dedica.' }), 'il presente guida le scene') : null,
       per ? Lab.campo('Passato', Lab.area(c.passato, v => { c.passato = v; tocca(); }, { righe: 2, ph: 'Che cosa è stato: guerre, mestieri, colpe.' }), 'resta memoria e sottotesto, non accende scontri') : null,
-      per ? Lab.campo('Tono di voce', Lab.area(c.voce, v => { c.voce = v; tocca(); }, { righe: 2, ph: 'Come parla: ritmo, parole ricorrenti, cosa non dice mai.' })) : null,
-      per ? Lab.campo('Obiettivo', Lab.area(c.obiettivo, v => { c.obiettivo = v; tocca(); }, { righe: 2, ph: 'Cosa vuole adesso.' })) : null,
+      per ? segna(Lab.campo('Tono di voce', Lab.area(c.voce, v => { c.voce = v; tocca(); }, { righe: 2, ph: 'Come parla: ritmo, parole ricorrenti, cosa non dice mai.' })), 'carattere') : null,
+      per ? segna(Lab.campo('Obiettivo', Lab.area(c.obiettivo, v => { c.obiettivo = v; tocca(); }, { righe: 2, ph: 'Cosa vuole adesso.' })), 'carattere') : null,
       Lab.campo('Dettagli', Lab.area(c.testo, v => { c.testo = v; tocca(); }, { cls: '.prosa', righe: 4, ph: 'Tutto il resto: storia, aspetto, rapporti.' })),
-      h('div.solo-master', h('div.eti', icona('lucchetto'), 'Segreto, solo master'), Lab.area(c.segreto, v => { c.segreto = v; tocca(); }, { righe: 2, ph: 'Quello che i giocatori non devono sapere.', aria: 'Segreto' }),
+      h('div.solo-master', { 'data-g': 'segreto' }, h('div.eti', icona('lucchetto'), 'Segreto, solo master'), Lab.area(c.segreto, v => { c.segreto = v; tocca(); }, { righe: 2, ph: 'Quello che i giocatori non devono sapere.', aria: 'Segreto' }),
         h('label.spunta', (() => { const i = h('input', { type: 'checkbox', checked: !!c.soloMaster, disabled: riservato(c.tipo), onchange: () => { c.soloMaster = i.checked; tocca(); } }); return i; })(), h('span', 'Tutta la scheda è solo per il master', h('small', 'Sparisce dalla vista Giocatore e dal PDF dei giocatori.')))),
       Lab.sez('Schede collegate', h('button', { onclick: () => { ui.collega = !ui.collega; ridisegna(); } }, ui.collega ? 'Chiudi' : 'Collega'),
         legate.length ? h('div.chips', legate.map(o => h('span.chip' + (eSegreta(o) ? '.m' : '.on'), h('a', { href: '#/' + base(p) + 'scheda/' + o.id, style: 'color:inherit;text-decoration:none' }, o.nome || 'Senza nome'), h('button.x', { 'aria-label': 'Scollega ' + o.nome, onclick: () => stacca(o) }, icona('chiudi'))))) : h('p.nota', { style: 'margin-top:0' }, 'Nessun collegamento. I collegamenti dicono al motore chi sta con chi.'), pan),
@@ -485,7 +489,7 @@
         ui.luogoM ? pannelloLuogo(p, sc => { c.mappa = sc.id; ui.luogoM = false; tocca(); ridisegna(); }, true) : null) : null,
       compare.length ? Lab.sez('Compare in', null, h('div.lista', compare.map(s => h('a.riga', { href: '#/' + base(p) + 'scena/' + s.id, style: 'min-height:52px' }, h('span.num', String(p.scene.indexOf(s) + 1).padStart(2, '0')), h('div.corpo', h('b', titoloScena(p, s))))))) : null,
       h('div.fila.fine', { style: 'margin-top:30px' }, h('button.btn.piccolo', { onclick: duplica }, icona('copia', 'p'), 'Duplica'), h('button.btn.piccolo.peri', { onclick: () => eliminaSchede(p, [c], base(p) + 'lore') }, icona('cestino', 'p'), 'Elimina scheda')));
-    return { barra: barraP(p, tipoNome(c.tipo), () => Lab.vai(base(p) + 'lore'), tastoAltro('la scheda', menuScheda)), main, nav: nav(p, 'lore') };
+    return { barra: barraP(p, tipoNome(c.tipo), () => Lab.vai(base(p) + 'lore'), tastoAltro('la scheda', menuScheda), 'scheda'), main, nav: nav(p, 'lore') };
   }
 
   // =====================================================================

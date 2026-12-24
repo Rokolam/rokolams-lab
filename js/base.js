@@ -2,10 +2,16 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.9.3';
+  Lab.VERSIONE = '1.11.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Story: prima di tutto si riconosce chi è morto, in molti modi di dirlo (morto, spirato, ucciso, sepolto, «funerale di», «corpo di», «non ce l\'ha fatta»). Chi è morto non fa da protagonista e non parla, nemmeno se è fra i personaggi scelti. La Lettura lo mostra alla riga «Chi è morto».',
+    'Nuovo: Misura Volto. Ritagli le viste di un volto da un foglio, segni labbra, occhi, naso, viso e orecchie con curve già pronte, dipingi dove sporge e dove rientra, confronti con i render del modello ed esporti uno ZIP con PNG e misure in pixel.',
+    'Dalla 1.10.0, Story ha un tutorial: circa quattro minuti sull\'app vera, con una storia già pronta. Scrivi una scena, scegli una strada e vedi la tua scelta tornare nella scena dopo. Si può interrompere e riprendere.',
+    'Story: il tasto «?» in alto spiega la pagina in cui sei e riapre il tutorial.',
+    'Story: c\'è una Guida, anche dalla schermata iniziale: come funziona in tre mosse, le domande più comuni e il significato di parole come flag, Lore e Lettura.',
+    'Story: un progetto nuovo mostra i primi passi, che si spuntano da soli e si possono nascondere.',
+    'Story: in «la barca che gli aveva prestato è sparita» la cosa sparita è la barca.',
+    'Dalla 1.9.3, Story: prima di tutto si riconosce chi è morto, in molti modi di dirlo (morto, spirato, ucciso, sepolto, «funerale di», «corpo di», «non ce l\'ha fatta»). Chi è morto non fa da protagonista e non parla, nemmeno se è fra i personaggi scelti. La Lettura lo mostra alla riga «Chi è morto».',
     'Story: «non è morto», «stanco morto», «crede che sia morto» e una morte di anni fa non fanno più una «Perdita», e la parola «morto» da sola non crea un rancore.',
     'Story: la «Perdita» ha strade diverse per un addio o una sepoltura, per chi si è spento davanti agli altri, per un corpo senza nome e per chi ha ucciso.',
     'Story: una conseguenza che ha in comune con la scena solo il luogo resta spenta, anche se lo nomina. Quelle accese a mano entrano sempre.',
@@ -41,12 +47,14 @@
     ingranaggio: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     lucchetto: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/>', occhio: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
     cestino: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/>', foto: '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.5 6l1.2-2h4.6l1.2 2"/>',
+    aiuto: '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.7a2.45 2.45 0 114 1.9c-.95.7-1.6 1.2-1.6 2.2"/><path d="M12 16.6v.2"/>',
     stella: '<path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.3L12 15.9 7.3 18.5l1.1-5.3L4.5 9.6 9.7 9z"/>', rigenera: '<path d="M19 12a7 7 0 11-2.2-5.1"/><path d="M19 4.5v4.2h-4.2"/>',
     spunta: '<path d="M5 12.5l4.5 4.5L19 7"/>', cerca: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', collega: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     penna: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/><path d="M14.5 6.5l3 3"/>', scintilla: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
     stampa: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/>', documento: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
     avviso: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>', freccia: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     altro: '<circle cx="5.5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="18.5" cy="12" r="1.25"/>', copia: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/>',
+    annulla: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 010 10H9"/>', ripeti: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 000 10h5"/>',
     dialogo: '<path d="M4.5 5h15v10.5H11l-4.5 3.8v-3.8h-2z"/><path d="M8.5 9h7M8.5 12h4.5"/>' };
   const icona = (n, cls) => h('span.ico' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>` });
 
@@ -134,6 +142,7 @@
     eliminaImmagine: id => tx('immagini', 'readwrite', s => s.delete(id)),
     leggi: k => tx('kv', 'readonly', s => s.get(k)),
     scrivi: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)),
+    togli: k => tx('kv', 'readwrite', s => { s.delete(k); }),
     // Chiede al browser di non cancellare i dati quando lo spazio scarseggia (su iPhone conta molto).
     proteggi: async () => { try { return navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; } catch { return false; } },
     spazio: async () => { try { const e = await navigator.storage.estimate(); return { usato: e.usage || 0, totale: e.quota || 0 }; } catch { return null; } }

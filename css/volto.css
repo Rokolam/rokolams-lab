@@ -1,0 +1,89 @@
+/* Misura Volto: ritaglio ed editor a tutta altezza, elenco e volto con lo stile di sempre. */
+body.vl { overflow: hidden; }
+body.vl #app { height: 100dvh; }
+body.vl main { flex: 1; min-height: 0; max-width: none; padding: 0; display: flex; flex-direction: column; }
+.vl-palco { flex: 1; min-height: 0; min-width: 0; position: relative; overflow: hidden; background: oklch(0.135 0.006 95); }
+.vl-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; }
+.vl-angolo { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.vl-z { min-width: 44px; height: 44px; padding: 0 11px; border-radius: 10px; background: color-mix(in oklch, var(--bg) 84%, transparent); border: 1px solid var(--linea-2); font: 600 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--testo-2); text-align: center; }
+.vl-z.ic { padding: 0; display: grid; place-items: center; }
+.vl-z[aria-pressed="true"] { color: var(--accento); }
+.vl-pan { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; align-content: start; padding: 10px calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl)); border-top: 1px solid var(--linea); background: var(--bg); position: relative; }
+.vl-pan .nota { margin: 0; }
+.vl-dico { font-size: 15px; color: var(--testo-2); line-height: 1.4; }
+.vl-dico b { color: var(--testo); font-weight: 600; }
+.vl-dico small { display: block; font-size: 12.5px; color: var(--testo-3); margin-bottom: 2px; }
+.vl-tre { display: flex; gap: 8px; align-items: center; }
+.vl-tre > .btn { flex: 1 1 auto; }
+.vl-tre > .nota { flex: 1; }
+.vl-tre > .btn.piccolo { min-height: 44px; padding: 0 10px; }
+.vl-ora { display: flex; align-items: center; gap: 2px; }
+.vl-ora .gira .ico { transform: rotate(180deg); }
+.vl-nome { flex: 1; min-width: 0; min-height: 46px; text-align: center; border-radius: 10px; padding: 3px 8px; }
+.vl-nome:active { background: var(--bg-3); }
+.vl-nome b { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-nome small { color: var(--testo-3); font-size: 12.5px; }
+.vl-muovi { display: flex; gap: 8px; }
+.vl-muovi .segmento { flex: 1; }
+.vl-pp { display: flex; gap: 6px; }
+.vl-pp .btn { width: 46px; min-height: 52px; padding: 0; font-size: 21px; font-weight: 500; }
+.vl-int { display: flex; align-items: center; gap: 10px; }
+.vl-int > .segmento, .vl-int > .vl-cursore { flex: 1; }
+.vl-int > span { font-size: 14px; color: var(--testo-2); }
+.vl-tinta { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.vl-cursore { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; color: var(--testo-2); }
+.vl-cursore input { flex: 1 1 0; width: 0; min-width: 0; height: 40px; accent-color: var(--accento); }
+.vl-cursore output { min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; color: var(--testo); }
+.vl-note { display: grid; gap: 2px; max-height: 118px; overflow-y: auto; }
+.vl-note button { display: flex; gap: 10px; align-items: baseline; min-height: 40px; padding: 9px 4px; border-top: 1px solid var(--linea); font-size: 14.5px; line-height: 1.35; }
+.vl-note b { color: oklch(0.74 0.15 30); min-width: 15px; font-variant-numeric: tabular-nums; }
+.vl-tre-punti { display: flex; gap: 14px; align-items: center; }
+.vl-schema { flex: none; display: inline-block; color: var(--testo-3); }
+.vl-schema svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vl-schema circle.ora { fill: var(--accento); stroke: none; }
+.vl-schema circle.fatto { fill: var(--testo-3); stroke: none; }
+.vl-schema circle.poi { stroke: var(--testo-3); }
+.vl-nomi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 58dvh; overflow-y: auto; margin-bottom: 10px; }
+.vl-nomi .btn { justify-content: flex-start; padding: 7px 10px; text-align: left; font-size: 14.5px; line-height: 1.2; min-height: 62px; }
+.vl-nomi .btn small { display: block; font-weight: 400; font-size: 12px; color: var(--testo-3); }
+.vl-nomi .btn.pri .vl-schema, .vl-nomi .btn.pri small { color: inherit; }
+.vl-lista { max-height: 58dvh; overflow-y: auto; margin-bottom: 10px; }
+.vl-lista .eti { padding: 14px 4px 6px; }
+.vl-voce { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 8px; border-radius: 8px; font-size: 15px; }
+.vl-voce i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.vl-voce span { flex: 1; }
+.vl-voce small { font-size: 12.5px; color: var(--testo-3); }
+.vl-voce[data-stato="posizionata"] small { color: var(--accento); }
+.vl-voce[data-stato="non_visibile"] { color: var(--testo-3); }
+.vl-voce[data-stato="non_visibile"] i { opacity: 0.35; }
+.vl-voce.ora { background: var(--bg-3); }
+.vl-lista.lato { display: none; }
+.vl-mini { width: 56px; height: 64px; border-radius: 8px; overflow: hidden; flex: none; background: var(--bg-3); display: grid; place-items: center; color: var(--testo-3); }
+.vl-mini canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vl-passi, .vl-avvisi { margin: 14px 0 0; padding-left: 22px; color: var(--testo-2); line-height: 1.5; }
+.vl-passi li, .vl-avvisi li { margin-bottom: 8px; }
+.vl-avvisi { margin-bottom: 16px; font-size: 14.5px; }
+body.vl .barra .tasto[disabled] { opacity: 0.3; }
+body.vl #avviso { bottom: auto; top: calc(var(--barra) + var(--st) + 10px); }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  body.vl main { flex-direction: row; }
+  .vl-pan { width: calc(330px + var(--sr)); border-top: 0; border-left: 1px solid var(--linea); overflow-y: auto; padding-left: 12px; }
+  body.vl .vl-palco { margin-left: var(--sl); }
+  .vl-lista.lato { display: block; max-height: none; margin: 4px 0 0; border-top: 1px solid var(--linea); }
+  .vl-note { max-height: none; }
+}
+@media (min-width: 1100px) { .vl-pan { width: 372px; padding: 14px 16px; } }
+@media (min-width: 760px) { .vl-nomi { grid-template-columns: 1fr 1fr; } }
+
+/* Home: quattro moduli */
+@media (min-width: 760px) { .hub .moduli > .modulo:nth-child(4) { grid-column: auto; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) and (max-width: 959px) { .hub .moduli { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .hub .moduli { grid-template-columns: 1fr 1fr; } .hub { max-width: 980px; } }
+/* Nel ritaglio il pannello tiene sempre la stessa altezza: la foto non si sposta fra un riquadro e l'altro. */
+@media not all and (orientation: landscape) { .vl-pan.rit { min-height: calc(238px + var(--sb)); } }
+.lista.vl-l { border-top: 0; margin-top: -12px; }
+.vl-ora .tasto { width: 44px; height: 46px; display: grid; place-items: center; flex: none; border-radius: 10px; color: var(--testo-2); }
+.vl-ora .tasto:active { background: var(--bg-3); }
+.vl-int > * { min-width: 0; }
+.vl-int > .btn { flex: none; }
