@@ -2,14 +2,17 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.9.1';
+  Lab.VERSIONE = '1.9.2';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Simulatore: build 2026-12-24d. A parità di seme e impostazioni i mondi sono gli stessi della 24c.',
+    'Story: una morte in scena (un corpo ritrovato, gli occhi chiusi a qualcuno, un funerale) si legge come «Perdita», non più come «Scoperta», e ha tre strade sue: dare la notizia, capire che cosa è successo, che cosa non torna. Chi è morto non parla.',
+    'Story: una conseguenza nata nello stesso luogo, ma senza altro in comune, resta spenta. Se nomina solo qualcuno che non è in scena viene appena accennata e resta aperta. Quelle accese a mano entrano sempre.',
+    'Le strade già scritte non cambiano: per avere le nuove, tocca «Rigenera».',
+    'Dalla 1.9.1, simulatore: build 2026-12-24d. A parità di seme e impostazioni i mondi sono gli stessi della 24c.',
     'Mappa: i JSON esportati da questa build contengono tutte le impostazioni del mondo (cursori, clima, popoli, anni). «Apri nel simulatore» lo rigenera da solo e controlla che sia identico.',
     'Per i mondi esportati prima resta solo il seme: se avevi spostato i cursori, vanno rimessi a mano. Per avere la riapertura completa, rigenerali ed esportali di nuovo.',
     'Simulatore: corretto un difetto della 24c. Muovere i cursori del clima mentre il pianeta si formava dava un mondo che poi non si poteva rifare.',
-    'Restano le novità della 1.9.0: scene d\'indagine con prove e accusato che parla, conseguenze solo se c\'entrano, trappole tutte diverse, motori precedenti selezionabili (ora anche la 24c).'];
+    'Dalla 1.9.0: scene d\'indagine con prove e accusato che parla, conseguenze solo se c\'entrano, trappole tutte diverse, motori precedenti selezionabili (ora anche la 24c).'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
