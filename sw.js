@@ -1,10 +1,11 @@
 // Rokolam's Lab: service worker. Prima la rete (cosi' gli aggiornamenti arrivano subito), poi la copia locale quando la rete manca.
-const NOME = 'rokolams-lab-v23';
+const PREFISSO = 'rokolams-lab-', NOME = PREFISSO + 'v24';
 const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'css/volto.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/indizi.js', 'js/morti.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/guida.js', 'js/stampa.js', 'js/dungeon-viste.js', 'js/volto-dati.js', 'js/volto.js',
   'demo/demo.js', 'demo/mappa-demo.js', 'icone/icona-192.png', 'icone/icona-180.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(NOME).then(c => c.addAll(GUSCIO).then(() => Promise.all(['simulatore/', '__lab/stato', 'motori/elenco.json'].map(f => c.add(f).catch(() => { }))))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== NOME).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+// Su rokolam.github.io vivono anche le altre app (Big Beng, Fuori Registro): si cancellano solo le copie vecchie del Lab.
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith(PREFISSO) && n !== NOME).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
