@@ -94,7 +94,7 @@
 
   Lab.statoSim = statoSim;
   // Il mondo di un progetto è nato con una build precisa del simulatore. Se quella in uso è un'altra, lo stesso seme dà un mondo diverso: si dice prima di aprirlo.
-  const STESSO_MONDO = { '2026-12-23f': '2026-12-23g', '2026-12-24c': '2026-12-24d' };   // confrontate: stessi dati a parità di seme
+  const STESSO_MONDO = { '2026-12-23f': '2026-12-23g', '2026-12-24c': '2026-12-25e', '2026-12-24d': '2026-12-25e' };   // confrontate: stessa storia a parità di seme (la 25e aggiunge i centri minori)
   function motoreDi(M) { const mia = String(M && M.fonte && M.fonte.versione || '').match(/20\d\d-\d\d-\d\d[a-z]/), ora = S.sim && S.sim.build; if (!mia || !ora || mia[0] === ora || STESSO_MONDO[mia[0]] === ora) return null; const usa = [mia[0], STESSO_MONDO[mia[0]]].find(b => (S.sim.motori || []).includes(b)); return { mia: mia[0], ora, usa, conservato: !!usa }; }
   Lab.motoreDi = motoreDi;
   async function apriMondo(p) {

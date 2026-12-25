@@ -2,9 +2,13 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.12.1';
+  Lab.VERSIONE = '1.13.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Simulatore nuovo, build 2026-12-25e. A parità di seme e impostazioni la storia è la stessa della 24c e della 24d: i mondi già fatti si riaprono identici.',
+    'Simulatore: in Esplora, «Zona per Godot» esporta uno ZIP con quote, acque, luoghi, vie e densità di alberi e rocce, da aprire con l\'importatore per Godot 4.7.',
+    'Simulatore: carta, rilievo 3D ed esportazioni usano lo stesso terreno. I fiumi scendono sempre e gli affluenti si innestano senza gradini.',
+    'Simulatore: i luoghi rispettano quota, pendenza, acqua e distanze, oppure elencano le regole mancate. Ogni popolo ha almeno tre centri: quelli aggiunti sono «centri minori», fuori dalla storia.',
     'Misura Volto, orecchio a punta: dopo i tre punti l\'app chiede di toccare anche la punta dell\'orecchio e il lobo, e gira e allunga tutte le curve dell\'orecchio su quei due punti. Vale anche per i volti già iniziati; si rifà dai tre puntini.',
     'Misura Volto, orecchio: nove curve in più (elice interna, radice dell\'elice, antelice con i due rami, fossetta triangolare, trago, antitrago, attaccatura alla testa). Si sceglie fra orecchio umano e a punta: a punta le curve partono allungate e il bordo arriva fino alla punta.',
     'Misura Volto, occhio: ci sono anche pupilla, bordo umido della palpebra e angolo interno.',

@@ -175,6 +175,21 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
 #eLayBox label{display:flex;gap:8px;align-items:center;min-height:36px}
 #eLayBox select{flex:1;min-height:36px}
 #eLayBox p{margin:0;font-size:12px;color:#9fb0d0}
+#zBox{position:absolute;inset:0;z-index:5;background:#0b1120;display:flex;flex-direction:column;font-size:14px;overflow:hidden}
+#zBox[hidden]{display:none}
+#zTop{flex:none;display:flex;gap:10px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left))}
+#zBox button,#zBox select{min-height:44px;background:#121a2c;color:#e8eefc;border:1px solid #2c3a58;border-radius:10px;font:inherit;padding:6px 10px}
+#zBox button:disabled,#zBox select:disabled{opacity:.5}
+#zBody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;align-items:center;padding:4px calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#zVista{position:relative;flex:none;width:min(100%,520px,58vh);aspect-ratio:1}
+#zCv{width:100%;height:100%;display:block;border-radius:10px;background:#121a2c}
+#zStato{position:absolute;left:8px;top:8px;background:#0e1524e0;border-radius:8px;padding:4px 10px}#zStato:empty{display:none}
+#zLato{width:100%;max-width:520px;display:grid;gap:8px}
+#zRiga{display:grid;grid-template-columns:1fr 1fr;gap:8px}#zRiga label{display:flex;gap:8px;align-items:center}#zRiga select{flex:1;min-width:0}
+#zAcc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#zAcc button{padding:6px 2px;font-size:13px}
+#zBox #zGo{background:#2a61c8;border-color:#7fb0ff;font-weight:700}
+#zInfo p{margin:0 0 6px;line-height:1.45}#zInfo i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;border:1px solid #10151f}#zInfo summary{min-height:40px;display:flex;align-items:center;cursor:pointer}#zInfo ul{margin:0;padding-left:18px}
+@media (orientation:landscape) and (max-height:540px){#zBody{flex-direction:row;align-items:flex-start;justify-content:center;gap:14px}#zVista{width:calc(100vh - 78px);position:sticky;top:0}#zLato{flex:1;min-width:0}}
 #eBands{display:flex;gap:6px;flex-wrap:wrap}
 #eBands button{min-height:40px;font-size:13px;padding:4px 10px}
 #eBands button[aria-pressed=true]{background:#2a61c8;border-color:#7fb0ff}
@@ -1703,7 +1718,7 @@ function simulateCiv(wld,hy,cfg){
       c2.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);let tent=0;
       for(const [c0,p] of c2){if(alive>=SET_CAP||tent>=MAX_TENT)break;if(occ[c0])continue;tent++;PS.tentativi[2]++;if(!found(c0,p,1,true))PS.saltati[2]++;}}
     // presenza minima: un popolo attivo che abita il mondo ma ha meno di MIN_CENTRI centri (i nomadi fondano poche città) riceve accampamenti stabili
-    // (piazzeforti per i nomadi, piccoli centri per gli altri) nelle celle dove è il popolo più numeroso, alle stesse distanze dei borghi: se non c'è posto, niente
+    // (piazzeforti per i nomadi, piccoli centri per gli altri) nelle celle dove è il popolo più numeroso, alle stesse distanze dei borghi: se non c'è posto, vedi centriMinori
     {const cnt=new Int32Array(NR);for(const st of sett)if(!st.dead&&st.type!=='cave'){const k=ACT.indexOf(st.race);if(k>=0)cnt[k]++;}
       // prima dove il popolo è il più numeroso; se non basta, dove vive in minoranza
       for(const magg of [true,false])for(let k=0;k<NR;k++){if(cnt[k]>=MIN_CENTRI)continue;const c3=[];
@@ -1759,7 +1774,17 @@ function simulateCiv(wld,hy,cfg){
     const d=new Uint16Array(nL),tot=new Array(NR).fill(0),byM=new Float32Array(MB.length*NR);
     for(let q=0;q<nL;q++){const i=landIdx[q],mi=MBI[comp[i]];d[q]=Math.min(65535,Math.round(Ntot[i]/AREA[i]*20));for(let k=0;k<NR;k++){tot[k]+=Np[k][i];if(mi>=0)byM[mi*NR+k]+=Np[k][i];}}
     wld.popHist.push({y,tot,d,Pvil,Pcity,Pmet,clim,byM});
-    for(const st of sett)snapS(st,y);};
+    for(const st of sett)snapS(st,y);centriMinori(y);};
+  // centri minori: per ogni popolo si tengono segnati fino a MIN_CENTRI luoghi in cui vive davvero (almeno CAMP_MIN abitanti nella cella), a distanza ridotta dagli altri centri:
+  // si prova la distanza dei borghi, poi metà, un quarto e infine quella delle grotte (D_GR). La carta ne mostra solo quanti ne mancano per arrivare a MIN_CENTRI (worldAt).
+  // Sono un registro a parte, letto dal campo di popolazione: non entrano in regni, strade, guerre né distanze, quindi non cambiano la storia né la sua impronta.
+  const minori=wld.minori=[],PASSI_MIN=[...new Set([D_VV,D_VV/2,D_VV/4,D_GR].map(d=>Math.max(D_GR,d)))];
+  const centriMinori=y=>{for(const m of minori)if(m.y1==null&&(Np[m.k][m.cell]<CAMP_MIN*0.4||conta[m.cell]||sett.some(st=>cdot(st.cell,m.cell)>C_GR)))m.y1=y;
+    for(let k=0;k<NR;k++){let n=minori.filter(m=>m.y1==null&&m.k===k).length;if(n>=MIN_CENTRI)continue;const c4=[];
+      for(let q=0;q<nL;q++){const i=landIdx[q];if(!lake[i]&&freshOK[i]&&!conta[i]&&Np[k][i]>=CAMP_MIN)c4.push([i,Np[k][i]]);}c4.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+      for(const r of PASSI_MIN){if(n>=MIN_CENTRI)break;const cr=DM.cos(r*DEG),vic=[];for(const st of sett)vic.push([st.cell,st.type==='cave'?C_GR:cr]);for(const m of minori)if(m.y1==null)vic.push([m.cell,cr]);
+        for(const [c,np] of c4){if(n>=MIN_CENTRI)break;if(vic.some(v=>cdot(v[0],c)>v[1]))continue;minori.push({k,race:ACT[k],cell:c,y0:y,y1:null,dist:r,name:nameAt(ACT[k],c,7),note:(RACES[ACT[k]].nomad?'accampamento minore, ':'centro minore, ')+siteNote(c,ACT[k]),port:coastN[c]>0,pop:[]});vic.push([c,cr]);n++;}}}
+    for(const m of minori)if(m.y1==null)m.pop.push([y,Math.round(Math.max(CAMP_MIN*0.4,CAMP_Q*Np[m.k][m.cell]))]);};
   const nearestPair=(a,b)=>{let best=null,bd=1e9;for(const A of sett){if(A.dead||A.type==='cave'||A.realm!==a)continue;for(const B of sett){if(B.dead||B.type==='cave'||B.realm!==b)continue;const d=cdist(A.cell,B.cell);if(d<bd){bd=d;best=[A,B];}}}return best;};
 
   // ===== 4. GUERRE: scoppio di Poisson, attrito di Lanchester con rinforzi, fronte lungo la via di costo minimo =====
@@ -1925,7 +1950,7 @@ function buildWorld(s,over){
   if(!cfg.nocache){WCACHE.unshift(w);if(WCACHE.length>3)WCACHE.pop();WORLD=w;}
   return w;}
 // ---------- STATO ATTIVO: unica fonte di verità per mappa 2D, globo, controlli, validazione, anteprima, esportazione e metadati ----------
-const VERSIONE='2026-12-24d';
+const VERSIONE='2026-12-25e';
 const GEO_KEYS=['mass','plates','cont','seed'];           // parametri che valgono solo dopo «Genera nuovo pianeta»
 const CLIMA_KEYS=['gh','tilt','rot','water','dist','lum']; // parametri applicati subito al clima del pianeta mostrato
 function paramsDirty(){const d=GEO_KEYS.filter(k=>par[k]!==GEN[k]).map(k=>P.find(p=>p.id===k).n.split(' (')[0]+' '+par[k]+' (pianeta: '+GEN[k]+')');
@@ -1940,13 +1965,16 @@ function stateLine(st){return `seme ${st.seed} · ${ENVS[st.env]?ENVS[st.env].n:
 
 // ---------- modelli dichiarati e loro semplificazioni (pannello, metadati di esportazione) ----------
 const MODELLI=[
- ['Gerarchia dei centri','luoghi centrali di Christaller (1933): i centri si creano in tre passate, metropoli, città, borghi; distanze minime per classe in frazione della larghezza della carta (metropoli–metropoli 25 %, metropoli–città 12 %, città–città 8 %, borgo–qualsiasi centro 3 %), misurate sul cerchio massimo; un sito che non le rispetta non viene spostato: scende di classe o salta','le percentuali sono quelle richieste (minimo di ogni intervallo); il selettore «Distanze tra i centri» le riduce tutte insieme per mondi più fitti. Una classe negata dalla distanza limita anche gli abitanti del centro: il resto della popolazione urbana vive in centri minori non riportati. Il raggio dei regni è proporzionale alla distanza tra i borghi (1,3 volte)'],
+ ['Gerarchia dei centri','luoghi centrali di Christaller (1933): i centri si creano in tre passate, metropoli, città, borghi; distanze minime per classe in frazione della larghezza della carta (metropoli–metropoli 25 %, metropoli–città 12 %, città–città 8 %, borgo–qualsiasi centro 3 %), misurate sul cerchio massimo; un sito che non le rispetta non viene spostato: scende di classe o salta','le percentuali sono quelle richieste (minimo di ogni intervallo); il selettore «Distanze tra i centri» le riduce tutte insieme per mondi più fitti. Una classe negata dalla distanza limita anche gli abitanti del centro: il resto della popolazione urbana vive in centri minori non riportati, tranne quelli di un popolo con meno di tre centri: se ne segnano quanti ne mancano, dove quel popolo vive davvero, a distanza ridotta (metà, un quarto, infine quella delle grotte). Non fondano regni, non aprono strade, non combattono e non cambiano la storia. Il raggio dei regni è proporzionale alla distanza tra i borghi (1,3 volte)'],
  ['Terreno per il gioco','quote senza conche spurie (riempimento priority-flood, Barnes 2014); letto dei fiumi = quota meno incisione della valle, mai sotto il livello di base a valle: il profilo scende sempre; laghi piatti alla soglia di sfioro (aperti) o alla cella allagata più alta (chiusi); larghezza e profondità dell\'alveo dalla portata (Leopold e Maddock 1953: w = 7·Q^0,5, d = 0,27·Q^0,39)','griglia a 1° (≈ 111 km): l\'alveo è più stretto della cella, perciò quota del letto e larghezza stanno nei fiumi e non nella griglia; coefficienti idraulici medi; le forme del rilievo sono classi del dislivello tra celle vicine (soglie 550 e 1300 m), non un rilievo geomorfologico'],
+ ['Terreno unico (carta, rilievo 3D, zone)','una sola funzione dà la quota di ogni punto: griglia del motore senza conche spurie, interpolata, con rumore frattale; laghi piatti alla quota del motore; lungo ogni corso d\'acqua il pelo è il minimo progressivo da monte a valle, almeno 1 cm per km, mai sotto il livello di base (mare, lago o fiume che lo riceve); letto sotto il pelo della profondità di Leopold e Maddock (1953); versanti raccordati entro 14 km','forma delle valli geometrica, non erosa nel tempo; dove due corsi si incrociano a meno di una valle può restare uno scalino; i rii minori che attraversano una conca vi si perdono invece di risalire'],
+ ['Segnaposto','ogni luogo è posato con regole dichiarate su quota, pendenza, acqua e distanze. I luoghi della storia si spostano sul punto regolare più vicino (entro 47 km) o restano con le regole mancate elencate; quelli procedurali non regolari sono scartati con il motivo; tra due candidati troppo vicini resta quello con il numero più basso estratto dal seme (processo di Matérn, 1960)','le soglie sono scelte di scena, non un modello di insediamento'],
+ ['Zona per Godot','proiezione azimutale equidistante attorno a un\'ancora fissa ogni 2°; quote in metri a 32 bit; densità di alberi e rocce da bioma, pendenza, macchie di rumore e spazio libero attorno a luoghi e vie','errore di distanza sotto lo 0,03 % nel blocco; le densità sono parametri di scena per bioma; gli alvei più stretti di 1,5 passi della griglia sono scavati a quella larghezza'],
  ['Fiumi e laghi sulla carta','fiumi: tracciato di deflusso del motore, ammorbidito (Chaikin) e mosso da un rumore legato alla cella; nastro pieno la cui larghezza cresce con la portata, più sottile alla sorgente, aperto alla foce; gli affluenti si innestano sul tracciato del fiume che li riceve. Laghi: curva di livello di un campo interpolato più rumore a tre scale, riva chiara e centro profondo','la sinuosità sotto la cella del motore è una resa grafica deterministica, non meandri simulati; la larghezza sulla carta è un simbolo proporzionale alla portata, non la larghezza in scala'],
  ['Regioni di una nazione','diagramma di Voronoi geodetico a più sorgenti dentro i confini: ogni cella va al capoluogo più vicino (capitale e città di rango ≥ 2, al massimo 10); le parti staccate diventano «marche»','suddivisione geometrica: non c\'è una storia amministrativa simulata, i confini di regione seguono le distanze e non fiumi o crinali'],
  ['Carta multi-scala (Esplora)','quota di camera = lato corto a terra / (2·tan 30°), campo visivo 60°, minimo 50 km; tessere plate carrée calcolate a fette di 9 ms e tenute in memoria; a bassa quota un grado di longitudine è compresso di cos(latitudine)','sotto la cella del motore (1° ≈ 111 km) il rilievo è rumore frattale a banda limitata sullo stesso seme, non erosione simulata; fiumi e strade sono quelli del motore, ammorbiditi; le soglie tra biomi sono sfumate da un rumore (±0,8 °C, ±11 % di pioggia) e i confini di nazione da uno spostamento di ±0,45 celle, per non seguire la griglia; frazioni, sentieri, grotte e toponimi locali sono procedurali e non entrano nella storia'],
  ['Modellini 3D (Esplora)','nel rilievo 3D, tra 200 e 150 km di quota, capitali, città, villaggi, avamposti, rovine, ponti e imbocchi di grotta passano dal simbolo piatto a un modellino di prismi posato alla quota del terreno; forma e materiali dagli strati di civiltà attivi (con i loro pesi) e dal colore del regno; stessa identità, stessa forma','Sono simboli in rilievo, non edifici in scala: l\'impronta segue il perimetro urbano solo quando è abbastanza grande, le altezze sono esagerate, il numero di edifici non è quello della città. Non entrano nella storia simulata. Servono le istanze WebGL: dove mancano restano i simboli piatti'],
- ['Rilievo 3D (Esplora)','camera prospettica con campo visivo di 60°, inclinazione 0–70°, rotazione 360°; maglia di 65 × 65 vertici per tessera sulle stesse quote della carta, esagerazione verticale 1×–3× dichiarata; dettaglio per distanza (albero a quattro rami) e foschia oltre 3,2 volte la distanza dal punto','Terra piatta locale: sotto i 400 km la curvatura non è resa; linee, fiumi e nomi di nazione stanno sopra il rilievo senza essere nascosti dai versanti; le ombre sono quelle dipinte sulla carta, non ricalcolate con l\'inclinazione'],
+ ['Rilievo 3D (Esplora)','camera prospettica con campo visivo di 60°, inclinazione 0–70°, rotazione 360°; maglia di 65 × 65 vertici per tessera sulle stesse quote della carta, esagerazione verticale 1×–3× dichiarata; dettaglio per distanza (albero a quattro rami) e foschia oltre 3,2 volte la distanza dal punto','Terra piatta locale: sotto i 400 km la curvatura non è resa; linee, fiumi e nomi di nazione stanno sopra il rilievo senza essere nascosti dai versanti; le ombre sono quelle dipinte sulla carta, non ricalcolate con l\'inclinazione; alberi e rocce non sono disegnati, per non pesare sul telefono: si vedono nel pannello della zona e in Godot'],
  ['Perimetri urbani','area = abitanti / densità urbana (9.000 ab/km² per la città murata, 3.500 per quella moderna, 1.500 per gli accampamenti); raggio del cerchio equivalente','densità fisse per epoca; la forma è un contorno irregolare, non una pianta della città'],
  ['Razze e stile di vita','modello biologico (longevità, fecondità, sillabe dei nomi) separato dallo stile di vita (sedentario, seminomade, nomade, marittimo), che agisce su mobilità, densità urbana e uso della costa; il bioma preferito moltiplica l\'affinità per 1,3 (0,85 sugli altri)','moltiplicatori fissi dichiarati: non derivano da una simulazione culturale'],
  ['Struttura del pianeta','R ∝ M^0,27 per pianeti rocciosi; g = GM/R²; velocità di fuga √(2GM/R); nucleo di ferro al 32 % della massa','legge di scala empirica: l\'interno non è integrato strato per strato'],
@@ -2017,6 +2045,11 @@ function worldAt(w,year,master){
       let b=null,bd=CAVE_NEAR;for(const u of sett){if(u.type==='cave'||u.type==='ruin'||u.dead)continue;const d=cdist(v.cell,u.cell);if(d<bd){bd=d;b=u;}}
       const R=b&&RACES[b.race];v.vicino=b?{id:b.id,nome:b.name,popolo:R?R.short:b.race,km:Math.max(10,Math.round(bd*kmD/10)*10)}:null;
       v.note+=b?` · a ${v.vicino.km} km da ${b.name} (${v.vicino.popolo}): ${USO[R&&R.mod]||'nota ai cacciatori della zona'}`:` · nessun centro abitato entro ${Math.round(CAVE_NEAR*kmD/100)*100} km: inesplorata`;}}
+  // popoli con meno di MIN_CENTRI centri: si mostrano i loro centri minori, quanti ne mancano (registro del motore, fuori dalla storia)
+  {let q=-1;const nk=new Map();for(const v of sett)if(v.type!=='ruin'&&v.type!=='cave')nk.set(v.race,(nk.get(v.race)||0)+1);
+    for(const m of w.minori||[]){q++;if(m.y0>Y||(m.y1!=null&&m.y1<=Y)||(nk.get(m.race)||0)>=MIN_CENTRI)continue;nk.set(m.race,(nk.get(m.race)||0)+1);const ll=cellLL(m.cell),pp=last(m.pop,x=>x[0]),o=owner[m.cell];
+      const v={id:1000000+q,name:m.name,cell:m.cell,lat:ll[0],lon:ll[1],race:m.race,origRace:m.race,fort:false,port:m.port,hidden:false,born:m.y0,type:RACES[m.race].nomad?'outpost':'village',state:'active',capital:false,realm:o,pop:pp?pp[1]:0,rank:1,layers:0,dead:false,camp:true,minore:true,distMin:m.dist,note:m.note,cause:'',since:m.y0,log:[{y:m.y0,t:'centro minore: qui il suo popolo vive senza avere abbastanza borghi sulla carta'}]};
+      v.arch=archOf(w,{born:m.y0,fort:false},{dead:false,rank:1},Y);v.icon=iconOf(v);sett.push(v);byId.set(v.id,v);}}
   const roads=[];for(const rd of w.roads){if(rd.built>Y)continue;const A=byId.get(rd.a),B=byId.get(rd.b);if(!A||!B)continue;let kind=rd.kind;for(const u of rd.ups)if(u.y<=Y)kind=u.kind;
     const cuts=rd.cuts.filter(c=>c.y0<=Y&&(c.y1==null||c.y1>Y));roads.push({id:rd.id,a:rd.a,b:rd.b,cells:rd.cells,bridges:rd.bridges,tunnels:rd.tunnels||[],kind,base:rd.kind,built:rd.built,
       state:cuts.length?'broken':(A.dead||B.dead)?'abandoned':'active',cuts:cuts.map(c=>c.cell)});}
@@ -2617,10 +2650,10 @@ function glyphSwamp(cx,x,y,sz,ink){cx.strokeStyle=ink;cx.beginPath();for(let q=0
 function glyphGrass(cx,x,y,sz,ink){cx.strokeStyle=ink;cx.beginPath();cx.moveTo(x-sz*0.3,y-sz*0.4);cx.lineTo(x,y);cx.lineTo(x+sz*0.3,y-sz*0.45);cx.moveTo(x,y);cx.lineTo(x,y-sz*0.5);cx.stroke();}
 const P_INK='rgba(62,42,26,0.9)',P_PAPER='rgba(240,228,196,0.96)';
 
-// pergamena: glifi del terreno su soglie relative (le montagne sono il 20 % più alto delle terre, non tutto ciò che supera una quota fissa)
-function parchmentGlyphs(D,cx,used){
-  const {WX,HX,sl}=D,g=WX/150,r=mulberry(GEN.seed+99),kf=WX/2048;cx.save();cx.lineCap='round';cx.lineJoin='round';
-  cx.lineWidth=Math.max(1,WX/2400);
+// pergamena: simboli del terreno su soglie relative (le montagne sono il 20 % più alto delle terre, non tutto ciò che supera una quota fissa)
+// QUALI simboli e DOVE: solo calcolo, senza tela (stesso mondo e stessa vista → stesso elenco). items: {t: m monte, h colle, f bosco, s palude, d dune, g prateria; x, y, sz…}, da nord a sud
+function simboliTerreno(D){
+  const {WX,HX,sl}=D,g=WX/150,r=mulberry(GEN.seed+99);
   const hsS=[];for(let i=0;i<D.HB.length;i+=97){const h=D.HB[i]-sl;if(h>0)hsS.push(h);}hsS.sort((a,b)=>a-b);
   const q=f=>hsS.length?hsS[Math.floor(hsS.length*f)]:1e9,mtT=Math.max(900,q(0.8)),hillT=Math.max(400,q(0.6));
   // niente glifi sopra insediamenti e fiumi principali
@@ -2641,6 +2674,9 @@ function parchmentGlyphs(D,cx,used){
     else if(b===12||b===13){if(r()<0.5)items.push({t:'g',x,y,sz:g*0.3});}
     else if(b===3||b===6){if(r()<0.34)items.push({t:'g',x,y,sz:g*0.3});}}
   items.sort((a,b)=>a.y-b.y); // da nord a sud: i glifi più vicini coprono quelli dietro
+  return {items,r,g};}
+// disegno dell'elenco: qui non si decide più niente
+function parchmentGlyphs(D,cx,used){const {items,r,g}=simboliTerreno(D);cx.save();cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(1,D.WX/2400);
   for(const it of items){
     if(it.t==='m'){glyphMountain(cx,it.x,it.y,it.sz,r,it.snow,P_INK,P_PAPER);used.add('mountain');}
     else if(it.t==='h'){glyphHill(cx,it.x,it.y,it.sz,P_INK);used.add('hill');}
@@ -2957,7 +2993,7 @@ function validateWorld(st,lazy){
       add('Civiltà',CT2[1],nb,Math.max(1,all.length),'nessun centro, forte o rovina in mare o dentro un lago');
       const cv=V.settlements.filter(x=>x.type==='cave');let cb=0;for(const x of cv)if(hy.slope[x.cell]<CAVE_REL)cb++;
       {const S=popoliReport(V).sottorazze.filter(x=>x.popolazione>0),po=S.filter(x=>x.abitati<MIN_CENTRI);
-        if(!S.length)na('Civiltà',CT2[3],'nessuna popolazione in quest\'anno');else add('Civiltà',CT2[3],po.length,S.length,S.map(x=>`${x.nome} ${x.abitati}`).join(', ')+(po.length?' · senza posto libero alle distanze dei borghi: '+po.map(x=>x.nome).join(', '):'')+(w.placeStats?` · accampamenti fondati nella storia: ${w.placeStats.accampamenti}`:''));}
+        if(!S.length)na('Civiltà',CT2[3],'nessuna popolazione in quest\'anno');else add('Civiltà',CT2[3],po.length,S.length,S.map(x=>`${x.nome} ${x.abitati}`).join(', ')+(po.length?' · senza posto neppure per un centro minore: '+po.map(x=>x.nome).join(', '):'')+(D.centri_minori.numero?` · ${D.centri_minori.numero} sono centri minori, a distanza ridotta (almeno ${f(D.centri_minori.distanza_minima_misurata)}) perché alle distanze dei borghi non c'è posto`:'')+(w.placeStats?` · accampamenti fondati nella storia: ${w.placeStats.accampamenti}`:''));}
       if(cv.length<2)na('Civiltà',CT2[4],'meno di due grotte visibili in questa vista');else{const u=new Set(cv.map(x=>x.note)).size;add('Civiltà',CT2[4],cv.length-u,cv.length,`${u} descrizioni diverse su ${cv.length}: roccia, aria, acqua, imbocco, sviluppo e centro abitato più vicino`);}
       if(!cv.length)na('Civiltà',CT2[2],'nessuna caverna visibile in questa vista');else add('Civiltà',CT2[2],cb,cv.length,`dislivello del versante da ${Math.round(Math.min(...cv.map(x=>hy.slope[x.cell])))} a ${Math.round(Math.max(...cv.map(x=>hy.slope[x.cell])))} m (minimo ${CAVE_REL} m)`);}
     const towns=V.settlements.filter(x=>x.type!=='ruin'&&x.type!=='cave'&&!x.fort);let dry=0;const dryN=[];for(const x of towns)if(!hy.freshOK[x.cell]){dry++;dryN.push(x.name);}
@@ -2996,6 +3032,8 @@ function validateWorld(st,lazy){
   {const lp=lodProva();if(lp.ok==null)na('Test','Carta multi-scala fino a 50 km (tessere deterministiche)',lp.testo);else info('Test','Carta multi-scala fino a 50 km (tessere deterministiche)',lp.ok,lp.testo);}
   {const l3=lod3Prova(),T3='Rilievo 3D: proiezione coerente con la pianta';if(l3.ok==null)na('Test',T3,l3.testo);else info('Test',T3,l3.ok,l3.testo);}
   {const m3=lod3mProva(),T4='Modellini 3D: forma ripetibile e base al suolo';if(m3.ok==null)na('Test',T4,m3.testo);else info('Test',T4,m3.ok,m3.testo);}
+  {const sg=segProva(),T5='Luoghi posati sul terreno: quota, pendenza, acqua e distanze';if(sg.ok==null)na('Test',T5,sg.testo);else info('Test',T5,sg.ok,sg.testo);}
+  {const tp=terraProva(),T6='Terreno unico: fiumi in discesa e laghi piatti';if(tp.ok==null)na('Test',T6,tp.testo);else info('Test',T6,tp.ok,tp.testo);}
   // ---- test di verifica ----
   {const mp=mathProva();info('Test','Matematica identica su ogni dispositivo (stesso seme, stesso mondo)',mp.ok,mp.testo);}
   const T=window.__tests,TT=['Riproducibilità (stesso seme, stessa storia)','Sensibilità alle condizioni iniziali (clima caotico)','Convergenza del passo demografico (5 contro 10 anni)','Invarianza del tempo nella riproduzione'];
@@ -3048,42 +3086,147 @@ function bestLon0(s){const sg=climSig();if(s.__lon0!=null&&s.__lon0sig===sg)retu
 // Terreno: stessa funzione dell'esportazione HD (interpolazione della griglia del motore a 1° + deformazione di dominio + rumore frattale), valutata a tessere
 // e con ottave in più sotto i 5 km. Il dettaglio sotto la cella del motore (≈ 111 km) è PROCEDURALE e deterministico (seme + coordinate): non è simulato.
 // Fisica applicata al dettaglio: gradiente termico verticale di 6,5 °C/km sulla quota locale; biomi di Whittaker ricalcolati punto per punto;
-// valli incise lungo i fiumi calcolati dal motore (profilo gaussiano, profondità e larghezza crescenti con la portata: parametri dichiarati).
+// laghi piatti alla quota del motore; valli e alvei lungo i corsi d'acqua, con il pelo dell'acqua sempre in discesa (vedi «FIUMI NEL TERRENO»).
 const LOD_FOV=60,LOD_TAN=0.5773502691896258,LOD_ALT_MIN=50,LOD_TILE=256,LOD_TS=128,LOD_ZMAX=11,LOD_CACHE=72;
 const LOD_BANDS=[{k:'orbita',n:'Orbita / Globale',min:500,go:6000},{k:'regionale',n:'Regionale',min:150,go:300},{k:'operativo',n:'Operativo',min:62,go:100},{k:'ravvicinato',n:'Ravvicinato · 50 km',min:0,go:50}];
 const lodBand=alt=>LOD_BANDS.find(b=>alt>b.min)||LOD_BANDS[3];
 let LG=null;
 const lodOct=(cell,sp,lo,hi)=>Math.max(lo,Math.min(hi,1+Math.floor(DM.log(cell/(1.2*sp))/DM.log(2.03))));
 // contesto geometrico di uno stato (pianeta + clima): griglie del motore, posizioni «a schermo» delle celle, fiumi rifiniti, tessere in memoria
+// IL TERRENO È UNO SOLO: G.sample(). Lo leggono la carta, il rilievo 3D, le schede dei punti, i luoghi, le zone e gli export. Tre strati in ordine:
+//   1. rilievo: griglia del motore senza conche spurie (la stessa «quota_m» del JSON Master) interpolata + deformazione di dominio + rumore;   2. laghi: specchio piatto alla quota del motore, fondo sotto, sponda mai più bassa;
+//   3. fiumi: valle e alveo lungo il tracciato, con un pelo dell'acqua che scende sempre (lodBed).
+// Una cella del motore NON sta alle sue coordinate di griglia ma in G.pos(cella): lì il terreno mostra il centro di quella cella. Chi posa un luogo deve usare G.pos.
+const LOD_OX=6,LOD_OXMAX=10,RIV_STEP=0.9,RIV_SLOPE=0.01,RIV_BANK=1,RIV_PERSO=5,RIV_BAIA=20,RIV_RMAX=14,RIV_SALTO=60,RIV_DOSSO=150,RIV_FIANCO=200;
 function lodGeo(st){const s=st.s,key=[st.seed,st.env,s.t,climSig()].join('|');if(LG&&LG.key===key&&LG.s===s)return LG;
-  const hy=buildHydro(s),cl=climate(s),sl=cl.wet?cl.sl:-1e5,eF=Float32Array.from(s.e),LF=new Float32Array(N),SF=new Float32Array(N),lakeNear=new Uint8Array(N);
-  if(hy.ok)for(let i=0;i<N;i++){if(hy.lake[i]===1){LF[i]=1;lakeNear[i]=1;}if(hy.salt[i])SF[i]=1;}
+  const hy=buildHydro(s),cl=climate(s),sl=cl.wet?cl.sl:-1e5,eF=Float32Array.from(s.e),LF=new Float32Array(N),SF=new Float32Array(N),LV=new Float32Array(N),lakeNear=new Uint8Array(N);
+  if(hy.ok){const {lvl,quota}=hydroTerrain(hy);for(let i=0;i<N;i++){if(hy.land[i])eF[i]=quota[i];if(hy.lake[i]===1){LF[i]=1;lakeNear[i]=1;LV[i]=lvl[hy.lcomp[i]];}if(hy.salt[i])SF[i]=1;}}
   for(let p=0;p<2;p++){const a=lakeNear.slice();for(let i=0;i<N;i++)if(a[i])for(let k=0;k<8;k++){const n=NB8[i*8+k];if(n>=0)lakeNear[n]=1;}}
-  const G={key,s,hy,cl,sl,sl0:Math.max(sl,0),eF,T:cl.T,P:cl.Pr,LF,SF,lakeNear,KD:2*Math.PI*phys.R/1000/360,tiles:new Map(),posA:new Float32Array(N*2),posD:new Uint8Array(N),buck:new Map(),local:new Map(),lines:null,trib:[null,null],out:new Float64Array(8)};
+  const G={key,s,hy,cl,sl,sl0:Math.max(sl,0),eF,T:cl.T,P:cl.Pr,LF,SF,LV,lakeNear,KD:2*Math.PI*phys.R/1000/360,tiles:new Map(),posA:new Float32Array(N*2),posD:new Uint8Array(N),all:[],buck:new Map(),buckT:null,byC:new Map(),local:new Map(),lines:null,trib:[null,null],hwMin:0,rivi:2,primaDi:1e9,out:new Float64Array(10),gr:new Float64Array(6)};
   // posizione a schermo di una cella: inversa della deformazione di dominio (dove il terreno mostra il centro di quella cella)
   G.pos=c=>{if(!G.posD[c]){const ll=cellLL(c),gx=ll[1]+180,gy=90-ll[0];let px=gx,py=gy;for(let it=0;it<3;it++){const la=(90-py)*DEG,lo=(px-180)*DEG,c0=DM.cos(la),x=c0*DM.cos(lo),y=c0*DM.sin(lo),z=DM.sin(la);
         px=gx-(fbm(x*5+7,y*5,z*5,3)-0.5)*1.6/Math.max(0.15,c0);py=gy-(fbm(x*5,y*5+9,z*5,3)-0.5)*1.6;}G.posA[c*2]=Math.max(-89.9,Math.min(89.9,90-py));G.posA[c*2+1]=px-180;G.posD[c]=1;}return [G.posA[c*2],G.posA[c*2+1]];};
-  // un punto del terreno: quota, temperatura, pioggia, cella del motore, lago, distanza dal fiume. o1,o2,oX = ottave ammesse dal passo di campionamento
+  // strati 1 e 2: rilievo e laghi, senza fiumi. gr: quota del suolo, lago (0 no, 1 dolce, 2 salato), quota dello specchio, quota di base, x e y sulla griglia del motore
   const landM=hy.ok?hy.land:null;
-  G.sample=(lat,lon,x,y,z,c0,o1,o2,oX,out)=>{
+  G.ground=(lat,lon,x,y,z,c0,o1,o2,oX,gr)=>{
     const wx=fbm(x*5+7,y*5,z*5,3)-0.5,wy=fbm(x*5,y*5+9,z*5,3)-0.5,fx=lon+180+wx*1.6/Math.max(0.15,c0),fy=90-lat+wy*1.6,hb=bil(eF,fx,fy),above=hb-sl;let h=hb;
     const nn=fbm(x*40+3,y*40,z*40,o1)-0.5*(1-DM.pow(0.5,o1))-0.015625;
     if(above>0){const r=1-Math.abs(2*fbm(x*22,y*22+5,z*22,o2)-1);h+=nn*(120+0.25*above)+(r-0.55)*0.45*Math.max(0,above-600);}else h+=nn*140;
     let f=1280,a=above>0?34+0.07*above:30;for(let k=0;k<oX;k++){h+=(noise3(x*f+11,y*f,z*f)-0.5)*a;f*=2.03;a*=0.52;}
-    const cy=Math.max(0,Math.min(H-1,Math.floor(fy))),cell=cy*W+((Math.floor(fx)%W)+W)%W;let lk=0;
-    if(lakeNear[cell]){const v=lakeV(LF,fx,fy,x,y,z);if(v>0.5)lk=bil(SF,fx,fy)>0.5?2:1;}
-    // valle lungo il fiume più vicino (geometria rifinita dei fiumi del motore)
-    let rd=99,rw=0;const bk=G.buck.get(Math.floor((lat+90)*4)*1440+((Math.floor((lon+180)*4)%1440)+1440)%1440);
-    if(bk){const kx=G.KD*c0,ky=G.KD;for(let q=0;q<bk.length;q+=5){const ax=(wrapLon(bk[q+1]-lon))*kx,ay=(bk[q]-lat)*ky,bx=(wrapLon(bk[q+3]-lon))*kx,by=(bk[q+2]-lat)*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
-        let t=l2>0?-(ax*dx+ay*dy)/l2:0;t=t<0?0:t>1?1:t;const ex=ax+dx*t,ey=ay+dy*t,d=Math.sqrt(ex*ex+ey*ey);if(d<rd){rd=d;rw=bk[q+4];}}
-      if(rd<99&&h>sl){const wv=1.5+7*rw,dz=Math.min(Math.max(0,h-sl-2)*0.85,25+260*rw);h-=dz*DM.exp(-sq(rd/wv));}}
-    out[0]=h;out[1]=bil(G.T,fx,fy)-0.0065*(Math.max(0,h-G.sl0)-Math.max(0,hb-G.sl0));out[2]=bil(G.P,fx,fy);out[3]=cell;out[4]=lk;out[5]=rd;out[6]=rw;
+    let lk=0,wl=-1e9;const cy=Math.max(0,Math.min(H-1,Math.floor(fy))),cell=cy*W+((Math.floor(fx)%W)+W)%W;
+    if(lakeNear[cell]){const b=bil(LF,fx,fy);if(b>0){const v=lakeV(LF,fx,fy,x,y,z);
+        // quota dello specchio: quella della cella di lago che pesa di più in questo punto (due laghi diversi non sono mai celle vicine)
+        let gx=fx-0.5,gy=fy-0.5;const x0=Math.floor(gx),y0=Math.floor(gy),tx=gx-x0,ty=gy-y0;let bw=-1,lv=0,sf=0;
+        for(let q=0;q<4;q++){const c=Math.max(0,Math.min(H-1,y0+(q>>1)))*W+(((x0+(q&1))%W)+W)%W;if(!LF[c])continue;const w=((q&1)?tx:1-tx)*((q>>1)?ty:1-ty);if(w>bw){bw=w;lv=LV[c];sf=SF[c];}}
+        if(v>0.5){lk=sf?2:1;wl=lv;const t=Math.min(1,(v-0.5)*2);h=lv-0.3-t*Math.max(6,lv-h);}
+        else{let r=Math.min(1,b/0.13);r=r*r*(3-2*r);h+=(Math.max(h,lv)-h)*r;let q=Math.max(0,Math.min(1,(v-0.2)/0.3));q=q*q*(3-2*q)*r;h+=(lv-h)*q;}}}
+    gr[0]=h;gr[1]=lk;gr[2]=wl;gr[3]=hb;gr[4]=fx;gr[5]=fy;return gr;};
+  // un punto del terreno. out: 0 suolo, 1 temperatura, 2 pioggia, 3 cella, 4 lago, 5 distanza dal fiume (km), 6 peso del fiume, 7 cella per i confini, 8 pelo dell'acqua di lago o fiume (−1e9 se asciutto), 9 dentro l'alveo.
+  // o1,o2,oX = ottave ammesse dal passo di campionamento; G.rivi: 0 nessun fiume, 1 fiumi del motore, 2 anche gli affluenti minori (si salta ciò che il passo non può mostrare)
+  G.sample=(lat,lon,x,y,z,c0,o1,o2,oX,out)=>{
+    const gr=G.ground(lat,lon,x,y,z,c0,o1,o2,oX,G.gr),lk=gr[1],hb=gr[3],fx=gr[4],fy=gr[5];let h=gr[0];
+    const cy=Math.max(0,Math.min(H-1,Math.floor(fy))),cell=cy*W+((Math.floor(fx)%W)+W)%W;
+    out[5]=99;out[6]=0;out[8]=gr[2];out[9]=0;if(hy.ok&&G.rivi)h=lodRiv(G,lat,lon,c0,h,lk,out);
+    out[0]=h;out[1]=bil(G.T,fx,fy)-0.0065*(Math.max(0,h-G.sl0)-Math.max(0,hb-G.sl0));out[2]=bil(G.P,fx,fy);out[3]=cell;out[4]=lk;
     // cella per nazioni e regioni: la stessa, spostata da un rumore fine (±0,45 celle) così i confini non seguono la griglia del motore; mai oltre la costa
     const jx=(noise3(x*90+2,y*90,z*90)-0.5)*0.7+(noise3(x*330,y*330+4,z*330)-0.5)*0.2,jy=(noise3(x*90,y*90+6,z*90)-0.5)*0.7+(noise3(x*330+8,y*330,z*330)-0.5)*0.2,oc=Math.max(0,Math.min(H-1,Math.floor(fy+jy)))*W+((Math.floor(fx+jx)%W)+W)%W;
     out[7]=landM&&landM[oc]===landM[cell]?oc:cell;return out;};
   // sonda: un punto alla massima risoluzione (per schede dei punti e per posare gli insediamenti sulla terraferma)
-  G.probe=(lat,lon)=>{const la=lat*DEG,lo=lon*DEG,c0=DM.cos(la),o=G.sample(lat,lon,c0*DM.cos(lo),c0*DM.sin(lo),DM.sin(la),c0,5,4,6,G.out);return {h:o[0],T:o[1],P:o[2],cell:o[3]|0,lk:o[4]|0,rd:o[5],rw:o[6],oc:o[7]|0};};
+  G.probe=(lat,lon)=>{const la=lat*DEG,lo=lon*DEG,c0=DM.cos(la),kr=G.rivi,kh=G.hwMin;G.rivi=2;G.hwMin=0;const o=G.sample(lat,lon,c0*DM.cos(lo),c0*DM.sin(lo),DM.sin(la),c0,5,4,LOD_OX,G.out);G.rivi=kr;G.hwMin=kh;return {h:o[0],T:o[1],P:o[2],cell:o[3]|0,lk:o[4]|0,rd:o[5],rw:o[6],oc:o[7]|0,wl:o[8],alv:o[9]>0};};
   LG=G;lodLines(G);return G;}
+
+// ---- FIUMI NEL TERRENO ----
+// Ogni corso d'acqua è una linea rifinita (vertici ogni ≈ 0,9 km, con anse fini) che porta la quota del PELO DELL'ACQUA. Regola: scende sempre, almeno RIV_SLOPE m per km.
+//   pelo = minimo progressivo, da monte a valle, di (terreno − incisione), mai sopra gli affluenti che riceve e mai sotto il livello di base dove finisce (mare, lago, fiume che lo riceve).
+// Il terreno si porta a quella quota dentro la valle (raggio crescente con la portata e con la profondità dell'incisione, versanti medi sotto il 28 %);
+// nell'alveo il letto sta sotto il pelo della profondità di Leopold e Maddock (1953). Nel punto più vicino di una linea la quota è quella della linea: carta, export e tracciato coincidono.
+// Le quote si calcolano solo per i corsi vicini ai punti chiesti (e per quelli da cui dipendono).
+function lodAdd(G,P,buck){P.id=G.all.length;G.all.push(P);const KD=G.KD,m=RIV_RMAX+3;
+  for(let j=0;j<P.length-1;j++){const a=P[j],b=P[j+1],c=Math.max(0.06,DM.cos(Math.min(89,Math.max(Math.abs(a[0]),Math.abs(b[0])))*DEG)),ml=m/KD,mo=Math.min(20,m/KD/c),y0=Math.floor((Math.min(a[0],b[0])-ml+90)*4),y1=Math.floor((Math.max(a[0],b[0])+ml+90)*4),x0=Math.floor((Math.min(a[1],b[1])-mo+180)*4),x1=Math.floor((Math.max(a[1],b[1])+mo+180)*4);
+    for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const k=yy*1440+((xx%1440)+1440)%1440;let l=buck.get(k);if(!l){l=[];buck.set(k,l);}l.push(P.id,j);}}}
+// linea fine: ogni tratto della linea morbida è diviso in passi di RIV_STEP km; lo spostamento delle anse dipende solo dal punto, quindi gli innesti restano attaccati
+function lodFine(G,P){if(P.F)return P.F;const KD=G.KD,la=[],lo=[],w=[],fi=[0],g=G.fg||(G.fg=new Float64Array(6));
+  for(let j=0;j<P.length;j++){const a=P[j];la.push(a[0]);lo.push(a[1]);w.push(a[2]);if(j===P.length-1)break;const b=P[j+1],c=DM.cos(a[0]*DEG),L=DM.hypot((b[0]-a[0])*KD,(b[1]-a[1])*KD*c),m=Math.max(1,Math.min(24,Math.ceil(L/RIV_STEP)));
+    for(let q=1;q<m;q++){const t=q/m;la.push(a[0]+(b[0]-a[0])*t);lo.push(a[1]+(b[1]-a[1])*t);w.push(a[2]+(b[2]-a[2])*t);}fi.push(la.length);}
+  const n=la.length,F={n,fi,la:new Float64Array(n),lo:new Float64Array(n),w:Float32Array.from(w),h:new Float32Array(n),lk:new Uint8Array(n),wl:new Float32Array(n),km:new Float64Array(n),s:null,hw:new Float32Array(n),dep:new Float32Array(n),R:new Float32Array(n),i0:0,i1:n-1};
+  for(let i=0;i<n;i++){let a=la[i]*DEG,o=lo[i]*DEG,c=DM.cos(a),x=c*DM.cos(o),y=c*DM.sin(o),z=DM.sin(a);const f=G.hy.KD/4*57.29578;   // anse di ≈ 4 km e ≈ 1,3 km
+    const u=(noise3(x*f+31,y*f,z*f)-0.5)*1.1+(noise3(x*f*3.1,y*f*3.1+17,z*f*3.1)-0.5)*0.34,v=(noise3(x*f,y*f+43,z*f)-0.5)*1.1+(noise3(x*f*3.1+23,y*f*3.1,z*f*3.1)-0.5)*0.34;
+    F.la[i]=la[i]+u/KD;F.lo[i]=lo[i]+v/KD/Math.max(0.06,c);a=F.la[i]*DEG;o=F.lo[i]*DEG;c=DM.cos(a);G.ground(F.la[i],F.lo[i],c*DM.cos(o),c*DM.sin(o),DM.sin(a),c,5,4,LOD_OX,g);F.h[i]=g[0];F.lk[i]=g[1];F.wl[i]=g[2];
+    const q=F.w[i]*F.w[i]*G.hy.accMax*G.hy.QK;F.hw[i]=riverW(q)/2000;F.dep[i]=riverD(q);
+    if(i)F.km[i]=F.km[i-1]+DM.hypot((F.la[i]-F.la[i-1])*KD,(F.lo[i]-F.lo[i-1])*KD*c);}
+  // il corso comincia dove esce dal lago d'origine e finisce dove entra per l'ultima volta nel mare o nel lago che lo riceve
+  if(P.from!=null)while(F.i0<n-1&&F.lk[F.i0])F.i0++;
+  // se la linea attraversa un braccio di mare largo più di RIV_BAIA km, la foce è lì: nessun ponte di terra attraverso una baia
+  for(let i=F.i0,a=-1;i<=F.i1;i++){if(F.h[i]<=G.sl&&!F.lk[i]){if(a<0)a=i;if(F.km[i]-F.km[a]>RIV_BAIA){F.i1=Math.max(F.i0,a);if(P.fine!=='mare'){P.fine='mare';P.recv=null;}P.tronco=true;break;}}else a=-1;}
+  if(P.fine==='mare'||P.fine==='lago')while(F.i1>F.i0+1&&(P.fine==='lago'?F.lk[F.i1-1]:F.h[F.i1-1]<=G.sl))F.i1--;
+  return P.F=F;}
+const lodInc=(P,w,h,sl,km)=>Math.min(Math.max(0,h-sl-2)*0.85,(P.src?25:8)+260*w)*(P.from!=null?1:Math.min(1,km/15));
+// profilo «grezzo»: solo da monte, con i limiti degli affluenti (del motore) che riceve
+function lodRaw(G,P){if(P.raw)return P.raw;const F=lodFine(G,P),n=F.n,r=new Float64Array(n),cap=new Map();P.raw=r;
+  if(P.kids)for(const K of P.kids){const kr=lodRaw(G,K);if(K.tronco)continue;const i=F.fi[K.recvV],v=kr[K.F.i1];if(!(cap.get(i)<=v))cap.set(i,v);}
+  let s=P.from!=null?P.from:1e9;for(let i=0;i<n;i++){if(i>F.i0)s-=RIV_SLOPE*(F.km[i]-F.km[i-1]);if(i>=F.i0&&!F.lk[i])s=Math.min(s,F.h[i]-lodInc(P,F.w[i],F.h[i],G.sl,F.km[i]));if(cap.has(i))s=Math.min(s,cap.get(i));r[i]=s;}
+  return r;}
+// Il profilo definitivo tiene conto delle valli di TUTTI i corsi più importanti già posati (numero più basso), non solo di quello che lo riceve: un affluente che scende
+// nella valle di un altro fiume segue quel fondo invece di restare appeso al versante, e se ne incontra l'alveo finisce lì. Ogni corso dipende solo da numeri più bassi: l'ordine di calcolo non conta.
+function lodBed(G,P){const F0=P.F;if(F0&&F0.s)return F0;const r0=lodRaw(G,P),F=P.F,n=F.n,s=new Float64Array(n),r=Float64Array.from(r0);let end=-1e9;
+  if(P.recv){const Q=lodBed(G,P.recv),jr=Q.fi[P.recvV];if(P.src||jr<=Q.i1)end=Q.s[Math.max(Q.i0,Math.min(Q.i1,jr))];}
+  else if(P.fine==='mare')end=G.sl;else if(P.fine==='lago')end=P.lvl;
+  let kid=-1;if(P.kids)for(const K of P.kids)kid=Math.max(kid,F.fi[K.recvV]);
+  {const o=new Float64Array(10),kr=G.rivi,kh=G.hwMin,km=G.primaDi;G.rivi=P.src?1:2;G.hwMin=0;G.primaDi=P.id;
+    // quota con le valli dei corsi più importanti: il pelo dell'acqua se si è nel loro alveo
+    const q=(la,lo,h,lk)=>{o[5]=99;o[6]=0;o[8]=-1e9;o[9]=0;const z=lodRiv(G,la,lo,DM.cos(la*DEG),h,lk,o);return o[9]?o[8]:z;};
+    // il corso può entrare più in alto se il terreno naturale a monte sta sopra quella quota: la valle resta scavata meno, nessun argine
+    const alto=(i,su)=>{for(let k=i-1;k>=F.i0&&r[k]<su;k--)if(!F.lk[k]&&F.h[k]<su+RIV_BANK+2)return false;return true;};
+    try{let m=P.from!=null?P.from:1e9;for(let i=F.i0;i<=F.i1;i++){if(i>F.i0)m-=RIV_SLOPE*(F.km[i]-F.km[i-1]);
+        if(!F.lk[i]){let h=q(F.la[i],F.lo[i],F.h[i],0);const alv=o[9]>0,su=o[8];
+          // un rio minore che arriva a sfiorare, molto più in basso, la riva di un corso più importante si perde lì: non corre sotto la sua sponda
+          if(!P.src&&!alv&&i>F.i0+1&&i>=kid){let sotto=false;for(let k=0;k<RVQ.n;k++){const giu=RVQ.s[k]-RIV_BANK-r[i-1];if(RVQ.W[k]>0&&giu>10&&RVQ.d[k]<0.2+F.hw[i]+Math.min(1,giu/RIV_FIANCO))sotto=true;}if(sotto){F.i1=i-1;P.innesto=true;P.fine='conca';end=-1e9;break;}}
+          // sul versante di un'altra valle conta anche il terreno ai due lati: l'acqua sta sotto la sponda più bassa
+          if(!alv&&h<F.h[i]-3){const a=Math.max(F.i0,i-1),b=Math.min(F.i1,i+1),c=Math.max(0.06,DM.cos(F.la[i]*DEG)),dy=F.la[b]-F.la[a],dx=(F.lo[b]-F.lo[a])*c,l=DM.hypot(dx,dy)||1,d=(F.hw[i]*1.3+0.08)/G.KD;for(const g of [-1,1])h=Math.min(h,q(F.la[i]+g*dx/l*d,F.lo[i]-g*dy/l*d/c,F.h[i],0));}
+          m=Math.min(m,r0[i],h-RIV_BANK);r[i]=m;
+          if(alv&&i>F.i0+1&&i>=kid&&(!P.src||F.km[F.i1]-F.km[i]<25)&&(!P.src||su<=r[i-1]+8||alto(i,su))){F.i1=i;end=su;P.innesto=true;break;}}
+        else r[i]=m=Math.min(m,r0[i]);}}
+    finally{G.rivi=kr;G.hwMin=kh;G.primaDi=km;}}
+  // un rio minore che attraversa una conca più bassa del fiume in cui dovrebbe entrare non viene alzato su un argine: si perde nella conca
+  if(!P.src&&end>-1e8)for(let i=F.i0;i<=F.i1;i++)if(r[i]<end+RIV_SLOPE*(F.km[F.i1]-F.km[i])-RIV_PERSO){F.i1=Math.max(F.i0,P.innesto&&i===F.i1?i-1:i);P.fine='conca';end=-1e9;break;}
+  const kE=F.km[F.i1];for(let i=0;i<n;i++){const d=Math.max(0,kE-F.km[i]);s[i]=Math.max(r[i],end+RIV_SLOPE*d);const wv=Math.max((P.src?1.5:0.6)+7*F.w[i],Math.min(8,Math.abs(F.h[i]-s[i])/280));F.R[i]=Math.min(RIV_RMAX,1.75*wv);}
+  // ansa che torna su sé stessa: dove il corso si incrocia o si sfiora l'acqua ha una sola quota, quindi tutta l'ansa sta al livello del punto più a valle
+  {const cs=G.KD,D2=(ax,ay,px,py,qx,qy)=>{const dx=qx-px,dy=qy-py,l=dx*dx+dy*dy;let t=l>0?((ax-px)*dx+(ay-py)*dy)/l:0;t=t<0?0:t>1?1:t;return sq(px+dx*t-ax)+sq(py+dy*t-ay);};
+    for(let i=F.i0;i<F.i1-2;i++){const c=Math.max(0.05,DM.cos(F.la[i]*DEG))*cs,X=k=>wrapLon(F.lo[k]-F.lo[i])*c,Y=k=>(F.la[k]-F.la[i])*cs,bx=X(i+1),by=Y(i+1);
+      for(let k=Math.min(F.i1-1,i+45);k>i+1;k--){if(s[i]-s[k+1]<0.05)break;const px=X(k),py=Y(k);if(px*px+py*py>16)continue;const qx=X(k+1),qy=Y(k+1),lim=F.hw[i]+F.hw[k]+0.12,o=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),
+          cross=o(0,0,bx,by,px,py)*o(0,0,bx,by,qx,qy)<0&&o(px,py,qx,qy,0,0)*o(px,py,qx,qy,bx,by)<0;
+        if(k===i+2&&!cross)continue;if(!cross&&Math.min(D2(0,0,px,py,qx,qy),D2(bx,by,px,py,qx,qy),D2(px,py,0,0,bx,by),D2(qx,qy,0,0,bx,by))>lim*lim)continue;
+        for(let m=i;m<=k;m++)s[m]=Math.min(s[m],s[k+1]+RIV_SLOPE*(F.km[k+1]-F.km[m]));break;}}}
+  // fiumi principali: un gradino d'acqua si distribuisce a monte (al più RIV_SALTO metri per km, meno nei fiumi larghi), come un'incisione che risale il corso
+  if(P.src)for(let i=F.i1-1;i>=F.i0;i--)if(!F.lk[i])s[i]=Math.min(s[i],s[i+1]+Math.max(0.5,Math.min(RIV_SALTO,12/F.hw[i])*(F.km[i+1]-F.km[i])));
+  F.s=s;F.Rj=new Float32Array(P.length);for(let j=0;j<P.length-1;j++){let m=0;for(let i=F.fi[j];i<=F.fi[j+1];i++)m=Math.max(m,F.R[i]+F.hw[i]);F.Rj[j]=m;}
+  return F;}
+const RVQ={d:new Float64Array(64),W:new Float64Array(64),s:new Float64Array(64),hw:new Float64Array(64),dp:new Float64Array(64),R:new Float64Array(64),w:new Float64Array(64),id:new Int32Array(64)};
+// strato 3: valli e alvei nel punto. Dentro lo stesso corso la quota è la media pesata sulla distanza (domina il tratto più vicino, senza scalini tra le anse); tra corsi diversi vince l'incisione più profonda.
+function lodRiv(G,lat,lon,c0,h0,lk,out){if(G.rivi>1&&!G.buckT)lodTribs(G);const bi=Math.floor((lat+90)*4)*1440+((Math.floor((lon+180)*4)%1440)+1440)%1440,kx=G.KD*c0,ky=G.KD,Q=RVQ;let n=0;
+  for(let pass=0;pass<G.rivi;pass++){const bk=(pass?G.buckT:G.buck).get(bi);if(!bk)continue;
+    for(let q=0;q<bk.length;q+=2){if(bk[q]>=G.primaDi)continue;const P=G.all[bk[q]],j=bk[q+1],a=P[j],b=P[j+1];let ax=wrapLon(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,l2=dx*dx+dy*dy,t=l2>0?-(ax*dx+ay*dy)/l2:0;t=t<0?0:t>1?1:t;
+      let ex=ax+dx*t,ey=ay+dy*t,d=Math.sqrt(ex*ex+ey*ey);if(d>RIV_RMAX+2.6)continue;const F=P.F;if(!F||!F.s){lodBed(G,P);return lodRiv(G,lat,lon,c0,h0,lk,out);}if(d>F.Rj[j]+G.hwMin+1.1)continue;
+      let k=-1;for(let i=n-1;i>=0;i--)if(Q.id[i]===P.id){k=i;break;}
+      for(let i=Math.max(F.fi[j],F.i0),e=Math.min(F.fi[j+1],F.i1);i<e;i++){ax=wrapLon(F.lo[i]-lon)*kx;ay=(F.la[i]-lat)*ky;dx=(F.lo[i+1]-F.lo[i])*kx;dy=(F.la[i+1]-F.la[i])*ky;l2=dx*dx+dy*dy;t=l2>0?-(ax*dx+ay*dy)/l2:0;t=t<0?0:t>1?1:t;
+        ex=ax+dx*t;ey=ay+dy*t;const d2=ex*ex+ey*ey,hw=Math.max(G.hwMin,F.hw[i]+(F.hw[i+1]-F.hw[i])*t),R=F.R[i]+(F.R[i+1]-F.R[i])*t,u2=d2/((R+hw)*(R+hw));if(u2>=1)continue;
+        if(k<0){if(n>=64)continue;k=n++;Q.id[k]=P.id;Q.d[k]=1e9;Q.W[k]=Q.s[k]=Q.hw[k]=Q.dp[k]=Q.R[k]=Q.w[k]=0;}
+        d=Math.sqrt(d2);if(d<Q.d[k])Q.d[k]=d;const wt=(1-u2)*(1-u2)/((d2+4e-4)*(d2+4e-4));Q.W[k]+=wt;Q.s[k]+=wt*(F.s[i]+(F.s[i+1]-F.s[i])*t);Q.hw[k]+=wt*hw;Q.dp[k]+=wt*(F.dep[i]+(F.dep[i+1]-F.dep[i])*t);Q.R[k]+=wt*R;Q.w[k]+=wt*F.w[i];}}}
+  // da qui, per ogni corso k: Q.d distanza dalla riva (km), Q.s quota della riva, Q.hw peso della sua valle in questo punto
+  let lo=0,hi=0,bot=1e9,bs=0,bt=1;
+  for(let k=0;k<n;k++){const W=Q.W[k];if(!(W>0))continue;const d=Q.d[k],s=Q.s[k]/W,hw=Q.hw[k]/W;if(d<out[5]){out[5]=d;out[6]=Q.w[k]/W;}if(lk)continue;
+    const tg=s+RIV_BANK,u=Math.max(0,d-hw)/(Q.R[k]/W);if(u<1){const g=1-u*u,D=(tg-h0)*g*g*g;if(D<lo)lo=D;else if(D>hi)hi=D;}
+    Q.d[k]=d-hw;Q.s[k]=tg;Q.hw[k]=u<1?(1-u*u)*(1-u*u):0;if(d<hw){const t=d/hw;if(t<bt){bt=t;bot=tg-(RIV_BANK+Q.dp[k]/W)*(1-t*t);bs=s;}}}
+  Q.n=n;if(lk)return h0;if(bot<1e9){out[8]=bs;out[9]=bot<bs?1:0;if(!out[9])out[8]=-1e9;return bot;}
+  // due corsi vicini a quote diverse: la valle del più basso non sfonda la sponda del più alto, resta il dosso che li separa (mai più alto di quanto sarebbe senza la valle del più basso)
+  let z=h0+lo+hi;if(n>1&&lo<0)for(let k=0;k<n;k++){const g=Q.hw[k];if(!(Q.W[k]>0)||!(g>0))continue;let f=Math.min(h0+hi,Q.s[k]-RIV_DOSSO*Math.max(0,Q.d[k]-0.15));if(f<=z)continue;
+    for(let j=0;j<n;j++)if(j!==k&&Q.W[j]>0&&Q.s[j]<Q.s[k])f=Math.min(f,Q.s[j]+RIV_FIANCO*Math.max(0,Q.d[j]));if(f>z)z+=(f-z)*g;}
+  // e il riempimento sotto un corso alto non arriva come un muro sulla riva di uno più basso
+  if(n>1&&hi>0)for(let j=0;j<n;j++)if(Q.W[j]>0){const l=Q.s[j]+RIV_FIANCO*Math.max(0,Q.d[j]);if(z>l)z=Math.min(z,Math.max(h0+lo,l));}
+  return z;}
+// la linea di un fiume come la mostra il terreno: [lat, lon, peso, pelo dell'acqua]; solo il tratto fuori da mare e laghi
+function lodRiverLine(G,P){if(P.fineP)return P.fineP;const F=lodBed(G,P),o=[];let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=F.i0;i<=F.i1;i++){o.push([F.la[i],F.lo[i],F.w[i],F.s[i]]);a=Math.min(a,F.la[i]);b=Math.max(b,F.la[i]);c=Math.min(c,F.lo[i]);d=Math.max(d,F.lo[i]);}
+  o.bb=[a,b,c,d];o.src=P.src;o.name=P.name;o.q=P.q;o.fitto=P.fitto;o.P=P;return P.fineP=o;}
 // linea morbida (Chaikin) per celle del motore: [lat, lon, peso] in coordinate a schermo, con longitudini continue lungo la linea
 function lodSmooth(P,iters){let A=P;for(let it=0;it<iters;it++){const B=[A[0]];for(let j=0;j<A.length-1;j++){const a=A[j],b=A[j+1];B.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25,a[2]*0.75+b[2]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75,a[2]*0.25+b[2]*0.75]);}B.push(A[A.length-1]);A=B;}return A;}
 function lodPath(G,cells,wts,amp,iters,salt){if(cells.length<2)return null;let P=cells.map((c,j)=>{const p=G.pos(c);return [p[0],p[1],wts?wts[j]:0];});
@@ -3093,36 +3236,40 @@ function lodPath(G,cells,wts,amp,iters,salt){if(cells.length<2)return null;let P
   if(amp>0){for(let j=1;j<P.length-1;j++){const a=P[j-1],b=P[j+1],dx=b[1]-a[1],dy=b[0]-a[0],l=DM.hypot(dx,dy)||1,m=(noise3(P[j][0]*9,P[j][1]*9,17+salt)-0.5)*amp*0.2;P[j][0]+=dx/l*m;P[j][1]-=dy/l*m;}P=lodSmooth(P,1);}
   let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[1]<c)c=p[1];if(p[1]>d)d=p[1];}P.bb=[a,b,c,d];return P;}
 // porta l'ultimo punto di P sul punto più vicino di R (entro 2,5°) e ammorbidisce il penultimo
-function lodSnap(P,R){const e=P[P.length-1];let bi=-1,bd=1e9;for(let j=0;j<R.length;j++){const d=sq(R[j][0]-e[0])+sq(wrapLon(R[j][1]-e[1]));if(d<bd){bd=d;bi=j;}}
-  if(bi<0||bd>6.25)return;const t=R[bi],lo=e[1]+wrapLon(t[1]-e[1]);P[P.length-1]=[t[0],lo,Math.min(e[2],t[2])];
+function lodSnap(P,R){const e=P[P.length-1];let bi=-1,bd=1e9;P.recv=R;for(let j=0;j<R.length;j++){const d=sq(R[j][0]-e[0])+sq(wrapLon(R[j][1]-e[1]));if(d<bd){bd=d;bi=j;}}
+  P.recvV=bi;if(bi<0||bd>6.25)return;const t=R[bi],lo=e[1]+wrapLon(t[1]-e[1]);P[P.length-1]=[t[0],lo,Math.min(e[2],t[2])];
   if(P.length>2){const a=P[P.length-3],b=P[P.length-1],m=P[P.length-2];P[P.length-2]=[(m[0]+(a[0]+b[0])/2)/2,(m[1]+(a[1]+b[1])/2)/2,m[2]];}}
-// fiumi del motore rifiniti + griglia di ricerca per incidere le valli (caselle di 0,25°; ogni tratto è registrato in tutte le caselle entro 0,15°)
-function lodLines(G){const hy=G.hy;G.rivers=[];if(!hy.ok)return;const lists=new Map(),add=(k,a,b,w)=>{let l=lists.get(k);if(!l){l=[];lists.set(k,l);}l.push(a[0],a[1],b[0],b[1],w);};
-  const byC=new Map(),keptR=new Uint8Array(N);
-  for(const rv of hy.rivers){const P=lodPath(G,rv.cells,rv.pts.map(p=>p[2]),0.45,3,0);if(!P)continue;P.name=rv.name||null;P.q=rv.q;P.mouth=rv.mouth;P.src=true;
+// dove finisce un corso che arriva nella cella c (se non è un innesto)
+function lodEnd(G,P,c){const hy=G.hy;if(!hy.land[c])P.fine='mare';else if(hy.lake[c]){P.fine='lago';P.lvl=G.LV[c];}else P.fine='terra';}
+// fiumi del motore rifiniti + griglia di ricerca (caselle di 0,25°; ogni tratto è registrato in tutte le caselle che la sua valle può toccare)
+function lodLines(G){const hy=G.hy;G.rivers=[];if(!hy.ok)return;const byC=G.byC,keptR=new Uint8Array(N);
+  for(const rv of hy.rivers){const P=lodPath(G,rv.cells,rv.pts.map(p=>p[2]),0.45,3,0);if(!P)continue;P.name=rv.name||null;P.q=rv.q;P.mouth=rv.mouth;P.src=true;P.rv=rv;
     // stessa selezione della carta: un corso che corre per più di metà accanto a uno più grande si vede solo da vicino (sotto RIVER_ALT km)
     {const mm=rv.cells.length-(rv.end==='fiume'?2:0);let ad=0;for(let j=0;j<mm;j++){const c=rv.cells[j];for(let kk=0;kk<8;kk++){const nn=NB8[c*8+kk];if(nn>=0&&keptR[nn]){ad++;break;}}}
       if(mm>0&&ad/mm>RIVER_CROWD)P.fitto=true;else for(const c of rv.cells)keptR[c]=1;}
     // innesto pulito: un affluente finisce sul tracciato rifinito del fiume che lo riceve (già calcolato: i fiumi sono in ordine di portata)
-    const lc=rv.cells[rv.cells.length-1];if(rv.end==='fiume'&&byC.has(lc))lodSnap(P,byC.get(lc));
-    for(let j=0;j<rv.cells.length-(rv.end==='fiume'?1:0);j++)if(!byC.has(rv.cells[j]))byC.set(rv.cells[j],P);G.rivers.push(P);
-    for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j],w=(a[2]+b[2])/2,y0=Math.floor((Math.min(a[0],b[0])-0.15+90)*4),y1=Math.floor((Math.max(a[0],b[0])+0.15+90)*4),x0=Math.floor((Math.min(a[1],b[1])-0.2+180)*4),x1=Math.floor((Math.max(a[1],b[1])+0.2+180)*4);
-      for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++)add(yy*1440+((xx%1440)+1440)%1440,a,b,w);}}
-  for(const [k,l] of lists)G.buck.set(k,Float32Array.from(l));}
+    const lc=rv.cells[rv.cells.length-1];if(rv.end==='fiume'&&byC.has(lc)){lodSnap(P,byC.get(lc));(P.recv.kids=P.recv.kids||[]).push(P);}else lodEnd(G,P,lc);
+    for(let j=0;j<rv.cells.length-(rv.end==='fiume'?1:0);j++)if(!byC.has(rv.cells[j]))byC.set(rv.cells[j],P);G.rivers.push(P);lodAdd(G,P,G.buck);}
+  // emissari: dal lago al fiume che ne nasce (o al mare, o al lago più a valle), partendo dalla quota dello specchio
+  for(const L of hydroTerrain(hy).laghi){if(L.out<0)continue;const d=hy.down[L.out],to=hy.land[d]&&!hy.lake[d]?byC.get(d):null;if(hy.land[d]&&!hy.lake[d]&&!to)continue;
+    const w=Math.sqrt(Math.max(hy.acc[L.out],hy.thr*0.4)/hy.accMax),P=lodPath(G,[L.out,d],[w,w],0.3,4,2);if(!P)continue;P.src=true;P.from=L.quota;P.emissario=L.id;P.q=L.deflusso;if(to){lodSnap(P,to);(to.kids=to.kids||[]).push(P);}else lodEnd(G,P,d);G.rivers.push(P);lodAdd(G,P,G.buck);}}
+// affluenti minori e torrenti: si registrano la prima volta che il terreno è chiesto a un passo che li può mostrare
+function lodTribs(G){G.buckT=new Map();for(let lv=0;lv<2;lv++)for(const P of lodTrib(G,lv))lodAdd(G,P,G.buckT);}
 // affluenti: gli stessi percorsi di deflusso del motore, sotto la soglia di portata della carta generale (lv 0: ≥ 20 % della soglia; lv 1: ≥ 4 %)
-function lodTrib(G,lv){if(G.trib[lv])return G.trib[lv];const hy=G.hy,out=[];G.trib[lv]=out;if(!hy.ok)return out;const thr=hy.thr*(lv?0.04:0.2),hi=lv?hy.thr*0.2:hy.thr,{acc,down,land,lake,river,lcomp}=hy;
-  const is=c=>land[c]&&!lake[c]&&lcomp[c]<0&&!river[c]&&acc[c]>thr&&acc[c]<=hi,up=new Uint8Array(N);for(const c of hy.landIdx)if(is(c)){const d=down[c];if(d>=0&&is(d))up[d]++;}
+function lodTrib(G,lv){if(G.trib[lv])return G.trib[lv];const hy=G.hy,out=[];G.trib[lv]=out;if(!hy.ok)return out;const byT=G.byT||(G.byT=new Map());if(lv)lodTrib(G,0);const thr=hy.thr*(lv?0.04:0.2),hi=lv?hy.thr*0.2:hy.thr,{acc,down,land,lake,river,lcomp}=hy;
+  // comprese le celle di fiume che il motore non traccia perché il corso è più corto di quattro celle: senza una linea, i ponti su quelle celle resterebbero a secco
+  const orf=c=>river[c]&&!lv&&!G.byC.has(c),is=c=>land[c]&&!lake[c]&&lcomp[c]<0&&(river[c]?orf(c):acc[c]>thr&&acc[c]<=hi),up=new Uint8Array(N);for(const c of hy.landIdx)if(is(c)){const d=down[c];if(d>=0&&is(d))up[d]++;}
   const tr=new Uint8Array(N);for(const c of hy.landIdx){if(!is(c)||up[c])continue;const cells=[];let cur=c;while(true){cells.push(cur);tr[cur]=1;const d=down[cur];if(d<0)break;if(!is(d)||tr[d]){cells.push(d);break;}cur=d;}
-    if(cells.length>=2){const P=lodPath(G,cells,cells.map(x=>Math.sqrt(Math.max(acc[x],thr)/hy.accMax)),0.4,3,3+lv);if(P)out.push(P);}}
+    if(cells.length>=2){const P=lodPath(G,cells,cells.map(x=>Math.sqrt((orf(x)?acc[x]:Math.min(hi,Math.max(acc[x],thr)))/hy.accMax)),0.4,3,3+lv);if(!P)continue;const lc=cells[cells.length-1],to=is(lc)&&!byT.has(lc)?null:byT.get(lc)||G.byC.get(lc);if(to&&land[lc]&&!lake[lc])lodSnap(P,to);else{lodEnd(G,P,lc);if(land[lc]&&!lake[lc]&&!byT.has(lc))byT.set(lc,P);}for(let j=0;j<cells.length-1;j++)if(!byT.has(cells[j]))byT.set(cells[j],P);out.push(P);}}
   return out;}
 
 // ---- tessere: griglia di (LOD_TS+1)² punti, calcolata a fette di pochi millisecondi per non fermare l'interfaccia ----
 function lodJob(G,z,tx,ty){const d=180/(1<<z),n=LOD_TS+1,sp=d/LOD_TS,o1=lodOct(1.43,sp,1,5),o2=lodOct(2.6,sp,2,4),oX=lodOct(0.0448,sp,0,6),west=-180+tx*d,north=90-ty*d;
-  const T={z,tx,ty,d,west,north,sp,o:[o1,o2,oX],Hh:new Float32Array(n*n),TT:new Float32Array(n*n),PP:new Float32Array(n*n),CC:new Int32Array(n*n),CO:new Int32Array(n*n),LK:new Uint8Array(n*n),RD:new Float32Array(n*n),RW:new Float32Array(n*n),row:0,done:false,img:null,sig:''};
+  const rivi=sp*G.KD<1.6?2:sp*G.KD<12?1:0,T={z,tx,ty,d,west,north,sp,o:[o1,o2,oX],Hh:new Float32Array(n*n),TT:new Float32Array(n*n),PP:new Float32Array(n*n),CC:new Int32Array(n*n),CO:new Int32Array(n*n),LK:new Uint8Array(n*n),RD:new Float32Array(n*n),RW:new Float32Array(n*n),row:0,done:false,img:null,sig:''};
   const cl=new Float64Array(n),sl=new Float64Array(n);for(let i=0;i<n;i++){const lo=(west+i*sp)*DEG;cl[i]=DM.cos(lo);sl[i]=DM.sin(lo);}
-  T.step=ms=>{const t0=performance.now(),out=G.out;while(T.row<n&&(ms<=0||performance.now()-t0<ms)){const j=T.row++,lat=Math.max(-89.999,Math.min(89.999,north-j*sp)),la=lat*DEG,c0=DM.cos(la),zz=DM.sin(la);
-      for(let i=0;i<n;i++){G.sample(lat,west+i*sp,c0*cl[i],c0*sl[i],zz,c0,o1,o2,oX,out);const o=j*n+i;T.Hh[o]=out[0];T.TT[o]=out[1];T.PP[o]=out[2];T.CC[o]=out[3];T.CO[o]=out[7];T.LK[o]=out[4];T.RD[o]=out[5];T.RW[o]=out[6];}}
-    if(T.row>=n)T.done=true;return T.done;};
+  T.step=ms=>{const t0=performance.now(),out=G.out,kr=G.rivi;G.rivi=rivi;while(T.row<n&&(ms<=0||performance.now()-t0<ms)){const j=T.row++,lat=Math.max(-89.999,Math.min(89.999,north-j*sp)),la=lat*DEG,c0=DM.cos(la),zz=DM.sin(la);
+      for(let i=0;i<n;i++){G.sample(lat,west+i*sp,c0*cl[i],c0*sl[i],zz,c0,o1,o2,oX,out);const o=j*n+i;T.Hh[o]=out[4]?out[8]:out[0];T.TT[o]=out[1];T.PP[o]=out[2];T.CC[o]=out[3];T.CO[o]=out[7];T.LK[o]=out[4];T.RD[o]=out[5];T.RW[o]=out[6];}}
+    G.rivi=kr;if(T.row>=n)T.done=true;return T.done;};
   return T;}
 function lodTileHash(T){let h=2166136261>>>0;for(let i=0;i<T.Hh.length;i+=7){h^=Math.round(T.Hh[i]*10)|0;h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
 // colori: mare per profondità, terra per bioma locale; ombreggiatura del rilievo, curve di livello, velatura delle nazioni e confini
@@ -3156,6 +3303,11 @@ function lodPaint(T,PC){const n=LOD_TS+1,S=LOD_TILE,cv=T.img||(T.img=document.cr
           else if(!bd&&reg&&a>=0&&(reg[T.CO[on+(tx>0.5?-1:1)]]!==reg[cc]||reg[T.CO[on+(ty>0.5?-n:n)]]!==reg[cc])&&((px+py)%3)===0){r*=0.6;g*=0.58;b*=0.62;}}}
       dd[q]=r;dd[q+1]=g;dd[q+2]=b;dd[q+3]=255;}}
   cx.putImageData(im,0,0);T.sig=PC.sig;return cv;}
+// prova senza schermo del terreno unico: lungo i fiumi maggiori il pelo dell'acqua letto dalla sonda non risale mai; dentro i laghi lo specchio è piatto e il fondo sta sotto
+function terraProva(){const st=activeState();if(!st.tect)return {ok:null,testo:'non applicabile prima della tettonica'};const G=lodGeo(st);if(!G.hy.ok)return {ok:null,testo:'non applicabile senza acqua'};
+  let n=0,su=0,mx=0;for(const P of G.rivers.slice(0,8)){const R=lodRiverLine(G,P);let m=1e9;for(let j=0;j<R.length;j+=3){const p=G.probe(R[j][0],R[j][1]);if(p.lk)continue;const u=p.alv?p.wl:p.h;n++;if(u>m+0.05){su++;mx=Math.max(mx,u-m);}if(u<m)m=u;}}
+  let nl=0,ko=0;const L=hydroTerrain(G.hy).laghi;for(const K of L)for(let c=0;c<N;c++)if(G.hy.lcomp[c]===K.k&&G.hy.lake[c]&&nl<400){const p=G.pos(c),q=G.probe(p[0],p[1]);if(!q.lk)continue;nl++;if(q.h>=q.wl||Math.abs(q.wl-K.quota)>0.01)ko++;}
+  return {ok:!ko&&su<=n*0.001,testo:`${n} punti lungo ${Math.min(8,G.rivers.length)} fiumi: ${su} in risalita`+(su?` (al più ${num(mx,2)} m, dove due corsi si toccano)`:'')+` · ${L.length} laghi, ${nl} punti: ${ko} fuori dallo specchio piatto`};}
 // ---------- ESPLORA, RILIEVO 3D: la stessa carta su una maglia di quote, inclinabile e ruotabile ----------
 // Camera prospettica (campo visivo 60° sul lato corto) che guarda il punto focale da una distanza D = quota di camera della vista in pianta.
 // Inclinazione θ: 0° = zenitale, fino a 70° = radente. Rotazione ψ: direzione verso cui si guarda, in gradi da nord in senso orario.
@@ -3414,59 +3566,44 @@ const lodCell=(la,lo)=>(89-la)*W+(((lo+180)%W)+W)%W;
 const lodAsk=()=>{if(LOD.open&&!LOD.raf)LOD.raf=requestAnimationFrame(()=>{LOD.raf=0;lodDraw();});};
 
 // ---- dati vettoriali della vista (cambiano con l'anno e con i filtri, non con lo zoom) ----
-function lodSite(G,cell){const p=G.pos(cell),q=G.probe(p[0],p[1]);if(q.h>G.sl+2&&!q.lk)return p;const c=Math.max(0.1,DM.cos(p[0]*DEG));
-  for(const r of [0.02,0.04,0.07,0.1,0.15,0.2,0.3,0.42])for(let a=0;a<12;a++){const la=p[0]+r*DM.sin(a*30*DEG),lo=p[1]+r*DM.cos(a*30*DEG)/c,t=G.probe(la,lo);if(t.h>G.sl+2&&!t.lk)return [la,lo];}return p;}
 // densità urbana dichiarata: 9000 ab/km² (città murata) → 3500 (città moderna)
 function urbanRho(V){let mod=0;V.blend.keys.forEach((k,i)=>{if(/modern|scifi|futur|industr/.test(k))mod+=V.blend.w[i];});return 9000-5500*Math.min(1,mod);}
 function lodView(){const G=LOD.G,V=LOD.V,key=G.key+'|'+(V&&V.ok?(LOD.wh||'')+'|'+V.key+'|'+(V.nascosti||[]).join('+'):'-');if(LOD.geo&&LOD.geo.key===key)return LOD.geo;
-  const g={key,sett:[],roads:[],poi:[],nations:[],regs:null,geoLab:[],site:new Map()};LOD.geo=g;
+  const g={key,sett:[],roads:[],poi:[],noPonti:[],nations:[],regs:null,geoLab:[],site:new Map()};LOD.geo=g;
   try{for(const l of computeLabels(G.s,G.sl))g.geoLab.push(l);}catch(err){}
   if(!V||!V.ok)return g;const hy=G.hy,vivo=s=>s.type!=='ruin'&&s.type!=='cave';
   const rho=urbanRho(V);
-  for(const s of V.settlements){const p=lodSite(G,s.cell);g.site.set(s.id,p);const nom=RACES[s.race]&&RACES[s.race].nomad;
-    g.sett.push({s,lat:p[0],lon:p[1],pri:symPri(s),rkm:vivo(s)&&s.pop>0?Math.sqrt(s.pop/(nom?1500:rho)/Math.PI):0});}
+  for(const s of V.settlements){const p=lodSite(G,s.cell,segTipo(s));g.site.set(s.id,p);const nom=RACES[s.race]&&RACES[s.race].nomad;
+    g.sett.push({s,m:p.m,lat:p[0],lon:p[1],pri:symPri(s),rkm:vivo(s)&&s.pop>0?Math.sqrt(s.pop/(nom?1500:rho)/Math.PI):0});}
   g.sett.sort((a,b)=>b.pri-a.pri||b.s.pop-a.s.pop||a.s.id-b.s.id);
   const seenP=new Set();
-  for(const rd of V.roads){const P=lodPath(G,rd.cells,null,rd.kind==='rotta'?0:0.22,3,9);if(!P)continue;const A=V.byId?V.byId.get(rd.a):null,B=V.byId?V.byId.get(rd.b):null;
+  for(const rd of V.roads){const P=lodPath(G,rd.cells,null,rd.kind==='rotta'?0:0.22,3,9);if(!P)continue;
+    // la via comincia e finisce dove stanno davvero i due luoghi (possono essere stati spostati dalle regole dei segnaposto): lo scarto si smorza nel primo terzo del percorso
+    for(const [id,z] of [[rd.a,0],[rd.b,P.length-1]]){const q=g.site.get(id);if(!q)continue;const dy=q[0]-P[z][0],dx=wrapLon(q[1]-P[z][1]);if(!dx&&!dy)continue;const m=Math.max(1,Math.floor(P.length/3));for(let j=0;j<=m;j++){const k=z?z-j:j,t=sq(1-j/(m+1));P[k]=[P[k][0]+dy*t,P[k][1]+dx*t,P[k][2]];}}
+    const suVia=(c,alto)=>{const o=G.pos(c);let b=null,bv=-1e9;for(const q of P){const d=DM.hypot(q[0]-o[0],wrapLon(q[1]-o[1])*DM.cos(o[0]*DEG));if(d>0.6)continue;const h=G.probe(q[0],q[1]).h,v=(alto?h:-d*1e6);if(v>bv){bv=v;b=[q[0],wrapLon(q[1]),h];}}return b||[o[0],o[1],G.probe(o[0],o[1]).h];};
     g.roads.push({P,rd});if(rd.kind==='rotta')continue;
     // valichi: massimi di quota lungo la via, oltre 1200 m e almeno 400 m sopra i tratti vicini
     for(let q=2;q<rd.cells.length-2;q++){const c=rd.cells[q],e=hy.e[c]-hy.sl;if(e<1200||seenP.has(c))continue;const lo=Math.min(hy.e[rd.cells[q-2]],hy.e[rd.cells[q+2]])-hy.sl;
-      if(hy.e[c]>=hy.e[rd.cells[q-1]]&&hy.e[c]>=hy.e[rd.cells[q+1]]&&e-lo>400){seenP.add(c);const p=G.pos(c);g.poi.push({k:'passo',lat:p[0],lon:p[1],n:'Passo '+nameAt('umani',c,11),q:Math.round(e/10)*10,cell:c});}}
-    for(const b of rd.bridges){if(rd.cuts.includes(b))continue;const p=lodBridge(G,P,b);g.poi.push({k:'ponte',lat:p[0],lon:p[1],ang:p[2],n:'Ponte',cell:b});}
-    for(const t of rd.tunnels||[]){const p=G.pos(t);g.poi.push({k:'traforo',lat:p[0],lon:p[1],n:'Traforo',cell:t});}}
-  for(const rs of V.resources)if(rs.type==='mine'){const p=lodSite(G,rs.cell);g.poi.push({k:'miniera',lat:p[0],lon:p[1],n:'Miniera',note:rs.note,cell:rs.cell});}
-  for(const c of hy.falls||[]){const p=G.pos(c);g.poi.push({k:'cascata',lat:p[0],lon:p[1],n:'Cascata',cell:c});}
-  for(const b of V.battles){const p=G.pos(b.cell);g.poi.push({k:'battaglia',lat:p[0],lon:p[1],n:'Battaglia dell\'anno '+b.year,cell:b.cell,old:V.year-b.year>MEMORIA});}
+      if(hy.e[c]>=hy.e[rd.cells[q-1]]&&hy.e[c]>=hy.e[rd.cells[q+1]]&&e-lo>400){seenP.add(c);const p=suVia(c,true);g.poi.push({k:'passo',lat:p[0],lon:p[1],n:'Passo '+nameAt('umani',c,11),q:Math.round((p[2]-hy.sl)/10)*10,cell:c});}}
+    for(const b of rd.bridges){if(rd.cuts.includes(b))continue;const p=lodBridge(G,P,b);if(!p){g.noPonti.push({tipo:'ponte',nome:'Ponte',cell:b,motivo:'la via non passa a meno di 5 km da un corso d\'acqua in quella cella'});continue;}g.poi.push({k:'ponte',lat:p[0],lon:p[1],ang:p[2],n:'Ponte',cell:b});}
+    for(const t of rd.tunnels||[]){const p=suVia(t,false);g.poi.push({k:'traforo',lat:p[0],lon:p[1],n:'Traforo',cell:t});}}
+  for(const rs of V.resources)if(rs.type==='mine'){const p=lodSite(G,rs.cell,'miniera');g.poi.push({k:'miniera',m:p.m,lat:p[0],lon:p[1],n:'Miniera',note:rs.note,cell:rs.cell});}
+  // cascata: sul tracciato vero, nel punto dove il pelo dell'acqua scende di più vicino alla cella
+  for(const c of hy.falls||[]){const p=G.pos(c),R=G.byC.get(c);let f=[p[0],p[1]],bd=-1;if(R){const L=lodRiverLine(G,R);for(let i=1;i<L.length-1;i++){if(Math.abs(L[i][0]-p[0])>0.6||Math.abs(wrapLon(L[i][1]-p[1]))>0.6/Math.max(0.1,DM.cos(p[0]*DEG)))continue;const d=L[i-1][3]-L[i+1][3];if(d>bd){bd=d;f=L[i];}}}g.poi.push({k:'cascata',lat:f[0],lon:wrapLon(f[1]),n:'Cascata',cell:c,salto:bd>0?Math.round(bd):null});}
+  for(const b of V.battles){const p=hy.land[b.cell]?lodSite(G,b.cell,'battaglia'):G.pos(b.cell);g.poi.push({k:'battaglia',m:p.m,lat:p[0],lon:p[1],n:'Battaglia dell\'anno '+b.year,cell:b.cell,old:V.year-b.year>MEMORIA});}
   g.regs=viewRegions(V);
   const A=V.realms.map(()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=V.owner[i];if(a>=0){const q=A[a],w=hy.AREA[i];q[0]+=PX[i]*w;q[1]+=PY[i]*w;q[2]+=PZ[i]*w;q[3]++;}}
   for(const R of V.realms){const q=A[R.id];if(!R.alive||q[3]<3)continue;const l=DM.hypot(q[0],q[1],q[2])||1;g.nations.push({R,lat:DM.asin(q[2]/l)/DEG,lon:DM.atan2(q[1],q[0])/DEG,cells:q[3]});}
   return g;}
-// ponte: punto in cui la via rifinita incrocia il fiume rifinito, vicino alla cella del ponte (se non si incrociano: punto del fiume più vicino alla via)
-function lodBridge(G,P,cell){const c=G.pos(cell),near=p=>Math.abs(p[0]-c[0])<0.9&&Math.abs(wrapLon(p[1]-c[1]))<1.4;let best=null,bd=1e9;
-  for(const R of G.rivers){if(c[0]<R.bb[0]-1||c[0]>R.bb[1]+1)continue;for(let i=1;i<R.length;i++){const r1=R[i-1],r2=R[i];if(!near(r1))continue;
+// ponte: punto in cui la via rifinita incrocia il fiume rifinito, vicino alla cella del ponte (se non si incrociano: punto del fiume più vicino alla via entro 5 km, altrimenti il ponte non si posa)
+function lodBridge(G,P,cell){const c=G.pos(cell),near=p=>Math.abs(p[0]-c[0])<0.9&&Math.abs(wrapLon(p[1]-c[1]))<1.4;let best=null,bd=1e9,vic=null,vd=25;
+  for(const R0 of G.rivers.concat(lodTrib(G,0))){if(c[0]<R0.bb[0]-1||c[0]>R0.bb[1]+1)continue;let R=null;for(const q of R0)if(near(q)){R=lodRiverLine(G,R0);break;}if(!R)continue;for(let i=1;i<R.length;i++){const r1=R[i-1],r2=R[i];if(!near(r1))continue;
+      if(i%3===0)for(let j=0;j<P.length;j++){const d=sq((P[j][0]-r1[0])*G.KD)+sq(wrapLon(P[j][1]-r1[1])*G.KD*DM.cos(c[0]*DEG));if(d<vd){vd=d;vic=[r1[0],wrapLon(r1[1]),DM.atan2(-(r2[1]-r1[1])*DM.cos(c[0]*DEG),-(r2[0]-r1[0]))];}}
       for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j];if(!near(a))continue;const ax=wrapLon(a[1]-c[1]),bx=wrapLon(b[1]-c[1]),cx1=wrapLon(r1[1]-c[1]),dx1=wrapLon(r2[1]-c[1]);
         const d1x=bx-ax,d1y=b[0]-a[0],d2x=dx1-cx1,d2y=r2[0]-r1[0],den=d1x*d2y-d1y*d2x;
         if(Math.abs(den)>1e-12){const t=((cx1-ax)*d2y-(r1[0]-a[0])*d2x)/den,u=((cx1-ax)*d1y-(r1[0]-a[0])*d1x)/den;if(t>=0&&t<=1&&u>=0&&u<=1){const la=a[0]+d1y*t,lo=ax+d1x*t,d=DM.hypot(la-c[0],lo);if(d<bd){bd=d;best=[la,c[1]+lo,DM.atan2(-d1y,d1x)];}}}
 }}}
-  return best||[c[0],c[1],0];}
-// dettagli locali di una cella (sotto i 70 km): frazioni, sentieri, imbocchi di grotta, toponimi. Procedurali e deterministici: seme + cella + anno della vista.
-function lodLocal(cell){const G=LOD.G,V=LOD.V,hy=G.hy,k=cell+'|'+(V&&V.ok?V.year:-1);let L=G.local.get(k);if(L)return L;L={fraz:[],sent:[],grotte:[],topo:[]};if(G.local.size>300)G.local.clear();G.local.set(k,L);
-  if(!hy.ok||!hy.land[cell])return L;const c=G.pos(cell),cc=Math.max(0.1,DM.cos(c[0]*DEG)),U=(a,b)=>crand(GEN.seed,9100+a,cell,b,0),own=V&&V.ok?V.owner[cell]:-1,R=own>=0?V.realms[own]:null,rk=R?R.race:null;
-  const syl=(rk&&RACES[rk]&&RACES[rk].syl)||SYL,nm=j=>{let s=syl[Math.floor(U(20,j)*syl.length)]+syl[Math.floor(U(21,j)*syl.length)];if(U(22,j)<0.3)s+=syl[Math.floor(U(23,j)*syl.length)];return s[0].toUpperCase()+s.slice(1);};
-  const pt=(a,j)=>[c[0]+(U(a,j)-0.5)*0.92,c[1]+(U(a+1,j)-0.5)*0.92/cc],qOf=hy._qOf,ph=V&&V.ok?V.pop:null,dens=ph&&ph.d&&qOf&&qOf[cell]>=0?ph.d[qOf[cell]]/20:0;
-  // frazioni: una ogni ordine di grandezza della densità rurale della cella (0 se la cella non appartiene a nessuno)
-  const nf=R?Math.max(0,Math.min(6,Math.round(DM.log10(1+dens)*2.4))):0,centri=V&&V.ok?V.settlements.filter(s=>s.cell===cell&&s.type!=='ruin'&&s.type!=='cave'):[];
-  for(let j=0;j<nf;j++){const p=pt(1,j),q=G.probe(p[0],p[1]);if(q.h<=G.sl+3||q.lk||q.rd<0.25)continue;L.fraz.push({lat:p[0],lon:p[1],n:nm(j),q:Math.round(q.h-G.sl)});}
-  const hub=centri.length?LOD.geo.site.get(centri[0].id):null;
-  L.fraz.forEach((f,j)=>{const t=hub||(j>0?[L.fraz[j-1].lat,L.fraz[j-1].lon]:null);if(!t)return;const mx=(f.lat+t[0])/2+(U(30,j)-0.5)*0.06,my=(f.lon+t[1])/2+(U(31,j)-0.5)*0.06/cc;L.sent.push(lodSmooth([[f.lat,f.lon,0],[mx,my,0],[t[0],t[1],0]],3));});
-  // imbocchi di grotta: dove la cella è ripida o mineraria; tra otto punti di prova si sceglie il più scosceso
-  if(hy.slope[cell]>500||(hy.mineral&&hy.mineral[cell])){const ng=1+(U(40,0)<0.4?1:0);for(let j=0;j<ng;j++){let best=null,bs=-1;for(let t=0;t<8;t++){const p=pt(41+j*2,t),q=G.probe(p[0],p[1]);if(q.h<=G.sl+20||q.lk)continue;const q2=G.probe(p[0]+0.004,p[1]),s=Math.abs(q2.h-q.h);if(s>bs){bs=s;best={lat:p[0],lon:p[1],n:'Grotta '+nm(50+j),q:Math.round(q.h-G.sl)};}}if(best)L.grotte.push(best);}}
-  // toponimi del paesaggio, secondo il bioma della cella
-  const b=hy.bioF[cell],hh=hy.e[cell]-hy.sl,tp=hh>1500?'Monte ':b===2||b===4||b===7?'Bosco di ':b===5||b===9?'Dune di ':b===10?'Palude di ':b===12||b===6||b===3?'Piana di ':b===1||b===0?'Ghiacci di ':'Colle ';
-  for(let j=0;j<2;j++){const p=pt(60,j),q=G.probe(p[0],p[1]);if(q.h<=G.sl+3||q.lk)continue;L.topo.push({lat:p[0],lon:p[1],n:tp+nm(70+j),q:Math.round(q.h-G.sl),monte:hh>1500});}
-  if(hy.river[cell]&&R){for(const Rv of G.rivers){let f=null;for(const p of Rv)if(Math.abs(p[0]-c[0])<0.4&&Math.abs(wrapLon(p[1]-c[1]))<0.4/cc){f=p;break;}if(f){L.topo.push({lat:f[0],lon:f[1],n:'Guado di '+nm(80),guado:true});break;}}}
-  return L;}
-
+  return best||vic;}
 // ---- disegno ----
 function lodPC(){const G=LOD.G,V=LOD.V,alt=lodAlt(),o=LOD.opt,z=LOD.z,iv=!o.curve||(LOD.m3&&lod3Pitch()>35)?0:alt<=70?20:alt<=160?100:alt<=520?500:0,ok=V&&V.ok&&o.confini;
   const reg=ok&&alt<=3000?LOD.geo.regs.regOf:null;
@@ -3508,8 +3645,8 @@ function lodVectors(cx,g,alt,band,bb){const G=LOD.G,V=LOD.V,o=LOD.opt,W=LOD.W,H=
   cx.lineCap='round';cx.lineJoin='round';cx.setLineDash([]);
   // acque: fiumi del motore sempre; affluenti sotto i 400 km; torrenti sotto i 110 km. Larghezza reale quando supera il tratto minimo
   // spessore progressivo: il fiume si traccia a tratti, ognuno con la larghezza della sua portata; i primi tratti dopo la sorgente sono più sottili
-  const river=(P,minW,al)=>{if(!lodSeen(P,bb))return;cx.strokeStyle=`rgba(52,104,170,${al})`;const stp=12;let run=0;
-    for(let i=0;i<P.length-1;i+=stp){const S=P.slice(i,i+stp+1),w=Math.max(run,S[S.length>>1][2]),wkm=0.06+1.8*w*w;run=w;cx.lineWidth=Math.max(minW*(0.6+1.6*w),wkm*pkm)*(P.src?Math.min(1,RIVER_SRC+(1-RIVER_SRC)*i/(stp*3)):1);lodStroke(cx,S);}
+  const river=(P0,minW,al)=>{if(!lodSeen(P0,bb))return;let P=P0;if(alt<=250){P=lodRiverLine(G,P0);if(P.length<2||!lodSeen(P,bb))return;}cx.strokeStyle=`rgba(52,104,170,${al})`;const stp=12;let run=0;
+    for(let i=0;i<P.length-1;i+=stp){const S=P.slice(i,i+stp+1);if(P!==P0&&alt<=150&&(Math.abs(S[0][0]-LOD.lat)>(bb[1]-bb[0])||Math.abs(S[0][1]-LOD.lon0u)>(bb[3]-bb[2])))continue;const w=Math.max(run,S[S.length>>1][2]),wkm=0.06+1.8*w*w;run=w;cx.lineWidth=Math.max(minW*(0.6+1.6*w),wkm*pkm)*(P.src?Math.min(1,RIVER_SRC+(1-RIVER_SRC)*i/(stp*3)):1);lodStroke(cx,S);}
     if(P.name&&o.toponimi&&alt<=3000){const m=P[Math.floor(P.length*0.55)],p=inb(m[0],LOD.lon+(m[1]-LOD.lon0u),-20);if(p)labs.push({t:P.name,x:p[0],y:p[1]-7,fs:11,font:'italic',pri:6.4,col:'#1f4f86'});}};
   for(const P of G.rivers){if(P.fitto&&alt>RIVER_ALT)continue;river(P,alt>3000?0.7:1.1,0.95);}
   if(alt<=400)for(const P of lodTrib(G,0))river(P,0.8,0.85);
@@ -3590,8 +3727,8 @@ function lod3Set(on,auto){const el=LOD.el;if(!el)return;
   else{LOD.m3=false;LOD.yaw=0;if(auto)toastShow(`Sopra i ${L3_OUT} km la carta torna in pianta (2D).`);}
   L3.cv.hidden=!LOD.m3;L3.geoKey=L3.geoKey||'';lodClamp();lod3Ui();lodAsk();}
 // ---- scheda di un punto: quota, clima, bioma, nazione, regione, popolo, luogo più vicino ----
-function lodPoint(lat,lon){const G=LOD.G,V=LOD.V,q=G.probe(lat,lon),sea=q.h<=G.sl&&!q.lk,o={lat:+lat.toFixed(4),lon:+lon.toFixed(4),quota_m:Math.round(q.h-G.sl),livello_mare_m:Math.round(G.sl),temperatura_C:+q.T.toFixed(1),pioggia_mm:Math.round(q.P),
-    terreno:q.lk?(q.lk===2?'lago salato':'lago'):sea?'mare':BIOMES[lodBiome(q.T,q.P,q.h-G.sl,DM.cos(lat*DEG)*DM.cos(lon*DEG),DM.cos(lat*DEG)*DM.sin(lon*DEG),DM.sin(lat*DEG))][0],cella_motore:q.cell,distanza_dal_fiume_km:q.rd<99?+q.rd.toFixed(1):null};
+function lodPoint(lat,lon){const G=LOD.G,V=LOD.V,q=G.probe(lat,lon),sea=q.h<=G.sl&&!q.lk&&!q.alv,o={lat:+lat.toFixed(4),lon:+lon.toFixed(4),quota_m:Math.round((q.lk||q.alv?q.wl:q.h)-G.sl),livello_mare_m:Math.round(G.sl),temperatura_C:+q.T.toFixed(1),pioggia_mm:Math.round(q.P),
+    terreno:q.lk?(q.lk===2?'lago salato':'lago'):q.alv?'fiume':sea?'mare':BIOMES[lodBiome(q.T,q.P,q.h-G.sl,DM.cos(lat*DEG)*DM.cos(lon*DEG),DM.cos(lat*DEG)*DM.sin(lon*DEG),DM.sin(lat*DEG))][0],cella_motore:q.cell,distanza_dal_fiume_km:q.rd<99?+q.rd.toFixed(1):null,profondita_acqua_m:q.lk||q.alv?+(q.wl-q.h).toFixed(1):sea?Math.round(G.sl-q.h):0};
   if(V&&V.ok){const a=V.owner[q.oc],R=a>=0?V.realms[a]:null,rg=LOD.geo.regs,r=rg&&rg.regOf[q.oc]>=0?rg.list[rg.regOf[q.oc]]:null;o.nazione=R?R.name:null;o.regione=r?r.name:null;
     o.razza=R?RACES[raceParent(R.race)].short:null;o.sottorazza=R?RACES[R.race].short:null;let best=null,bd=1e9;
     for(const e of LOD.geo.sett){const d=DM.hypot((e.lat-lat)*G.KD,wrapLon(e.lon-lon)*G.KD*DM.cos(lat*DEG));if(d<bd){bd=d;best=e;}}
@@ -3602,6 +3739,7 @@ function lodInfoAt(px,py){const ll=lodLL(px,py),P=lodPoint(ll[0],ll[1]),lv=P.luo
     `${P.terreno} · quota ${P.quota_m.toLocaleString('it')} m · ${num(P.temperatura_C,1)} °C · ${P.pioggia_mm} mm/anno`+(P.nazione?` · ${P.nazione}${P.regione?', '+P.regione:''} (${P.sottorazza})`:' · terra di nessuno')+(lv?` · ${lv.nome} a ${num(lv.distanza_km,1)} km`:''),[
     {t:'Scendi qui a 50 km',f:()=>lodGoAlt(LOD_ALT_MIN,P.lat,P.lon)},
     {t:'Copia il punto (JSON)',f:()=>{const txt=JSON.stringify({formato:'rokolam-punto',versione:1,seme:LOD.st.seed,stato:stateLine(LOD.st),...P});const ok=()=>toastShow('Punto copiato negli appunti.'),no=()=>toastShow('Copia non permessa da questo browser.');try{navigator.clipboard.writeText(txt).then(ok,no);}catch(err){no();}}},
+    {t:'Zona per Godot (ZIP in metri)…',f:()=>zonaApri(P.lat,P.lon)},
     {t:'Esporta la zona (JSON, 58 km)',f:()=>{try{const js=zonaJson(P.lat,P.lon);download(new Blob([JSON.stringify(js)],{type:'application/json'}),`zona_${LOD.st.seed}_${P.lat.toFixed(2)}_${P.lon.toFixed(2)}.json`);toastShow('Zona esportata.');}catch(err){toastShow('Esportazione non riuscita: '+err.message);}}}]);}
 
 // ---- finestra, gesti, cronologia ----
@@ -3687,6 +3825,88 @@ function lodProva(){const st=activeState();if(!st.tect)return {ok:null,testo:'no
   let mn=1e9,mx=-1e9;for(const v of A.Hh){if(v<mn)mn=v;if(v>mx)mx=v;}
   return {ok:ha===hb&&passo<lato*1000/200,impronta:ha,ripetuta:hb,ms:Math.round(ms),passo_m:Math.round(passo),lato_a_50_km:+lato.toFixed(1),ottave:A.o,dislivello_m:Math.round(mx-mn),
     testo:`quota minima ${LOD_ALT_MIN} km (lato corto ${num(lato,1)} km) · tessera di livello ${z}: passo ${Math.round(passo)} m, ${Math.round(ms)} ms, impronta ${ha} = ${hb} · dislivello nella tessera ${Math.round(mx-mn)} m`};}
+// ---------- SEGNAPOSTO: un solo elenco di luoghi posati sul terreno, con regole dichiarate ----------
+// Ogni luogo (città, rovine, grotte, ponti, frazioni…) è un segnaposto con: posizione sul terreno, quota, orientamento, raggio dell'impronta, pendenza.
+// Carta, modellini 3D, JSON Master, zone e importatore Godot leggono gli stessi segnaposto.
+//   Luoghi del MOTORE: appartengono alla storia, quindi non si cancellano mai. Se il centro della cella non rispetta le regole, il luogo si sposta sul punto più vicino che le rispetta
+//     (entro SEG_CERCA gradi); se non ce n'è nessuno resta sul punto migliore e porta l'elenco delle regole non rispettate.
+//   Luoghi LOCALI procedurali (frazioni, imbocchi di grotta): chi non rispetta una regola è scartato e finisce tra gli scartati, con il motivo.
+// q: quota sul mare [min, max] in m · p: pendenza media sull'impronta [min, max] in gradi · r: raggio dell'impronta in km · fiume: distanza minima dall'asse di un corso d'acqua (km)
+// dist: distanza minima (km) da un altro luogo dello stesso tipo · centri: distanza minima (km) dal bordo di un abitato
+const SEG_CERCA=0.42,SEG_REG={
+  citta:{n:'città',q:[2,4500],p:[0,8],r:0.6,fiume:0.15},
+  borgo:{n:'borgo',q:[2,4800],p:[0,12],r:0.25,fiume:0.12},
+  avamposto:{n:'avamposto',q:[2,5200],p:[0,20],r:0.15,fiume:0.1},
+  rovina:{n:'rovina',q:[2,5200],p:[0,25],r:0.15,fiume:0.1},
+  grotta:{n:'grotta',q:[5,5200],p:[3,60],r:0.12,fiume:0.08},
+  miniera:{n:'miniera',q:[5,6000],p:[0,35],r:0.12,fiume:0.1},
+  battaglia:{n:'campo di battaglia',q:[2,6000],p:[0,20],r:0.3,fiume:0.02},
+  frazione:{n:'frazione',q:[3,3800],p:[0,12],r:0.12,fiume:0.15,dist:1.5,centri:0.5},
+  'grotta locale':{n:'imbocco di grotta',q:[20,5200],p:[3,60],r:0.1,fiume:0.1,dist:1.5,centri:0.3},
+  cima:{n:'cima',q:[300,9999],p:[0,60],r:0.2,fiume:0.05,dist:2}};
+const segTipo=s=>s.type==='ruin'?'rovina':s.type==='cave'?'grotta':s.fort||s.type==='outpost'?'avamposto':s.rank>=2?'citta':'borgo';
+// misura di un punto: quota, pendenza media sull'impronta (gradi), verso di massima discesa (gradi da nord, orario), quota di cerchio bagnato, distanza dal fiume
+function segMis(G,lat,lon,r){const p=G.probe(lat,lon),c=Math.max(0.05,DM.cos(lat*DEG)),R=r/G.KD,z=[];let wet=0;
+  for(let k=0;k<8;k++){const a=k*45*DEG,q=G.probe(lat+R*DM.cos(a),lon+R*DM.sin(a)/c);z.push(q.h);if(q.lk||q.alv||q.h<=G.sl)wet++;}
+  let gx=0,gy=0;for(let k=0;k<8;k++){gx+=z[k]*DM.sin(k*45*DEG);gy+=z[k]*DM.cos(k*45*DEG);}gx/=4*r*1000;gy/=4*r*1000;
+  return {lat,lon,q:p.h-G.sl,acqua:!!(p.lk||p.alv||p.h<=G.sl),pend:DM.atan2(Math.sqrt(gx*gx+gy*gy),1)/DEG,valle:gx||gy?(DM.atan2(-gx,-gy)/DEG+360)%360:0,bagnato:wet/8,fiume:p.rd,cell:p.cell};}
+// regole non rispettate (elenco vuoto = va bene)
+function segNo(m,R){const o=[];if(m.acqua)o.push('in acqua');else if(m.bagnato>0.25)o.push('impronta bagnata per più di un quarto');if(!m.acqua&&m.fiume<R.fiume)o.push('a meno di '+Math.round(R.fiume*1000)+' m da un corso d\'acqua');
+  if(m.q<R.q[0])o.push('quota sotto '+R.q[0]+' m');if(m.q>R.q[1])o.push('quota sopra '+R.q[1]+' m');if(m.pend>R.p[1])o.push('pendenza oltre '+R.p[1]+'°');if(m.pend<R.p[0])o.push('pendenza sotto '+R.p[0]+'°');return o;}
+// posa un luogo del motore: parte dal punto in cui il terreno mostra la sua cella e cerca a cerchi crescenti
+function segPosa(G,cell,tipo){const R=SEG_REG[tipo],p=G.pos(cell),key=cell+'|'+tipo,C=G.posa||(G.posa=new Map());let b=C.get(key);if(b)return b;const cc=Math.max(0.1,DM.cos(p[0]*DEG));let bn=99;
+  const prova=(la,lo,km)=>{const m=segMis(G,la,lo,R.r),no=segNo(m,R),n=no.length+(m.acqua?3:0);if(n<bn){bn=n;b=m;b.no=no;b.spostato_km=km;}return !no.length;};
+  if(!prova(p[0],p[1],0))cerca:for(const r of [0.01,0.02,0.035,0.05,0.07,0.1,0.14,0.19,0.25,0.33,SEG_CERCA]){const n=r<0.06?8:12;for(let a=0;a<n;a++){const t=(a/n)*6.2831853;if(prova(p[0]+r*DM.sin(t),wrapLon(p[1]+r*DM.cos(t)/cc),r*G.KD))break cerca;}}
+  b.tipo=tipo;C.set(key,b);return b;}
+// dove sta un insediamento, una miniera…: [lat, lon] (e la misura completa in .m)
+function lodSite(G,cell,tipo){const m=segPosa(G,cell,tipo||'borgo'),p=[m.lat,m.lon];p.m=m;return p;}
+// ---- luoghi locali di una cella: prima i candidati (seme + cella + anno), poi le regole del sito, poi le distanze ----
+// Le distanze si controllano anche con le otto celle vicine: tra due candidati troppo vicini resta quello col numero più basso (estratto da seme e cella), qualunque sia l'ordine di visita.
+function segCand(cell){const G=LOD.G,V=LOD.V,hy=G.hy,k='c'+cell+'|'+(V&&V.ok?V.year:-1);let L=G.local.get(k);if(L)return L;L={fraz:[],grotte:[],topo:[],no:[]};G.local.set(k,L);
+  if(!hy.ok||!hy.land[cell])return L;const c=G.pos(cell),cc=Math.max(0.1,DM.cos(c[0]*DEG)),U=(a,b)=>crand(GEN.seed,9100+a,cell,b,0),own=V&&V.ok?V.owner[cell]:-1,R=own>=0?V.realms[own]:null,rk=R?R.race:null;
+  const syl=(rk&&RACES[rk]&&RACES[rk].syl)||SYL,nm=j=>{let s=syl[Math.floor(U(20,j)*syl.length)]+syl[Math.floor(U(21,j)*syl.length)];if(U(22,j)<0.3)s+=syl[Math.floor(U(23,j)*syl.length)];return s[0].toUpperCase()+s.slice(1);};
+  const pt=(a,j)=>[c[0]+(U(a,j)-0.5)*0.92,c[1]+(U(a+1,j)-0.5)*0.92/cc],qOf=hy._qOf,ph=V&&V.ok?V.pop:null,dens=ph&&ph.d&&qOf&&qOf[cell]>=0?ph.d[qOf[cell]]/20:0;
+  const metti=(arr,tipo,la,lo,n,j)=>{const S=SEG_REG[tipo],m=segMis(G,la,lo,S.r),no=segNo(m,S),o={tipo,lat:la,lon:lo,n,q:Math.round(m.q),pend:m.pend,valle:m.valle,cell,pri:crand(GEN.seed,9190,cell,j,0)};if(no.length){o.motivo=no.join('; ');L.no.push(o);}else arr.push(o);return !no.length;};
+  // frazioni: una ogni ordine di grandezza della densità rurale della cella (0 se la cella non appartiene a nessuno)
+  const nf=R?Math.max(0,Math.min(6,Math.round(DM.log10(1+dens)*2.4))):0;for(let j=0;j<nf;j++){const p=pt(1,j);metti(L.fraz,'frazione',p[0],p[1],nm(j),j);}
+  // imbocchi di grotta: dove la cella è ripida o mineraria; tra otto punti di prova si sceglie il più scosceso
+  if(hy.slope[cell]>500||(hy.mineral&&hy.mineral[cell])){const ng=1+(U(40,0)<0.4?1:0);for(let j=0;j<ng;j++){let best=null,bs=-1;for(let t=0;t<8;t++){const p=pt(41+j*2,t),m=segMis(G,p[0],p[1],0.1),s=m.acqua?-1:m.pend;if(s>bs){bs=s;best=p;}}if(best)metti(L.grotte,'grotta locale',best[0],best[1],'Grotta '+nm(50+j),50+j);}}
+  // toponimi del paesaggio, secondo il bioma della cella. Le cime salgono fino al punto più alto dei dintorni
+  const b=hy.bioF[cell],hh=hy.e[cell]-hy.sl,tp=hh>1500?'Monte ':b===2||b===4||b===7?'Bosco di ':b===5||b===9?'Dune di ':b===10?'Palude di ':b===12||b===6||b===3?'Piana di ':b===1||b===0?'Ghiacci di ':'Colle ';
+  for(let j=0;j<2;j++){let p=pt(60,j);if(hh>1500){let h=G.probe(p[0],p[1]).h;for(const r of [0.04,0.02,0.01,0.004,0.0015])for(let it=0;it<8;it++){let up=null;for(let a=0;a<6;a++){const la=p[0]+r*DM.sin(a*60*DEG),lo=p[1]+r*DM.cos(a*60*DEG)/cc,z=G.probe(la,lo).h;if(z>h){h=z;up=[la,lo];}}if(!up)break;p=up;}
+      const o=metti(L.topo,'cima',p[0],p[1],tp+nm(70+j),70+j);if(o)L.topo[L.topo.length-1].monte=true;continue;}
+    const q=G.probe(p[0],p[1]);if(q.h<=G.sl+3||q.lk||q.alv)continue;L.topo.push({tipo:'toponimo',lat:p[0],lon:p[1],n:tp+nm(70+j),q:Math.round(q.h-G.sl),monte:false,cell});}
+  if(hy.river[cell]&&R){let f=null,bd=1e9;for(const Rv of G.rivers){if(Rv.bb[1]<c[0]-0.5||Rv.bb[0]>c[0]+0.5)continue;for(const p of lodRiverLine(G,Rv)){const d=sq(p[0]-c[0])+sq(wrapLon(p[1]-c[1])*cc);if(d<bd){bd=d;f=p;}}}if(f&&bd<0.16)L.topo.push({tipo:'guado',lat:f[0],lon:f[1],n:'Guado di '+nm(80),guado:true,q:Math.round(f[3]-G.sl),cell});}
+  return L;}
+const segKm=(G,a,b)=>DM.hypot((a.lat-b.lat)*G.KD,wrapLon(a.lon-b.lon)*G.KD*DM.cos(a.lat*DEG));
+function lodLocal(cell){const G=LOD.G,V=LOD.V,hy=G.hy,k=cell+'|'+(V&&V.ok?V.year:-1);let L=G.local.get(k);if(L)return L;if(G.local.size>900)G.local.clear();
+  const C=segCand(cell);L={fraz:[],sent:[],grotte:[],topo:[],no:C.no.slice()};G.local.set(k,L);if(!hy.ok||!hy.land[cell])return L;
+  const vic=[C];for(let q=0;q<8;q++){const n=NB8[cell*8+q];if(n>=0)vic.push(segCand(n));}const sett=V&&V.ok&&LOD.geo?LOD.geo.sett:[];
+  for(const [kk,tipo] of [['fraz','frazione'],['grotte','grotta locale'],['topo','cima']]){const S=SEG_REG[tipo];
+    for(const o of C[kk]){if(o.tipo!==tipo){L[kk].push(o);continue;}let no='';
+      if(S.centri!=null)for(const e of sett){const d=segKm(G,o,e);if(d<e.rkm+S.centri){no='a '+num(d,1)+' km dal centro di '+e.s.name;break;}}
+      if(!no)for(const W0 of vic){for(const b of W0[kk])if(b!==o&&b.tipo===tipo&&(b.pri<o.pri||(b.pri===o.pri&&b.cell<o.cell))&&segKm(G,o,b)<S.dist){no='a meno di '+num(S.dist,1)+' km da '+b.n;break;}if(no)break;}
+      if(no)L.no.push({...o,motivo:no});else L[kk].push(o);}}
+  const c=G.pos(cell),cc=Math.max(0.1,DM.cos(c[0]*DEG)),U=(a,b)=>crand(GEN.seed,9100+a,cell,b,0),centri=V&&V.ok?V.settlements.filter(s=>s.cell===cell&&s.type!=='ruin'&&s.type!=='cave'):[],hub=centri.length&&LOD.geo?LOD.geo.site.get(centri[0].id):null;
+  L.fraz.forEach((f,j)=>{const t=hub||(j>0?[L.fraz[j-1].lat,L.fraz[j-1].lon]:null);if(!t)return;const mx=(f.lat+t[0])/2+(U(30,j)-0.5)*0.06,my=(f.lon+t[1])/2+(U(31,j)-0.5)*0.06/cc;L.sent.push(lodSmooth([[f.lat,f.lon,0],[mx,my,0],[t[0],t[1],0]],3));});
+  return L;}
+// ---- l'elenco unico dentro un riquadro: {ok:[…], scartati:[…]}. dentro(lat,lon) decide chi è nel riquadro; bb = [lat min, lat max, lon min, lon max] ----
+function segElenco(bb,dentro){const G=LOD.G,V=LOD.V,g=lodView(),ok=[],no=[],MODO={ponte:'ponte',traforo:'traforo',passo:'valico',miniera:'miniera',cascata:'cascata',battaglia:'campo di battaglia'};
+  const mis=(la,lo,r)=>segMis(G,la,lo,r);
+  for(const e of g.sett)if(dentro(e.lat,e.lon)){const s=e.s,m=e.m,t=segTipo(s);ok.push({tipo:t==='citta'&&s.capital?'capitale':t,nome:s.name,id:s.id,lat:e.lat,lon:e.lon,q:m.q,pend:m.pend,gira:t==='grotta'?m.valle:crand(GEN.seed,9300,s.id,0,0)*360,r_km:Math.max(SEG_REG[t].r,e.rkm),origine:'motore',spostato_km:m.spostato_km,regole:m.no,s});}
+  for(const q of g.poi)if(dentro(q.lat,q.lon)){const m=q.m||mis(q.lat,q.lon,0.12);ok.push({tipo:MODO[q.k]||q.k,nome:q.n,lat:q.lat,lon:q.lon,q:m.q,pend:m.pend,gira:q.k==='ponte'?(90+(q.ang||0)/DEG+360)%360:q.k==='traforo'||q.k==='cascata'?m.valle:crand(GEN.seed,9301,q.cell,0,0)*360,r_km:q.k==='ponte'?0.05:0.1,origine:'motore',spostato_km:m.spostato_km||0,regole:m.no||[],poi:q});}
+  for(const q of g.noPonti){const p=G.pos(q.cell);if(dentro(p[0],p[1]))no.push({tipo:q.tipo,nome:q.nome,lat:p[0],lon:p[1],q:0,motivo:q.motivo});}
+  for(let la=Math.floor(bb[0])-1;la<=bb[1]+1;la++)for(let lo=Math.floor(bb[2])-1;lo<=bb[3]+1;lo++){if(la<-90||la>=90)continue;const L=lodLocal(lodCell(la,lo));
+    for(const f of L.fraz.concat(L.grotte,L.topo))if(dentro(f.lat,f.lon))ok.push({tipo:f.tipo,nome:f.n,lat:f.lat,lon:f.lon,q:f.q,pend:f.pend||0,gira:f.tipo==='grotta locale'?f.valle:crand(GEN.seed,9302,f.cell,Math.round(f.lat*9973),0)*360,r_km:SEG_REG[f.tipo]?SEG_REG[f.tipo].r:0.05,origine:'procedurale locale',regole:[]});
+    for(const f of L.no)if(dentro(f.lat,f.lon))no.push({tipo:f.tipo,nome:f.n,lat:f.lat,lon:f.lon,q:f.q,motivo:f.motivo});}
+  return {ok,scartati:no};}
+// prova senza schermo: i luoghi del motore rispettano le regole; i locali accettati le rispettano tutte e stanno alle distanze dichiarate
+function segProva(){const st=activeState();if(!st.civ)return {ok:null,testo:'non applicabile senza una civiltà'};const w=worldFor(st);if(!w||!w.ok)return {ok:null,testo:'non applicabile: mondo non calcolato'};
+  const V=worldAt(w,civYear,true),keep=[LOD.G,LOD.V,LOD.st,LOD.geo,LOD.wh];LOD.G=lodGeo(st);LOD.V=V;LOD.st=st;LOD.geo=null;LOD.wh=w.hash;
+  try{const G=LOD.G,g=lodView();let acqua=0,fuori=0,mossi=0,mx=0;const mot={};for(const e of g.sett){if(e.m.acqua)acqua++;if(e.m.no.length){fuori++;for(const x of e.m.no)mot[x]=(mot[x]||0)+1;}if(e.m.spostato_km>0){mossi++;mx=Math.max(mx,e.m.spostato_km);}}
+    let loc=0,sc=0,vic=0;const visti=[];for(const e of g.sett.slice(0,6)){const c=e.s.cell;if(visti.includes(c))continue;visti.push(c);const L=lodLocal(c);loc+=L.fraz.length+L.grotte.length;sc+=L.no.length;for(const a of L.fraz)for(const b of L.fraz)if(a!==b&&segKm(G,a,b)<SEG_REG.frazione.dist)vic++;}
+    return {ok:!acqua&&!vic,acqua,fuori,testo:`${g.sett.length} luoghi del motore posati sul terreno: ${acqua} in acqua, ${mossi} spostati (al più ${num(mx,1)} km) per rispettare quota, pendenza e acqua, ${fuori} senza un punto regolare nei dintorni`+(fuori?' ('+Object.entries(mot).map(q=>q[1]+' × '+q[0]).join(', ')+')':'')+` · nelle celle di ${visti.length} centri: ${loc} luoghi locali accettati, ${sc} scartati con il motivo, ${vic} troppo vicini`};}
+  finally{[LOD.G,LOD.V,LOD.st,LOD.geo,LOD.wh]=keep;}}
 // --- formati ---
 // PDF a una o più pagine (mappa, poi eventuale foglio della legenda) con i metadati di stato nel dizionario Info
 function canvasesToPdf(cvs,info,cb){
@@ -3777,7 +3997,7 @@ function masterJson(st,V,opt){opt=opt||{};const s=st.s,ds=MASTER_DS.includes(opt
   const rhoU=urbanRho(V),clsOf=x=>x.type==='cave'?'caverna':x.type==='ruin'?'rovina':x.fort?'avamposto':x.rank>=3?'metropoli':x.rank>=2?'città':x.type==='outpost'?'avamposto':'borgo';
   J.insediamenti=V.settlements.map(x=>{const site=masterSite(V.hy,x.cell),nom=RACES[x.race]&&RACES[x.race].nomad,rk=vivo(x)&&x.pop>0?Math.sqrt(x.pop/(nom?1500:rhoU)/Math.PI):0;
     const o={id:x.id,nome:x.name,tipo:x.type,classe:clsOf(x),icona:x.icon,rango:x.rank,stato:x.state,popolazione:x.pop,razza:par0(x.race),sottorazza:sub0(x.race),razza_originaria:par0(x.origRace),sottorazza_originaria:sub0(x.origRace),
-      nazione:x.realm,regione:RG.regOf[x.cell]>=0?RG.regOf[x.cell]:null,capitale:!!x.capital,porto:!!x.port,fortezza:!!x.fort,nascosto:!!x.hidden,strati_di_rovine:x.layers,fondato_anno:x.born,descrizione:x.note,...(x.type==='cave'?{grotta:x.grotta||null,centro_vicino:x.vicino||null}:{}),...(x.camp?{accampamento:true}:{}),...ll(x.cell),...site};
+      nazione:x.realm,regione:RG.regOf[x.cell]>=0?RG.regOf[x.cell]:null,capitale:!!x.capital,porto:!!x.port,fortezza:!!x.fort,nascosto:!!x.hidden,strati_di_rovine:x.layers,fondato_anno:x.born,descrizione:x.note,...(x.type==='cave'?{grotta:x.grotta||null,centro_vicino:x.vicino||null}:{}),...(x.camp?{accampamento:true}:{}),...(x.minore?{centro_minore:true}:{}),...ll(x.cell),...site};
     // spianata: città e metropoli stanno su un terrazzo alla quota del sito, largo quanto l'abitato; ai bordi il terreno si raccorda in un raggio uguale
     if(vivo(x)&&x.rank>=2&&rk>0)o.spianata={quota_slm_m:site.quota_slm_m,raggio_km:r2(rk),raccordo_km:r2(rk)};
     // grotte: l'imbocco è incassato nel versante, rivolto verso valle
@@ -3796,23 +4016,29 @@ function masterJson(st,V,opt){opt=opt||{};const s=st.s,ds=MASTER_DS.includes(opt
     fronti_attivi:V.fronts.map(f=>({attaccante:f.a,difensore:f.b,...ll(f.cell)})),eventi:V.history.map(h=>({anno:h.year,era:h.era,tipo:h.kind||'cronaca',testo:h.text}))};
   // punti di interesse: quelli calcolati dal motore (valichi lungo le vie, ponti, trafori, miniere, cascate, grotte, rovine)
   const TT=hydroTerrain(V.hy),qz=c=>({quota_slm_m:Math.round((V.hy.river[c]?TT.alveo[c]:TT.quota[c])-V.hy.sl)}),qs=c=>({quota_slm_m:Math.round(TT.quota[c]-V.hy.sl)});
-  const poi=[];for(const rd of V.roads){if(rd.kind==='rotta')continue;for(const b of rd.bridges)if(!rd.cuts.includes(b))poi.push({tipo:'ponte',via:rd.id,...ll(b),...qz(b)});for(const t of rd.tunnels||[])poi.push({tipo:'traforo',via:rd.id,...ll(t),...qs(t)});}
-  for(const rs of V.resources)if(rs.type==='mine')poi.push({tipo:'miniera',nota:rs.note,...ll(rs.cell),...qs(rs.cell)});for(const c of V.hy.falls||[])poi.push({tipo:'cascata',...ll(c),...qz(c),salto_m:Math.round(V.hy.e[c]-V.hy.e[V.hy.down[c]])});
+  const poi=[],poiC=[];for(const rd of V.roads){if(rd.kind==='rotta')continue;for(const b of rd.bridges)if(!rd.cuts.includes(b)){poiC[poi.length]=b;poi.push({tipo:'ponte',via:rd.id,...ll(b),...qz(b)});}for(const t of rd.tunnels||[]){poiC[poi.length]=t;poi.push({tipo:'traforo',via:rd.id,...ll(t),...qs(t)});}}
+  for(const rs of V.resources)if(rs.type==='mine'){poiC[poi.length]=rs.cell;poi.push({tipo:'miniera',nota:rs.note,...ll(rs.cell),...qs(rs.cell)});}for(const c of V.hy.falls||[]){poiC[poi.length]=c;poi.push({tipo:'cascata',...ll(c),...qz(c),salto_m:Math.round(V.hy.e[c]-V.hy.e[V.hy.down[c]])});}
   for(const x of V.settlements)if(x.type==='cave'||x.type==='ruin'){const site=masterSite(V.hy,x.cell);poi.push({tipo:x.type==='cave'?'grotta':'rovina',id:x.id,nome:x.name,nascosto:!!x.hidden,...ll(x.cell),quota_slm_m:site.quota_slm_m,forma:site.forma,...(x.type==='cave'?{rivolto_a_gradi:site.esposizione_gradi}:{})});}
   J.punti_di_interesse=poi;
   const MH=masterHydro(V.hy,V.rivers);J.fiumi=MH.fiumi;J.laghi=MH.laghi;
   J.nota_idrografia='Ogni fiume nasce in alto e scende sempre: «profilo» ha, per ogni punto di «punti», [quota del letto sul mare in m, portata in m³/s, larghezza in m, profondità in m]. I laghi sono piatti alla loro «quota_slm_m»; il terreno delle celle di lago sta sotto. Larghezza e profondità: geometria idraulica di Leopold e Maddock (1953).';
   J.strade=V.roads.map(r=>({id:r.id,da:r.a,a:r.b,tipo:r.kind,stato:r.state==='active'?'attiva':r.state==='broken'?'interrotta':'abbandonata',percorso:r.cells.map(c=>{const q=cellLL(c);return [r2(q[0]),r2(q[1])];})}));
   J.distribuzione_dei_popoli=PR.sintesi;J.masse_di_terra=PR.masse;
+  // posizione vera sul terreno: la stessa di carta, rilievo 3D e zone. «lat/lon» restano quelle della cella del motore (compatibilità con Story e Dungeon)
+  {const G=lodGeo(st);if(G.hy.ok)conVista(st,V,G,()=>{const g=lodView(),t=(la,lo,m)=>{const q=m||segMis(G,la,lo,0.1);return {lat:+la.toFixed(4),lon:+wrapLon(lo).toFixed(4),quota_slm_m:Math.round(q.q),pendenza_gradi:+q.pend.toFixed(1)};},perId=new Map(g.sett.map(e=>[e.s.id,e])),perK=new Map(g.poi.map(q=>[q.k+q.cell,q]));
+      J.insediamenti.forEach(o=>{const e=perId.get(o.id);if(e){o.sul_terreno={...t(e.lat,e.lon,e.m),spostato_km:+e.m.spostato_km.toFixed(1),regole_non_rispettate:e.m.no};}});
+      J.punti_di_interesse.forEach((o,k)=>{const e=o.id!=null?perId.get(o.id):perK.get(o.tipo+poiC[k]);if(e)o.sul_terreno=t(e.lat,e.lon,e.m);else{const n=g.noPonti.find(q=>q.tipo===o.tipo&&q.cell===poiC[k]);o.sul_terreno=null;o.motivo_senza_posizione=n?n.motivo:'nessun punto sul terreno';}});
+      J.fiumi.forEach((o,k)=>{const P=G.rivers.find(p=>p.rv===V.rivers[k]);if(!P)return;const R=lodRiverLine(G,P),m=Math.max(1,Math.ceil(R.length/80)),L=[];for(let i=0;i<R.length;i++)if(i%m===0||i===R.length-1)L.push([+R[i][0].toFixed(3),+wrapLon(R[i][1]).toFixed(3),+(R[i][3]-G.sl).toFixed(1)]);o.punti_terreno=L;});});
+    J.nota_terreno='«sul_terreno» è dove il luogo sta davvero sul terreno della carta e delle zone, con quota e pendenza lette lì; «lat» e «lon» sono quelle della cella del motore (1°). «punti_terreno» dei fiumi: [lat, lon, pelo dell\'acqua in m sul mare], sempre in discesa verso la foce.';}
   // nomi geografici della carta (continenti, isole, mari, catene), gli stessi delle etichette
   J.toponimi=[];try{for(const l of computeLabels(s,cl.sl))J.toponimi.push({tipo:l.type,nome:l.name,lat:r2(l.lat),lon:r2(l.lon)});}catch(err){}
   return J;}
 // distanze tra i centri: la matrice applicata e i minimi misurati sul mondo a quell'anno (in % della larghezza della carta)
-function masterDist(V){const d=V.w.dist||{scala:1,mm:90,mc:43.2,cc:28.8,vv:10.8,larghezza:360},S=V.settlements.filter(x=>x.type!=='cave'),liv=S.filter(x=>x.type!=='ruin'),M=liv.filter(x=>!x.fort&&x.rank>=3),C=liv.filter(x=>!x.fort&&x.rank===2),B=S.filter(x=>x.type==='ruin'||x.fort||x.rank<2);
+function masterDist(V){const d=V.w.dist||{scala:1,mm:90,mc:43.2,cc:28.8,vv:10.8,larghezza:360},S=V.settlements.filter(x=>x.type!=='cave'&&!x.minore),mino=V.settlements.filter(x=>x.minore),liv=S.filter(x=>x.type!=='ruin'),M=liv.filter(x=>!x.fort&&x.rank>=3),C=liv.filter(x=>!x.fort&&x.rank===2),B=S.filter(x=>x.type==='ruin'||x.fort||x.rank<2);
   const pc=v=>+(v/d.larghezza*100).toFixed(2),mn=(A,Bb)=>{let m=1e9;for(const a of A)for(const b of Bb){if(a===b)continue;const x=cdist(a.cell,b.cell);if(x<m)m=x;}return m>1e8?null:pc(m);};
   const mis={metropoli_metropoli:mn(M,M),metropoli_citta:mn(M,C),citta_citta:mn(C,C),borgo_qualsiasi:mn(B,S)},min={metropoli_metropoli:pc(d.mm),metropoli_citta:pc(d.mc),citta_citta:pc(d.cc),borgo_qualsiasi:pc(d.vv)};
   let ok=true;for(const k in mis)if(mis[k]!=null&&mis[k]<min[k]-0.01)ok=false;
-  return {unita:'% della larghezza della carta (360° di longitudine), lungo il cerchio massimo',scala:+d.scala.toFixed(2),minimi_richiesti:min,minimi_misurati:mis,rispettate:ok,conteggio:{metropoli:M.length,citta:C.length,borghi_e_avamposti:liv.length-M.length-C.length,rovine:S.length-liv.length},
+  return {unita:'% della larghezza della carta (360° di longitudine), lungo il cerchio massimo',scala:+d.scala.toFixed(2),minimi_richiesti:min,minimi_misurati:mis,rispettate:ok,conteggio:{metropoli:M.length,citta:C.length,borghi_e_avamposti:liv.length-M.length-C.length,rovine:S.length-liv.length},centri_minori:{numero:mino.length,distanza_minima_misurata:mn(mino,S.concat(mino)),nota:'popoli senza posto alle distanze dei borghi: centri letti dal campo di popolazione, a distanza ridotta, fuori dalla matrice e dalla storia'},
     ordine_di_creazione:['metropoli','città','borghi e avamposti'],tentativi_massimi:MAX_TENT,piazzamento:V.w.placeStats||null};}
 // ZONA: riquadro di terreno alla quota minima (lato 57,7 km) attorno a un punto, con quote, biomi, acque e ciò che il mondo ha lì. Per un dungeon di zona.
 function zonaJson(lat,lon,side){const st=activeState(),G=lodGeo(st),n=65,lato=2*LOD_TAN*LOD_ALT_MIN,km=side||lato,dLat=km/G.KD,c0=Math.max(0.05,DM.cos(lat*DEG)),dLon=dLat/c0,Q=[],BI=[],AC=[];
@@ -3822,7 +4048,7 @@ function zonaJson(lat,lon,side){const st=activeState(),G=lodGeo(st),n=65,lato=2*
     griglia:{lato:n,passo_m:Math.round(km*1000/(n-1)),ordine:'righe da nord a sud, colonne da ovest a est',quota_sul_mare_m:Q,acqua:AC,acqua_legenda:['terra','mare','lago','lago salato','fiume'],bioma:BI,biomi:BIOMES.map(b=>b[0]),bioma_255:'acqua'},
     origine_del_dettaglio:'procedurale e deterministico sotto la cella del motore (1°): quote, biomi locali e valli fluviali; fiumi, strade, luoghi e confini vengono dal motore',punto:null,luoghi:[],punti:[],fiumi:[],strade:[]};
   const V=st.civ?(()=>{const w=worldFor(st);return w&&w.ok?worldAt(w,civYear,document.getElementById('wView').value==='master'):null;})():null;
-  for(const R of G.rivers){const seg=[];for(const p of R)if(near(p[0],p[1]))seg.push(loc(p[0],p[1]));if(seg.length>1)Z.fiumi.push({nome:R.name,portata_m3s:Math.round(R.q),punti:seg});}
+  for(const P0 of G.rivers){if(P0.bb[1]<lat-dLat||P0.bb[0]>lat+dLat)continue;const R=lodRiverLine(G,P0),seg=[];for(const p of R)if(near(p[0],p[1]))seg.push(loc(p[0],p[1]));if(seg.length>1)Z.fiumi.push({nome:R.name||null,portata_m3s:Math.round(R.q),punti:seg});}
   if(V&&V.ok){const keep=LOD.G,kv=LOD.V,kst=LOD.st,kg=LOD.geo;LOD.G=G;LOD.V=V;LOD.st=st;const g=lodView();Z.punto=lodPoint(lat,lon);
     for(const e of g.sett)if(near(e.lat,e.lon))Z.luoghi.push({id:e.s.id,nome:e.s.name,tipo:e.s.type,rango:e.s.rank,popolazione:e.s.pop,raggio_urbano_km:+e.rkm.toFixed(2),razza:raceParent(e.s.race),sottorazza:RACES[e.s.race]&&RACES[e.s.race].parent?e.s.race:null,nascosto:!!e.s.hidden,...loc(e.lat,e.lon)});
     for(const q of g.poi)if(near(q.lat,q.lon))Z.punti.push({tipo:q.k,nome:q.n,quota_m:q.q||null,origine:'motore',...loc(q.lat,q.lon)});
@@ -3834,6 +4060,112 @@ function zonaJson(lat,lon,side){const st=activeState(),G=lodGeo(st),n=65,lato=2*
     if(!LOD.open){LOD.G=keep;LOD.V=kv;LOD.st=kst;LOD.geo=kg;}}
   else{const p=G.probe(lat,lon);Z.punto={lat,lon,quota_m:Math.round(p.h-G.sl),temperatura_C:+p.T.toFixed(1),pioggia_mm:Math.round(p.P)};}
   return Z;}
+// ---------- ZONA PER GODOT: terreno in metri, acque, densità di alberi e rocce, segnaposto e linee in un solo ZIP ----------
+// Il piano: proiezione azimutale equidistante attorno a un'ANCORA fissa. Le ancore stanno su un reticolo di circa 2°: le zone con la stessa ancora sono tessere dello stesso piano, quindi
+// i bordi di due zone vicine coincidono punto per punto (stesso lato e stesso numero di punti). Errore di distanza della proiezione dentro il blocco: sotto lo 0,03 %.
+// Assi di Godot: X est, Y alto, Z sud, in metri; origine al centro della zona; quota 0 = livello del mare.
+const ZONA_LATI=[2,5,10,20,50],ZONA_PUNTI=[257,513,1025],ZONA_ASCIUTTO=-100000;
+// densità per bioma [alberi per ettaro, rocce per ettaro]: parametri di scena dichiarati (ordine di grandezza dei boschi reali: 300–600 fusti per ettaro), non un risultato del motore
+const ZONA_ALB=[0,2,450,8,400,1,25,500,0,1,120,120,3,10],ZONA_ROC=[2,20,12,4,8,15,6,5,60,20,1,18,6,25],ZONA_ALB_MAX=500,ZONA_ROC_MAX=120;
+// punti di margine calcolati oltre il bordo e poi ritagliati: rive, pendenze e radure sul bordo sono le stesse nelle due zone vicine
+const ZONA_MARGINE=2;
+// luoghi abitati: chiedono un piano d'appoggio (campo «spianata» del segnaposto)
+const ZONA_SPIANA=['capitale','citta','borgo','avamposto','frazione'];
+const ZONA_VIA={autostrada:14,ferrovia:6,rotta:0};
+function zonaSpec(G,lat,lon,lato,n,anc,ti,tj){
+  if(!anc){const la0=Math.max(-89,Math.min(89,2*Math.floor(lat/2)+1)),k=Math.max(1,Math.round(180*DM.cos(la0*DEG))),q=Math.min(k-1,Math.floor((lon+180)/360*k));anc={lat:la0,lon:-180+(q+0.5)*360/k};}
+  const S={lato,n,anc,R:G.KD/DEG,s0:DM.sin(anc.lat*DEG),c0:DM.cos(anc.lat*DEG)};
+  // da coordinate geografiche a piano (km: x est, z sud) e ritorno
+  S.piano=(la,lo)=>{const a=la*DEG,d=wrapLon(lo-anc.lon)*DEG,sa=DM.sin(a),ca=DM.cos(a),cd=DM.cos(d),x=ca*DM.sin(d),y=S.c0*sa-S.s0*ca*cd,sc=Math.sqrt(x*x+y*y),c=DM.atan2(sc,S.s0*sa+S.c0*ca*cd),k=sc>1e-12?S.R*c/sc:S.R;return [x*k,-y*k];};
+  S.geo=(x,z)=>{const y=-z,r=Math.sqrt(x*x+y*y);if(r<1e-9)return [anc.lat,anc.lon];const c=r/S.R,sc=DM.sin(c),cc=DM.cos(c),sf=cc*S.s0+y*sc*S.c0/r;return [DM.atan2(sf,Math.sqrt(Math.max(0,1-sf*sf)))/DEG,wrapLon(anc.lon+DM.atan2(x*sc,r*S.c0*cc-y*S.s0*sc)/DEG)];};
+  if(ti==null){const p=S.piano(lat,lon);ti=Math.floor(p[0]/lato);tj=Math.floor(p[1]/lato);}
+  S.i=ti;S.j=tj;S.passo=lato/(n-1);S.cx=(ti+0.5)*lato;S.cz=(tj+0.5)*lato;S.x0=ti*lato;S.z0=tj*lato;const c=S.geo(S.cx,S.cz);S.lat=c[0];S.lon=c[1];return S;}
+// taglia una linea [x, z, valori…] (km sul piano) al riquadro della zona, interpolando i valori ai bordi; restituisce i pezzi in metri attorno al centro
+function zonaTaglia(S,L){const out=[],h=S.lato/2;let cur=null;const m=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
+  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],dx=b[0]-a[0],dz=b[1]-a[1];let t0=0,t1=1,ok=true;
+    for(const [p,q] of [[-dx,a[0]+h],[dx,h-a[0]],[-dz,a[1]+h],[dz,h-a[1]]]){if(p===0){if(q<0){ok=false;break;}continue;}const r=q/p;if(p<0){if(r>t1){ok=false;break;}if(r>t0)t0=r;}else{if(r<t0){ok=false;break;}if(r<t1)t1=r;}}
+    if(!ok||t1<=t0){cur=null;continue;}if(!cur||t0>0){cur=[m(a,b,t0)];out.push(cur);}cur.push(m(a,b,t1));if(t1<1)cur=null;}
+  return out;}
+// esegue fn (che usa G, vista e anno indicati) e rimette a posto lo stato di Esplora
+function conVista(st,V,G,fn){const keep=[LOD.G,LOD.V,LOD.st,LOD.geo,LOD.wh],same=LOD.G===G&&LOD.V===V;LOD.G=G;LOD.V=V;LOD.st=st;if(!same){LOD.geo=null;LOD.wh=V&&V.w?V.w.hash:'';}try{return fn();}finally{if(!same)[LOD.G,LOD.V,LOD.st,LOD.geo,LOD.wh]=keep;}}
+// calcolo a fette (non blocca il telefono). onProg(0..1), onDone(Z), onErr(err); restituisce una funzione che lo ferma
+function zonaCalc(st,V,S,onProg,onDone,onErr){const G=lodGeo(st),n=S.n,nn=n*n,M=ZONA_MARGINE,N1=n+2*M,NN=N1*N1,sl=G.sl,Z={S,st,V,G,n,N1,hE:new Float32Array(NN),aE:new Uint8Array(NN),lE:new Float32Array(NN).fill(ZONA_ASCIUTTO),bE:new Uint8Array(NN).fill(255),alb:new Uint8Array(nn),roc:new Uint8Array(nn)};
+  // coordinata sul piano (km) dall'indice globale del punto: due zone vicine fanno lo stesso identico conto
+  Z.gx=i=>((S.i*(n-1)+i)*S.lato)/(n-1);Z.gz=j=>((S.j*(n-1)+j)*S.lato)/(n-1);
+  const sp=S.passo/G.KD,o1=lodOct(1.43,sp,1,5),o2=lodOct(2.6,sp,2,4),oX=lodOct(0.0448,sp,0,LOD_OXMAX),hw=S.passo*0.75;Z.hwMin=hw;let row=0,ferma=false;
+  const fa=()=>{if(ferma)return;try{const t0=performance.now(),kr=G.rivi,kh=G.hwMin,out=G.out;G.rivi=2;G.hwMin=hw;
+      try{while(row<N1&&performance.now()-t0<30){const j=row++,z=Z.gz(j-M);for(let i=0;i<N1;i++){const p=S.geo(Z.gx(i-M),z),la=p[0]*DEG,lo=p[1]*DEG,c=DM.cos(la),x=c*DM.cos(lo),y=c*DM.sin(lo),zz=DM.sin(la),k=j*N1+i;G.sample(p[0],p[1],x,y,zz,c,o1,o2,oX,out);
+          const h=out[0]-sl,a=out[4]?(out[4]===2?3:2):out[9]?4:h<=0?1:0;Z.hE[k]=h;Z.aE[k]=a;if(a)Z.lE[k]=a===1?0:out[8]-sl;else Z.bE[k]=lodBiome(out[1],out[2],h,x,y,zz);}}}
+      finally{G.rivi=kr;G.hwMin=kh;}
+      onProg(row/N1*0.9);if(row<N1){setTimeout(fa,0);return;}
+      // rive, vie, segnaposto e densità: anche queste a fette, così la pagina risponde e «Ferma» funziona fino alla fine
+      const C=zonaCose(Z),cose=()=>{if(ferma)return;try{const t1=performance.now();let e;conVista(st,V,G,()=>{do e=C.next();while(!e.done&&performance.now()-t1<24);});if(!e.done){onProg(0.9+0.1*e.value);setTimeout(cose,0);return;}
+          for(const k of ['hE','aE','lE','bE'])delete Z[k];onProg(1);onDone(Z);}catch(err){onErr(err);}};
+      setTimeout(cose,0);}catch(err){onErr(err);}};
+  setTimeout(fa,0);return ()=>{ferma=true;};}
+// quota del suolo (o dell'acqua) sulla griglia della zona, in metri; x e z in metri dal centro
+function zonaQ(Z,x,z,A){const n=Z.n,L=Z.S.lato*1000,fx=Math.max(0,Math.min(n-1.0001,(x/L+0.5)*(n-1))),fz=Math.max(0,Math.min(n-1.0001,(z/L+0.5)*(n-1))),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*n+i,h=A||Z.h;return (h[k]*(1-u)+h[k+1]*u)*(1-v)+(h[k+n]*(1-u)+h[k+n+1]*u)*v;}
+// piano d'appoggio del nucleo di un luogo (il raggio su cui vale la regola di pendenza; attorno la città segue il terreno): quota mediana e dislivello del suolo asciutto
+function zonaSpianata(Z,x,z,r){const n=Z.n,sm=Z.S.passo*1000,c=(n-1)/2,q=[],i0=Math.max(0,Math.floor((x-r)/sm+c)),i1=Math.min(n-1,Math.ceil((x+r)/sm+c)),j0=Math.max(0,Math.floor((z-r)/sm+c)),j1=Math.min(n-1,Math.ceil((z+r)/sm+c));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*n+i;if(!Z.acqua[k]&&DM.hypot((i-c)*sm-x,(j-c)*sm-z)<=r)q.push(Z.h[k]);}if(!q.length)q.push(zonaQ(Z,x,z));q.sort((a,b)=>a-b);const v=u=>Math.round(u*100)/100;
+  return {quota_m:v(q[q.length>>1]),dislivello_m:v(q[q.length-1]-q[0]),raggio_m:r,raccordo_m:Math.max(Math.round(r*0.5),Math.round(sm*2))};}
+// linee, segnaposto, specchi d'acqua e densità: tutto letto dalla griglia appena calcolata
+// generatore: ogni yield è un punto in cui il calcolo può fermarsi e riprendere (valore: avanzamento 0..1)
+function* zonaCose(Z){const {S,G,V,n,N1,hE,aE,lE}=Z,M=ZONA_MARGINE,sm=S.passo*1000,h2=S.lato/2,pi=(la,lo)=>{const p=S.piano(la,lo);return [p[0]-S.cx,p[1]-S.cz];},r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+  // riquadro geografico della zona, con un margine
+  let a=90,b=-90,c=1e9,d=-1e9;for(let q=0;q<=8;q++)for(const e of [[q/8,0],[q/8,1],[0,q/8],[1,q/8]]){const p=S.geo(S.x0+e[0]*S.lato,S.z0+e[1]*S.lato),lo=S.lon+wrapLon(p[1]-S.lon);a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,lo);d=Math.max(d,lo);}
+  const bb=[a,b,c,d],mg=0.02,vede=B=>B[1]>=a-mg&&B[0]<=b+mg&&[0,-360,360].some(o=>B[3]+o>=c-mg*3&&B[2]+o<=d+mg*3);
+  // corsi d'acqua: tracciato, pelo, letto, larghezza e profondità
+  Z.fiumi=[];for(const P of G.all){if(!P.bb||!vede([P.bb[0]-0.05,P.bb[1]+0.05,P.bb[2]-0.1,P.bb[3]+0.1]))continue;const F=lodBed(G,P),L=[];for(let i=F.i0;i<=F.i1;i++){const p=pi(F.la[i],F.lo[i]);L.push([p[0],p[1],F.s[i]-G.sl,F.hw[i]*2000,F.dep[i]]);}
+    for(const t of zonaTaglia(S,L))Z.fiumi.push({nome:P.name||null,classe:P.emissario!=null?'emissario':P.src?'fiume':'affluente',portata_m3s:P.q!=null?r1(P.q):null,punti:t.map(p=>[r2(p[0]*1000),r2(p[2]),r2(p[1]*1000),r2(p[2]-p[4]),r2(p[3]),r2(p[4])])});}
+  // specchi d'acqua: la quota si estende di due passi oltre la riva, sempre appena sotto il terreno, così la superficie entra nella sponda senza buchi
+  for(let pass=0;pass<2;pass++){const L0=lE.slice();for(let j=0;j<N1;j++){if(!(j&15))yield 0.1+(pass+j/N1)*0.1;for(let i=0;i<N1;i++){const k=j*N1+i;if(L0[k]>ZONA_ASCIUTTO)continue;let m=1e9;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const ii=i+u,jj=j+v;if(ii<0||jj<0||ii>=N1||jj>=N1)continue;const q=L0[jj*N1+ii];if(q>ZONA_ASCIUTTO&&q<m)m=q;}if(m<1e9)lE[k]=Math.min(m,hE[k]-0.05);}}}
+  const taglia=A=>{const o=new A.constructor(n*n);for(let j=0;j<n;j++)o.set(A.subarray((j+M)*N1+M,(j+M)*N1+M+n),j*n);return o;};Z.h=taglia(hE);Z.acqua=taglia(aE);Z.liv=taglia(lE);Z.bio=taglia(Z.bE);yield 0.3;
+  // vie: seguono il terreno della zona, con un punto almeno ogni due passi
+  const vuoto=new Uint8Array(n*n);Z.strade=[];const g=V&&V.ok?lodView():null;if(g)for(const R of g.roads){if(R.rd.kind==='rotta')continue;yield 0.35;const L=[];for(let i=0;i<R.P.length;i++){const p=pi(R.P[i][0],R.P[i][1]);if(i){const q=L[L.length-1],l=DM.hypot(p[0]-q[0],p[1]-q[1]);if(Math.min(Math.abs(p[0]),Math.abs(q[0]))<h2+60&&Math.min(Math.abs(p[1]),Math.abs(q[1]))<h2+60){const m=Math.min(4000,Math.ceil(l/(S.passo*2)));for(let t=1;t<m;t++)L.push([q[0]+(p[0]-q[0])*t/m,q[1]+(p[1]-q[1])*t/m]);}}L.push(p);}
+    // la via libera la sua striscia da alberi e rocce, anche quando corre appena oltre il bordo
+    const og=h2+S.passo;for(let i=1;i<L.length;i++){const q=L[i-1],p=L[i];if(Math.min(p[0],q[0])>og||Math.max(p[0],q[0])<-og||Math.min(p[1],q[1])>og||Math.max(p[1],q[1])<-og)continue;const m=Math.max(1,Math.ceil(DM.hypot(p[0]-q[0],p[1]-q[1])/S.passo*2));if(m>9000)continue;for(let t=0;t<=m;t++){const ii=Math.round(((q[0]+(p[0]-q[0])*t/m)/S.lato+0.5)*(n-1)),jj=Math.round(((q[1]+(p[1]-q[1])*t/m)/S.lato+0.5)*(n-1));if(ii>=0&&jj>=0&&ii<n&&jj<n)vuoto[jj*n+ii]=1;}}
+    const kd=R.rd.kind,cur=R.rd.state==='active'?'attiva':R.rd.state==='broken'?'interrotta':'abbandonata';for(const t of zonaTaglia(S,L))Z.strade.push({tipo:kd,stato:cur,larghezza_m:ZONA_VIA[kd]||5,punti:t.map(p=>{const x=p[0]*1000,z=p[1]*1000,q=zonaQ(Z,x,z),k=Math.round((z/1000/S.lato+0.5)*(n-1))*n+Math.round((x/1000/S.lato+0.5)*(n-1)),w=Z.acqua[k]?1:0;return [r2(x),r2(w?Math.max(q,Z.liv[k]+1):q),r2(z),w];})});}
+  // segnaposto: lo stesso elenco della carta, con la quota letta dalla griglia della zona
+  yield 0.4;let oltre=0.5;if(g)for(const e of g.sett)oltre=Math.max(oltre,e.rkm*1.4);const nel=(p,o)=>Math.abs(p[0])<h2+o&&Math.abs(p[1])<h2+o,SP=[];
+  Z.poi=[];Z.scartati=[];const E=V&&V.ok?segElenco(bb,(la,lo)=>nel(pi(la,lo),oltre)):{ok:[],scartati:[]};
+  for(const o of E.ok){const p=pi(o.lat,o.lon);if(o.tipo!=='toponimo'&&o.tipo!=='cima'&&o.tipo!=='guado'&&o.r_km>0)SP.push([p[0],p[1],o.r_km]);if(!nel(p,0))continue;const x=p[0]*1000,z=p[1]*1000,k=Math.round((p[1]/S.lato+0.5)*(n-1))*n+Math.round((p[0]/S.lato+0.5)*(n-1)),w=Z.acqua[k],q=w?Math.max(zonaQ(Z,x,z),Z.liv[k]):zonaQ(Z,x,z),e=o.s,f={tipo:o.tipo,nome:o.nome||null,posizione:[r2(x),r2(q),r2(z)],quota_m:r2(q),verso_gradi_da_nord:r1((o.gira%360+360)%360),rotazione_y_gradi:r1((360-(o.gira%360+360)%360)%360),raggio_m:Math.round(o.r_km*1000),pendenza_gradi:r1(o.pend),sull_acqua:w>0,origine:o.origine,lat:+o.lat.toFixed(6),lon:+o.lon.toFixed(6)};
+    if(o.origine==='motore'){f.spostato_km=r2(o.spostato_km||0);f.regole_non_rispettate=o.regole;}
+    if(e){f.id=e.id;f.popolazione=e.pop;f.rango=e.rank;f.razza=raceParent(e.race);f.sottorazza=RACES[e.race]&&RACES[e.race].parent?e.race:null;f.nascosto=!!e.hidden;}
+    if(ZONA_SPIANA.includes(o.tipo)&&!w)f.spianata=zonaSpianata(Z,x,z,Math.min(f.raggio_m,Math.round(SEG_REG[o.tipo==='capitale'?'citta':o.tipo].r*1000)));Z.poi.push(f);}
+  for(const o of E.scartati){const p=pi(o.lat,o.lon);if(!nel(p,0))continue;Z.scartati.push({tipo:o.tipo,nome:o.nome,posizione:[r2(p[0]*1000),r2(zonaQ(Z,p[0]*1000,p[1]*1000)),r2(p[1]*1000)],motivo:o.motivo});}
+  // densità: bioma × pendenza × macchie di vegetazione; zero su acqua, vie e dentro l'impronta dei segnaposto
+  for(let j=0;j<n;j++){if(!(j&3))yield 0.5+0.5*j/n;for(let i=0;i<n;i++){const k=j*n+i,e=(j+M)*N1+i+M;if(Z.acqua[k]||vuoto[k])continue;const X=Z.gx(i),Y=Z.gz(j),x=X-S.cx,z=Y-S.cz,gx=(hE[e+1]-hE[e-1])/(2*sm),gz=(hE[e+N1]-hE[e-N1])/(2*sm),pend=DM.atan2(Math.sqrt(gx*gx+gz*gz),1)/DEG;
+    let lib=1;for(const p of SP){const dd=DM.hypot(x-p[0],z-p[1])/p[2];if(dd<1.4)lib=Math.min(lib,Math.max(0,(dd-1)/0.4));}if(lib<=0)continue;
+    const U=X/0.45+S.anc.lat*7,W=Y/0.45+S.anc.lon*7,m1=noise3(U,W,3.7)*0.65+noise3(U*3.1,W*3.1,9.2)*0.35,m2=noise3(U*1.7+40,W*1.7,5.1),bi=Z.bio[k];
+    Z.alb[k]=Math.round(Math.min(1,ZONA_ALB[bi]/ZONA_ALB_MAX*Math.max(0,Math.min(1,(m1-0.3)*3.2))*Math.max(0,Math.min(1,(40-pend)/15))*lib)*255);
+    Z.roc[k]=Math.round(Math.min(1,ZONA_ROC[bi]/ZONA_ROC_MAX*(0.4+1.2*m2)*(1+pend/12)*lib)*255);}}
+  let mn=1e9,mx=-1e9,sa=0,sr=0;for(let k=0;k<n*n;k++){mn=Math.min(mn,Z.h[k]);mx=Math.max(mx,Z.h[k]);sa+=Z.alb[k];sr+=Z.roc[k];}const ha=S.lato*S.lato*100;Z.min=mn;Z.max=mx;Z.nAlb=Math.round(sa/(n*n)/255*ZONA_ALB_MAX*ha);Z.nRoc=Math.round(sr/(n*n)/255*ZONA_ROC_MAX*ha);}
+function zonaManifesto(Z){const {S,st,V,G,n}=Z;return {formato:'rokolam-zona-godot',versione:1,generatore:'Simulatore planetario',versione_algoritmi:VERSIONE,seme:st.seed,stato:stateLine(st),impronta_storia:V&&V.w?V.w.hash:null,anno_civile:V&&V.ok?V.year:null,
+  lato_m:S.lato*1000,punti:n,passo_m:S.passo*1000,quota_mare_m:0,quota_min_m:+Z.min.toFixed(2),quota_max_m:+Z.max.toFixed(2),
+  assi:'X est, Y alto, Z sud; metri; origine al centro della zona, quota 0 = livello del mare',ordine:'righe da nord a sud, colonne da ovest a est; il primo e l\'ultimo punto stanno sui bordi',
+  ancora:{lat:S.anc.lat,lon:+S.anc.lon.toFixed(9)},tassello:{i:S.i,j:S.j},centro_piano_m:{x:S.cx*1000,z:S.cz*1000},centro:{lat:+S.lat.toFixed(6),lon:+S.lon.toFixed(6)},proiezione:'azimutale equidistante attorno all\'ancora; zone con la stessa ancora, lo stesso lato e gli stessi punti combaciano ai bordi (posizione nel mondo = centro_piano_m)',
+  raggio_pianeta_m:Math.round(S.R*1000),ricetta:mondoRicetta(st,V),gravita:+phys.g.toFixed(3),
+  file:{quota:'quota.f32',acqua:'acqua.png',livello_acqua:'livello_acqua.f32',bioma:'bioma.png',alberi:'densita_alberi.png',rocce:'densita_rocce.png',segnaposto:'poi.json',linee:'linee.json'},numeri:'f32 = virgola mobile a 32 bit, little-endian, in metri',
+  acqua_legenda:['terra','mare','lago','lago salato','fiume'],senza_acqua:ZONA_ASCIUTTO,biomi:BIOMES.map(b=>b[0]),bioma_acqua:255,alberi_per_ettaro_max:ZONA_ALB_MAX,rocce_per_ettaro_max:ZONA_ROC_MAX,alberi_stimati:Z.nAlb,rocce_stimate:Z.nRoc,
+  alveo_larghezza_minima_m:+(Z.hwMin*2000).toFixed(1),
+  note:['Coste, rilievi maggiori, fiumi, laghi, luoghi e vie vengono dal motore; sotto la sua cella (1°) il terreno è procedurale e deterministico: stesso seme, stessa zona, stessi numeri.','Un alveo più stretto della larghezza minima è scavato a quella larghezza, altrimenti il passo della griglia non lo mostrerebbe: la larghezza vera è in linee.json.','Le densità sono parametri di scena per bioma, non un risultato del motore. 255 = densità massima dichiarata.','Il terreno non è spianato sotto i luoghi abitati: il campo «spianata» del segnaposto dà raggio, quota mediana (solo terra asciutta) e dislivello del nucleo, e il raccordo consigliato.','Dimensioni e modelli di alberi, rocce ed edifici si scelgono in Godot: qui ci sono solo segnaposto.']};}
+// ---- file: PNG a 8 bit in grigio e ZIP, senza librerie ----
+async function zSgonfia(u8,fmt){if(typeof CompressionStream==='undefined')return null;try{const r=new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream(fmt)));return new Uint8Array(await r.arrayBuffer());}catch(err){return null;}}
+function zlibNudo(u){const nb=Math.max(1,Math.ceil(u.length/65535)),o=new Uint8Array(2+nb*5+u.length+4);o[0]=0x78;o[1]=1;let p=2;for(let b=0;b<nb;b++){const s=u.subarray(b*65535,(b+1)*65535),l=s.length;o[p++]=b===nb-1?1:0;o[p++]=l&255;o[p++]=l>>8;o[p++]=~l&255;o[p++]=(~l>>8)&255;o.set(s,p);p+=l;}
+  let a=1,b=0;for(let i=0;i<u.length;i++){a=(a+u[i])%65521;b=(b+a)%65521;}new DataView(o.buffer).setUint32(p,((b<<16)|a)>>>0);return o;}
+async function pngGrigio(w,h,px){const raw=new Uint8Array((w+1)*h);for(let j=0;j<h;j++)raw.set(px.subarray(j*w,(j+1)*w),j*(w+1)+1);const z=await zSgonfia(raw,'deflate')||zlibNudo(raw),o=new Uint8Array(8+25+12+z.length+12),D=new DataView(o.buffer);o.set([137,80,78,71,13,10,26,10]);let p=8;
+  const ch=(t,d)=>{D.setUint32(p,d.length);for(let i=0;i<4;i++)o[p+4+i]=t.charCodeAt(i);o.set(d,p+8);D.setUint32(p+8+d.length,crc32(o.subarray(p+4,p+8+d.length)));p+=12+d.length;};
+  const H=new Uint8Array(13),V=new DataView(H.buffer);V.setUint32(0,w);V.setUint32(4,h);H[8]=8;ch('IHDR',H);ch('IDAT',z);ch('IEND',new Uint8Array(0));return o;}
+async function zipFai(files){const te=new TextEncoder(),parti=[],dir=[];let off=0;for(const [nome,dati] of files){await new Promise(r=>setTimeout(r,0));const nm=te.encode(nome),crc=crc32(dati),z=nome.endsWith('.png')?null:await zSgonfia(dati,'deflate-raw'),c=z&&z.length<dati.length?z:dati,m=c===dati?0:8;
+    const h=new Uint8Array(30+nm.length),d=new DataView(h.buffer);d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x0800,true);d.setUint16(8,m,true);d.setUint16(12,0x5021,true);d.setUint32(14,crc,true);d.setUint32(18,c.length,true);d.setUint32(22,dati.length,true);d.setUint16(26,nm.length,true);h.set(nm,30);
+    const e=new Uint8Array(46+nm.length),v=new DataView(e.buffer);v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x0800,true);v.setUint16(10,m,true);v.setUint16(14,0x5021,true);v.setUint32(16,crc,true);v.setUint32(20,c.length,true);v.setUint32(24,dati.length,true);v.setUint16(28,nm.length,true);v.setUint32(42,off,true);e.set(nm,46);
+    parti.push(h,c);dir.push(e);off+=h.length+c.length;}
+  let dl=0;for(const e of dir)dl+=e.length;const f=new Uint8Array(22),v=new DataView(f.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,dir.length,true);v.setUint16(10,dir.length,true);v.setUint32(12,dl,true);v.setUint32(16,off,true);
+  const o=new Uint8Array(off+dl+22);let p=0;for(const x of [...parti,...dir,f]){o.set(x,p);p+=x.length;}return o;}
+async function zonaZip(Z){const te=new TextEncoder(),J=o=>te.encode(JSON.stringify(o)),n=Z.n,f32=a=>new Uint8Array(a.buffer,a.byteOffset,a.byteLength);
+  return zipFai([['manifesto.json',te.encode(JSON.stringify(zonaManifesto(Z),null,1))],['quota.f32',f32(Z.h)],['livello_acqua.f32',f32(Z.liv)],['acqua.png',await pngGrigio(n,n,Z.acqua)],['bioma.png',await pngGrigio(n,n,Z.bio)],['densita_alberi.png',await pngGrigio(n,n,Z.alb)],['densita_rocce.png',await pngGrigio(n,n,Z.roc)],['poi.json',J({segnaposto:Z.poi,scartati:Z.scartati})],['linee.json',J({fiumi:Z.fiumi,strade:Z.strade,fiumi_colonne:['x','pelo dell\'acqua','z','letto','larghezza','profondità'],strade_colonne:['x','quota','z','sull\'acqua (0/1)']})]]);}
+const zonaNome=Z=>`zona_${Z.st.seed}_${Z.S.anc.lat}_${Z.S.anc.lon.toFixed(1)}_${Z.S.lato}km_${Z.S.i}_${Z.S.j}.zip`;
 // ---------- RICETTA DEL MONDO: tutto ciò che serve per rigenerarlo identico (sta in ogni JSON esportato) ----------
 function mondoRicetta(st,V){const g={},c={};for(const p of P)g[p.id]=GEN[p.id];for(const k of CLIMA_KEYS)c[k]=par[k];
   return {formato:'rokolam-ricetta',versione:1,motore:VERSIONE,seme:GEN.seed,ambientazione:GEN.env,generazione:g,clima:c,epoca_Ma:st.t,
@@ -3975,6 +4307,58 @@ function viewerInfo(st,ex){const l=[stateLine(st)];
 // apre l'anteprima dell'esportazione (se riguarda lo stato attivo) oppure la mappa a schermo
 function openPreviewViewer(){const st=activeState();viewerOpen(xImg,'anteprima_mondo_'+st.seed,'Anteprima · seme '+st.seed,viewerInfo(st,window.__export));}
 function openMapViewer(){const st=activeState();viewerOpen(mapC,'mappa_mondo_'+st.seed+'_'+Math.round(st.t)+'Ma','Mappa · seme '+st.seed+' · '+Math.round(st.t).toLocaleString('it')+' Ma',viewerInfo(st,null));}
+// ---------- pannello «Zona per Godot» in Esplora: scelta di lato e punti, anteprima leggera, zone accanto, esportazione ----------
+const ZU={el:null,S:null,Z:null,st:null,V:null,ferma:null,tok:0,busy:false,open:false};
+const ZU_COL={capitale:'#ffd34d',citta:'#ffd34d',borgo:'#ffe9a8',avamposto:'#ffb27a',rovina:'#c9b8ff',grotta:'#ff8ad0','grotta locale':'#ff8ad0',miniera:'#9fe3ff',frazione:'#fff',cima:'#fff',ponte:'#ffb27a'};
+const zuNome=t=>SEG_REG[t]?SEG_REG[t].n:t;
+function zonaUi(){if(ZU.el)return;const d=document.createElement('div');d.id='zBox';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Esporta una zona di terreno per Godot');
+  d.innerHTML=`<div id="zTop"><button type="button" id="zClose">← Chiudi</button><b>Zona per Godot</b></div>
+    <div id="zBody"><div id="zVista"><canvas id="zCv" width="516" height="516" role="img" aria-label="Anteprima della zona: rilievo, acque, vie, alberi, rocce e segnaposto"></canvas><div id="zStato" role="status"></div></div>
+    <div id="zLato"><div id="zRiga"><label>Lato <select id="zKm">${ZONA_LATI.map(v=>`<option value="${v}"${v===10?' selected':''}>${v} km</option>`).join('')}</select></label><label>Punti <select id="zN">${ZONA_PUNTI.map(v=>`<option value="${v}"${v===513?' selected':''}>${v} × ${v}</option>`).join('')}</select></label></div>
+      <div id="zAcc" role="group" aria-label="Passa alla zona accanto"><button type="button" data-z="0,-1">↑ Nord</button><button type="button" data-z="-1,0">← Ovest</button><button type="button" data-z="1,0">Est →</button><button type="button" data-z="0,1">↓ Sud</button></div>
+      <button type="button" id="zGo">Esporta ZIP</button><div id="zInfo"></div></div></div>`;
+  LOD.el.appendChild(d);ZU.el=d;const q=s=>d.querySelector(s);
+  q('#zClose').addEventListener('click',zonaChiudi);q('#zKm').addEventListener('change',()=>zonaVai(ZU.S.lat,ZU.S.lon));q('#zN').addEventListener('change',()=>{zonaVai(ZU.S.lat,ZU.S.lon,ZU.S.anc,ZU.S.i,ZU.S.j);});
+  q('#zAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ZU.busy)return;const [i,j]=b.dataset.z.split(',').map(Number);zonaVai(0,0,ZU.S.anc,ZU.S.i+i,ZU.S.j+j);});
+  q('#zGo').addEventListener('click',()=>zonaEsporta());
+  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();zonaChiudi();}});
+  window.addEventListener('popstate',()=>{if(ZU.open&&!(history.state&&history.state.zona)){ZU.pushed=false;zonaNascondi();}});}
+function zonaApri(lat,lon){zonaUi();ZU.st=LOD.st;ZU.V=LOD.V;ZU.open=true;ZU.el.hidden=false;try{history.pushState({esplora:1,zona:1},'');ZU.pushed=true;}catch(err){ZU.pushed=false;}zonaVai(lat,lon);try{ZU.el.querySelector('#zClose').focus({preventScroll:true});}catch(err){}}
+function zonaNascondi(){if(!ZU.open)return;ZU.open=false;ZU.tok++;if(ZU.ferma)ZU.ferma();ZU.ferma=null;ZU.Z=null;zonaOccupato(false);ZU.el.hidden=true;}
+function zonaChiudi(){if(!ZU.open)return;if(ZU.pushed){ZU.pushed=false;const tk=ZU.tok;history.back();setTimeout(()=>{if(ZU.open&&ZU.tok===tk)zonaNascondi();},400);}else zonaNascondi();}
+function zonaOccupato(b){ZU.busy=b;const g=ZU.el.querySelector('#zGo');g.textContent=b?'Ferma':'Esporta ZIP';for(const e of ZU.el.querySelectorAll('select,#zAcc button'))e.disabled=b;}
+// anteprima: la stessa zona con 129 × 129 punti (stesse funzioni dell'esportazione). nota: messaggio da lasciare in vista durante e dopo il calcolo
+function zonaVai(lat,lon,anc,i,j,nota){const d=ZU.el,G=lodGeo(ZU.st),km=+d.querySelector('#zKm').value;ZU.S=zonaSpec(G,lat,lon,km,129,anc,i,j);if(ZU.ferma)ZU.ferma();ZU.Z=null;const tk=++ZU.tok,S=d.querySelector('#zStato'),inf=d.querySelector('#zInfo');S.textContent=nota||'Calcolo…';
+  ZU.ferma=zonaCalc(ZU.st,ZU.V,ZU.S,p=>{if(tk===ZU.tok&&!nota)S.textContent='Calcolo '+Math.round(p*100)+' %';},Z=>{if(tk!==ZU.tok)return;ZU.ferma=null;ZU.Z=Z;S.textContent=nota||'';zonaDisegna(Z);
+    const n=+d.querySelector('#zN').value,cnt=new Map();for(const p of Z.poi)cnt.set(p.tipo,(cnt.get(p.tipo)||0)+1);const mig=v=>v>=1e6?num(v/1e6,1)+' milioni':v>=1e4?Math.round(v/1000)+' mila':String(v);
+    const mb=n*n*12/1048576,esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+    inf.innerHTML=`<p>${num(Math.abs(Z.S.lat),3)}° ${Z.S.lat>=0?'N':'S'}, ${num(Math.abs(Z.S.lon),3)}° ${Z.S.lon>=0?'E':'O'} · tessera ${Z.S.i}, ${Z.S.j} · un punto ogni ${num(km*1000/(n-1),1)} m</p><p>Quote da ${Math.round(Z.min)} a ${Math.round(Z.max)} m · tratti di fiume ${Z.fiumi.length}, di via ${Z.strade.length} · alberi circa ${mig(Z.nAlb)}, rocce circa ${mig(Z.nRoc)} · ${num(mb,1)} MB aperto</p>`+
+      `<p>Segnaposto: ${cnt.size?[...cnt].map(([k,v])=>`<i style="background:${ZU_COL[k]||'#cfd8ea'}"></i>${esc(zuNome(k))} ${v}`).join(' · '):'nessuno'}</p>`+
+      (Z.scartati.length?`<details><summary>${Z.scartati.length} ${Z.scartati.length===1?'segnaposto scartato':'segnaposto scartati'} dalle regole (croci rosse)</summary><ul>${Z.scartati.map(x=>`<li>${esc(x.nome)}: ${esc(x.motivo)}</li>`).join('')}</ul></details>`:'')+
+      (Z.poi.some(p=>p.regole_non_rispettate&&p.regole_non_rispettate.length)?`<p>${Z.poi.filter(p=>p.regole_non_rispettate&&p.regole_non_rispettate.length).map(p=>`${esc(p.nome||zuNome(p.tipo))}: ${esc(p.regole_non_rispettate.join(', '))}`).join(' · ')} (luogo della storia: resta, segnalato)</p>`:'');},
+    err=>{if(tk!==ZU.tok)return;ZU.ferma=null;S.textContent='Errore: '+err.message;console.error(err);});}
+function zonaDisegna(Z){const cv=ZU.el.querySelector('#zCv'),c=cv.getContext('2d'),W0=cv.width,n=Z.n,im=c.createImageData(W0,W0),L=Z.S.lato*1000,sm=Z.S.passo*1000,k3=Math.min(6,Math.max(1,400/Math.max(40,Z.max-Z.min)))*Math.max(1,sm/60);
+  for(let y=0;y<W0;y++)for(let x=0;x<W0;x++){const X=((x+0.5)/W0-0.5)*L,Y=((y+0.5)/W0-0.5)*L,i=Math.min(n-1,Math.round((X/L+0.5)*(n-1))),j=Math.min(n-1,Math.round((Y/L+0.5)*(n-1))),k=j*n+i,h=zonaQ(Z,X,Y),lv=Z.liv[k],o=(y*W0+x)*4;let r,g,b;
+    if(Z.acqua[k]||(lv>ZONA_ASCIUTTO&&lv>h)){const p=Math.min(1,Math.max(0,(lv-h)/60));r=70-40*p;g=130-60*p;b=185-55*p;}
+    else{const q=BIOMES[Z.bio[k]]?BIOMES[Z.bio[k]][1]:[120,120,120],gx=(zonaQ(Z,X+sm,Y)-zonaQ(Z,X-sm,Y))/(2*sm)*k3,gz=(zonaQ(Z,X,Y+sm)-zonaQ(Z,X,Y-sm))/(2*sm)*k3,l=(0.7+0.5*(gx+gz))/Math.sqrt(1+gx*gx+gz*gz),s=Math.max(0.45,Math.min(1.35,0.42+l*0.83));r=q[0]*s;g=q[1]*s;b=q[2]*s;}
+    im.data[o]=r;im.data[o+1]=g;im.data[o+2]=b;im.data[o+3]=255;}
+  c.putImageData(im,0,0);const px=v=>(v/L+0.5)*W0;
+  // riempimento leggero: un campione delle densità (stessa maschera dell'esportazione), non un albero per punto
+  for(let y=0;y<W0;y+=4)for(let x=0;x<W0;x+=4){const ux=crand(Z.st.seed,9401,x,y,Z.S.i),uy=crand(Z.st.seed,9402,x,y,Z.S.j),k=Math.min(n-1,Math.round((y+uy*4)/W0*(n-1)))*n+Math.min(n-1,Math.round((x+ux*4)/W0*(n-1)));
+    if(crand(Z.st.seed,9403,x,y,0)*255<Z.alb[k]){c.fillStyle='#1d4a26';c.fillRect(x+ux*3,y+uy*3,2,2);}else if(crand(Z.st.seed,9404,x,y,0)*255<Z.roc[k]*0.6){c.fillStyle='#5b5a58';c.fillRect(x+ux*3,y+uy*3,1.5,1.5);}}
+  c.lineJoin=c.lineCap='round';const linea=(P,w,col)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(px(p[0]),px(p[2])):c.moveTo(px(p[0]),px(p[2])));c.lineWidth=w;c.strokeStyle=col;c.stroke();};
+  for(const f of Z.fiumi)linea(f.punti,Math.max(1.6,f.punti[0][4]/L*W0),'#3f7fb8');for(const r of Z.strade){linea(r.punti,4,'#2b2118');linea(r.punti,2.2,r.stato==='attiva'?'#f0d9a8':'#a59a85');}
+  for(const p of Z.scartati){const x=px(p.posizione[0]),y=px(p.posizione[2]);c.strokeStyle='#ff5b4d';c.lineWidth=2.5;c.beginPath();c.moveTo(x-5,y-5);c.lineTo(x+5,y+5);c.moveTo(x+5,y-5);c.lineTo(x-5,y+5);c.stroke();}
+  c.font='600 15px system-ui,sans-serif';c.textAlign='center';for(const p of Z.poi){const x=px(p.posizione[0]),y=px(p.posizione[2]),top=p.tipo==='toponimo'||p.tipo==='guado';if(!top){const R=Math.max(6,p.raggio_m/L*W0);c.beginPath();c.arc(x,y,R,0,6.2831853);c.fillStyle='rgba(10,14,24,.28)';c.fill();c.lineWidth=2;c.strokeStyle='#10151f';c.stroke();c.beginPath();c.arc(x,y,5,0,6.2831853);c.fillStyle=ZU_COL[p.tipo]||'#cfd8ea';c.fill();c.stroke();}
+    if(p.nome){const w=c.measureText(p.nome).width/2+4,tx=Math.max(w,Math.min(W0-w,x)),ty=y<34?y+24:y-12;c.lineWidth=3.5;c.strokeStyle='rgba(10,14,24,.85)';c.strokeText(p.nome,tx,ty);c.fillStyle='#fff';c.fillText(p.nome,tx,ty);}}
+  c.lineWidth=5;c.strokeStyle='#10151f';const u=[0.2,0.5,1,2,5,10].reduce((a,v)=>v<=Z.S.lato/3?v:a,0.2),l=u*1000/L*W0;c.beginPath();c.moveTo(14,W0-14);c.lineTo(14+l,W0-14);c.stroke();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.textAlign='left';c.lineWidth=3.5;c.strokeStyle='rgba(10,14,24,.85)';c.strokeText(fmtKm(u),14,W0-22);c.fillStyle='#fff';c.fillText(fmtKm(u),14,W0-22);}
+// l'esportazione ferma l'anteprima in corso: quando finisce (o si ferma, o fallisce) l'anteprima mancante si rifà con la stessa tessera
+function zonaRifai(nota){if(ZU.open&&!ZU.Z)zonaVai(ZU.S.lat,ZU.S.lon,ZU.S.anc,ZU.S.i,ZU.S.j,nota);}
+// esportazione; senzaFile(Z, zip) serve alle prove: nessun file salvato
+function zonaEsporta(senzaFile){const d=ZU.el,S0=d.querySelector('#zStato');if(ZU.busy){ZU.tok++;if(ZU.ferma)ZU.ferma();ZU.ferma=null;zonaOccupato(false);S0.textContent='Fermato.';zonaRifai('Fermato.');return;}
+  if(ZU.ferma)ZU.ferma();const n=+d.querySelector('#zN').value,S=zonaSpec(lodGeo(ZU.st),0,0,ZU.S.lato,n,ZU.S.anc,ZU.S.i,ZU.S.j),tk=++ZU.tok;zonaOccupato(true);S0.textContent='Terreno 0 %';const err=e=>{if(tk!==ZU.tok)return;ZU.ferma=null;zonaOccupato(false);S0.textContent='Errore: '+e.message;console.error(e);zonaRifai(S0.textContent);};
+  ZU.ferma=zonaCalc(ZU.st,ZU.V,S,p=>{if(tk===ZU.tok)S0.textContent=p<0.9?'Terreno '+Math.round(p/0.9*100)+' %':'Preparo il file…';},Z=>{ZU.ferma=null;zonaZip(Z).then(z=>{if(tk!==ZU.tok)return;zonaOccupato(false);if(senzaFile){S0.textContent='';zonaRifai();senzaFile(Z,z);return;}
+    download(new Blob([z],{type:'application/zip'}),zonaNome(Z));S0.textContent=`Salvato: ${num(z.length/1048576,1)} MB`;zonaRifai(S0.textContent);},err);},err);}
 // --- esportazione: stesso stato attivo della mappa a schermo, legenda in un'area separata, metadati dentro il file ---
 const xInfo=document.getElementById('xInfo'),xGo=document.getElementById('xGo'),xPrev=document.getElementById('xPrev'),xImg=document.getElementById('xImg');
 // larghezza della fascia laterale, in frazione della larghezza della mappa: tre colonne di voci a corpo leggibile in stampa
@@ -4024,6 +4408,10 @@ function composeSheet(map,style,o,used,V,meta){
     if(t[1].complete&&t[1].corpo_px>=Math.floor(SIDE_FS*WX/4096))break;}[cv,L,band]=best;}
   return {cvs:[cv],info:{layout:o.layout,nome:LAYOUT_IT[o.layout],mappa:[0,0,WX,HX],legenda:L.rect,foglio:1,...(side?{fascia_laterale:band}:{}),...L}};}
 let busy=false;
+// quote della heightmap mondiale lette dal terreno unico (laghi e valli compresi), a fette. Restituisce quote, minimo e massimo; la carta disegnata non cambia
+function terraMappa(st,D,onProg,onDone,onErr){const G=lodGeo(st),WX=D.WX,HX=D.HX,HF=new Float32Array(WX*HX),sp=360/WX,o1=lodOct(1.43,sp,1,5),o2=lodOct(2.6,sp,2,4),oX=lodOct(0.0448,sp,0,6);let row=0,mn=1e9,mx=-1e9;
+  const fa=()=>{try{const t0=performance.now(),kr=G.rivi,out=G.out;G.rivi=1;try{while(row<HX&&performance.now()-t0<40){const j=row++,lat=90-(j+0.5)/HX*180,la=lat*DEG,c0=DM.cos(la),z=DM.sin(la);for(let i=0;i<WX;i++){const lon=wrapLon((i+0.5)/WX*360-180+D.lon0),lo=lon*DEG;G.sample(lat,lon,c0*DM.cos(lo),c0*DM.sin(lo),z,c0,o1,o2,oX,out);const h=out[0];HF[j*WX+i]=h;if(h<mn)mn=h;if(h>mx)mx=h;}}}finally{G.rivi=kr;}
+      onProg(row/HX);if(row<HX)setTimeout(fa,0);else onDone({HF,mn,mx});}catch(err){onErr(err);}};fa();}
 function run(preview,done){
   if(busy)return;const st=activeState(),t=st.t,s=st.s;
   if(!s){xInfo.textContent='Prima genera il pianeta.';return;}
@@ -4042,13 +4430,13 @@ function run(preview,done){
     btn.textContent='Disegno…';
     setTimeout(()=>{try{
       const end=msg=>{busy=false;btn.textContent=lbl;if(msg)xInfo.textContent=msg;render();if(done)done();};
-      if(!preview&&(o.fmt==='hraw'||o.fmt==='hpng')){const {mn,mx,HF}=D,sea=D.sl>-1e4?D.sl:mn;
+      if(!preview&&(o.fmt==='hraw'||o.fmt==='hpng')){terraMappa(st,D,p=>btn.textContent='Valli e laghi '+Math.round(p*100)+' %',({mn,mx,HF})=>{const sea=D.sl>-1e4?D.sl:mn;
         if(o.fmt==='hraw'){const u=new Uint16Array(HF.length);for(let i=0;i<HF.length;i++)u[i]=Math.round((HF[i]-mn)/(mx-mn)*65535);
           download(new Blob([u.buffer]),`${tag}_${WX}x${HX}_heightmap16_LE.raw`);end(`RAW 16 bit little-endian ${WX}×${HX}: 0 = ${Math.round(mn)} m, 65535 = ${Math.round(mx)} m, mare = ${Math.round((sea-mn)/(mx-mn)*65535)}.`);}
         else{const cv=document.createElement('canvas');cv.width=WX;cv.height=HX;const c2=cv.getContext('2d'),im=c2.createImageData(WX,HX);
           for(let i=0;i<HF.length;i++){const g=(HF[i]-mn)/(mx-mn)*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=g;im.data[i*4+3]=255;}c2.putImageData(im,0,0);
           cv.toBlob(b=>{download(b,`${tag}_${WX}x${HX}_heightmap8.png`);end(`Grigio 0 = ${Math.round(mn)} m, 255 = ${Math.round(mx)} m, mare = ${Math.round((sea-mn)/(mx-mn)*255)}.`);});}
-        return;}
+        },err=>{end('Errore: '+err.message);console.error(err);});return;}
       const ov={...o,cell:preview?Math.max(8,o.cell*WX/o.WX):o.cell},used=new Set();ov.used=used;
       const isDbg=o.style.startsWith('dbg_'),wo={...o.w,names:o.labels&&o.w.names,lon0:D.lon0},anyW=wo.rivers||wo.realms||wo.settle||wo.history,V=getV(true);D.view=V;
       const cv=isDbg?renderDebug(o.style,s,WX,V):renderStyle(D,o.style,ov),c2=cv.getContext('2d');
@@ -4057,7 +4445,7 @@ function run(preview,done){
       if(!isDbg){drawFrame(c2,WX,HX,o.style,D.lon0);if(o.tint&&V)layerTint(cv,V.blend);}
       const ls=isDbg?{posizionate:0,scartate:0,tagliate:0,sovrapposte:0,totale:0}:composeOverlays(D,cv,o.style,ov,wout);window.__labelStats=ls;
       const flat=isDbg||(!preview&&o.fmt==='uvtt'),sheet=composeSheet(cv,o.style,flat?{...ov,layout:'none'}:ov,used,anyW?V:null,legendMeta(st,o,anyW?V:null)),im=sheet.info;
-      const name=`mondo_${st.seed}_${st.env}_${V&&anyW?'civ-anno'+V.year:'geo'+t+'Ma'}_${o.style}${V&&anyW&&st.blend.keys.length?'_'+st.blend.key:''}_${WX}x${HX}${im.layout==='none'?'':im.layout==='side'?'_legenda-a-lato':im.layout==='bottom'?'_legenda-sotto':'_legenda-a-parte'}`;
+      const name=`mondo_${st.seed}_${st.env}_${V&&anyW?'civ-anno'+V.year+'_'+t+'Ma':'geo'+t+'Ma'}_${o.style}${V&&anyW&&st.blend.keys.length?'_'+st.blend.key:''}_${WX}x${HX}${im.layout==='none'?'':im.layout==='side'?'_legenda-a-lato':im.layout==='bottom'?'_legenda-sotto':'_legenda-a-parte'}`;
       const meta=exportMeta(st,o,anyW?V:null,ls,im),mtxt=JSON.stringify(meta),desc=stateLine(st)+(V&&anyW?` · impronta ${V.w.hash}`:'');
       window.__export={key:st.key,riga:stateLine(st),file:name,anteprima:!!preview,labels:ls,impaginazione:im,meta,cvs:sheet.cvs.map(c=>[c.width,c.height])};window.__lastCanvases=sheet.cvs;
       const lsTxt=` Etichette: ${ls.posizionate} posizionate, ${ls.scartate} omesse per mancanza di spazio, ${ls.tagliate} tagliate, ${ls.sovrapposte} sovrapposte.`+(im.layout==='none'?'':` Legenda in ${im.nome}: ${im.disegnate}/${im.voci} voci.`);
