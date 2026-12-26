@@ -2,41 +2,16 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.14.0';
+  Lab.VERSIONE = '1.15.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
-    'Nuovo: Livelli per Sutura. Da un seme e pochi filtri esce un livello nel formato del gioco: stanze, scale, varchi, porte di fondo, nemici, oggetti, eventi. Ci sono anche i paesi sicuri.',
-    'Livelli per Sutura: si correggono a mano. Tieni premuto e trascina oggetti, nemici e persone, aggiungi stanze, cambia i varchi, entra nelle porte di fondo. Se qualcosa non torna, la stanza diventa rossa e c\'è scritto perché.',
-    'Livelli per Sutura: il JSON esportato va in data/livelli del gioco. Si può anche importarne uno.',
-    'Nuovo: Mappe a salti. Da un seme esce un mondo a scorrimento visto di lato: pozzi, corridoi bassi, saloni, stanze segrete, boss, e corridoi sullo sfondo in cui si entra premendo su.',
-    'Mappe a salti: si parte sempre da un paese sicuro, con case, personaggi che parlano e punto di salvataggio. I paesi possono essere fino a tre.',
-    'Mappe a salti: ogni mappa viene provata con il salto che scegli tu. Si arriva dappertutto, si torna sempre indietro e nessuna zona si apre prima della sua abilità.',
-    'Mappe a salti: il JSON Master si apre in Godot 4.7 con l\'importatore che sta nella cartella «godot» del Lab, sul computer.',
-    'Simulatore nuovo, build 2026-12-25e. A parità di seme e impostazioni la storia è la stessa della 24c e della 24d: i mondi già fatti si riaprono identici.',
-    'Simulatore: in Esplora, «Zona per Godot» esporta uno ZIP con quote, acque, luoghi, vie e densità di alberi e rocce, da aprire con l\'importatore per Godot 4.7.',
-    'Simulatore: carta, rilievo 3D ed esportazioni usano lo stesso terreno. I fiumi scendono sempre e gli affluenti si innestano senza gradini.',
-    'Simulatore: i luoghi rispettano quota, pendenza, acqua e distanze, oppure elencano le regole mancate. Ogni popolo ha almeno tre centri: quelli aggiunti sono «centri minori», fuori dalla storia.',
-    'Misura Volto, orecchio a punta: dopo i tre punti l\'app chiede di toccare anche la punta dell\'orecchio e il lobo, e gira e allunga tutte le curve dell\'orecchio su quei due punti. Vale anche per i volti già iniziati; si rifà dai tre puntini.',
-    'Misura Volto, orecchio: nove curve in più (elice interna, radice dell\'elice, antelice con i due rami, fossetta triangolare, trago, antitrago, attaccatura alla testa). Si sceglie fra orecchio umano e a punta: a punta le curve partono allungate e il bordo arriva fino alla punta.',
-    'Misura Volto, occhio: ci sono anche pupilla, bordo umido della palpebra e angolo interno.',
-    'Misura Volto: «Rughe» e «Segni». Le rughe si disegnano con un dito, con tipo, larghezza e profondità da 1 a 5; nei, lentiggini e macchie si mettono con un tocco e hanno il loro diametro. Finiscono nel JSON.',
-    'Misura Volto: i fogli pesanti si caricano (provati fino a 89 MB) e anche i ritagli enormi escono identici all\'originale. I volti e i file della 1.11.0 si aprono come prima: le curve nuove compaiono da posizionare.',
-    'Nuovo: Misura Volto. Ritagli le viste di un volto da un foglio, segni labbra, occhi, naso, viso e orecchie con curve già pronte, dipingi dove sporge e dove rientra, confronti con i render del modello ed esporti uno ZIP con PNG e misure in pixel.',
-    'Dalla 1.10.0, Story ha un tutorial: circa quattro minuti sull\'app vera, con una storia già pronta. Scrivi una scena, scegli una strada e vedi la tua scelta tornare nella scena dopo. Si può interrompere e riprendere.',
-    'Story: il tasto «?» in alto spiega la pagina in cui sei e riapre il tutorial.',
-    'Story: c\'è una Guida, anche dalla schermata iniziale: come funziona in tre mosse, le domande più comuni e il significato di parole come flag, Lore e Lettura.',
-    'Story: un progetto nuovo mostra i primi passi, che si spuntano da soli e si possono nascondere.',
-    'Story: in «la barca che gli aveva prestato è sparita» la cosa sparita è la barca.',
-    'Dalla 1.9.3, Story: prima di tutto si riconosce chi è morto, in molti modi di dirlo (morto, spirato, ucciso, sepolto, «funerale di», «corpo di», «non ce l\'ha fatta»). Chi è morto non fa da protagonista e non parla, nemmeno se è fra i personaggi scelti. La Lettura lo mostra alla riga «Chi è morto».',
-    'Story: «non è morto», «stanco morto», «crede che sia morto» e una morte di anni fa non fanno più una «Perdita», e la parola «morto» da sola non crea un rancore.',
-    'Story: la «Perdita» ha strade diverse per un addio o una sepoltura, per chi si è spento davanti agli altri, per un corpo senza nome e per chi ha ucciso.',
-    'Story: una conseguenza che ha in comune con la scena solo il luogo resta spenta, anche se lo nomina. Quelle accese a mano entrano sempre.',
-    'Le strade già scritte non cambiano: per avere le nuove, tocca «Rigenera».',
-    'Dalla 1.9.1, simulatore: build 2026-12-24d. A parità di seme e impostazioni i mondi sono gli stessi della 24c.',
-    'Mappa: i JSON esportati da questa build contengono tutte le impostazioni del mondo (cursori, clima, popoli, anni). «Apri nel simulatore» lo rigenera da solo e controlla che sia identico.',
-    'Per i mondi esportati prima resta solo il seme: se avevi spostato i cursori, vanno rimessi a mano. Per avere la riapertura completa, rigenerali ed esportali di nuovo.',
-    'Simulatore: corretto un difetto della 24c. Muovere i cursori del clima mentre il pianeta si formava dava un mondo che poi non si poteva rifare.',
-    'Dalla 1.9.0: scene d\'indagine con prove e accusato che parla, conseguenze solo se c\'entrano, trappole tutte diverse, motori precedenti selezionabili (ora anche la 24c).'];
+    'Livelli per Sutura: ogni stanza ha un ruolo (sala operatoria, vasche, cucina, sacello) che decide arredi, muro, luce e inquadratura. Il menu «Che stanza è» la riarreda.',
+    'Livelli per Sutura: il ritmo della paura. Sotto la mappa una barra per ogni stanza della strada, da respiro a picco, che cambia mentre sposti le cose.',
+    'Livelli per Sutura: cinque forme (traversata, discesa, pozzo, anello, due ali) e strisce dietro con due porte, che escono in un altro punto della mappa.',
+    'Livelli per Sutura: «Prova» fa camminare un omino nel livello con le velocità del gioco, con cronometro, scale, porte e ritorno. «Fai da solo» percorre la strada per te.',
+    'Livelli per Sutura: «Percorso» mostra la strada vera, dal fusibile al quadro al pezzo, con il tempo stimato.',
+    'Livelli per Sutura: persone giuste per ogni mondo, due posti per la storia, missioni sulle persone, eventi da mettere dove vuoi, paesi con la piazza al centro.',
+    'Livelli per Sutura: sul computer la mappa occupa tutta l\'altezza. Rotella per ingrandire, trascina lo sfondo per spostarti, frecce per cambiare stanza, Ctrl+Z per annullare.'];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).
