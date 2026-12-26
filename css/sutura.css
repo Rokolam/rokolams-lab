@@ -1,0 +1,57 @@
+/* Livelli per Sutura: la griglia di lato, la scheda della stanza, i quattro posti. */
+.su-cambio { margin-bottom: 18px; } .su-cambio a { text-decoration: none; }
+.su-testa { display: flex; gap: 8px; align-items: center; }
+.su-dati { flex: 1; min-width: 0; line-height: 1.35; } .su-dati b { display: block; font-weight: 600; font-size: 15.5px; color: var(--accento); } .su-dati small { display: block; font-size: 13px; color: var(--testo-3); }
+.su-quadro { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--linea-2); color: var(--testo); }
+.su-quadro[disabled] { opacity: 0.35; }
+.chips.su-strisce { margin-top: 12px; }
+.su-strisce .chip.rotta { border-color: var(--errore); color: var(--errore); }
+.su-mappa { margin-top: 10px; border: 1px solid var(--linea-2); border-radius: var(--r); background: oklch(0.13 0.008 95); overflow: auto; overscroll-behavior: contain; max-height: min(56dvh, 520px); line-height: 0; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.su-mappa svg { display: block; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.su-mappa.tutta svg { width: 100%; height: auto; max-height: 52dvh; }
+.su-mappa [data-st], .su-mappa [data-piu], .su-mappa [data-porta], .su-mappa [data-varco] { cursor: pointer; outline: none; }
+.su-mappa [data-cosa] { cursor: grab; }
+.su-mappa [data-st]:focus-visible .bordo, .su-mappa [data-piu]:focus-visible rect { stroke: var(--accento); stroke-width: 0.16; }
+.su-fasce { margin-top: 12px; }
+.su-esito { margin-top: 14px; }
+.su-esito ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.su-esito li button, .su-esito li > span { display: flex; gap: 10px; width: 100%; min-height: 44px; align-items: center; text-align: left; padding: 9px 12px; border-radius: var(--r-s); background: var(--errore-fondo); color: var(--errore); font-size: 14.5px; line-height: 1.35; }
+.su-esito li.avv button, .su-esito li.avv > span { background: var(--master-fondo); color: var(--master); }
+.su-esito li button .ico { width: 17px; height: 17px; flex: none; } .su-esito li button span:nth-child(2) { flex: 1; }
+.su-stanza { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.su-stanza h2 { font: 500 24px/1.15 var(--serif); letter-spacing: -0.01em; }
+.su-stanza h2 + small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--testo-3); }
+.su-stanza h3.eti { margin: 22px 0 9px; }
+.su-posti { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.su-posti button { min-height: 62px; padding: 7px 4px; border-radius: 10px; border: 1px dashed var(--linea-2); color: var(--testo-3); font-size: 12.5px; line-height: 1.2; display: grid; place-items: center; text-align: center; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.su-posti button.pieno { border-style: solid; background: var(--bg-3); color: var(--testo); font-weight: 600; }
+.su-posti button.pieno small { display: block; font-weight: 400; color: var(--testo-3); font-size: 11.5px; }
+.su-posti button.nem { background: var(--errore-fondo); color: var(--errore); border-color: color-mix(in oklch, var(--errore) 45%, transparent); }
+.su-posti button.unico { background: var(--master-fondo); color: var(--master); border-color: var(--master-linea); }
+.su-posti button .ico { width: 18px; height: 18px; }
+.su-lati { display: grid; gap: 8px; }
+.su-lato { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px; }
+.su-lato > span:first-child { font-size: 14px; color: var(--testo-2); }
+.su-lato .btn { min-height: 46px; padding: 0 13px; font-size: 14.5px; }
+.su-lato .fila { gap: 7px; flex-wrap: nowrap; } .su-lato .fila .btn:first-child { flex: 1; min-width: 0; }
+.su-due { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.su-eventi { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.su-eventi li { display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 4px 4px 4px 12px; border-radius: 10px; background: var(--bg-2); }
+.su-eventi li > span { flex: 1; } .su-eventi small { color: var(--testo-3); display: block; font-size: 13px; }
+.su-scelte { margin-top: 6px; }
+.su-scelte .eti { margin: 16px 0 8px; }
+.su-fantasma { position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -135%); padding: 9px 13px; border-radius: 10px; background: var(--accento); color: var(--su-accento); font: 600 14px/1.2 var(--sans); box-shadow: 0 8px 26px rgb(0 0 0 / 0.45); white-space: nowrap; }
+.su-preso { opacity: 0.35; }
+.su-sopra { outline: 2px solid var(--accento) !important; outline-offset: 1px; }
+svg .su-sopra .bordo { stroke: var(--accento) !important; stroke-width: 0.2 !important; } svg g.su-sopra { outline: none !important; }
+.su-inpresa, .su-inpresa * { cursor: grabbing !important; }
+.su-azioni { margin-top: 22px; }
+.su-azioni .btn { flex: 1 1 45%; }
+@media (min-width: 860px) {
+  .su-piano { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 0 30px; align-items: start; }
+  .su-stanza { margin-top: 0; padding-top: 0; border-top: 0; }
+  .su-mappa { max-height: 66dvh; }
+  body.largo.su-largo main { max-width: 1320px; }
+}
+@media (orientation: landscape) and (max-height: 540px) { main.su { padding-top: 10px; } .su-mappa { max-height: calc(100dvh - 218px); min-height: 150px; } .chips.su-strisce { margin-top: 6px; } }
+@media (min-width: 860px) and (max-width: 959px) { body.su-largo main { max-width: none; } }

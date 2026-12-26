@@ -1,0 +1,35 @@
+/* Mappe 2.5D: mappa che scorre in due direzioni, scheda della stanza, percorso. Il resto riusa le classi del dungeon. */
+.sc-mappa { margin-top: 10px; border: 1px solid var(--linea-2); border-radius: var(--r); overflow: auto; max-height: min(58dvh, 460px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; line-height: 0; scrollbar-width: thin; }
+.sc-mappa canvas { display: block; cursor: pointer; margin: 0 auto; }
+.sc .dg-legenda { margin-top: 10px; }
+.sc-stanza { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.sc-tela { margin-top: 14px; border: 1px solid var(--linea-2); border-radius: var(--r); overflow: auto hidden; line-height: 0; overscroll-behavior-x: contain; }
+.sc-tela canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 62dvh; }
+.sc-tela.larga canvas { max-width: none; max-height: none; height: 208px; width: auto; }
+.sc-grande { margin-top: 10px; }
+.sc-stanza h3.eti { margin: 20px 0 10px; }
+.sc-tit { display: flex; gap: 12px; align-items: center; }
+.sc-tit h2 { font: 500 25px/1.12 var(--serif); letter-spacing: -0.01em; }
+.sc-tit small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--testo-3); }
+.sc-tit .num { flex: none; min-width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; font: 700 16px/1 var(--sans); background: var(--bg-4); }
+.sc-tit .num.sic { background: var(--accento); color: var(--su-accento); }
+.sc-uscite { display: grid; gap: 8px; }
+.sc-uscite .btn { justify-content: flex-start; text-align: left; height: auto; min-height: 52px; padding: 8px 14px; white-space: normal; }
+.sc-uscite .btn > span:last-child { min-width: 0; }
+.sc-uscite b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.sc-uscite small { display: block; font-size: 13px; font-weight: 400; color: var(--testo-3); }
+.sc-dentro { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.sc-dentro li { display: flex; gap: 11px; font-size: 15px; }
+.sc-dentro i { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 3px; }
+.sc-dentro b { font-weight: 600; } .sc-dentro small { margin-left: 7px; color: var(--testo-3); }
+.sc-dentro p { margin-top: 3px; color: var(--testo-2); font: 400 15px/1.45 var(--serif); }
+.sc-percorso { margin: 0; padding: 0; list-style: none; counter-reset: p; display: grid; gap: 16px; }
+.sc-percorso li { counter-increment: p; position: relative; padding-left: 38px; }
+.sc-percorso li::before { content: counter(p); position: absolute; left: 0; top: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-4); font: 700 13px/1 var(--sans); }
+.sc-percorso b { display: block; font-weight: 600; } .sc-percorso small { display: block; font-size: 13.5px; color: var(--testo-3); }
+.sc-percorso .btn { margin-top: 8px; }
+.sc details summary, .sc-salto summary { min-height: 46px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--testo-2); }
+.sc-elenco { border-bottom: 1px solid var(--linea); }
+.sc-mod { margin-top: 16px; border-top: 1px solid var(--linea); }
+.sc-salto { margin-top: 16px; border: 1px solid var(--linea); border-radius: var(--r); padding: 0 14px; } .sc-salto[open] { padding-bottom: 14px; }
+@media (min-width: 760px) { .sc-uscite { grid-template-columns: 1fr 1fr; } }

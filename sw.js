@@ -1,6 +1,6 @@
 // Rokolam's Lab: service worker. Prima la rete (cosi' gli aggiornamenti arrivano subito), poi la copia locale quando la rete manca.
-const PREFISSO = 'rokolams-lab-', NOME = PREFISSO + 'v24';
-const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'css/volto.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/indizi.js', 'js/morti.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/guida.js', 'js/stampa.js', 'js/dungeon-viste.js', 'js/volto-dati.js', 'js/volto.js',
+const PREFISSO = 'rokolams-lab-', NOME = PREFISSO + 'v25';
+const GUSCIO = ['./', 'index.html', 'manifest.webmanifest', 'css/lab.css', 'css/stampa.css', 'css/volto.css', 'css/scorri.css', 'css/sutura.css', 'js/base.js', 'js/visore.js', 'js/mappa.js', 'js/dungeon.js', 'js/scorri.js', 'js/sutura.js', 'js/dungeon-stili.js', 'js/punto.js', 'js/indizi.js', 'js/morti.js', 'js/motore.js', 'js/ai.js', 'js/app.js', 'js/viste.js', 'js/guida.js', 'js/stampa.js', 'js/dungeon-viste.js', 'js/scorri-viste.js', 'js/sutura-viste.js', 'js/volto-dati.js', 'js/volto.js',
   'demo/demo.js', 'demo/mappa-demo.js', 'icone/icona-192.png', 'icone/icona-180.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(NOME).then(c => c.addAll(GUSCIO).then(() => Promise.all(['simulatore/', '__lab/stato', 'motori/elenco.json'].map(f => c.add(f).catch(() => { }))))).then(() => self.skipWaiting())); });

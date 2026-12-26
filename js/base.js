@@ -2,9 +2,16 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.13.0';
+  Lab.VERSIONE = '1.14.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Nuovo: Livelli per Sutura. Da un seme e pochi filtri esce un livello nel formato del gioco: stanze, scale, varchi, porte di fondo, nemici, oggetti, eventi. Ci sono anche i paesi sicuri.',
+    'Livelli per Sutura: si correggono a mano. Tieni premuto e trascina oggetti, nemici e persone, aggiungi stanze, cambia i varchi, entra nelle porte di fondo. Se qualcosa non torna, la stanza diventa rossa e c\'è scritto perché.',
+    'Livelli per Sutura: il JSON esportato va in data/livelli del gioco. Si può anche importarne uno.',
+    'Nuovo: Mappe a salti. Da un seme esce un mondo a scorrimento visto di lato: pozzi, corridoi bassi, saloni, stanze segrete, boss, e corridoi sullo sfondo in cui si entra premendo su.',
+    'Mappe a salti: si parte sempre da un paese sicuro, con case, personaggi che parlano e punto di salvataggio. I paesi possono essere fino a tre.',
+    'Mappe a salti: ogni mappa viene provata con il salto che scegli tu. Si arriva dappertutto, si torna sempre indietro e nessuna zona si apre prima della sua abilità.',
+    'Mappe a salti: il JSON Master si apre in Godot 4.7 con l\'importatore che sta nella cartella «godot» del Lab, sul computer.',
     'Simulatore nuovo, build 2026-12-25e. A parità di seme e impostazioni la storia è la stessa della 24c e della 24d: i mondi già fatti si riaprono identici.',
     'Simulatore: in Esplora, «Zona per Godot» esporta uno ZIP con quote, acque, luoghi, vie e densità di alberi e rocce, da aprire con l\'importatore per Godot 4.7.',
     'Simulatore: carta, rilievo 3D ed esportazioni usano lo stesso terreno. I fiumi scendono sempre e gli affluenti si innestano senza gradini.',
