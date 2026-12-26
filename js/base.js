@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.15.0';
+  Lab.VERSIONE = '1.15.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Livelli per Sutura: corretta la forma «Anello», che con 5 colonne e 2 piani a volte non riusciva a fare un livello.',
     'Livelli per Sutura: ogni stanza ha un ruolo (sala operatoria, vasche, cucina, sacello) che decide arredi, muro, luce e inquadratura. Il menu «Che stanza è» la riarreda.',
     'Livelli per Sutura: il ritmo della paura. Sotto la mappa una barra per ogni stanza della strada, da respiro a picco, che cambia mentre sposti le cose.',
     'Livelli per Sutura: cinque forme (traversata, discesa, pozzo, anello, due ali) e strisce dietro con due porte, che escono in un altro punto della mappa.',

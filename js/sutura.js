@@ -178,7 +178,7 @@
     for (let p = 0; p < piani; p++) for (let c = da[p]; c <= a[p]; c++) l.stanze.push({ c, p });
     if (forma === 'discesa') { l.inizio = [0, su]; l.fine = [col - 1 - r.int(2), 0]; for (let p = 0; p < su; p++) if (!scale(r, l, p, 2 + (col > 6 && r.prob(0.4) ? 1 : 0))) return null; return murate; }
     if (forma === 'anello') {
-      const giro = par.macerie && !T.soloAperti && r.prob(0.5), meta = Math.ceil(col / 2); if (giro) { const x = r.tra(1, Math.max(1, Math.min(2, col - 5))); l.fine = [x + 1, 0]; murate.push(K(x, 0)); if (!scale(r, l, 0, 1, c => c >= 1 && c <= x) || !scale(r, l, 0, 1, c => c >= Math.max(meta, x + 2))) return null; } else { l.fine = [r.prob(0.6) ? 0 : 1, 1]; if (!scale(r, l, 0, 2, c => c >= meta)) return null; }
+      const giro = par.macerie && !T.soloAperti && r.prob(0.5), meta = Math.ceil(col / 2); if (giro) { const x = r.tra(1, Math.max(1, Math.min(2, col - 5))); l.fine = [x + 1, 0]; murate.push(K(x, 0)); if (!scale(r, l, 0, 1, c => c >= 1 && c <= x) || !scale(r, l, 0, 1, c => c >= Math.max(meta, x + 2))) return null; } else { l.fine = [r.prob(0.6) ? 0 : 1, 1]; const da2 = Math.min(meta, a[1] - 1); if (!scale(r, l, 0, 2, c => c >= da2)) return null; } // servono due colonne anche al piano di sopra, che e' piu' corto
       for (let p = 1; p < su; p++) if (!scale(r, l, p, 2)) return null; return murate;
     }
     const alti = l.stanze.filter(s => s.c >= col - 2).sort((x, y) => y.c + y.p * 0.9 - x.c - x.p * 0.9), F = r.prob(0.65) ? alti[0] : r.scegli(alti); l.fine = [F.c, F.p]; for (let p = 0; p < su; p++) if (!scale(r, l, p, 2 + (col > 6 && r.prob(0.5) ? 1 : 0), c => c > 0)) return null; return murate;
