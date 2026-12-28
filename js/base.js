@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.16.0';
+  Lab.VERSIONE = '1.16.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
     'Regista della storia: la Trama. Scene collegate in una mappa dei rami, scelte con conseguenze, finali, missioni, eventi e oggetti. Funziona anche dal telefono e senza rete.',

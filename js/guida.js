@@ -107,7 +107,7 @@
     { cap: 3, rotta: scheda, el: '[data-g=segreto]', su: '.barra', premi: '.vista-sw', prima: () => { vistoGiocatore = false; if (!S.master) { S.master = true; Lab.ridisegna(); } },
       tit: () => S.master ? 'I segreti li vedi solo tu' : 'Segreto sparito',
       testo: () => S.master ? 'Questo lo sa chi scrive, non chi gioca o legge. Guarda che cosa succede con l\'altra vista.' : 'Così la scheda la vedono gli altri. Adesso torna a vedere tutto.',
-      invito: () => S.master ? 'Tocca «Master» in alto' : 'Tocca «Giocatore» in alto', aggiorna: () => { if (!S.master) vistoGiocatore = true; }, fatto: () => vistoGiocatore && S.master, pausa: 700, fai: clic('.vista-sw') },
+      invito: () => S.master ? 'Tocca «Master» in alto' : 'Tocca «Giocatore» in alto', aggiorna: () => { if (!S.master) vistoGiocatore = true; }, fatto: () => vistoGiocatore && S.master, pausa: 700, fai: () => { clic('.vista-sw')(); if (!S.master) vistoGiocatore = true; } },
     { cap: 3, rotta: scheda, el: '[data-g=nav-mappa], [data-g=nav-esporta]', tit: 'Due cose per dopo', testo: 'Mappa: ambienti la storia in un mondo creato col Simulatore. Esporta: la salvi in PDF e ne fai una copia di sicurezza. Per cominciare non servono.', avanti: 'Ho finito' }];
 
   // ---------- il secondo tutorial: strade, morti, scontri, finali ----------
@@ -193,7 +193,7 @@
     const delCap = C.passi.filter(y => y.cap === x.cap), pos = delCap.indexOf(x) + 1, prec = C.passi[n - 1], scritto = x.scrivi ? testoDi(x.scena(p)) : null, tit = h('h2', { tabindex: '-1' }, val(x.tit, p));
     const avanti = scritto === '' ? h('button.btn.pri', { onclick: () => scrivi(val(x.scrivi, p), x.scena(p)) }, icona('penna', 'p'), 'Scrivi per me')
       : scritto !== null && !lungo(x.scena(p)) ? h('button.btn.pri', { disabled: true }, 'Ancora qualche parola')
-        : x.fatto && !gia ? h('button.btn', { onclick: x.fai }, 'Fallo per me')
+        : x.fatto && !gia ? h('button.btn', { onclick: () => { if (!attesa && !x.fatto(S.p)) x.fai(); } }, 'Fallo per me')
           : h('button.btn.pri', { onclick: () => va(n + 1) }, x.avanti || 'Avanti');
     carta.replaceChildren(
       h('div.gd-testa', h('span.eti', C.capitoli[x.cap] + ' · ' + pos + ' di ' + delCap.length), h('button.gd-x', { 'aria-label': 'Esci dal tutorial', onclick: esci }, icona('chiudi', 'p'))),
