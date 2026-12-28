@@ -410,7 +410,6 @@ body.con-sel #avviso { bottom: calc(var(--nav) + var(--sb) + 84px); }
 .piega[open] > summary .eti { color: var(--testo-2); }
 .piega-corpo { padding: 2px 0 18px; }
 .piega-corpo > .campo:first-child { margin-top: 4px; }
-.pilastri { grid-template-columns: repeat(5, 1fr); }
 .pilastri div { overflow-wrap: anywhere; }
 
 /* come e' stata letta la scena */

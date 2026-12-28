@@ -1,0 +1,61 @@
+/* Banco di scrittura: scene da giudicare, canone, mappa del cervello. */
+body.cervello main { max-width: 1120px; }
+body.cervello .testa .sotto .cv-stato { margin-left: 6px; }
+.cv-stato { font: 600 12px/1 var(--sans); padding: 5px 9px; border-radius: 20px; background: var(--bg-3); color: var(--testo-2); white-space: nowrap; }
+.cv-stato.approvato { background: var(--accento-fondo); color: var(--accento); }
+.cv-stato.proposto { background: var(--master-fondo); color: var(--master); }
+.cv-stato.bocciato { background: var(--errore-fondo); color: var(--errore); }
+/* L'indice delle categorie: una colonna sul telefono, due sul computer */
+.cv-cerca { margin-bottom: 8px; max-width: 72ch; } .cv-indici[hidden] { display: none; }
+@media (min-width: 860px) { .cv-indici { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; align-items: start; } }
+.cv-quanti { font: 600 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--testo-3); padding: 0 4px; }
+.cv-attrezzi .cv-chiedi { margin: 12px 0 6px; } .cp-s .cv-poi { display: block; font: 500 13.5px/1.45 var(--sans); color: var(--testo-3); margin-top: 3px; }
+.cv-piano { padding: 2px 0 16px; border-bottom: 1px solid var(--linea); margin-bottom: 22px; max-width: 72ch; }
+.cv-piano summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.cv-piano p, .cv-piano ul { margin: 8px 0; color: var(--testo-2); } .cv-piano ul { padding-left: 20px; } .cv-piano b { color: var(--testo); }
+.cv-due { display: grid; gap: 34px; }
+@media (min-width: 960px) { .cv-due { grid-template-columns: 1fr 1fr; gap: 44px; } }
+.cv-col > .eti { display: flex; justify-content: space-between; padding-bottom: 9px; border-bottom: 1px solid var(--linea); } .cv-col > .eti small { font: 500 13px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.cv-b { padding: 12px 0 14px; border-bottom: 1px solid var(--linea); }
+.cv-chi { display: flex; align-items: center; gap: 9px; min-height: 40px; } .cv-chi b { font-size: 14px; } .cv-chi small { color: var(--testo-3); font-size: 12.5px; flex: 1; min-width: 0; }
+.cv-az { display: flex; flex: none; } .cervello main .tasto { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--testo-2); }
+.cervello main .tasto:hover { background: var(--bg-3); } .cervello main .tasto.ok { color: var(--accento); } .cervello main .tasto.no { color: var(--errore); }
+.cv-b .prosa { max-width: 60ch; } .cv-b.bocciato .prosa { color: var(--testo-3); text-decoration: line-through; } .cv-b.manca .prosa { color: var(--testo-3); }
+.cv-b.approvato .prosa { color: var(--testo); } .cv-b .fila { margin-top: 10px; } .cv-b input { margin-top: 8px; }
+.cv-prima { font-size: 16px; line-height: 1.55; color: var(--testo-2); max-width: 70ch; margin: 0 0 18px; }
+.cv-resa { font-size: 14px; color: var(--testo-3); margin-top: 4px; } .cv-nota { font-size: 14px; color: var(--master); margin-top: 6px; max-width: 70ch; }
+.cv-dom { padding: 12px 0 16px; border-bottom: 1px solid var(--linea); } .cv-dom p { margin-bottom: 8px; } .cv-dom .btn { margin-top: 8px; }
+.cv-dati { display: grid; gap: 2px 18px; margin: 0 0 20px; } .cv-dati dt { color: var(--testo-3); font-size: 13.5px; } .cv-dati dd { margin: 0 0 10px; white-space: pre-line; max-width: 72ch; }
+@media (min-width: 720px) { .cv-dati { grid-template-columns: 190px 1fr; } }
+.cv-mappa svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto 10px; } .cv-mappa line { stroke: var(--linea-2); }
+.cv-mappa text { fill: var(--testo-2); font: 13px var(--sans); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; } .cv-mappa .cv-punto { cursor: pointer; } .cv-mappa .cv-punto circle { fill: var(--bg-3); stroke: var(--testo-3); stroke-width: 1.5; }
+.cv-mappa .cv-punto.approvato circle { stroke: var(--accento); fill: var(--accento-fondo); } .cv-mappa .cv-punto.proposto circle { stroke: var(--master); fill: var(--master-fondo); } .cv-mappa .cv-punto:hover text { fill: var(--testo); } .cv-mappa .centro { fill: var(--accento); } .cv-mappa text.centro { font-weight: 600; font-size: 15px; }
+@media (max-width: 600px) { .cv-mappa text { font-size: 19px; } }
+.cv-tab { overflow-x: auto; } .cv-tab table { border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; } .cv-tab th, .cv-tab td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--linea); white-space: nowrap; } .cv-tab th { color: var(--testo-3); font-weight: 600; font-size: 13px; }
+.cv-tab.voce td { white-space: normal; min-width: 180px; max-width: 46ch; vertical-align: top; } .cv-tab.voce th { vertical-align: top; }
+
+/* Creare: schede, scene, richieste, versioni da scegliere */
+.cv-nuove { margin-bottom: 18px; } .cv-nuove a { text-decoration: none; } .cv-fare { margin-bottom: 14px; } .cv-chiedi { margin: 12px 0 22px; }
+.cv-chi-c { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--linea); } .cv-chi-c .campo { margin-top: 10px; }
+.cv-sc { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .cv-sc textarea { flex: 1; min-width: 0; margin: 0; } .cv-nem select { flex: 1; min-width: 0; margin: 0; } .cv-nem input { width: 76px; flex: none; margin: 0; }
+.cp-voci { margin-top: 12px; border-top: 1px solid var(--linea); } .cp-giro { font-size: 14px; opacity: .75; margin: 12px 0 4px; }
+.cp-scontro { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 10px; } .cp-scontro b { font: 600 17px/1.3 var(--serif); } .cp-scontro p { margin: 6px 0 0; }
+.cv-attesa { padding: 14px 16px; border-radius: 12px; background: var(--bg-2); margin: 14px 0 22px; max-width: 72ch; } .cv-attesa .btn { margin-top: 10px; }
+.cv-ver { border-bottom: 1px solid var(--linea); padding-bottom: 6px; max-width: 72ch; } .cv-ver[open] { padding-bottom: 20px; }
+.cv-ver summary { cursor: pointer; min-height: 48px; padding: 12px 0; } .cv-ver summary small { display: block; color: var(--testo-3); font-size: 13.5px; margin-top: 3px; } .cv-ver > p { margin: 0 0 10px; color: var(--testo-2); }
+/* La sceneggiatura, come sta su un copione */
+.cv-ling { margin: 22px 0 6px; }
+.copione { max-width: 66ch; } .copione p { margin: 0; }
+.cp-scena { padding: 26px 0; border-bottom: 1px solid var(--linea); } .cp-scena h2 { font: 600 22px/1.25 var(--serif); margin: 0 0 10px; } .cp-scena h2 a { color: inherit; text-decoration: none; } .cp-scena h2 small { display: block; font: 500 13.5px/1.4 var(--sans); color: var(--testo-3); margin-top: 4px; }
+.cp-scena.dentro { padding: 14px 0 4px; border: 0; } .cp-scena.dentro h2 { font-size: 18px; }
+.copione .cp-prima, .copione .cp-vuota, .copione .cp-r { color: var(--testo-2); font-size: 15.5px; line-height: 1.55; margin-bottom: 14px; } .copione .cp-vuota { font-style: italic; }
+.copione .cp-g { color: var(--testo-3); font: italic 17px/1.55 var(--serif); margin: 12px 0; }
+.copione .cp-se { color: var(--master); font-size: 13.5px; margin: 0 0 10px; }
+.cp-b { margin: 12px 0; } .cp-b b { font-size: 13.5px; color: var(--accento); } .cp-b p { font: 18px/1.55 var(--serif); }
+.cp-s { margin: 14px 0; padding-left: 20px; } .cp-s li { margin: 8px 0; } .cp-poi { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: 14.5px; color: var(--accento); }
+@media (max-width: 600px) { .cp-s { padding-left: 16px; } }
+.cp-scena { scroll-margin-top: 70px; }
+.chip[hidden] { display: none; }
+.cv-parte { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--linea); } .cv-parte small { display: block; color: var(--testo-3); margin-top: 2px; } .cv-parte .btn { flex: none; }
+.cervello .sez > .eti + .lista { border-top: 0; margin-top: 0; }
+.cp-s .cv-poi a { display: inline-block; padding: 9px 0; }

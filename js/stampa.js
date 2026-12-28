@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab, { h, icona, Mappa, Motore, Archivio } = Lab;
-  const TIPI = [['mondo', 'Il mondo'], ['fazione', 'Fazioni'], ['razza', 'Razze'], ['personaggio', 'Personaggi'], ['luogo', 'Luoghi'], ['regola', 'Regole'], ['segreto', 'Segreti del master'], ['nota', "Note d'autore"]];
+  const TIPI = [['mondo', 'Il mondo'], ['fazione', 'Fazioni'], ['razza', 'Razze'], ['personaggio', 'Personaggi'], ['luogo', 'Luoghi'], ['missione', 'Missioni'], ['evento', 'Eventi'], ['oggetto', 'Oggetti'], ['regola', 'Regole'], ['segreto', 'Segreti del master'], ['nota', "Note d'autore"]];
   const eSegreta = c => c.soloMaster || c.tipo === 'segreto' || c.tipo === 'nota';
   const par = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => h('p', x));
   const riservato = (eti, ...figli) => h('aside.riservato', h('div.eti-r', eti), ...figli);
@@ -70,6 +70,9 @@
           s.momento ? h('div.momento', par(s.momento)) : null,
           imm.length ? h('div.figure', imm.map(id => h('figure', h('img', { src: S.mini[id].mini, alt: '', dataset: { img: id } }), S.mini[id].nota || S.mini[id].descr ? h('figcaption', S.mini[id].nota || S.mini[id].descr) : null))) : null,
           bivi,
+          master && (s.copione || []).some(r => r.x) ? h('div.scambio', h('div.eti', 'Copione'), s.copione.filter(r => r.x).map(r => h('p.detto', r.chi ? h('b', nomeDi(r.chi) || 'Voce') : null, ' ', r.chi ? r.x : h('i', r.x), s.scontro && r.giro ? h('small', '  (mentre si combatte, giro ' + r.giro + ')') : null, (r.se || []).length ? h('small', '  (solo se ' + r.se.map(c => Lab.Trama.condAParole(p, c)).join(' e ') + ')') : null))) : null,
+          master && (s.effetti || []).length ? h('p.flag-riga', h('span.eti', 'Qui cambia '), s.effetti.map(e => h('span.flag', Lab.Trama.effettoAParole(p, e)))) : null,
+          master && (s.finale || s.poi || (s.scelte || []).length) ? h('div.esito', h('h4.sotto', s.finale ? 'Finale' : 'Come continua'), s.finale ? null : [s.scontro ? h('p', 'Si combatte contro ' + (Lab.Trama.contro(p, s) || 'nemici da decidere') + (s.scontro.gioco ? '. In gioco: ' + s.scontro.gioco : '') + '.') : null, (s.scelte || []).length ? h('ul', s.scelte.map(c => h('li', Lab.Trama.etichetta(s, c) || 'Scelta', (c.se || []).length ? ' (solo se ' + c.se.map(y => Lab.Trama.condAParole(p, y)).join(' e ') + ')' : '', ' → ', c.verso ? Lab.Trama.titolo(p, Lab.Trama.scena(p, c.verso)) : 'da decidere', (c.effetti || []).length ? '. ' + c.effetti.map(e => Lab.Trama.effettoAParole(p, e)).join('; ') : ''))) : h('p', 'Poi: ' + Lab.Trama.titolo(p, Lab.Trama.scena(p, s.poi)))]) : null,
           s.esito ? h('div.esito', h('h4.sotto', 'Com\'è andata'), par(s.esito)) : null,
           lascia.length ? h('p.flag-riga', h('span.eti', 'Flag lasciati '), lascia.map(f => h('span.flag' + (f.m ? '.m' : ''), f.t))) : null,
           chiude.length ? h('p.flag-riga', h('span.eti', 'Flag chiusi '), chiude.map(t => h('span.flag.chiuso', t))) : null,
@@ -88,7 +91,7 @@
 
     const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
     return h('div.doc.' + (master ? 'v-master' : 'v-giocatore'),
-      h('section.copertina', h('div.cop-marchio', h('span', "Rokolam's Lab"), h('span', 'Story & Sceneggiatura')),
+      h('section.copertina', h('div.cop-marchio', h('span', "Rokolam's Lab"), h('span', 'Regista della storia')),
         h('div.cop-centro', h('p.cop-sopra', master ? 'Copia del master' : 'Copia dei giocatori'), h('h1', p.titolo || 'Senza titolo'), p.sottotitolo ? h('p.cop-sotto', p.sottotitolo) : null),
         h('div.cop-piede', h('div.cop-vista' + (master ? '.m' : ''), master ? 'Versione Master · riservata' : 'Versione Giocatore'),
           h('dl', p.autore ? [h('dt', 'Autore'), h('dd', p.autore)] : null, h('dt', 'Data'), h('dd', oggi), M ? [h('dt', 'Mondo'), h('dd', 'seme ' + M.fonte.seme)] : null, h('dt', 'Contenuto'), h('dd', [p.scene.length + (p.scene.length === 1 ? ' scena' : ' scene'), lore.length + ' schede di Lore', sv.length + ' flag'].join(', '))))),

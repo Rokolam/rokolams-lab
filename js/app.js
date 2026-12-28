@@ -57,6 +57,7 @@
     try {
       if (r[0] === 'p') { const p = await caricaProgetto(r[1]); if (mio !== giro) return; pagina = p ? Viste.progetto(p, r.slice(2)) : await paginaStory('Progetto non trovato su questo dispositivo.'); }
       else if (r[0] === 'story') pagina = await paginaStory();
+      else if (r[0] === 'cervello') { pagina = await Lab.CervelloViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'guida') pagina = Lab.Guida.pagina();
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
       else if (r[0] === 'volto') { pagina = await Lab.VoltoViste.pagina(r.slice(1)); if (mio !== giro) return; }
@@ -121,7 +122,7 @@
       h('div.moduli',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
-        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Story & Sceneggiatura'), h('p', 'Scrivi una scena e scegli fra tre strade: la storia si ricorda delle tue scelte.'),
+        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '02'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'Scrivi una scena e scegli fra tre strade: la storia si ricorda delle tue scelte.'),
           h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))),
         h('a.modulo', { href: '#/dungeon' }, h('span.n', '03'), h('span.arte', { html: ARTE_DUNGEON }), h('h2', 'Dungeon di Zona'), h('p', 'Piante da un seme per ogni ambiente, con schede tattiche e vista Master o Giocatore.'),
           h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia')))),
@@ -131,8 +132,8 @@
           h('span.stato', nSu + nSc ? (nSu + nSc === 1 ? '1 mappa salvata' : (nSu + nSc) + ' mappe salvate') : 'Nessuna mappa ancora', h('span.apri', nSu + nSc ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.piede',
         prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutti i progetti', h('small', prog.length === 1 ? '1 progetto' : prog.length + ' progetti')) : null,
-        h('a', { href: '#/guida' }, icona('aiuto'), 'Guida a Story', h('small', 'Tutorial e domande')),
-        h('a', { href: '#/impostazioni' }, icona('ingranaggio'), 'Impostazioni', h('small', Lab.AI.attiva() ? 'AI collegata' : 'Modalità locale, senza AI'))),
+        h('a', { href: '#/guida' }, icona('aiuto'), 'Guida al Regista', h('small', 'Tutorial e domande')),
+        h('a', { href: '#/impostazioni' }, icona('ingranaggio'), 'Impostazioni', h('small', 'Versione, novità e dati'))),
       h('p.versione', 'Funziona per intero senza rete e senza AI.'));
     return { main, classe: 'hub-pagina' };
   }
@@ -218,7 +219,8 @@
     const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
     const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + (S.cattura ? '/mappa' : '/scene')); };
     const main = h('main',
-      h('div.testa', h('h1.titolone', prog.length ? 'Progetti' : 'Story'), prog.length ? h('p.sotto', 'Ogni progetto è una storia, con le sue scene, le sue schede e la sua mappa.') : null),
+      h('div.testa', h('h1.titolone', prog.length ? 'Progetti' : 'Regista della storia'), prog.length ? h('p.sotto', 'Ogni progetto è una storia, con le sue scene, le sue schede e la sua mappa.') : null),
+      Lab.CervelloViste.disponibile() && !sel && !S.cattura ? h('div.lista', { style: 'margin-bottom:22px' }, h('div.riga', h('a.corpo', { href: '#/cervello' }, h('b', 'Banco di scrittura'), h('small', 'Le scene scritte per i tuoi giochi: approva, correggi, boccia')), h('span.fine', icona('freccia', 'p')))) : null,
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
       S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri il progetto che deve riceverla.' : '. Crea un progetto qui sotto: la trovi subito nella sua scheda Mappa.')) : null,
       prog.length && !sel ? Lab.Guida.invito() : null,
@@ -230,12 +232,12 @@
         Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))),
       sel ? Lab.barraSel(scelti.length, ['progetto', 'progetti'], [
         h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], fine) : null);
-    return { barra: barra({ titolo: 'Story & Sceneggiatura', sotto: "Rokolam's Lab", indietro: () => vai(''),
-      azioni: !prog.length ? null : [sel ? null : h('a.altro.gd-tasto', { href: '#/guida', 'aria-label': 'Guida a Story' }, icona('aiuto')), prog.length < 2 ? null : h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona')] }), main, classe: sel ? 'con-sel' : '' };
+    return { barra: barra({ titolo: 'Regista della storia', sotto: "Rokolam's Lab", indietro: () => vai(''),
+      azioni: !prog.length ? null : [sel ? null : h('a.altro.gd-tasto', { href: '#/guida', 'aria-label': 'Guida al Regista' }, icona('aiuto')), prog.length < 2 ? null : h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona')] }), main, classe: sel ? 'con-sel' : '' };
   }
 
   // ---------- simulatore ----------
-  // Il simulatore viene mostrato cosi' com'e'. L'hub ascolta soltanto: se l'utente esporta un JSON, lo tiene pronto per Story.
+  // Il simulatore viene mostrato cosi' com'e'. L'hub ascolta soltanto: se l'utente esporta un JSON, lo tiene pronto per il Regista.
   function agganciaCattura(frame, mostra) {
     try { const w = frame.contentWindow; if (!w || w.__labAgganciato) return; w.__labAgganciato = true;
       const orig = w.URL.createObjectURL.bind(w.URL);
@@ -256,14 +258,14 @@
       ...motori.map(m => ({ eti: m + (m === vecchio ? ' (in uso)' : ''), icona: 'mappa', fai: () => vai('simulatore/' + m) }))], 'Con lo stesso seme motori diversi possono dare mondi diversi. Quelli precedenti servono a riaprire i mondi fatti allora.');
     const b = barra({ titolo: 'Simulatore di Mappe', sotto: vecchio ? 'Motore ' + vecchio + ', non quello attuale' : "Rokolam's Lab", indietro: () => vai(''),
       azioni: sim.ok && sim.incornicia && motori.length ? h('button.btn.piccolo.nudo', { 'data-motore': '', 'aria-label': 'Scegli il motore del simulatore', onclick: scegliMotore }, 'Motore ' + (vecchio || sim.build).replace(/^20\d\d-\d\d-/, '')) : null });
-    if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore qui non c\'è'), h('p', 'Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai a Story')))) };
+    if (!sim.ok) return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Il simulatore qui non c\'è'), h('p', 'Aprilo dal PC con «Avvia Rokolams Lab», esporta il mondo in formato JSON (vista Master) e caricalo qui, nella scheda Mappa di un progetto.'), h('div.fila', h('a.btn.pri', { href: '#/story' }, 'Vai al Regista')))) };
     if (!sim.incornicia) { // aperto da file: niente cornice, si apre in una nuova scheda
       return { barra: b, main: h('main', h('div.vuoto', h('h2', 'Apri il simulatore'), h('p', 'Si apre in una nuova scheda. Quando hai il mondo che ti serve, esporta in formato JSON (vista Master) e caricalo nella scheda Mappa del tuo progetto.'), h('div.fila', h('a.btn.pri', { href: sim.url, target: '_blank', rel: 'noopener' }, 'Apri il Simulatore di Mappe', icona('freccia'))))) };
     }
     const striscia = h('div.cattura', { hidden: true, role: 'status' });
     const mostra = cosa => { const zona = S.zona && (cosa === 'zona' || !S.cattura || (cosa !== 'mappa' && S.zona.quando > S.cattura.quando)); if (!zona && !S.cattura) return; striscia.hidden = false;
       striscia.replaceChildren(...(zona ? [h('span', 'Zona esportata: ', h('b', S.zona.nome), '. È pronta per un dungeon.'), h('button.btn.piccolo.pri', { 'data-zona': '', onclick: async () => { const c = S.zona; S.zona = null; striscia.hidden = true; await Lab.DungeonViste.daZona(c.json); } }, 'Crea il dungeon')]
-        : [h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per Story.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')]),
+        : [h('span', 'Mappa esportata: ', h('b', S.cattura.nome), '. È pronta per il Regista.'), h('a.btn.piccolo.pri', { href: S.progetti[0] ? '#/p/' + S.progetti[0].id + '/mappa' : '#/story' }, 'Importa')]),
       h('button.tasto', { 'aria-label': 'Nascondi l\'avviso', onclick: () => { striscia.hidden = true; } }, icona('chiudi'))); };
     // Aperto dal progetto: il seme del suo mondo è pronto. Si usa il campo e il bottone del simulatore, come farebbe l'utente.
     // Con la ricetta (file dalla build 24d) il simulatore rigenera il mondo intero da solo e ne controlla l'impronta. Senza, resta il seme.
@@ -293,24 +295,9 @@
 
   // ---------- impostazioni ----------
   function paginaImpostazioni() {
-    const cfg = Lab.AI.leggi();
-    const chiave = h('input', { type: 'password', placeholder: 'sk-ant-…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Chiave API' }); chiave.value = cfg.chiave;
-    const modello = h('select', { 'aria-label': 'Modello' }, Lab.AI.MODELLI.map(([v, n]) => h('option', { value: v, selected: v === cfg.modello }, n)));
-    const esito = h('p.nota');
-    const collega = async (ev) => { const c = { chiave: chiave.value.trim(), modello: modello.value }; if (!c.chiave) return avviso('Incolla prima la tua chiave API.', 'errore');
-      const bt = ev.currentTarget; bt.classList.add('attesa'); esito.textContent = 'Provo la connessione…';
-      try { const m = await Lab.AI.prova(c); Lab.AI.salva(c); esito.textContent = 'Collegata. Ha risposto ' + m + '.'; avviso('AI collegata'); Lab.ridisegna(); }
-      catch (e) { esito.textContent = 'Non collegata: ' + e.message; avviso(e.message, 'errore'); } finally { bt.classList.remove('attesa'); } };
     const spazio = h('p.nota', ''); Archivio.spazio().then(s => { if (s) spazio.textContent = 'Spazio usato su questo dispositivo: ' + (s.usato / 1048576).toFixed(1) + ' MB.'; });
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Impostazioni')),
-      Lab.sez('Connetti AI (facoltativo)', null,
-        h('p.sotto', Lab.AI.attiva() ? 'AI collegata. Nelle scene trovi anche «Genera con AI» e, sulle immagini, «Analizza con AI».' : 'L\'app funziona per intero senza AI: le tre strade nascono da un motore locale a regole, gratis e senza rete. Se vuoi anche la generazione libera e la lettura delle immagini, collega una tua chiave API Claude.'),
-        Lab.campo('Chiave API Claude', chiave), Lab.campo('Modello', modello),
-        h('div.fila', { style: 'margin-top:16px' }, h('button.btn.pri', { onclick: collega }, Lab.AI.attiva() ? 'Aggiorna e prova' : 'Collega e prova'),
-          Lab.AI.attiva() ? h('button.btn.peri', { onclick: () => { Lab.AI.scollega(); avviso('AI scollegata: torni alla modalità locale'); Lab.ridisegna(); } }, 'Scollega') : null),
-        esito,
-        h('p.nota', 'La chiave resta solo su questo dispositivo, non entra nei backup e viene inviata soltanto ad api.anthropic.com. L\'uso dell\'AI si paga a consumo sul tuo account Anthropic (Console, voce API keys). Quando generi con l\'AI, Lore, dati della mappa e testo della scena vengono inviati al servizio.')),
       Lab.sez('Sul telefono', null,
         h('p.sotto', 'Su iPhone apri l\'indirizzo dell\'hub in Safari, tocca Condividi e poi «Aggiungi alla schermata Home»: si apre a tutto schermo come un\'app. I dati restano nel telefono: usa il backup per spostarli.')),
       Lab.sez('Dati', null, spazio,
@@ -325,6 +312,7 @@
     // ?esempio=master|giocatore apre l'anteprima di stampa dell'esempio senza toccare l'archivio (serve a produrre il PDF dimostrativo).
     const es = new URLSearchParams(location.search).get('esempio');
     if (es) { S.p = creaEsempio(true); S.mini = {}; S.ui = {}; S.master = es !== 'giocatore'; history.replaceState(null, '', location.pathname + location.search + '#/p/p_demo/stampa/' + (S.master ? 'master' : 'giocatore')); }
+    try { localStorage.removeItem('lab.ai'); } catch { /* niente da togliere */ }   // la chiave del vecchio connettore AI, che non esiste piu'
     disegna();
     if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
   });

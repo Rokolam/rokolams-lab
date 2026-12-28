@@ -2,9 +2,22 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.15.1';
+  Lab.VERSIONE = '1.16.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Regista della storia: la Trama. Scene collegate in una mappa dei rami, scelte con conseguenze, finali, missioni, eventi e oggetti. Funziona anche dal telefono e senza rete.',
+    'Regista della storia: se un personaggio muore, quello che dipendeva da lui fallisce, svanisce, cambia o passa a un altro, e l\'app ti chiede di ogni cosa che non hai deciso.',
+    'Regista della storia: per chi può morire vedi le due linee, la storia con lui e quella senza, e i punti di non ritorno, dove il finale è ormai deciso. In più, storie secondarie che si incrociano con la principale.',
+    'Regista della storia: il controllo percorre tutte le strade e trova quelle chiuse, i finali che non si raggiungono e i morti che parlano. Con «Prova la storia» la vivi come chi gioca.',
+    'Regista della storia: gli scontri sono strade della storia. Dici contro chi e che cosa si può perdere; vincere, vincere in tempo, perdere e scappare portano in posti diversi.',
+    'Regista della storia: «Porta in Godot» scarica la storia e il lettore che la fa andare avanti nel gioco, con le stesse scelte, morti e conseguenze.',
+    'Regista della storia: un secondo tutorial, «Impara la Trama», dalla prima strada al finale. Lo trovi nella Guida e nel «?» della Trama.',
+    'Regista della storia: ogni gioco è diviso in categorie (scene, copione, scelte, scontri, personaggi, luoghi, lore), con una ricerca che guarda anche dentro le battute.',
+    'Regista della storia: le battute possono sentirsi anche durante uno scontro, al giro che vuoi. Nel copione si leggono sotto lo scontro.',
+    'Regista della storia: il Banco di scrittura, sul computer. Leggi le scene in italiano e in inglese, approva, correggi o boccia ogni battuta, e il Regista impara solo da quello. Una scena della Trama ci va con un tocco, e le battute approvate tornano al loro posto.',
+    'Regista della storia: il cervello del progetto. Canone, voci, scene, quest e correzioni collegati fra loro, con la mappa e la storia di ogni voce.',
+    'Regista della storia: controlli sui bivi (strade chiuse, variabili dimenticate, testi mancanti) e quanti percorsi genera la storia.',
+    'Tolto il collegamento con le AI a pagamento: niente chiavi e niente costi.',
     'Livelli per Sutura: corretta la forma «Anello», che con 5 colonne e 2 piani a volte non riusciva a fare un livello.',
     'Livelli per Sutura: ogni stanza ha un ruolo (sala operatoria, vasche, cucina, sacello) che decide arredi, muro, luce e inquadratura. Il menu «Che stanza è» la riarreda.',
     'Livelli per Sutura: il ritmo della paura. Sotto la mappa una barra per ogni stanza della strada, da respiro a picco, che cambia mentre sposti le cose.',
@@ -47,6 +60,7 @@
     avviso: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>', freccia: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     altro: '<circle cx="5.5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="18.5" cy="12" r="1.25"/>', copia: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/>',
     annulla: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 010 10H9"/>', ripeti: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 000 10h5"/>',
+    persona: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/>', trama: '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M8.2 12c5 0 3.5-6.5 7.6-6.5M8.2 12c5 0 3.5 6.5 7.6 6.5"/>',
     dialogo: '<path d="M4.5 5h15v10.5H11l-4.5 3.8v-3.8h-2z"/><path d="M8.5 9h7M8.5 12h4.5"/>' };
   const icona = (n, cls) => h('span.ico' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>` });
 

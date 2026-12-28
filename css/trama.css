@@ -1,0 +1,108 @@
+/* Rokolam's Lab: Trama (mappa dei rami, regia di una scena, prova della storia). */
+.tr-facce { margin-bottom: 4px; }
+.tr-mappa { overflow-x: auto; margin: 0 -18px; padding: 6px 18px 10px; scrollbar-width: thin; }
+.tr-tela { position: relative; margin: 0 auto; }
+.tr-tela svg { position: absolute; inset: 0; overflow: visible; }
+.tr-tela path { fill: none; stroke: var(--linea-2); stroke-width: 1.6; }
+.tr-tela path.senza { stroke-dasharray: 5 5; stroke: var(--master); opacity: 0.7; }
+.tr-nodo { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 11px; border-radius: 10px; background: var(--bg-3); border: 1px solid var(--linea-2); color: var(--testo); text-decoration: none; }
+.tr-nodo b { font: 500 15px/1.15 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tr-nodo small { font-size: 12px; line-height: 1.2; color: var(--testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-nodo:active { background: var(--bg-4); }
+.tr-nodo.inizio { border-color: var(--accento); }
+.tr-nodo.finale { background: var(--accento-fondo); border-color: var(--accento-2); }
+.tr-nodo.morte small { color: var(--master); }
+.tr-nodo.fuori { border-style: dashed; color: var(--testo-2); }
+.tr-nodo.decidi { border-color: var(--master); }
+.tr-nodo.errore { border-color: var(--errore); }
+
+.tr-esito { display: flex; gap: 10px; align-items: flex-start; font: 500 18px/1.3 var(--serif); }
+.tr-esito small { display: block; font: 400 13.5px/1.4 var(--sans); color: var(--testo-3); margin-top: 2px; }
+.tr-esito .ico { margin-top: 3px; }
+.tr-esito.bene .ico { color: var(--accento); } .tr-esito.decidi .ico { color: var(--master); } .tr-esito.errore .ico { color: var(--errore); }
+.tr-gruppo { margin-top: 18px; }
+.tr-gruppo > .eti { margin-bottom: 4px; }
+.tr-voce { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); color: var(--testo-2); text-decoration: none; font-size: 15px; line-height: 1.4; }
+.tr-voce .corpo { flex: 1; min-width: 0; }
+.tr-voce b { display: block; font: 600 14px/1.3 var(--sans); color: var(--testo); margin-bottom: 1px; }
+.tr-voce.errore b { color: var(--errore); } .tr-voce.decidi b { color: var(--master); }
+.tr-voce small { display: block; font-size: 13px; color: var(--testo-3); margin-top: 4px; overflow-wrap: anywhere; }
+.tr-voce .ico { color: var(--testo-3); }
+
+.tr-past { white-space: normal; padding-top: 6px; padding-bottom: 6px; line-height: 1.25; max-width: 100%; }
+.tr-past > span { min-width: 0; overflow-wrap: anywhere; }
+.chip .x { flex: none; }
+.tr-leg, .tr-scelta { padding: 12px 14px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--linea); margin-bottom: 10px; }
+.tr-leg.manca { border-color: var(--master-linea); }
+.tr-leg-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 8px; min-height: 30px; }
+.tr-leg-t a { color: var(--testo); text-decoration: none; }
+.tr-leg-t .x { width: 40px; height: 40px; margin: -5px -10px -5px 0; display: grid; place-items: center; color: var(--testo-3); }
+.tr-leg-t .x .ico { width: 17px; height: 17px; }
+.tr-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.tr-leg input { margin-top: 8px; }
+.tr-lascia { margin-top: 20px; }
+.tr-lascia h3 { font: 500 20px/1.2 var(--serif); color: var(--master); }
+.tr-dip + .tr-dip { margin-top: 12px; }
+.tr-int { display: grid; gap: 7px; margin-bottom: 14px; }
+.tr-int b { font-size: 14.5px; }
+.tr-arriva { margin-top: 8px; }
+.tr-link { color: var(--accento); text-decoration: underline; padding: 6px 0; }
+
+.tr-copione { display: grid; gap: 10px; }
+.tr-riga { padding: 8px 12px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--linea); }
+.tr-riga.gesto { background: none; border-style: dashed; }
+.tr-riga.gesto textarea { font-style: italic; }
+.tr-riga-t { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tr-riga-t .cresce { flex: 1; }
+.tr-riga-t .num { font: 500 20px/1 var(--serif); color: var(--testo-3); }
+.tr-chi { flex: 1; min-width: 0; min-height: 40px; font-weight: 600; border-color: transparent !important; background-color: transparent !important; padding-left: 0 !important; color: var(--accento); }
+.tr-riga.gesto .tr-chi { color: var(--testo-3); }
+.tr-riga .chips, .tr-scelta .chips { margin-top: 10px; }
+.tr-scelta { margin-top: 12px; }
+.tr-porta { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.tr-porta > span { font-size: 14px; color: var(--testo-3); flex: none; }
+.tr-porta select { flex: 1; min-width: 0; }
+
+.tr-hai { color: var(--accento); font-size: 15px; margin-bottom: 14px; }
+.tr-letto { font: 400 19px/1.5 var(--serif); display: grid; gap: 13px; margin: 6px 0 24px; max-width: 62ch; }
+.tr-letto .detto b { display: block; font: 600 12.5px/1.3 var(--sans); color: var(--accento); margin-bottom: 1px; }
+.tr-letto .visto { font-style: italic; color: var(--testo-2); }
+.tr-cambia { padding: 13px 16px; border-radius: var(--r); background: var(--bg-2); margin-bottom: 20px; }
+.tr-cambia ul, .tr-stato { margin: 8px 0 0; padding-left: 18px; color: var(--testo-2); font-size: 15px; line-height: 1.55; }
+.tr-cambia .via { color: var(--testo); } .tr-cambia .aperto { color: var(--master); }
+.tr-scelte { display: grid; gap: 10px; }
+.tr-scelte .btn { height: auto; padding-top: 12px; padding-bottom: 12px; text-align: left; justify-content: flex-start; line-height: 1.35; }
+.tr-scelte .btn.pri { justify-content: center; }
+.tr-scelte small { display: block; font-weight: 400; font-size: 13px; color: var(--testo-3); margin-top: 2px; }
+.tr-via { text-decoration: line-through; opacity: 0.65; }
+.tr-fine { text-align: center; padding: 10px 0 4px; }
+
+/* storie secondarie, punti di non ritorno, linee temporali */
+.tr-nodo.secondaria { border-radius: 26px; padding-left: 18px; padding-right: 18px; background: var(--bg-2); }
+.tr-tela path.torna { stroke-dasharray: 2 6; opacity: 0.55; }
+.tr-bandiera { position: absolute; top: -10px; right: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 400 14px/1 var(--sans); background: var(--accento); color: var(--su-accento); }
+.riga .corpo small.tr-ponr { color: var(--accento); -webkit-line-clamp: 4; }
+.segmento.tr-quattro { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.tr-linee { margin-top: 14px; }
+.tr-lin2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tr-lin { padding: 13px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--linea); min-width: 0; }
+.tr-lin.vive { border-color: var(--accento-2); } .tr-lin.muore { border-color: var(--master-linea); }
+.tr-lin h4 { margin: 0 0 10px; font: 500 18px/1.2 var(--serif); }
+.tr-lin.vive h4 { color: var(--accento); } .tr-lin.muore h4 { color: var(--master); }
+.tr-lin .eti { font-size: 10.5px; margin-top: 12px; }
+.tr-lin ul { margin: 5px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.4; }
+.tr-lin li { padding: 3px 0; overflow-wrap: anywhere; }
+.tr-lin a { color: var(--testo); }
+.tr-mappa.stretta .tr-nodo { padding: 6px 9px; }
+.tr-mappa.stretta .tr-nodo b { font-size: 14px; hyphens: auto; overflow-wrap: anywhere; }
+.tr-mappa.stretta .tr-nodo small { font-size: 11.5px; }
+
+/* scontri */
+.tr-nemico { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--linea); }
+.tr-nemico b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tr-nemico input { width: 76px; flex: none; text-align: center; }
+.tr-esito-n { font: 500 18px/1.25 var(--serif); }
+.tr-lotta { padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--master-linea); background: var(--bg-2); margin-bottom: 18px; }
+.tr-lotta b { display: block; font: 500 20px/1.25 var(--serif); margin-top: 4px; }
+.tr-lotta p { margin: 6px 0 0; }
+.tr-giro { margin: 8px 0 -6px; font-style: normal; }

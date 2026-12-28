@@ -1,7 +1,7 @@
 {
   "name": "Rokolam's Lab",
   "short_name": "Rokolam's Lab",
-  "description": "Hub Suite: Simulatore di Mappe e Story & Sceneggiatura.",
+  "description": "Hub Suite: Simulatore di Mappe e Regista della storia.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",

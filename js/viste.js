@@ -4,7 +4,7 @@
   const Lab = root.Lab, { h, icona, avviso, Archivio, uid, Mappa, Motore } = Lab, S = Lab.S, Viste = Lab.Viste;
   const tocca = () => Lab.tocca(), ridisegna = () => Lab.ridisegna();
 
-  const TIPI = [['mondo', 'Mondo', 'Mondo'], ['fazione', 'Fazione', 'Fazioni'], ['razza', 'Razza', 'Razze'], ['personaggio', 'Personaggio', 'Personaggi'], ['luogo', 'Luogo', 'Luoghi'], ['regola', 'Regola', 'Regole'], ['segreto', 'Segreto del master', 'Segreti'], ['nota', "Nota d'autore", "Note d'autore"]];
+  const TIPI = [['mondo', 'Mondo', 'Mondo'], ['fazione', 'Fazione', 'Fazioni'], ['razza', 'Razza', 'Razze'], ['personaggio', 'Personaggio', 'Personaggi'], ['luogo', 'Luogo', 'Luoghi'], ['missione', 'Missione', 'Missioni'], ['evento', 'Evento', 'Eventi'], ['oggetto', 'Oggetto', 'Oggetti'], ['regola', 'Regola', 'Regole'], ['segreto', 'Segreto del master', 'Segreti'], ['nota', "Nota d'autore", "Note d'autore"]];
   // Segreti e note d'autore sono sempre e solo del master. Una nota, in più, non entra mai in una scena: è un appunto di chi scrive.
   const riservato = tipo => tipo === 'segreto' || tipo === 'nota';
   const tipoNome = t => (TIPI.find(x => x[0] === t) || TIPI[0])[1];
@@ -30,7 +30,7 @@
     if (!await Lab.conferma({ titolo, testo, ok: ok || 'Elimina' })) return false;
     const foto = JSON.stringify(p), qui = location.hash;
     const rifai = await fai();                                  // restituisce, se serve, come rimettere cio' che sta fuori dal progetto (le immagini)
-    const n = Motore.pulisci(p, new Set(Object.keys(S.mini)));
+    const n = Motore.pulisci(p, new Set(Object.keys(S.mini))) + Lab.Trama.pulisci(p);
     tocca(); annullabile(p, foto, fatto + (n ? ' · riferimenti aggiornati' : ''), rifai, qui);
     if (vaiA) Lab.vai(vaiA, true); else ridisegna();
     return true;
@@ -66,6 +66,8 @@
       fai: async () => { const rifai = await togliImmagini(scene.flatMap(s => s.immagini || [])); const via = new Set(scene.map(s => s.id)); p.scene = p.scene.filter(s => !via.has(s.id)); return rifai; },
       fatto: uno ? 'Scena eliminata' : scene.length + ' scene eliminate', vaiA }); };
 
+  Lab.eliminaScene = eliminaScene;
+
   function duplicaScheda(p, c) { const n = copia(c); n.id = uid('l'); n.nome = (c.nome || 'Senza nome') + ' (copia)'; p.lore.push(n);
     for (const id of n.collegamenti || []) { const o = p.lore.find(x => x.id === id); if (o) { o.collegamenti = o.collegamenti || []; if (!o.collegamenti.includes(n.id)) o.collegamenti.push(n.id); } }
     tocca(); return n; }
@@ -80,7 +82,7 @@
 
   function nav(p, att) {
     const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null, 'data-g': 'nav-' + r }, icona(ic), n);
-    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('scene', 'Scene', 'scene'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
+    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('scene', 'Scene', 'scene'), voce('trama', 'Trama', 'trama'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
   }
   const barraP = (p, sotto, indietro, azioni, aiuto) => Lab.barra({ titolo: p.titolo, sotto, indietro: indietro || (() => Lab.vai('story')), vista: true, azioni: [Lab.Guida.tasto(aiuto || sotto.toLowerCase()), azioni] });
 
@@ -88,6 +90,10 @@
     const v = r[0] || 'scene';
     if (v === 'scena') { const s = p.scene.find(x => x.id === r[1]); if (s) return vistaScena(p, s); }
     if (v === 'scheda') { const c = p.lore.find(x => x.id === r[1]); if (c) return vistaScheda(p, c); }
+    if (v === 'trama' || v === 'regia' || v === 'prova') {
+      if (!S.master) return { barra: barraP(p, 'Trama'), nav: nav(p, 'trama'), main: h('main', h('div.vuoto', h('h2', 'La trama è di chi scrive'), h('p', 'Rami, finali e chi muore non si vedono nella vista Giocatore. Tocca «Giocatore» in alto per tornare a Master.'))) };
+      const pezzi = { barra: barraP, nav, piega }, s = v === 'regia' && p.scene.find(x => x.id === r[1]);
+      return s ? Lab.TramaViste.regia(p, s, pezzi) : v === 'prova' ? Lab.TramaViste.prova(p, pezzi) : Lab.TramaViste.pagina(p, pezzi); }
     if (v === 'lore') return vistaLore(p);
     if (v === 'mappa') return vistaMappa(p);
     if (v === 'esporta') return vistaEsporta(p);
@@ -194,13 +200,12 @@
       h('option', { value: '' }, 'Automatico: lo legge dal testo'), Motore.INTENTI.map(([id, n]) => h('option', { value: id, selected: s.intento === id }, n)));
     const pLett = piega('lettura', 'Lettura', '', false, letta, Lab.campo('Tipo di scena', selInt, 'di solito basta l\'automatico'));
     let accendiFlag = () => { };
-    const aggPil = () => { accendiFlag(); const x = Motore.pilastri(p, s), nf = ereditati.filter(usato).length, ai = Lab.AI.attiva();
+    const aggPil = () => { accendiFlag(); const x = Motore.pilastri(p, s), nf = ereditati.filter(usato).length;
       pilastri.replaceChildren(
         h('div' + (x.lore ? '.ok' : ''), h('b', 'Lore'), x.lore ? p.lore.length + ' schede' : 'vuota'),
         h('div' + (x.mappa ? '.ok' : ''), h('b', 'Mappa'), !x.mappa ? 'non caricata' : x.mappaLuogo ? 'luogo agganciato' : 'caricata'),
         h('div' + (nf ? '.ok' : ''), h('b', 'Flag'), nf ? nf + (nf === 1 ? ' attivo' : ' attivi') : 'nessuno'),
-        h('div' + (x.input ? '.ok' : ''), h('b', 'Testo'), x.input ? 'scritto' : 'da scrivere'),
-        h('div' + (ai ? '.ok' : ''), h('b', 'AI'), ai ? 'attiva' : 'off'));
+        h('div' + (x.input ? '.ok' : ''), h('b', 'Testo'), x.input ? 'scritto' : 'da scrivere'));
       if (!x.input) { pLett.stato('scrivi la scena'); letta.replaceChildren(h('p.nota', { style: 'margin-top:0' }, 'Quando scrivi cosa succede, qui vedi come viene letta la scena: che tipo di momento è, se c\'è un conflitto in corso, chi parla con chi.')); return; }
       const L = Motore.lettura(p, s), P = L.protagonista, riga = (k, v) => v ? [h('dt', k), h('dd', v)] : null;
       const stesso = L.intento.nome.toLowerCase() === L.livelloNome.toLowerCase(), daConto = !!(L.conto && L.conto.attivo);
@@ -277,16 +282,14 @@
         info: [['Scena', s.titolo || 'Senza titolo'], ['Progetto', p.titolo], m.nome ? ['File', m.nome] : null, m.nota ? ['Nota', m.nota] : null, m.descr ? ['Descrizione', m.descr] : null].filter(Boolean) }); };
       grande.addEventListener('click', ingrandisci); grande.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ingrandisci(); } });
       const agg = async campi => { Object.assign(m, campi); const i = await Archivio.immagine(id); if (i) { Object.assign(i, campi); await Archivio.salvaImmagine(i); } };
-      const analizza = async ev => { const bt = ev.currentTarget; bt.classList.add('attesa'); try { const i = await Archivio.immagine(id), r = await Lab.AI.analizzaImmagine(i, p, s); await agg({ descr: r.descrizione, spunti: r.spunti }); avviso('Spunti ricavati dall\'immagine'); ridisegna(); } catch (e) { avviso(e.message, 'errore'); bt.classList.remove('attesa'); } };
       fotoDet = h('div.foto-det', grande, h('div.dentro',
         Lab.area(m.nota, v => { agg({ nota: v }); }, { ph: 'Che cosa mostra? Una riga basta.', aria: 'Nota sull\'immagine' }),
         m.descr ? h('p.nota', m.descr) : null,
-        m.spunti.length ? h('div', h('div.eti', { style: 'margin-top:14px' }, 'Spunti ricavati dall\'AI'), h('ul', m.spunti.map(x => h('li', x)))) : null,
+        m.spunti.length ? h('div', h('div.eti', { style: 'margin-top:14px' }, 'Spunti dall\'immagine'), h('ul', m.spunti.map(x => h('li', x)))) : null,
         h('div.fila', { style: 'margin-top:14px' },
           h('button.btn.piccolo', { onclick: ingrandisci }, icona('cerca', 'p'), 'Ingrandisci'),
-          Lab.AI.attiva() ? h('button.btn.piccolo', { onclick: analizza }, icona('scintilla', 'p'), m.spunti.length ? 'Analizza di nuovo' : 'Analizza con AI') : null,
           h('button.btn.piccolo.peri', { onclick: () => togliFoto(id) }, icona('cestino', 'p'), 'Togli')),
-        Lab.AI.attiva() ? null : h('p.nota', 'Resta allegata alla scena come riferimento visivo. Con l\'AI collegata (Impostazioni) puoi anche ricavarne spunti narrativi.'))); }
+        h('p.nota', 'Resta allegata alla scena come riferimento visivo.'))); }
     const pFoto = piega('foto', 'Immagini di riferimento', foto.length ? foto.length + (foto.length === 1 ? ' allegata' : ' allegate') : 'nessuna', false, fotoGr, fotoDet, foto.length ? h('p.nota', 'Tieni premuta un\'immagine per modificarne la nota o eliminarla.') : null);
 
     // --- generazione ---
@@ -298,23 +301,17 @@
     const generaLocale = async () => { if (!haTesto()) return avviso('Scrivi prima cosa sta succedendo.', 'errore'); if (!await prima()) return;
       const fai = () => { s.variante = s.rami ? (s.variante || 0) + 1 : 0; s.rami = Motore.genera(p, s, s.variante, true); s.varianti = { A: s.variante, B: s.variante, C: s.variante }; azzera(); };
       if (s.rami) conAnnulla('Tre strade rigenerate', fai); else { fai(); tocca(); ridisegna(); } scorri(); };
-    const generaAI = async ev => { if (!haTesto()) return avviso('Scrivi prima cosa sta succedendo.', 'errore'); if (!await prima()) return; const bt = ev.currentTarget; bt.classList.add('attesa');
-      try { const visivi = s.immagini.map(id => S.mini[id]).filter(Boolean).map(m => [m.nota, m.descr, ...(m.spunti || [])].filter(Boolean).join(' · ')).filter(Boolean);
-        const nuovi = await Lab.AI.generaRami(p, s, visivi), fotoP = JSON.stringify(p), qui = location.hash, cera = !!s.rami;
-        s.rami = nuovi; azzera(); tocca(); if (cera) annullabile(p, fotoP, 'Tre strade scritte dall\'AI', null, qui); else avviso('Tre strade scritte dall\'AI'); ridisegna(); scorri(); }
-      catch (e) { avviso(e.message + ' Puoi usare il motore locale.', 'errore'); bt.classList.remove('attesa'); } };
     const viaRami = () => elimina(p, { titolo: 'Eliminare le tre strade?', testo: 'La scena resta, con il suo testo e le immagini. Spariscono le tre proposte, i dialoghi, la scelta fatta e i flag che ne venivano.', fai: () => { s.rami = null; azzera(); }, fatto: 'Strade eliminate' });
 
     aggPil();
-    const colForm = h('div.col-form',
+    const colForm = h('div.col-form', S.master ? Lab.TramaViste.facce(p, s, 'scena') : null,
       Lab.campo('Titolo della scena', Lab.testo(s.titolo, v => { s.titolo = v; tocca(); }, { cls: '.grande', ph: 'Scena ' + (idx + 1) })),
       segna(Lab.campo('Cosa sta succedendo in questo momento?', Lab.area(s.momento, v => { s.momento = v; tocca(); aggPil(); }, { cls: '.prosa', righe: 4, ph: 'Due o tre frasi: chi fa cosa, cosa c\'è in gioco. Nomina luoghi, fazioni e personaggi: vengono riconosciuti.' })), 'momento'),
       h('div.pieghe', segna(pLett, 'lettura'), segna(pPg, 'personaggi'), pLuogo, pTono, segna(pFlag, 'ereditati'), pFoto),
       pilastri,
       h('div.genera',
         h('button.btn.pri.largo', { 'data-g': 'genera', onclick: generaLocale }, icona('rigenera'), s.rami ? 'Rigenera le 3 strade' : 'Genera le 3 strade'),
-        Lab.AI.attiva() ? h('button.btn.largo', { onclick: generaAI }, icona('scintilla'), 'Genera con AI') : null,
-        h('p.nota', { style: 'margin-top:2px' }, Lab.AI.attiva() ? 'La prima usa il motore locale, senza rete. La seconda manda Lore, mappa e scena alla tua AI.' : 'Motore locale: nessuna rete, nessun costo. Incrocia Lore, mappa, flag e il tuo testo. AI facoltativa: spenta.')));
+        h('p.nota', { style: 'margin-top:2px' }, 'Motore locale: nessuna rete, nessun costo. Incrocia Lore, mappa, flag e il tuo testo.')));
 
     // --- colonna delle strade ---
     const colRami = h('div.col-rami');
@@ -463,7 +460,7 @@
     const main = h('main',
       Lab.campo('Nome', Lab.testo(c.nome, v => { c.nome = v; tocca(); }, { cls: '.grande', ph: per ? 'Nome del personaggio' : 'Nome' })),
       Lab.campo('Tipo', tipoSel),
-      c.tipo === 'nota' ? h('p.nota', { style: 'margin-top:0' }, "Appunti per te: una nota d'autore non entra mai nelle scene, nei dialoghi né nel testo passato all'AI, e i giocatori non la vedono. Usala per le cose non ancora decise.") : null,
+      c.tipo === 'nota' ? h('p.nota', { style: 'margin-top:0' }, "Appunti per te: una nota d'autore non entra mai nelle scene né nei dialoghi, e i giocatori non la vedono. Usala per le cose non ancora decise.") : null,
       Lab.campo('In una frase', Lab.area(c.sommario, v => { c.sommario = v; tocca(); }, { righe: 2, ph: per ? 'Chi è, in una riga.' : c.tipo === 'nota' ? 'La cosa da decidere, in una riga.' : 'L\'essenziale, in una riga. È la frase che entra nelle scene.' }), c.tipo === 'nota' ? 'resta fuori dalle scene' : 'entra nelle scene'),
       per ? Lab.campo('Ruolo', Lab.testo(c.ruolo, v => { c.ruolo = v; tocca(); }, { ph: 'Cosa sa fare, che posto occupa' })) : null,
       per ? Lab.campo('Razza o sottorazza', selRazza, razze.length ? (popC ? [popC.naturaNome ? 'natura ' + popC.naturaNome.toLowerCase() : null, popC.longevita ? 'longevità ' + popC.longevita : null].filter(Boolean).join(' · ') || 'dalle schede Razza' : 'dalle schede Razza') : 'crea prima una scheda di tipo Razza') : null,
@@ -482,6 +479,7 @@
       Lab.campo('Dettagli', Lab.area(c.testo, v => { c.testo = v; tocca(); }, { cls: '.prosa', righe: 4, ph: 'Tutto il resto: storia, aspetto, rapporti.' })),
       h('div.solo-master', { 'data-g': 'segreto' }, h('div.eti', icona('lucchetto'), 'Segreto, solo master'), Lab.area(c.segreto, v => { c.segreto = v; tocca(); }, { righe: 2, ph: 'Quello che i giocatori non devono sapere.', aria: 'Segreto' }),
         h('label.spunta', (() => { const i = h('input', { type: 'checkbox', checked: !!c.soloMaster, disabled: riservato(c.tipo), onchange: () => { c.soloMaster = i.checked; tocca(); } }); return i; })(), h('span', 'Tutta la scheda è solo per il master', h('small', 'Sparisce dalla vista Giocatore e dal PDF dei giocatori.')))),
+      S.master ? Lab.TramaViste.sezScheda(p, c) : null,
       Lab.sez('Schede collegate', h('button', { onclick: () => { ui.collega = !ui.collega; ridisegna(); } }, ui.collega ? 'Chiudi' : 'Collega'),
         legate.length ? h('div.chips', legate.map(o => h('span.chip' + (eSegreta(o) ? '.m' : '.on'), h('a', { href: '#/' + base(p) + 'scheda/' + o.id, style: 'color:inherit;text-decoration:none' }, o.nome || 'Senza nome'), h('button.x', { 'aria-label': 'Scollega ' + o.nome, onclick: () => stacca(o) }, icona('chiudi'))))) : h('p.nota', { style: 'margin-top:0' }, 'Nessun collegamento. I collegamenti dicono al motore chi sta con chi.'), pan),
       p.mappa ? Lab.sez('Sulla mappa', c.mappa ? h('button', { onclick: () => { c.mappa = null; tocca(); ridisegna(); } }, 'Stacca') : null,
@@ -602,7 +600,7 @@
         h('a.btn.pri.largo', { href: '#/' + base(p) + 'stampa/' + ui.pdfVista, style: 'margin-top:16px' }, icona('stampa'), 'Apri l\'anteprima di stampa'),
         h('p.nota', 'Nell\'anteprima tocca «Stampa o salva PDF». Su iPhone: nella finestra di stampa allarga l\'anteprima con due dita, poi Condividi e «Salva su File». Su computer: scegli «Salva come PDF» come stampante.')),
       Lab.sez('Backup del progetto', null, h('p.sotto', { style: 'margin-top:0' }, 'Un solo file JSON con Lore, mappa, scene, flag e immagini. Serve per mettere al sicuro il lavoro e per spostarlo tra telefono e computer.'),
-        h('div.fila', { style: 'margin-top:14px' }, h('button.btn', { onclick: () => scaricaBackup(p) }, icona('esporta'), 'Scarica il backup'), Lab.tastoFile('.btn', '.json,application/json', false, Lab.importaBackup, 'Ripristina da file'))),
+        h('div.fila', { style: 'margin-top:14px' }, h('button.btn', { onclick: () => scaricaBackup(p) }, icona('esporta'), 'Scarica il backup'), Lab.CervelloViste.disponibile() ? h('button.btn', { onclick: () => Lab.CervelloViste.porta({ tipo: 'rokolams-lab-backup', versione: 1, progetto: p }).catch(e => avviso(e.message, 'errore')) }, icona('scintilla'), 'Porta nel banco di scrittura') : null, Lab.tastoFile('.btn', '.json,application/json', false, Lab.importaBackup, 'Ripristina da file'))),
       Lab.sez('Zona delicata', null, h('button.btn.peri', { onclick: async () => { if (!await Lab.conferma({ titolo: 'Eliminare il progetto «' + p.titolo + '»?', testo: 'Viene tolto da questo dispositivo con Lore, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si recupera.' })) return; await Lab.eliminaProgetti([p]); Lab.vai('story', true); } }, icona('cestino'), 'Elimina il progetto')));
     return { barra: barraP(p, 'Esporta'), main, nav: nav(p, 'esporta') };
   }

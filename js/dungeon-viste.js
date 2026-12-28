@@ -146,7 +146,7 @@
     return crea(nomePunto(pt), parDaPunto(p, pt, z.seme), Object.assign(origineDi(p, pt, z.seme), { zona: { lato: pt.zona.lato, passo: pt.zona.passo, cose: pt.zona.cose } }));
   }
   async function caricaZona(files) { const f = files && files[0]; if (!f) return; let j; try { j = JSON.parse(await Lab.leggiTesto(f)); } catch { return avviso('Il file non è un JSON valido.', 'errore'); }
-    if (!Lab.Mappa.eZona(j)) return avviso(Lab.Mappa.eMappaSimulatore(j) ? 'Questo è un mondo intero: caricalo nella scheda Mappa di un progetto di Story.' : 'Questo file non è una zona esportata dal Simulatore.', 'errore');
+    if (!Lab.Mappa.eZona(j)) return avviso(Lab.Mappa.eMappaSimulatore(j) ? 'Questo è un mondo intero: caricalo nella scheda Mappa di un progetto del Regista.' : 'Questo file non è una zona esportata dal Simulatore.', 'errore');
     return daZona(j); }
   // Zona dal simulatore: quella appena esportata dentro l'hub, oppure un file.
   const bloccoZona = () => h('div.dg-zona', { style: 'margin-top:16px' },
@@ -155,8 +155,8 @@
     h('p.nota', 'Per il dettaglio vero a 50 km: nel simulatore apri Vista → «Esplora fino a 50 km», tieni premuto sul punto e scegli «Esporta la zona». Qui diventa un dungeon con quota, acqua e luoghi di quei 58 km.'));
   async function sezMappa(ui) {
     const progetti = (await Archivio.progetti()).filter(p => p.mappa && p.mappa.luoghi && p.mappa.luoghi.length).sort((a, b) => (b.aggiornato || '').localeCompare(a.aggiornato || ''));
-    if (!progetti.length) return Lab.sez('Da un luogo della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Quando un progetto di Story ha una mappa del Simulatore, qui scegli una caverna, una rovina o un insediamento e il dungeon nasce da lì: stesso luogo, stessa pianta.'),
-      h('div.fila', { style: 'margin-top:12px' }, h('a.btn.piccolo', { href: '#/story' }, icona('scene', 'p'), 'Apri Story'), h('a.btn.piccolo', { href: '#/simulatore' }, icona('mappa', 'p'), 'Apri il simulatore')), bloccoZona());
+    if (!progetti.length) return Lab.sez('Da un luogo della mappa', null, h('p.nota', { style: 'margin-top:0' }, 'Quando un progetto del Regista ha una mappa del Simulatore, qui scegli una caverna, una rovina o un insediamento e il dungeon nasce da lì: stesso luogo, stessa pianta.'),
+      h('div.fila', { style: 'margin-top:12px' }, h('a.btn.piccolo', { href: '#/story' }, icona('scene', 'p'), 'Apri Regista'), h('a.btn.piccolo', { href: '#/simulatore' }, icona('mappa', 'p'), 'Apri il simulatore')), bloccoZona());
     const p = progetti.find(q => q.id === ui.prog) || progetti[0], M = p.mappa, voci = Lab.Mappa.voci(M, S.master).filter(v => v.id[0] === 's');
     const GR = [['caverne', 'Caverne'], ['rovine', 'Rovine'], ['insediamenti', 'Insediamenti']].filter(g => voci.some(v => v.gruppo === g[0])).concat([['punto', 'Un punto']]);
     if (!GR.some(g => g[0] === ui.gr)) ui.gr = GR[0][0];

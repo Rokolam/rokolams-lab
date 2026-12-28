@@ -326,6 +326,36 @@
       zona: { seme: z.seme, lato: z.lato_km, passo: g.passo_m || null, cose: dett.map(voce) } };
   }
 
+  // ---------- il sito: quello che la mappa consegna a chi costruisce un luogo ----------
+  // Accordo con Luoghi in docs/MAPPA_LUOGO_TRAMA.md. o: { luogo, zona, master, epoca }. Quello che la mappa non sa resta null: lo inventa chi costruisce, dal seme.
+  // «verso» dice sempre dove sta la cosa vista dal sito (in «punto» il campo dir e' il contrario).
+  const rosa = (est, nord) => ROSA[Math.round(Math.atan2(est, nord) / Math.PI * 4 + 8) % 8];
+  function sito(M, lat, lon, o) {
+    o = o || {}; const z = eZona(o.zona) ? o.zona : null, l = o.luogo ? M && M.luoghi.find(x => x.id === o.luogo) : null; if (o.luogo && (!l || (l.nascosto && !o.master))) return null;
+    if (z) { lat = +z.centro.lat; lon = +z.centro.lon; } else if (l) { lat = l.lat; lon = l.lon; }
+    const pt = z ? daZona(z, o.master, M) : punto(M, lat, lon, o.master); if (!pt) return null;
+    const P = z ? z.punto || {} : {}, R = M ? M.pianeta.raggio : 6371, F = M && (!z || String(M.fonte.seme) === String(z.seme)) ? M.fonte : {}, un = v => v == null ? null : Math.round(v * 10) / 10;
+    let acqua = null, strada = null, pendenza = null;
+    const tieni = (v, tipo, nome, est, nord) => { const km = Math.hypot(est, nord); return !v || km < v._km ? { tipo, nome: nome || null, km: un(km), verso: km < 0.5 ? null : rosa(est, nord), _km: km } : v; };
+    if (z) { const g = z.griglia, n = g.lato, m = n >> 1, p = (g.passo_m || 900) / 1000, LEG = g.acqua_legenda || ['terra', 'mare', 'lago', 'lago salato', 'fiume'];
+      if (g.acqua) g.acqua.forEach((a, i) => { if (a && LEG[a]) acqua = tieni(acqua, LEG[a], null, (i % n - m) * p, (m - Math.floor(i / n)) * p); });
+      for (const f of z.fiumi || []) for (const q of f.punti || []) acqua = tieni(acqua, 'fiume', f.nome, q.x_km, q.y_km);
+      for (const s of z.strade || []) for (const q of s.punti || []) { const v = tieni(strada, s.tipo, null, q.x_km, q.y_km); if (v !== strada) strada = Object.assign(v, { attiva: s.stato === 'active' || s.stato === 'attiva' }); }
+      const Q = g.quota_sul_mare_m; if (Q) { const e = (Q[m * n + m + 1] - Q[m * n + m - 1]) / (2000 * p), v = (Q[(m - 1) * n + m] - Q[(m + 1) * n + m]) / (2000 * p), t = Math.hypot(e, v); pendenza = { percento: Math.round(t * 100), scende_verso: t < 0.01 ? null : rosa(-e, -v), su_metri: Math.round(2000 * p) }; } }
+    else { if (pt.fiume) { const f = M.fiumi.find(x => x.id === pt.fiume.id); let b = null, bd = 1e9; for (const q of f.pts || []) { const d = distKm(pt, { lat: q[0], lon: q[1] }, R); if (d < bd) { bd = d; b = { lat: q[0], lon: q[1] }; } } acqua = { tipo: 'fiume', nome: f.derivato ? null : f.nome, km: pt.fiume.km, verso: pt.fiume.km < 1 ? null : direzione(pt, b) }; }
+      if (pt.costa && !pt.mare) { const g = M.rilievo || M.maschera, a = 72 / g.h, b = 144 / g.w / Math.max(0.3, Math.cos(lat * DEG)); let e = 0, n = 0; for (const [y, x] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const la = Math.max(-89.5, Math.min(89.5, lat + y * a)); if (M.rilievo ? quota(M, la, lon + x * b) <= 0 : classe(M, la, lon + x * b) === 0) { n += y; e += x; } } acqua = { tipo: 'mare', nome: null, km: null, verso: e || n ? rosa(e, n) : null }; }
+      if (l) { const v = attorno(M, l.id, o.master).strade[0]; if (v) strada = { tipo: null, nome: 'verso ' + v.verso.nome, km: 0, verso: direzione(l, v.verso), attiva: v.stato === 'attiva' }; } }
+    for (const v of [acqua, strada]) if (v) delete v._km;
+    const vic = pt.noto && pt.noto.km > 0 ? (() => { const w = M && M.luoghi.find(x => x.id === pt.noto.id); return { nome: pt.noto.nome, tipo: pt.noto.tipo, km: pt.noto.km, verso: pt.noto.verso || (w ? direzione(pt, w) : null) }; })() : null;
+    const gente = l ? { razza: l.razza || null, popolo: l.sottorazza || null, natura: l.natura || null } : { razza: pt.regno ? pt.regno.razza : null, popolo: pt.regno ? pt.regno.sottorazza : null, natura: null };
+    return { formato: 'rokolam-sito', versione: 1, mondo: { seme: z ? z.seme : F.seme, impronta: F.ricetta ? F.ricetta.impronta_mondo || null : null, anno: F.anno != null ? F.anno : null },
+      da: z ? 'zona' : l ? 'luogo' : 'punto', lat, lon, punto: (Math.round(lat * 20) / 20).toFixed(2) + ',' + (Math.round(lon * 20) / 20).toFixed(2), segreto: !!(l && l.nascosto),
+      luogo: l ? { id: l.id, nome: l.nome, tipo: l.tipo, stato: l.stato, descr: l.descr || null, abitanti: l.pop || null, capitale: !!l.capitale, porto: !!l.porto, fortezza: !!l.fortezza, costruttori: l.sottorazzaOrig || l.razzaOrig || null } : null,
+      terreno: { bioma: pt.bioma || (l && l.bioma) || null, quota: pt.quota, mare: !!pt.mare, costa: !!pt.costa, terra: pt.terra || null, monti: pt.monti || null }, pendenza, acqua, strada, vicino: vic,
+      clima: { temperatura: un(P.temperatura_C != null ? P.temperatura_C : l ? l.temp : null), pioggia: P.pioggia_mm != null ? P.pioggia_mm : l && l.pioggia != null ? l.pioggia : null, vento: null },
+      gente: Object.assign(gente, { regno: pt.regno && (pt.regno.esatto || l) ? pt.regno.nome : null, regione: pt.regione || (l && l.regione) || null }), epoca: o.epoca || null };
+  }
+
   // ---------- interrogazione ----------
   const perId = (M, id) => M ? (M.luoghi.find(l => l.id === id) || M.fiumi.find(f => f.id === id) || M.conflitti.find(c => c.id === id) || M.risorse.find(r => r.id === id) || (M.regioni || []).find(g => g.id === id) || (M.fazioni || []).find(z => z.id === id) || null) : null;
   const fineFiume = f => f.fine === 'fiume' ? 'confluisce in un altro fiume' : f.mare ? 'sfocia in mare' : 'finisce in un lago';
@@ -421,7 +451,7 @@
       interrotte: M.strade.filter(s => s.stato !== 'attiva').length, toponimi: M.toponimi.length, regioni: (M.regioni || []).length, fazioni: (M.fazioni || []).length };
   }
 
-  const api = { importa, eMappaSimulatore, eMaster, eZona, daZona, politica, punto, quota, campo, gradi, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT, tipoLuogo };
+  const api = { importa, eMappaSimulatore, eMaster, eZona, daZona, sito, politica, punto, quota, campo, gradi, voci, attorno, scheda, conteggi, perId, regno, forme, luogoForme, distKm, direzione, kmTesto, giorniTesto, TIPO_IT, STATO_IT, tipoLuogo };
   root.Lab = root.Lab || {}; root.Lab.Mappa = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
