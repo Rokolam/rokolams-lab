@@ -307,6 +307,30 @@
     return { barra: barra({ titolo: 'Impostazioni', sotto: "Rokolam's Lab", indietro: () => Lab.indietro('') }), main };
   }
 
+  // ---------- aggiornamento automatico ----------
+  // Si guarda se c'e' una versione nuova all'apertura, quando si torna sull'app e, se resta davanti, ogni mezz'ora. Se nessuno sta facendo qualcosa si ricarica da sola; altrimenti lo dice, e decide chi la usa.
+  const Agg = { nato: Date.now(), via: 0, ultimo: 0, toccato: false, OGNI: 30 * 60000, FERMO: 60000 };
+  const occupato = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.velo.aperto, .visore, .gd-carta, .su-provando') || document.documentElement.classList.contains('su-provando') || /^(cervello|simulatore)|\/prova$/.test(rotta().join('/')); };
+  async function ricarica(v) {
+    Lab.salvaSubito(); try { sessionStorage.setItem('lab.agg', v); } catch { return; }   // una volta sola per versione: se qualcosa va storto non gira in tondo
+    // I file nuovi si chiedono tutti prima di ricaricare: il browser li tiene in tasca dieci minuti, e meta' vecchi e meta' nuovi non vanno d'accordo.
+    const pag = await (await fetch('index.html', { cache: 'reload' })).text(), file = [...pag.matchAll(/(?:src|href)="((?:js|css|demo)\/[^"]+)"/g)].map(m => m[1]);
+    const esiti = await Promise.all(file.map(f => fetch(f, { cache: 'reload' }).then(r => r.ok))); if (!esiti.every(Boolean)) { sessionStorage.removeItem('lab.agg'); return; }
+    await new Promise(r => setTimeout(r, 500)); location.reload();
+  }
+  async function aggiorna(daSola) {
+    if (location.protocol === 'file:' || navigator.onLine === false || Date.now() - Agg.ultimo < 20000) return; Agg.ultimo = Date.now();
+    try {
+      const r = await fetch('js/base.js', { cache: 'no-store' }), v = r.ok && (/Lab\.VERSIONE = '([^']+)'/.exec(await r.text()) || [])[1]; if (!v || v === Lab.VERSIONE) return;
+      let fatta; try { fatta = sessionStorage.getItem('lab.agg') === v; } catch { fatta = true; }
+      if (daSola && !fatta && !Agg.toccato && !occupato()) return await ricarica(v);
+      avviso('È pronta la versione ' + v, '', { eti: 'Aggiorna', fai: () => ricarica(v) });
+    } catch { /* senza rete: si riprova la prossima volta */ }
+  }
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { Agg.toccato = true; }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { Agg.via = Date.now(); return; } const fermo = Date.now() - Agg.via > Agg.FERMO; if (fermo) Agg.toccato = false; aggiorna(fermo); });
+  setInterval(() => { if (!document.hidden) aggiorna(false); }, Agg.OGNI);
+
   // ---------- avvio ----------
   addEventListener('DOMContentLoaded', () => {
     // ?esempio=master|giocatore apre l'anteprima di stampa dell'esempio senza toccare l'archivio (serve a produrre il PDF dimostrativo).
@@ -314,6 +338,7 @@
     if (es) { S.p = creaEsempio(true); S.mini = {}; S.ui = {}; S.master = es !== 'giocatore'; history.replaceState(null, '', location.pathname + location.search + '#/p/p_demo/stampa/' + (S.master ? 'master' : 'giocatore')); }
     try { localStorage.removeItem('lab.ai'); } catch { /* niente da togliere */ }   // la chiave del vecchio connettore AI, che non esiste piu'
     disegna();
+    if (!es) { let v; try { v = sessionStorage.getItem('lab.agg'); } catch { /* niente */ } if (v === Lab.VERSIONE) { sessionStorage.removeItem('lab.agg'); setTimeout(() => avviso('Aggiornata alla ' + v), 600); } setTimeout(() => aggiorna(true), 1500); }
     if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

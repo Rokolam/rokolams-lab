@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.16.1';
+  Lab.VERSIONE = '1.16.2';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'L\'app si aggiorna da sola, sul telefono e sul computer: quando la riapri o ci torni sopra. Se stai scrivendo non ti interrompe: te lo dice e aggiorni tu.',
     'Regista della storia: la Trama. Scene collegate in una mappa dei rami, scelte con conseguenze, finali, missioni, eventi e oggetti. Funziona anche dal telefono e senza rete.',
     'Regista della storia: se un personaggio muore, quello che dipendeva da lui fallisce, svanisce, cambia o passa a un altro, e l\'app ti chiede di ogni cosa che non hai deciso.',
     'Regista della storia: per chi può morire vedi le due linee, la storia con lui e quella senza, e i punti di non ritorno, dove il finale è ormai deciso. In più, storie secondarie che si incrociano con la principale.',
