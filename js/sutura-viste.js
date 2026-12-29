@@ -94,7 +94,7 @@
     monta(); return box;
   }
   const parDa = st => Object.assign({}, st, { seme: String(st.seme || '').trim() || semeACaso() });
-  const cambioStile = dove => h('div.chips.su-cambio', { role: 'tablist', 'aria-label': 'Stile delle mappe' }, [['sutura', 'Livelli per Sutura'], ['scorri', 'Mappe a salti']].map(([r, n]) => h('a.chip' + (dove === r ? '.on' : ''), { href: '#/' + r, role: 'tab', 'aria-selected': String(dove === r) }, n)));
+  const cambioStile = dove => h('div.chips.su-cambio', { role: 'tablist', 'aria-label': 'Stile delle mappe' }, [['posti', 'Scrivi il posto'], ['sutura', 'Livelli per Sutura'], ['scorri', 'Mappe a salti']].map(([r, n]) => h('a.chip' + (dove === r ? '.on' : ''), { href: '#/' + r, role: 'tab', 'aria-selected': String(dove === r) }, n)));
 
   async function paginaElenco(errore) {
     const lista = await tutte(), ui = S.ui.su = S.ui.su || Object.assign(U.normalizza({}), { seme: '' });
@@ -209,5 +209,5 @@
     return { barra: Lab.barra({ titolo: l.nome.it || 'Livello', sotto: 'Livello per Sutura', indietro: () => Lab.vai('sutura'), azioni: Lab.tastoAltro(l.nome.it || 'Livello', menu) }), main, classe: 'largo su-largo', dopo: () => { colonna.scrollTop = ui.sc || 0; if (ui.centra && ui.zoom !== 'tutta') { const e = mappa.querySelector('[data-st="' + ui.sel + '"]'), a = mappa.getBoundingClientRect(), b = e.getBoundingClientRect(); mappa.scrollLeft = b.left - a.left + b.width / 2 - a.width / 2; mappa.scrollTop = b.top - a.top + b.height / 2 - a.height / 2; } else { mappa.scrollLeft = ui.sx; mappa.scrollTop = ui.sy; } ui.centra = false; ui.sx = mappa.scrollLeft; ui.sy = mappa.scrollTop; scala_(); } };
   }
   async function pagina(r) { if (!r.length) return paginaElenco(); const x = (await tutte()).find(q => q.id === r[0]); return x ? paginaLivello(x) : paginaElenco('Quel livello non c\'è più su questo dispositivo.'); }
-  Lab.SuturaViste = { pagina, conta: async () => (await tutte()).length, crea, tutte, striscia, vista, cambioStile };
+  Lab.SuturaViste = { pagina, aggiungi, conta: async () => (await tutte()).length, crea, tutte, striscia, vista, cambioStile };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

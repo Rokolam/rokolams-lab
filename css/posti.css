@@ -1,0 +1,23 @@
+/* «Scrivi il posto»: la casella, il disegno, la scheda della stanza. */
+.po-casella { display: grid; gap: 10px; margin: 4px 0 8px; }
+.po-casella textarea, .po-frase textarea { width: 100%; font: 400 17px/1.4 var(--sans); padding: 13px 14px; border-radius: var(--r); border: 1px solid var(--linea-2); background: var(--bg-2); color: var(--testo); resize: vertical; min-height: 76px; }
+.po-casella textarea:focus, .po-frase textarea:focus { outline: 2px solid var(--accento); outline-offset: 1px; border-color: transparent; }
+.po-casella .btn { justify-self: start; min-width: 180px; }
+.po-esempi { flex-wrap: wrap; margin-top: 2px; }
+.po-tutti { margin-top: 28px; } .po-tutti summary, .po-filtri summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--testo-2); } .po-tutti p { line-height: 2; color: var(--testo-3); }
+.po-nome { font: inherit; color: var(--testo); padding: 5px 0; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+.po-viste { display: flex; gap: 8px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.po-viste .chips, .po-piani { margin: 0; flex-wrap: wrap; } .po-piani { margin-top: 8px; }
+.po-quadro { position: relative; }
+.po-lente { position: absolute; right: 12px; bottom: 14px; display: flex; border: 1px solid var(--linea-2); border-radius: 10px; background: oklch(0.17 0.008 95 / 0.92); overflow: hidden; } .po-lente button { display: grid; place-items: center; min-width: 44px; height: 42px; font-size: 20px; color: var(--testo); } .po-lente .po-tutta { font-size: 14px; padding: 0 10px; border-inline: 1px solid var(--linea-2); } .po-lente [aria-pressed="true"] { color: var(--accento); }
+.po-mappa { margin-top: 10px; height: 46dvh; min-height: 250px; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; display: flex; border: 1px solid var(--linea-2); border-radius: var(--r); background: oklch(0.15 0.008 95); scrollbar-width: thin; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.po-mappa svg { display: block; flex: none; margin: auto; font-family: var(--sans); } .po-mappa .pd-s { cursor: pointer; outline: none; } .po-mappa .pd-s:focus-visible { filter: brightness(1.3); }
+.po-scheda { margin-top: 18px; } .po-scheda h2 { font: 500 24px/1.15 var(--serif); } .po-scheda h2 + small { display: block; margin-top: 3px; color: var(--testo-3); font-size: 13.5px; } .po-scheda p { margin-top: 10px; line-height: 1.5; max-width: 68ch; } .po-cose { color: var(--testo-2); }
+.po-segni, .po-note { margin: 10px 0 0; padding-left: 18px; line-height: 1.5; color: var(--master); } .po-note { color: var(--testo-2); font-size: 14.5px; }
+.po-porte { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .po-porte .chip small { color: var(--testo-3); } .po-uscita { display: inline-flex; align-items: center; } .po-via { width: 44px; height: 44px; font-size: 20px; color: var(--testo-2); } .po-porte a.chip { text-decoration: none; }
+.po-apri { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .po-apri .po-no { opacity: 0.5; }
+.po-frase, .po-capito { margin-top: 26px; } .po-frase .fila { margin-top: 10px; } .po-capito .chips { flex-wrap: wrap; } .po-frase .eti, .po-capito .eti { margin-bottom: 9px; }
+.po-x { margin-left: 7px; color: var(--testo-3); } .po-ignota { border-style: dashed; border-color: var(--master); color: var(--master); } .po-scelte { flex-wrap: wrap; margin: 12px 0; }
+.po-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .po-azioni { margin-top: 26px; flex-wrap: wrap; } .po-solo { display: flex; gap: 10px; align-items: center; min-height: 44px; } .po-solo input { width: 22px; height: 22px; flex: none; }
+@media (orientation: landscape) and (max-height: 520px) { .po-mappa { height: 66dvh; min-height: 200px; } }
+@media (min-width: 960px) { body.po-largo main.po { max-width: 1680px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 28vw, 440px); gap: 0 28px; align-items: start; } .po-sinistra { position: sticky; top: calc(var(--barra) + 14px); } .po-mappa { height: calc(100dvh - var(--barra) - 150px); } .po-scheda { margin-top: 0; } }

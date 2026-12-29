@@ -2,34 +2,18 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.17.0';
+  Lab.VERSIONE = '1.18.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Nuovo: scrivi il posto e l\'app lo costruisce. «Ospedale abbandonato con seminterrato», «paese sicuro in montagna», «nuraghe con tre capanne»: ogni stanza sta lì per un motivo, e i piani combaciano a blocchi. Si trova in Mappe 2.5D e in Luoghi.',
+    'L\'app ti mostra che cosa ha capito della frase. Se una parola non la conosce te lo chiede: gliela spieghi una volta e se la ricorda.',
+    'Luoghi sicuri: case, rifugi e paesi interi con chi ci vive e i servizi che servono.',
+    'Porte sullo sfondo: tocca una stanza e apri una porta verso un\'altra stanza, solo dove c\'è posto dentro la sagoma dell\'edificio. Oppure una porta verso un altro scenario, da cui si torna indietro.',
+    'Ogni posto si guarda dentro, dietro, da fuori e dall\'alto, e con un tocco diventa un livello 2.5D.',
     'Nuovo: Luoghi. Case, accampamenti, avamposti e rovine, dentro e fuori, in tanti mondi diversi. Tocca una stanza per sapere perché sta lì. I luoghi salvati si riaprono sempre uguali, anche senza rete.',
     'La pagina iniziale è divisa in tre gruppi: mappe, storie, strumenti.',
-    'Regista della storia: il controllo si accorge anche di chi, da morto, fa ancora qualcosa in una riga raccontata. E un progetto ripristinato con la storia già scritta non ti chiede più di scrivere la prima scena.',
-    'L\'app si aggiorna da sola, sul telefono e sul computer: quando la riapri o ci torni sopra. Se stai scrivendo non ti interrompe: te lo dice e aggiorni tu.',
-    'Regista della storia: la Trama. Scene collegate in una mappa dei rami, scelte con conseguenze, finali, missioni, eventi e oggetti. Funziona anche dal telefono e senza rete.',
-    'Regista della storia: se un personaggio muore, quello che dipendeva da lui fallisce, svanisce, cambia o passa a un altro, e l\'app ti chiede di ogni cosa che non hai deciso.',
-    'Regista della storia: per chi può morire vedi le due linee, la storia con lui e quella senza, e i punti di non ritorno, dove il finale è ormai deciso. In più, storie secondarie che si incrociano con la principale.',
-    'Regista della storia: il controllo percorre tutte le strade e trova quelle chiuse, i finali che non si raggiungono e i morti che parlano. Con «Prova la storia» la vivi come chi gioca.',
-    'Regista della storia: gli scontri sono strade della storia. Dici contro chi e che cosa si può perdere; vincere, vincere in tempo, perdere e scappare portano in posti diversi.',
-    'Regista della storia: «Porta in Godot» scarica la storia e il lettore che la fa andare avanti nel gioco, con le stesse scelte, morti e conseguenze.',
-    'Regista della storia: un secondo tutorial, «Impara la Trama», dalla prima strada al finale. Lo trovi nella Guida e nel «?» della Trama.',
-    'Regista della storia: ogni gioco è diviso in categorie (scene, copione, scelte, scontri, personaggi, luoghi, lore), con una ricerca che guarda anche dentro le battute.',
-    'Regista della storia: le battute possono sentirsi anche durante uno scontro, al giro che vuoi. Nel copione si leggono sotto lo scontro.',
-    'Regista della storia: il Banco di scrittura, sul computer. Leggi le scene in italiano e in inglese, approva, correggi o boccia ogni battuta, e il Regista impara solo da quello. Una scena della Trama ci va con un tocco, e le battute approvate tornano al loro posto.',
-    'Regista della storia: il cervello del progetto. Canone, voci, scene, quest e correzioni collegati fra loro, con la mappa e la storia di ogni voce.',
-    'Regista della storia: controlli sui bivi (strade chiuse, variabili dimenticate, testi mancanti) e quanti percorsi genera la storia.',
-    'Tolto il collegamento con le AI a pagamento: niente chiavi e niente costi.',
-    'Livelli per Sutura: corretta la forma «Anello», che con 5 colonne e 2 piani a volte non riusciva a fare un livello.',
-    'Livelli per Sutura: ogni stanza ha un ruolo (sala operatoria, vasche, cucina, sacello) che decide arredi, muro, luce e inquadratura. Il menu «Che stanza è» la riarreda.',
-    'Livelli per Sutura: il ritmo della paura. Sotto la mappa una barra per ogni stanza della strada, da respiro a picco, che cambia mentre sposti le cose.',
-    'Livelli per Sutura: cinque forme (traversata, discesa, pozzo, anello, due ali) e strisce dietro con due porte, che escono in un altro punto della mappa.',
-    'Livelli per Sutura: «Prova» fa camminare un omino nel livello con le velocità del gioco, con cronometro, scale, porte e ritorno. «Fai da solo» percorre la strada per te.',
-    'Livelli per Sutura: «Percorso» mostra la strada vera, dal fusibile al quadro al pezzo, con il tempo stimato.',
-    'Livelli per Sutura: persone giuste per ogni mondo, due posti per la storia, missioni sulle persone, eventi da mettere dove vuoi, paesi con la piazza al centro.',
-    'Livelli per Sutura: sul computer la mappa occupa tutta l\'altezza. Rotella per ingrandire, trascina lo sfondo per spostarti, frecce per cambiare stanza, Ctrl+Z per annullare.'];
+    'Regista della storia: il controllo si accorge anche di chi, da morto, fa ancora qualcosa in una riga raccontata. E un progetto ripristinato con la storia già scritta non ti chiede più di scrivere la prima scena.'
+  ];
 
   // ---------- DOM ----------
   // h('div.classe#id', {attributi}, figli...)  —  on* = ascoltatori, html = innerHTML fidato (solo icone interne).

@@ -62,6 +62,7 @@
       else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
       else if (r[0] === 'luoghi') { pagina = await Lab.LuoghiViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'volto') { pagina = await Lab.VoltoViste.pagina(r.slice(1)); if (mio !== giro) return; }
+      else if (r[0] === 'posti') { pagina = await Lab.PostiViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'sutura') { pagina = await Lab.SuturaViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'scorri') { pagina = await Lab.ScorriViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'dungeon') { pagina = await Lab.DungeonViste.pagina(r.slice(1)); if (mio !== giro) return; }
@@ -114,7 +115,7 @@
   Lab.apriMondo = apriMondo;
 
   async function paginaHub() {
-    const [prog, sim, nLu, nDg, nVo, nSc, nSu] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0)]);
+    const [prog, sim, nLu, nDg, nVo, nSc, nSu0, nPo] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0), Lab.PostiViste.conta().catch(() => 0)]), nSu = nSu0 + nPo;
     const ult = prog.find(p => !p.guida) || prog[0];
     const main = h('main.hub',
       h('div.marchio', h('span.eti', 'Hub Suite'), h('span.eti', { style: 'color:var(--testo-3)' }, 'v' + Lab.VERSIONE)),
@@ -125,11 +126,11 @@
       h('div.moduli',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
-        h('a.modulo', { href: '#/luoghi' }, h('span.n', '02'), h('span.arte', { html: ARTE_LUOGO }), h('h2', 'Luoghi'), h('p', 'Case, accampamenti, avamposti e rovine. Ogni volta una mappa nuova, con la sua logica.'),
+        h('a.modulo', { href: '#/luoghi' }, h('span.n', '02'), h('span.arte', { html: ARTE_LUOGO }), h('h2', 'Luoghi'), h('p', 'Scrivi che posto ti serve, dall\'ospedale al paese sicuro: lo costruisce stanza per stanza.'),
           h('span.stato', nLu ? (nLu === 1 ? '1 luogo salvato' : nLu + ' luoghi salvati') : 'Nessun luogo ancora', h('span.apri', nLu ? 'Apri' : 'Comincia', icona('freccia')))),
         h('a.modulo', { href: '#/dungeon' }, h('span.n', '03'), h('span.arte', { html: ARTE_DUNGEON }), h('h2', 'Dungeon di Zona'), h('p', 'Piante da un seme per ogni ambiente, con schede tattiche e vista Master o Giocatore.'),
           h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia')))),
-        h('a.modulo', { href: '#/sutura' }, h('span.n', '04'), h('span.arte', { html: ARTE_SCORRI }), h('h2', 'Mappe 2.5D'), h('p', 'Livelli di lato per Sutura: stanze, scale e porte verso lo sfondo. E mappe a salti.'),
+        h('a.modulo', { href: '#/posti' }, h('span.n', '04'), h('span.arte', { html: ARTE_SCORRI }), h('h2', 'Mappe 2.5D'), h('p', 'Un posto visto di lato, a blocchi: piani, scale e porte sullo sfondo. Poi diventa un livello del gioco.'),
           h('span.stato', nSu + nSc ? (nSu + nSc === 1 ? '1 mappa salvata' : (nSu + nSc) + ' mappe salvate') : 'Nessuna mappa ancora', h('span.apri', nSu + nSc ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.gruppi',
         h('section', h('h2.eti.gruppo', 'Storie'), h('div.moduli',

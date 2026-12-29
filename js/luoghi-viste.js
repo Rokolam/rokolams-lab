@@ -28,9 +28,11 @@
   async function paginaElenco(errore) {
     const lista = await tutti();
     return { barra: Lab.barra({ titolo: 'Luoghi', sotto: "Rokolam's Lab", indietro: () => Lab.vai('') }), main: h('main',
-      h('div.testa', h('h1.titolone', 'Luoghi'), h('p.sotto', 'Case, accampamenti, avamposti e rovine, dentro e fuori. Ogni stanza sta lì per un motivo, e ogni volta la mappa è nuova.')),
+      h('div.testa', h('h1.titolone', 'Luoghi'), h('p.sotto', 'Scrivi che luogo ti serve, qualunque sia: ospedale, mulino, paese sicuro, nave. Ogni stanza sta lì per un motivo.')),
+      Lab.PostiViste.casella('alto'), await Lab.PostiViste.salvati('I luoghi che hai scritto'),
+      h('h2.eti', { style: 'margin-top:32px' }, 'Case, campi, avamposti e rovine nei dettagli'), h('p.nota', 'Il generatore coi filtri: pianta dall\'alto con mobili, minacce e segni.'),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
-      h('div.fila', h('a.btn.pri', { href: '#/luoghi/nuovo' }, icona('piu'), 'Crea un luogo')),
+      h('div.fila', h('a.btn', { href: '#/luoghi/nuovo' }, icona('piu'), 'Crea un luogo')),
       lista.length ? Lab.sez('Salvati', null, h('div.lista', lista.map(x => Lab.pressione(h('div.riga', h('a.corpo', { href: '#/luoghi/' + x.id, draggable: 'false' }, h('b', x.nome), h('small', sotto(x) + ' · ' + Lab.dataBreve(x.aggiornato))), h('span.fine', Lab.tastoAltro(x.nome, () => menu(x)))), () => menu(x))))) : h('p.nota', 'I luoghi che salvi restano qui, e si riaprono anche senza rete.')) };
   }
   async function paginaLuogo(id) {
