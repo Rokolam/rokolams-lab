@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.20.1';
+  Lab.VERSIONE = '1.20.2';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Luoghi coi filtri: se una storia non sta in piedi in quel luogo ne racconta un\'altra, così nessun luogo resta senza indizi; nelle tende non si parla più di serrature.',
     'Corretto: la pianta dall\'alto di case, capanne e appartamenti non si apriva. Vale anche per quelli già salvati.',
     'Piante: un lucchetto dove una porta è chiusa a chiave, bagni più spesso uno sopra l\'altro, case del futuro che prima non riuscivano.',
     'Scrivi il posto, vista «Dall\'alto»: adesso è una pianta vera, con muri, porte, finestre, scale e mobili, piano per piano. È lo stesso edificio della vista di lato: tocchi una stanza sulla pianta e la ritrovi dentro. Vale per gli edifici; torri, grotte, navi, treni e luoghi all\'aperto restano a blocchi.',
