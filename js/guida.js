@@ -314,7 +314,7 @@
   function primiPassi(p, breve) {
     if (p.guida || p.id === 'p_demo' || memoria('storia').passiVia) return null;
     const pg = p.lore.filter(c => c.tipo === 'personaggio' && (c.nome || '').trim()), piene = p.scene.filter(testoDi), vuota = p.scene.find(s => !testoDi(s));
-    if (piene.length > 1 && p.scene.some(s => s.scelta)) return null;      // storia già avviata: niente da insegnare
+    if (p.scene.length > 1 && (p.scene.some(s => s.scelta) && piene.length > 1 || Lab.Trama && Lab.Trama.usaTrama(p))) return null;      // storia già avviata: niente da insegnare
     const apri = s => () => Lab.vai('p/' + p.id + '/scena/' + (s || Lab.nuovaScena(p)).id);
     const voci = [
       { t: 'Crea due personaggi', d: 'Un nome, come parla, che cosa vuole.' + (pg.length === 1 ? ' Ne manca uno.' : ''), ok: pg.length >= 2, eti: pg.length ? 'Crea il secondo' : 'Crea il primo', fai: () => { const c = p.lore.find(x => x.tipo === 'personaggio' && !(x.nome || '').trim()) || Lab.nuovaScheda('personaggio', ''); if (!p.lore.includes(c)) p.lore.push(c); Lab.tocca(); Lab.vai('p/' + p.id + '/scheda/' + c.id); } },
