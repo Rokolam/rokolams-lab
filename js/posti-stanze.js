@@ -37,7 +37,7 @@ portico|Portico,porticato,loggia|0|0|p|1||colonna panca|Coperto ma aperto: ci si
 passaggio_segreto|Passaggio segreto,stanza segreta,nascondiglio|3|=|c|1||cassa candele|Non compare su nessuna pianta: chi l'ha voluto non l'ha detto a tutti|biblioteca studio
 # casa
 soggiorno|Soggiorno,salotto,salone,sala|1|0|p|1|2-|divano poltrona televisore libreria camino|È la stanza dove si sta insieme quando il lavoro è finito|cucina ingresso
-sala_focolare|Sala del focolare,stanza grande|1|0|p|1|-1|focolare panca tavolo pagliericcio|Si vive tutti attorno al fuoco: qui si cucina, si mangia e si parla|dispensa
+sala_focolare|Sala del focolare,stanza grande|1|0|p|1|-2|focolare panca tavolo pagliericcio|Si vive tutti attorno al fuoco: qui si cucina, si mangia e si parla|dispensa
 sala_pranzo|Sala da pranzo,tinello|1|0|p|1|1-|tavolone sedia credenza quadro|Si mangia seduti, lontano dal fumo dei fornelli|cucina
 cucina|Cucina,cucine|2|0|p|1||cucina focolare lavello tavolo pentole frigo|Qui si prepara da mangiare § sta a terra perché legna, acqua e viveri entrano da fuori|dispensa sala_pranzo mensa
 dispensa|Dispensa,cambusa,deposito viveri|2|-|c|1||scaffale giara sacchi prosciutti|Tiene i viveri al fresco e lontani dalla luce § sta sotto, dove il caldo non arriva|cucina

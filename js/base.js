@@ -2,9 +2,11 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.23.0';
+  Lab.VERSIONE = '1.23.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Le case del Medioevo e dell\'Ottocento hanno la loro pianta dall\'alto, col focolare, la dispensa e la stalla, e si fanno in un attimo.',
+    'L\'appartamento ha una porta di casa sola e attorno non c\'è più il prato.',
     'Regista della storia: le storie molto grandi si controllano fino in fondo, perché l\'app non percorre più due volte strade uguali. Se una storia è davvero troppo grande lo dice, invece di mostrare la spunta verde.',
     'Mappe 2.5D: di lato e nel livello ci sono anche la scala di servizio e l\'ascensore che si vedono nella pianta. Negli edifici niente più scale a pioli fra una stanza e l\'altra. Si può scrivere «ospedale con ascensore».',
     'Livelli per 18 SECONDS: ogni stanza sta al suo piano (l\'obitorio sotto, l\'accettazione a terra, le corsie sopra) e porta il suo nome anche quando il livello nasce da un posto scritto.',
