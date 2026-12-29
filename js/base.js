@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.21.0';
+  Lab.VERSIONE = '1.22.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Dai Luoghi alle mappe 2.5D: ogni luogo fatto coi filtri ha il tasto «2.5D». Case ed edifici si vedono di lato con le stesse stanze e le stesse porte della pianta; accampamenti e avamposti si attraversano in fila, da quello che si incontra per primo. Da lì si crea il livello.',
     'Regista della storia: chi comincia arriva subito dove la storia si costruisce, con cinque passi da seguire: di che parla, la prima scena, due scelte, un finale, la prova.',
     'Nuovo esempio da aprire, «Due torte»: otto scene, tre finali, finito e giocabile. Si può cambiare senza paura.',
     'Il controllo distingue quello che manca ancora («da finire») da quello che è sbagliato. Una storia appena cominciata non risulta più rotta.',

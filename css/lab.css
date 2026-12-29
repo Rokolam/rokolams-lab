@@ -740,3 +740,4 @@ body.con-nav .gd-sosta { bottom: calc(var(--nav) + var(--sb) + 10px); }
 
 /* Luoghi: la pagina del generatore ha i suoi stili (luoghi/css), qui solo il margine. */
 main.luogo { padding-top: 14px; }
+.luogo-porta { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--linea); }
