@@ -2,9 +2,12 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.4';
+  Lab.VERSIONE = '1.24.5';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Se nella frase chiedi un oggetto («pizzeria con un pianoforte»), ora c\'è sempre: gli altri mobili gli fanno posto.',
+    'Case con cantina e posti con due piani sotto terra: anche i sotterranei hanno la pianta arredata.',
+    '«Senza seminterrato» ora lo toglie davvero: prima lo metteva.',
     'Chiese, templi e teatri: altare, santuario e palco stanno dritti in fondo alla sala.',
     '«Scrivi il posto» capisce una trentina di parole in più: studio medico, garage, barbiere, mercato, posta, campeggio, rifugio…',
     'Se scrivi «con seminterrato», il seminterrato c\'è sempre, anche in case, negozi e cliniche. Vale anche per due piani sotto terra.',

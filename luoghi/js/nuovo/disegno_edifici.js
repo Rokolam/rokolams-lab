@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const L = root.Luoghi, N = L.nuovo, n = v => Math.round(v * 10) / 10, INK = '#23211c', GR = '#6d675b', prima = N.iconaCampo;
-  N.nomePiano = P => P.liv < 0 ? 'Sotterraneo' : ['Piano terra', 'Primo piano', 'Secondo piano', 'Terzo piano'][P.liv || 0];
+  N.nomePiano = P => P.liv < -1 ? 'Secondo sotterraneo' : P.liv < 0 ? 'Sotterraneo' : ['Piano terra', 'Primo piano', 'Secondo piano', 'Terzo piano'][P.liv || 0];
   const auto = (q, a, d, col, girata) => { const { x, y, w, h, U, st } = q, W = 1.8 * U, H = 4 * U, X = x + a * w, Y = y + d * h, [ww, hh] = girata ? [H, W] : [W, H]; return `<rect x="${n(X - ww / 2)}" y="${n(Y - hh / 2)}" width="${n(ww)}" height="${n(hh)}" rx="${n(.35 * U)}" ${st(col)}/>` + `<rect x="${n(X - ww * (girata ? .22 : .36))}" y="${n(Y - hh * (girata ? .36 : .22))}" width="${n(ww * (girata ? .16 : .72))}" height="${n(hh * (girata ? .72 : .16))}" ${st('#cfdfe3', GR)}/>`; };
   const ICONE = {
     parcheggio: (c, q) => { const { b, righe, oriz, w, h, U } = q, k = Math.max(2, Math.round((oriz ? w : h) / U / 2.5)); return b(0, 0, 1, 1, 'fill="#b9b5aa"') + righe(k + 1, t => { const u = (t * (k + 1) - .5) / k; return oriz ? b(u - .004, .06, .008, .88, 'fill="#fff"') : b(.06, u - .004, .88, .008, 'fill="#fff"'); }) + righe(k, t => { const i = Math.round(t * k - .5); return (i * 7 + c.r.x * 2 | 0) % 3 ? auto(q, oriz ? t : .5, oriz ? .5 : t, ['#a9826b', '#7f93a0', '#8f8f86', '#9c7f7a'][(i + (c.r.y | 0)) % 4], !oriz) : ''; }); },
