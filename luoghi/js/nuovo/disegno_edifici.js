@@ -30,7 +30,10 @@
   };
   N.iconaCampo = (c, q) => ICONE[c.che] ? ICONE[c.che](c, q) : prima(c, q);
   // il tetto: la sagoma dell'ultimo piano, l'uscita delle scale e quello che ci sta sopra
-  N.tettoSvg = function (h, X, Y, U) {
+  // un tetto aperto dal colpo, o ceduto, è aperto anche visto da sopra: stesso buco dell'ultimo piano
+  N.buchiTetto = h => { const P = h.piani.filter(q => q.liv >= 0), u = P.reduce((a, q) => q.liv > a.liv ? q : a, P[0]); return h.rovina && (h.rovina.causa === 'bombardata' || P.length === 1) ? u.crolli || [] : []; };
+  N.tettoSvg = (h, X, Y, U) => tettoSvg(h, X, Y, U) + N.buchiTetto(h).map(c => { const d = 'M' + c.poly.map(p => `${n(X(p[0]))} ${n(Y(p[1]))}`).join('L') + 'z'; return `<path d="${d}" fill="#4a463e"/><path d="${d}" fill="none" stroke="#f7f3e8" stroke-width="3" stroke-dasharray="6 3"/>`; }).join('');
+  const tettoSvg = function (h, X, Y, U) {
     const su_ = Math.max(...h.piani.map(P => P.liv)), P = h.piani.find(q => q.liv === su_), Z = P.stanze.filter(z => z.tipo !== 'corte' && !z.vuoto); let s = ''; for (const z of Z) s += `<rect x="${n(X(z.r.x) - .3)}" y="${n(Y(z.r.y) - .3)}" width="${n(z.r.w * U + .6)}" height="${n(z.r.h * U + .6)}" fill="#c9c4b8"/>`;
     for (const z of Z) for (const e of N.esterni(h, z)) s += e.dir === 'o' ? `<path d="M${n(X(e.da))} ${n(Y(e.c))}H${n(X(e.a))}" stroke="${INK}" stroke-width="${n(.25 * U)}" stroke-linecap="square"/>` : `<path d="M${n(X(e.c))} ${n(Y(e.da))}V${n(Y(e.a))}" stroke="${INK}" stroke-width="${n(.25 * U)}" stroke-linecap="square"/>`;
     const sc = Z.find(z => z.tipo === 'scala'); if (sc) s += `<rect x="${n(X(sc.r.x))}" y="${n(Y(sc.r.y))}" width="${n(sc.r.w * U)}" height="${n(sc.r.h * U)}" fill="#f7f2e6" stroke="${INK}" stroke-width="${n(.15 * U)}"/>` + N.scalaSvg(h.scale.find(c => c.di && c.di.split('.')[1] === sc.id.split('.')[1]) || h.scale[0], su_ + 1, true, X, Y, U);

@@ -43,7 +43,7 @@
   const vuoto = () => ({ via: {}, aperte: {}, fatte: {}, nuova: {}, mano: {}, fatti: {}, linee: {}, da: '', rientro: '' });
   const copia = st => ({ via: { ...st.via }, aperte: { ...st.aperte }, fatte: { ...st.fatte }, nuova: { ...st.nuova }, mano: { ...st.mano }, fatti: { ...st.fatti }, linee: { ...st.linee }, da: st.da, rientro: st.rientro });
   const ord = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join(',');
-  const chiave = st => [st.via, st.aperte, st.fatte, st.nuova, st.mano, st.fatti, st.linee].map(ord).join('|') + '|' + st.da + '|' + st.rientro;
+  const chiave = (st, vivi) => [st.via, st.aperte, st.fatte, st.nuova, st.mano, vivi ? Object.fromEntries(Object.entries(st.fatti).filter(x => vivi.has(x[0]))) : st.fatti, st.linee].map(ord).join('|') + '|' + st.da + '|' + st.rientro;
 
   // Una cosa viene a mancare, e con lei cade a catena tutto quello che ne dipendeva. Ogni passo resta scritto in «ev».
   function leva(p, st, id, modo, ev, da) {
@@ -114,8 +114,22 @@
   }
 
   // ---------- tutte le strade ----------
+  // Quali fatti contano ancora da ogni scena in poi: quelli letti da una condizione li' o in una scena che si puo' ancora raggiungere.
+  // Due situazioni che differiscono solo per gli altri vanno avanti uguali: tenerle distinte moltiplica le strade per niente.
+  const LEGGE = new Set(['si', 'no', 'almeno', 'almassimo']);
+  function fattiVivi(p) {
+    const giu = new Map(), vivi = new Map(), entrano = [], va = (s, v) => { if (v && scena(p, v)) giu.get(s.id).add(v); };
+    for (const s of p.scene || []) { giu.set(s.id, new Set()); vivi.set(s.id, new Set([...(s.copione || []), ...(s.scelte || [])].flatMap(r => r.se || []).filter(c => LEGGE.has(c.t)).map(c => c.id))); }
+    for (const s of p.scene || []) { const v = [s.poi, ...(s.scelte || []).map(c => c.verso)]; for (const x of v) va(s, x); for (const d of Object.values(s.senza || {})) if (d) va(s, d.verso);
+      if (v.some(x => { const l = lineaDi(p, scena(p, x)); return l && l !== lineaDi(p, s); })) entrano.push(s.id); }
+    for (const s of p.scene || []) if (s.torna) for (const x of entrano) giu.get(s.id).add(x);      // da una secondaria si rientra dove si era partiti
+    for (let cambia = true; cambia;) { cambia = false; for (const s of [...(p.scene || [])].reverse()) { const v = vivi.get(s.id), n = v.size; for (const x of giu.get(s.id)) for (const f of vivi.get(x)) v.add(f); if (v.size !== n) cambia = true; } }
+    return vivi;
+  }
   // da: { id, st } per partire da un punto preciso della storia invece che dall'inizio.
-  function esplora(p, max, da) {
+  // intere: tiene distinte anche le situazioni uguali da li' in poi. Serve solo alla prova che le confronta.
+  function esplora(p, max, da, intere) {
+    const vivi = intere ? null : fattiVivi(p);
     const nodi = new Map(), passi = [], esiti = new Map(), viste = new Map(), arrivi = new Map(), finali = new Map(), scelteViste = new Set(), strade = new Map(), prob = new Map(), morti = new Map(), assenze = new Map(); let troncato = false;
     const strada = n => { const r = []; for (let x = n; x; x = x.su) r.unshift({ scena: x.id, x: x.x }); return r; };
     const segna = (k, o, n) => { if (!prob.has(k)) prob.set(k, { ...o, strada: strada(n) }); };
@@ -129,9 +143,9 @@
     const tetto = max || MAX_STATI;
     while (testa < coda.length) {
       const n = coda[testa++], q = entra(p, n.id, n.st); if (!q) continue;
-      const k = q.s.id + '#' + chiave(n.st); if (n.pk != null) passi.push({ da: n.pk, a: k, scena: n.ps, k: n.uk, x: n.x }); if (viste.has(k)) continue;
+      const k = q.s.id + '#' + chiave(n.st, vivi && vivi.get(q.s.id)); if (n.pk != null) passi.push({ da: n.pk, a: k, scena: n.ps, k: n.uk, x: n.x }); if (viste.has(k)) continue;
       if (viste.size >= tetto) { troncato = true; break; }
-      n.id = q.s.id; viste.set(k, n); nodi.set(k, { scena: q.s.id, fine: !!q.s.finale, st: q.st }); arrivi.set(q.s.id, (arrivi.get(q.s.id) || 0) + 1); if (!strade.has(q.s.id)) strade.set(q.s.id, { su: n, st: n.st });
+      n.id = q.s.id; viste.set(k, n); nodi.set(k, { scena: q.s.id, fine: !!q.s.finale, st: q.st, prima: n.st }); arrivi.set(q.s.id, (arrivi.get(q.s.id) || 0) + 1); if (!strade.has(q.s.id)) strade.set(q.s.id, { su: n, st: n.st });
       for (const x of q.saltate) if (!arrivi.has(x)) arrivi.set(x, 0);
       for (const x of q.s.personaggi || []) if (n.st.via[x]) { if (!assenze.has(q.s.id)) assenze.set(q.s.id, new Set()); assenze.get(q.s.id).add(x); }
       for (const x of q.saltate) for (const y of (scena(p, x) || {}).personaggi || []) if (n.st.via[y]) { if (!assenze.has(x)) assenze.set(x, new Set()); assenze.get(x).add(y); }
@@ -181,13 +195,13 @@
     for (const [k, n] of tutto.nodi) if (n.st.via[id]) pila.push(k); const visti = new Set(pila); while (pila.length) for (const y of indietro.get(pila.pop()) || []) if (!visti.has(y)) { visti.add(y); pila.push(y); } for (const k of visti) if (!tutto.nodi.get(k).st.via[id]) prima.add(tutto.nodi.get(k).scena);
     const senza = esplora(p, 6000, inizioSenza), con = esplora(p2, 6000, ini), sc = X => [...X.arrivi.keys()].filter(x => X.arrivi.get(x)), A = sc(con), B = sc(senza), fine = X => [...X.finali.keys()];
     const come = X => { const o = {}; for (const n of X.nodi.values()) if (n.fine) for (const c of p.lore || []) if (['missione', 'evento', 'oggetto', 'personaggio'].includes(c.tipo) && c.id !== id) { const v = n.st.via[c.id] ? 'via:' + n.st.via[c.id] : n.st.fatte[c.id] ? 'fatta' : n.st.mano[c.id] ? 'mano:' + n.st.mano[c.id] : n.st.nuova[c.id] ? 'nuova' : ''; (o[c.id] = o[c.id] || new Set()).add(v); } return o; };
-    const oA = come(con), oB = come(senza), cose = []; for (const c of p.lore || []) if (oA[c.id] && oB[c.id] && [...oA[c.id]].sort().join() !== [...oB[c.id]].sort().join()) cose.push({ id: c.id, con: [...oA[c.id]], senza: [...oB[c.id]] });
-    return { id, scena: m.scena, scelta: m.ini.x || '', sceltaId: m.ini.scelta == null ? null : m.ini.scelta, conLui: A.filter(x => !B.includes(x) && !prima.has(x)), senzaDiLui: B.filter(x => !A.includes(x)), insieme: A.filter(x => B.includes(x) && x !== m.scena), sueScene: A.filter(x => x !== m.scena && ((scena(p, x) || {}).personaggi || []).includes(id)), finaliCon: fine(con), finaliSenza: fine(senza), cose };
+    const parziale = tutto.troncato || senza.troncato || con.troncato, oA = come(con), oB = come(senza), cose = []; for (const c of p.lore || []) if (oA[c.id] && oB[c.id] && [...oA[c.id]].sort().join() !== [...oB[c.id]].sort().join()) cose.push({ id: c.id, con: [...oA[c.id]], senza: [...oB[c.id]] });
+    return { id, scena: m.scena, scelta: m.ini.x || '', sceltaId: m.ini.scelta == null ? null : m.ini.scelta, conLui: A.filter(x => !B.includes(x) && !prima.has(x)), senzaDiLui: B.filter(x => !A.includes(x)), insieme: A.filter(x => B.includes(x) && x !== m.scena), sueScene: A.filter(x => x !== m.scena && ((scena(p, x) || {}).personaggi || []).includes(id)), finaliCon: fine(con), finaliSenza: fine(senza), cose, parziale };
   }
   const esitoAParole = (p, id, v) => v === '' ? 'come prima' : v === 'fatta' ? 'si compie' : v === 'nuova' ? 'cambia forma' : v.startsWith('mano:') ? 'passa a ' + nome(p, v.slice(5)) : manca(p, id, v.slice(4));
 
   // ---------- il controllo ----------
-  // errore: la storia si rompe. decidi: manca una decisione dell'autore. consiglio: regge, ma rende meno (regole imparate scrivendo e rifacendo storie vere).
+  // errore: la storia si rompe. incompleto: il controllo si è fermato prima della fine, e quello che non ha visto non si può dire giusto. decidi: manca una decisione dell'autore. consiglio: regge, ma rende meno (regole imparate scrivendo e rifacendo storie vere).
   function controlla(p, E) {
     E = E || esplora(p); const out = [], scene = p.scene || [], T = p.trama || {}, di = (liv, che, testo, extra) => out.push({ liv, che, testo, ...extra });
     if (!scene.length) return { E, voci: [{ liv: 'decidi', che: 'vuota', testo: 'Non c\'è ancora nessuna scena.' }] };
@@ -208,10 +222,13 @@
     // la stessa missione rimasta aperta in più finali è una cosa sola da sistemare
     const sosp = new Map(); for (const v of E.problemi) if (v.che === 'sospesa') sosp.set(v.id, [...(sosp.get(v.id) || []), v]); out.push(...E.problemi.filter(v => v.che !== 'sospesa'));
     for (const l of sosp.values()) out.push(l.length === 1 ? l[0] : { ...l[0], scena: null, testo: '«' + nome(p, l[0].id) + '» resta in sospeso in ' + l.length + ' finali, né compiuta né fallita: ' + l.map(v => titolo(p, scena(p, v.scena))).join(', ') + '.', strada: null });
-    const V = percorsi(p, E); if (haRami) consigli(p, E, di, V);
+    const V = percorsi(p, E); if (E.troncato) Object.assign(V, { punti: new Map(), pieni: new Set(), decide: new Set(), senzaFine: [], dallInizio: false });      // su mezza storia i punti di non ritorno sarebbero inventati
+    if (haRami) consigli(p, E, di, V);
     if (haRami && !E.troncato && E.finali.size && V.senzaFine.length && !out.some(v => v.liv === 'errore')) di('errore', 'senzafine', 'Da qui in poi una strada gira su sé stessa e non arriva mai a un finale.', { scena: V.senzaFine[0] });
-    if (E.troncato) di('consiglio', 'troppe', 'Le strade sono troppe per guardarle tutte: ne ho viste ' + E.stati + '. Di solito è un conto che sale senza fermarsi dentro un giro.', {});
-    const peso = { errore: 0, decidi: 1, consiglio: 2 }; out.sort((a, b) => peso[a.liv] - peso[b.liv]);
+    if (E.troncato) { const no = scene.filter(s => !E.arrivi.has(s.id)), f = no.filter(s => s.finale), vivi = fattiVivi(p), quanto = new Map(); for (const v of vivi.values()) for (const x of v) if (fatto(p, x)) quanto.set(x, (quanto.get(x) || 0) + (fatto(p, x).conto ? 1000 : 1));
+      const pesano = [...quanto].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => tra(fatto(p, x[0]).nome)), elenco = l => l.slice(0, 4).map(s => tra(titolo(p, s))).join(', ') + (l.length > 4 ? ' e altre ' + (l.length - 4) : '');
+      di('incompleto', 'troppe', 'Mi sono fermato a ' + E.stati + ' passaggi: le strade sono di più, e quello che c\'è dopo non l\'ho guardato.' + (f.length ? ' Finali che non ho ancora incontrato, e non so dirti se si raggiungono: ' + elenco(f) + '.' : '') + (no.length > f.length ? ' Scene non incontrate: ' + elenco(no.filter(s => !s.finale)) + '.' : '') + (pesano.length ? ' A moltiplicare le strade ' + (pesano.length === 1 ? 'è ' : 'sono soprattutto ') + pesano.join(', ') + ': ' + (pesano.length === 1 ? 'resta importante' : 'restano importanti') + ' per molte scene. Falli contare prima, o unisci quelli che dicono la stessa cosa.' : ''), {}); }
+    const peso = { errore: 0, incompleto: 1, decidi: 2, consiglio: 3 }; out.sort((a, b) => peso[a.liv] - peso[b.liv]);
     return { E, V, voci: out, genere: T.genere || '' };
   }
   function consigli(p, E, di, V) {
@@ -337,6 +354,6 @@
         scontro: s.scontro && !s.finale && !s.torna ? { contro: (s.scontro.contro || []).map(n => ({ id: sk(n.id), nome: nomeNemico(p, n), quanti: n.quanti || 1 })), giri: s.scontro.giri || 0 } : null })) };
   }
 
-  Lab.Trama = { esporta, COME, SENZA, ESITI, SPADE, presa, nomeEsito, etichetta, nomeNemico, contro, scheda, scena, nome, fatto, linea, lineaDi, tra, titolo, inizio, dipendenti, percorsi, linee, esitoAParole, usaTrama, vuoto, vale, applica, entra, gioca, esplora, controlla, archi, disponi, effettoAParole, condAParole, eventoAParole, manca, pulisci, testo };
+  Lab.Trama = { esporta, COME, SENZA, ESITI, SPADE, presa, nomeEsito, etichetta, nomeNemico, contro, scheda, scena, nome, fatto, linea, lineaDi, tra, titolo, inizio, dipendenti, percorsi, linee, esitoAParole, usaTrama, vuoto, vale, applica, entra, gioca, esplora, fattiVivi, controlla, archi, disponi, effettoAParole, condAParole, eventoAParole, manca, pulisci, testo };
   if (typeof module !== 'undefined' && module.exports) module.exports = Lab.Trama;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

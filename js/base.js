@@ -2,9 +2,15 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.22.1';
+  Lab.VERSIONE = '1.23.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Regista della storia: le storie molto grandi si controllano fino in fondo, perché l\'app non percorre più due volte strade uguali. Se una storia è davvero troppo grande lo dice, invece di mostrare la spunta verde.',
+    'Mappe 2.5D: di lato e nel livello ci sono anche la scala di servizio e l\'ascensore che si vedono nella pianta. Negli edifici niente più scale a pioli fra una stanza e l\'altra. Si può scrivere «ospedale con ascensore».',
+    'Livelli per 18 SECONDS: ogni stanza sta al suo piano (l\'obitorio sotto, l\'accettazione a terra, le corsie sopra) e porta il suo nome anche quando il livello nasce da un posto scritto.',
+    'Quando un posto diventa un livello, l\'app dice uno per uno quali oggetti il gioco non ha ancora.',
+    'Case ed edifici abbandonati, in rovina, bruciati, allagati o crollati si vedono così anche nella pianta dall\'alto.',
+    'Corretto: «torre di appartamenti» diventava una torre medievale; «è accanto a» parlava di stanze su piani diversi.',
     'Corretto: quasi metà degli appartamenti usciva senza la pianta dall\'alto. Adesso ce l\'hanno tutti quelli nuovi.',
     'Dai Luoghi alle mappe 2.5D: ogni luogo fatto coi filtri ha il tasto «2.5D». Case ed edifici si vedono di lato con le stesse stanze e le stesse porte della pianta; accampamenti e avamposti si attraversano in fila, da quello che si incontra per primo. Da lì si crea il livello.',
     'Regista della storia: chi comincia arriva subito dove la storia si costruisce, con cinque passi da seguire: di che parla, la prima scena, due scelte, un finale, la prova.',
