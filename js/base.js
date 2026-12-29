@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.16.3';
+  Lab.VERSIONE = '1.16.4';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
     'Regista della storia: il controllo si accorge anche di chi, da morto, fa ancora qualcosa in una riga raccontata. E un progetto ripristinato con la storia già scritta non ti chiede più di scrivere la prima scena.',

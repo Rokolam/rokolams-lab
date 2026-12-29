@@ -328,7 +328,7 @@
     } catch { /* senza rete: si riprova la prossima volta */ }
   }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { Agg.toccato = true; }, true);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { Agg.via = Date.now(); return; } const fermo = Date.now() - Agg.via > Agg.FERMO; if (fermo) Agg.toccato = false; aggiorna(fermo); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { Agg.via = Date.now(); return; } const fermo = Date.now() - Agg.via > Agg.FERMO; if (fermo) Agg.toccato = false; aggiorna(!Agg.toccato); });   // se nessuno ha ancora toccato niente non c'e' lavoro da interrompere
   setInterval(() => { if (!document.hidden) aggiorna(false); }, Agg.OGNI);
 
   // ---------- avvio ----------
