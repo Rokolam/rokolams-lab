@@ -174,15 +174,22 @@
     const sue = new Map(); for (const P of pi.piani) { const v = P.stanze.filter(z => z.tipo === 'scala'); if (v.length > 1) sue.set(P.liv, (v.find(z => /servizio/i.test(z.nome || '')) || v[1]).id); }
     const tutti = [...new Set(E.stanze.map(x => x.p))].sort((a, b) => a - b), ps = tutti.filter(p => sue.has(p)); if (ps.length < 2 || ps[ps.length - 1] - ps[0] !== ps.length - 1) return;
     const fila = p => E.stanze.filter(x => !x.dietro && x.p === p).sort((a, b) => a.c - b.c), foglie = x => E.stanze.filter(f => f.ospite === x), taglia = (x, c) => DI_PASSO.test(x.id) && !foglie(x).some(f => f.c < c && f.c + f.w > c);
-    const prova = c => { let costo = -Math.min(Math.abs(c - cs), 7), piu = []; for (const p of tutti) { const v = fila(p), fine = v[v.length - 1].c + v[v.length - 1].w, a = v.find(x => x.c + x.w === c), b = v.find(x => x.c === c), dentro = v.find(x => x.c < c && x.c + x.w > c);
+    const prova = c => { let costo = -Math.min(Math.abs(c - cs), 7), piu = []; const lungo = new Map(); for (const p of tutti) { const v = fila(p), fine = v[v.length - 1].c + v[v.length - 1].w; lungo.set(p, fine + (c < fine || sue.has(p) ? 1 : 0)); const a = v.find(x => x.c + x.w === c), b = v.find(x => x.c === c), dentro = v.find(x => x.c < c && x.c + x.w > c);
         if (!sue.has(p)) { if (c >= fine) continue; const x = dentro && !dentro.scala ? dentro : [a, b].find(y => y && !y.scala && y.s.passa); if (!x) return null; piu.push([p, 'larga', x]); costo += 1.5; continue; }
         // sotto terra ci sono una o due stanze: fra le due scale si scava un corridoio, e quelle stanze si aprono in fondo
         if (p < 0 && (c > fine || c === fine && !(a && a.s.passa && !a.scala) || dentro && !taglia(dentro, c) || a && b && !a.s.passa)) { piu.push([p, 'scava']); costo += 1 + 1.2 * (c - cs - 1); continue; }
+        // la sala unica non si taglia in due: le scale di servizio ne prendono il fondo, se li' dietro non c'e' gia' una stanza
+        if (dentro && !taglia(dentro, c) && dentro.s.passa && !dentro.scala && dentro === v[v.length - 1] && !foglie(dentro).some(f => f.c + f.w > c)) { lungo.set(p, c + 1); piu.push([p, 'accorcia', dentro]); costo += p === 0 && destra ? 5 : 2.5; continue; }
+        // la stanza in fondo al ballatoio si apre sul ballatoio, che arriva fino alle scale
+        { const u = v[v.length - 1], k = v[v.length - 2]; if (p > 0 && k && DI_PASSO.test(k.id) && (!u.s.passa || u.id === 'ufficio') && !u.scala && !foglie(u).length && c > u.c) { const l = Math.max(k.c, ...foglie(k).map(f => f.c + f.w)); if (l + u.w <= c) { lungo.set(p, c + 1); piu.push([p, 'rientra', u, k, l]); costo += 3; continue; } } }
         if (dentro) { if (!taglia(dentro, c)) return null; const oltre = foglie(dentro).some(f => f.c >= c) || c < fine && dentro.c + dentro.w < fine; piu.push([p, 'taglia', dentro]); costo += oltre ? 0.4 : 3; }
-        else if (c === fine) { if (!a || !a.s.passa || a.scala || (p === 0 && destra)) return null; piu.push([p, 'fondo']); }
-        else if (a && b) { if (!a.s.passa || a.scala) return null; piu.push([p, 'fra']); } else return null; } return { c, costo, piu }; };
+        else if (c === fine) { if (!a || !a.s.passa || a.scala) return null; if (p === 0 && destra) costo += 5; piu.push([p, 'fondo']); }
+        else if (a && b) { if (!a.s.passa || a.scala) return null; piu.push([p, 'fra']); } else return null; }
+      for (const p of tutti) if (p > 0 && lungo.has(p - 1) && lungo.get(p) > lungo.get(p - 1)) return null;   // un piano non sporge da quello che lo regge
+      return { c, costo, piu }; };
     let m = null; for (let c = cs + 2; c <= E.w; c++) { const q = prova(c); if (q && c === cs + 2) q.costo += 6; if (q && (!m || q.costo < m.costo)) m = q; } if (!m) return;
-    const c = m.c, nuove = []; for (const [p, come, x] of m.piu) {
+    const c = m.c, nuove = []; for (const [p, come, x, k, l] of m.piu) {
+      if (come === 'accorcia') x.w = c - x.c; if (come === 'rientra') { k.w = c - k.c; x.c = l; x.dietro = true; x.ospite = k; }
       if (come === 'scava') { for (const y of E.stanze) if (y.p === p && y.c > cs) y.c += c - cs - 1; nuove.push({ id: 'corridoio', s: S.corridoio, w: c - cs - 1, p, c: cs + 1, messo: true, pianta: [] }); }
       if (come === 'taglia') { const y = Object.assign({}, x, { c, w: x.c + x.w - c, pianta: (x.pianta || []).slice() }); delete y.entra; x.w = c - x.c; for (const f of foglie(x)) if (f.c >= c) f.ospite = y; nuove.push(y); }
       if (come !== 'larga') { const s = { id: 'scale', s: S.scale, w: 1, p, c: -1, scala: true, servizio: true, pianta: [sue.get(p)] }; nuove.push(s); for (const q of princ) if (q.p === p) q.pianta = (q.pianta || []).filter(i => i !== sue.get(p)); } else x.w++; }

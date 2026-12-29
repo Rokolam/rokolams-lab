@@ -106,7 +106,7 @@ deposito_opere|16-40|a4|0|casse*6!2 scaffale*3
 sala_controllo|12-28|a2|poca|consolle*3!1 schermi! armadietti
 sala_evocazione|20-40|b5|0|CENTRO:cerchio! leggio braciere*2
 sala_portale|20-40|b5|0|CENTRO:cerchio!
-palcoscenico|44-110|d0|0|
+palcoscenico|44-110|d0|0|leggio
 camerino|9-18|d3|piccola|scrivania! armadio! |palcoscenico
 sartoria_teatro|14-28|d4|luce|telaio! armadio*2 banco
 cabina_proiezione|8-14|c3|0|consolle! scaffale
@@ -167,7 +167,7 @@ polveriera|10-24|a5|0|botte*5!2 casse*3
 latrina_m|7-16|a4|piccola|cabina*4!2
 deposito_b|10-26|a2|0|armadietti*4!2 BANCONE:1.8
 torre_controllo|14-30|b5|luce|consolle*3! schermi
-nastro_bagagli|34-80|a2|poca|ISOLE:macchina*2!1
+nastro_bagagli|34-80|a2|poca|nastro_lungo!
 modulo_abitativo|18-36|b2|poca|cuccetta*3! armadietti!
 idroponica|24-60|a2|poca|coltura*8!4
 supporto_vitale|12-28|a3|0|filtro*2! serbatoio!
