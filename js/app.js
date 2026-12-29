@@ -325,7 +325,7 @@
   async function ricarica(v) {
     Lab.salvaSubito(); try { sessionStorage.setItem('lab.agg', v); } catch { return; }   // una volta sola per versione: se qualcosa va storto non gira in tondo
     // I file nuovi si chiedono tutti prima di ricaricare: il browser li tiene in tasca dieci minuti, e meta' vecchi e meta' nuovi non vanno d'accordo.
-    const pag = await (await fetch('index.html', { cache: 'reload' })).text(), file = [...pag.matchAll(/(?:src|href)="((?:js|css|demo)\/[^"]+)"/g)].map(m => m[1]);
+    const pag = await (await fetch('index.html', { cache: 'reload' })).text(), file = [...pag.matchAll(/(?:src|href)="((?:js|css|demo)\/[^"]+)"/g)].map(m => m[1]).concat('js/posti-lavoro.js');
     // Il generatore dei luoghi si carica solo quando serve, quindi non sta in index.html: i suoi file sono in luoghi/elenco.json.
     try { const e = await (await fetch('luoghi/elenco.json', { cache: 'reload' })).json(); file.push(...[...e.js, ...e.css].map(f => 'luoghi/' + f)); } catch { /* si aggiorna alla prossima apertura */ }
     const esiti = await Promise.all(file.map(f => fetch(f, { cache: 'reload' }).then(r => r.ok))); if (!esiti.every(Boolean)) { sessionStorage.removeItem('lab.agg'); return; }

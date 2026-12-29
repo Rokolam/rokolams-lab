@@ -27,15 +27,17 @@
   const menu = (x, dentro) => Lab.menu(x.nome, [dentro ? null : { eti: 'Apri', icona: 'freccia', fai: () => Lab.vai('luoghi/' + x.id) }, { eti: 'Modifica il nome', icona: 'penna', fai: () => rinomina(x) }, { eti: 'Duplica', icona: 'copia', fai: () => duplica(x) }, { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => elimina(x, dentro ? () => Lab.vai('luoghi') : null) }].filter(Boolean), sotto(x));
 
   // ---------- pagine ----------
+  const riga = x => Lab.pressione(h('div.riga', h('a.corpo', { href: '#/luoghi/' + x.id, draggable: 'false' }, h('b', x.nome), h('small', sotto(x) + ' · ' + Lab.dataBreve(x.aggiornato))), h('span.fine', Lab.tastoAltro(x.nome, () => menu(x)))), () => menu(x));
   async function paginaElenco(errore) {
-    const lista = await tutti();
+    const miei = await tutti(), scritti = await Lab.PostiViste.tutti(), quando = x => String(x.aggiornato || ''), lista = [...miei.map(x => [quando(x), () => riga(x)]), ...scritti.map(x => [quando(x), () => Lab.PostiViste.riga(x)])].sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0);
     return { barra: Lab.barra({ titolo: 'Luoghi', sotto: "Rokolam's Lab", indietro: () => Lab.vai('') }), main: h('main',
       h('div.testa', h('h1.titolone', 'Luoghi'), h('p.sotto', 'Scrivi che luogo ti serve, qualunque sia: ospedale, mulino, paese sicuro, nave. Ogni stanza sta lì per un motivo.')),
-      Lab.PostiViste.casella('alto'), await Lab.PostiViste.salvati('I luoghi che hai scritto'),
-      h('h2.eti', { style: 'margin-top:32px' }, 'Case, campi, avamposti e rovine nei dettagli'), h('p.nota', 'Il generatore coi filtri: pianta dall\'alto con mobili, minacce e segni.'),
+      Lab.PostiViste.casella('alto'),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
+      lista.length ? Lab.sez('I tuoi luoghi', null, h('div.lista', lista.map(x => x[1]()))) : null,
+      h('h2.eti', { style: 'margin-top:32px' }, 'Oppure scegli tu ogni cosa'), h('p.nota', 'Coi filtri: mondo, persone, minaccia, rovina, indizi. Qui ci sono anche gli accampamenti e gli avamposti.'),
       h('div.fila', h('a.btn', { href: '#/luoghi/nuovo' }, icona('piu'), 'Crea un luogo')),
-      lista.length ? Lab.sez('Salvati', null, h('div.lista', lista.map(x => Lab.pressione(h('div.riga', h('a.corpo', { href: '#/luoghi/' + x.id, draggable: 'false' }, h('b', x.nome), h('small', sotto(x) + ' · ' + Lab.dataBreve(x.aggiornato))), h('span.fine', Lab.tastoAltro(x.nome, () => menu(x)))), () => menu(x))))) : h('p.nota', 'I luoghi che salvi restano qui, e si riaprono anche senza rete.')) };
+      lista.length ? null : h('p.nota', 'I luoghi che salvi restano qui, e si riaprono anche senza rete.')) };
   }
   async function paginaLuogo(id) {
     const x = id === 'nuovo' ? null : (await tutti()).find(q => q.id === id); if (!x && id !== 'nuovo') return paginaElenco('Luogo non trovato su questo dispositivo.');

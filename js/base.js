@@ -2,9 +2,13 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.19.0';
+  Lab.VERSIONE = '1.20.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Scrivi il posto, vista «Dall\'alto»: adesso è una pianta vera, con muri, porte, finestre, scale e mobili, piano per piano. È lo stesso edificio della vista di lato: tocchi una stanza sulla pianta e la ritrovi dentro. Vale per gli edifici; torri, grotte, navi, treni e luoghi all\'aperto restano a blocchi.',
+    'Luoghi: un elenco solo, coi posti che hai scritto e i luoghi fatti coi filtri.',
+    'Scrivi il posto: capisce anche le lettere scambiate («ospedlae») e nomi che prima sbagliava, come «palazzo del consiglio» e «mercato coperto».',
+    'Lo stesso seme adesso può dare un edificio diverso; quelli già salvati non cambiano.',
     'Scrivi il posto: ora rispetta l\'epoca. «Ospedale medievale» ha corsia, spezieria e cappella, non la risonanza; e se in quell\'epoca il posto aveva un altro nome te lo dice.',
     'Livelli per Sutura: strade più lunghe (da 8 a 26 stanze), mai più di tre stanze di pericolo di fila, diciotto stanze nuove, arredi, muri e creature nuovi del gioco. I mobili non si accavallano più. Lo stesso seme adesso dà un livello diverso; quelli già salvati non cambiano.',
     'Livelli per Sutura: il tasto «Specchia» scambia destra e sinistra.',

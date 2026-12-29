@@ -36,7 +36,9 @@
   // Le cose che stavano dove adesso c'e' la porta si spostano, e se non c'e' posto se ne vanno.
   function sgombera(m, z, x, r) { const via = z.cose.filter(o => { const q = P.strato(cose[o.id]); return (q === 'a' || q === 'm') && Math.abs(o.x - x) < P.quanto(o, z) / 2 + (q === 'm' ? 0.6 : 0.7); }); z.cose = z.cose.filter(o => !via.includes(o)); const perse = []; for (const o of via) if (!posa(m, z, o.id, r)) perse.push(cose[o.id].nome); return perse; }
   function riempi(m, z, n, r) { for (const id of ['quadro', 'tappeto', 'torcia', 'giara', 'sedia', 'casse', 'cesto', 'lampada']) if (z.cose.length < n && cose[id] && m.epoca >= cose[id].ep[0] && m.epoca <= cose[id].ep[1]) posa(m, z, id, r); }
-  const prova = (m, prima) => { const g = P.controlla(m), v = P.controlla(prima); return g.length > v.length ? g.find(x => !v.includes(x)) || g[0] : ''; };
+  // Una frase che la stanza nuova rende falsa si corregge: non e' un motivo per rifiutare la porta.
+  const aggiorna = m => { if (m.origine == null) return; const o = P.passi(m, m.origine), max = Math.max(...m.stanze.filter(z => !z.fuori).map(z => o.get(z.k) || 0)); for (const z of m.stanze) for (const s of z.segni || []) if (/più lontana dai malati/.test(s.testo) && (o.get(z.k) || 0) < max) s.testo = 'Chi stava bene si è chiuso qui, lontano dai malati'; };
+  const prova = (m, prima) => { aggiorna(m); const g = P.controlla(m), v = P.controlla(prima); return g.length > v.length ? g.find(x => !v.includes(x)) || g[0] : ''; };
 
   // Apre una porta sul fondo della stanza k e ci mette dietro una stanza. st = {id, nome?}; c = colonna, se si vuole scegliere.
   function apri(m0, k, st, c) {

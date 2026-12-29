@@ -7,6 +7,12 @@
 .lm .tavola [data-cosa], .lm .tavola [data-stanza] { cursor: pointer; } .lm .racconto li { padding: 7px 0; border-top: 1px solid var(--li); } .lm .racconto li:first-child { border-top: 0; } .lm .piedi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .lm .piedi button { flex: 1 1 auto; }
 @media (max-width: 999px) { .lm .due { display: flex; flex-direction: column; } .lm .due > div:first-child { display: block; } .lm.gen .tavola { height: 58vh; } }
 .lm.gen .tavola .intera { min-height: 44px; }
-.gen .tracce { margin: 6px 0 4px; padding-left: 22px; }
-.gen .tracce li { margin: 5px 0; }
-.gen .tracce li::marker { color: #b3402b; font-weight: 700; }
+.lm.gen .tavola { touch-action: pan-y; } .lm.gen .tavola.vicino { touch-action: none; }
+.lm.gen .momenti { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+.lm.gen .tavola .foglietto.su { bottom: auto; top: 10px; }
+.lm.gen .tavola .foglietto { max-height: 46%; overflow-y: auto; touch-action: pan-y; }
+.lm.gen .tavola rect[data-stanza].scelta { fill: #ffe39a; } .lm.gen .tavola g.scelta { filter: drop-shadow(0 0 3px #b3402b) drop-shadow(0 0 3px #b3402b); }
+.lm.gen .tracce { list-style: none; margin: 6px 0 4px; padding: 0; }
+.lm.gen .tracce button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--li); border-radius: 0; padding: 10px 0; line-height: 1.4; }
+.lm.gen .tracce .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #b3402b; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; } .lm.gen .tracce .n.fine { background: #7a1f16; outline: 2px solid #c9862f; }
+.lm.gen .lontana { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--a); color: #1c1a14; font-weight: 600; box-shadow: 0 4px 18px #0008; } .lm.gen .lontana[hidden] { display: none; }
