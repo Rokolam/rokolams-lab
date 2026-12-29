@@ -2,9 +2,11 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.7';
+  Lab.VERSIONE = '1.25.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Regista: i dialoghi li scrive Claude. Nella Regia copi la richiesta, la incolli in una chat con Claude e riporti la risposta: diventa copione, scelte e scene nuove già collegate.',
+    'Regista: tolte le tre strade fatte di frasi pronte, col loro tutorial. Quelle che avevi già restano leggibili.',
     'Luoghi: letti, tavoli e bagni in numero giusto nei posti grandi, e frasi corrette dove dicevano una cosa che sulla mappa non c\'era.',
     'Ogni mondo ha i suoi segni sulla mappa: si capisce anche senza leggere il titolo.',
     'Al cinema lo schermo sta sempre davanti alle poltrone; museo e salina grandi hanno le due scale anche di lato.',

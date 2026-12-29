@@ -106,3 +106,15 @@
 .tr-lotta b { display: block; font: 500 20px/1.25 var(--serif); margin-top: 4px; }
 .tr-lotta p { margin: 6px 0 0; }
 .tr-giro { margin: 8px 0 -6px; font-style: normal; }
+
+/* la scena scritta da Claude, prima di accettarla */
+.cl-box h2:focus { outline: none; }
+.cl-box .pannello-azioni { position: sticky; bottom: calc(-16px - var(--sb)); margin: 12px 0 calc(-16px - var(--sb)); padding: 12px 0 calc(16px + var(--sb)); background: var(--bg-2); }
+.cl-box .cl-anteprima { background: none; border-width: 1px 0; border-radius: 0; padding: 0 0 12px; }
+.cl-anteprima { margin-top: 12px; padding: 4px 14px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--linea); }
+.cl-anteprima p { margin: 12px 0 0; max-width: 68ch; }
+.cl-anteprima p b { display: block; color: var(--accento); font-size: 14px; }
+.cl-anteprima p.gesto { font-style: italic; color: var(--testo-2); }
+.cl-anteprima .eti { margin-top: 20px; }
+.cl-dom { display: flex; gap: 8px; align-items: flex-start; }
+.cl-dom span { flex: 1; }

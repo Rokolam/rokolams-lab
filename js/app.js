@@ -167,15 +167,15 @@
   }
   Lab.importaBackup = importaBackup;
 
-  // L'esempio: le prime due scene hanno gia' le tre strade (una scelta), la terza resta da generare, per provarlo di persona.
+  // L'esempio con la mappa. «tutte» serve solo alla prova di stampa: ci mette le tre strade di una volta, per vedere che escano ancora bene.
   function creaEsempio(tutte) {
     const p = Lab.Demo.crea(Lab.DEMO_MAPPA ? JSON.parse(JSON.stringify(Lab.DEMO_MAPPA)) : null);
     p.pdf = { lore: true, mappa: true, immagini: true, alternative: true };
-    for (const s of p.scene) if (s.scelta || tutte) { s.rami = Lab.Motore.genera(p, s, 0, true); s.varianti = { A: 0, B: 0, C: 0 }; }
+    for (const s of p.scene) if (tutte) { s.rami = Lab.Motore.genera(p, s, 0, true); s.varianti = { A: 0, B: 0, C: 0 }; } else s.scelta = null;
     return p;
   }
-  // Dove si apre un progetto: nella Trama, tranne quelli nati con le tre strade e mai collegati a bivi.
-  Lab.casaDi = p => p.guida === true || (p.scene || []).some(s => s.rami || s.scelta) && !Lab.Trama.usaTrama(p) ? 'scene' : 'trama';
+  // Dove si apre un progetto.
+  Lab.casaDi = () => 'trama';
   // «Due torte», la storia a bivi già finita: si riapre com'e' rimasta, o da capo.
   async function esempioStoria() {
     if (await Archivio.progetto('p_esempio') && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_esempio/trama');
@@ -184,10 +184,10 @@
   Lab.esempioStoria = esempioStoria;
   async function caricaEsempio() {
     const esiste = await Archivio.progetto('p_demo');
-    if (esiste && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_demo/scene');
+    if (esiste && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_demo/trama');
     const p = creaEsempio(false);
     if (S.p && S.p.id === 'p_demo') S.p = null;
-    await Archivio.salvaProgetto(p); vai('p/p_demo/scene');
+    await Archivio.salvaProgetto(p); vai('p/p_demo/trama');
   }
   Lab.caricaEsempio = caricaEsempio;
 

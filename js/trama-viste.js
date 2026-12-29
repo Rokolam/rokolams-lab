@@ -143,8 +143,32 @@
     leggi(); return Lab.sez('Banco di scrittura', null, dentro);
   }
 
+  // ---------- far scrivere la scena a Claude: la richiesta esce da qui, la risposta torna qui. Nessuna rete e nessuna API ----------
+  const W = Lab.Scrivi;
+  function daClaude(p, s, E) {
+    const m = W.manca(p, s), utile = m.filter(x => !x.ferma);
+    const copia = async () => { const ferma = m.find(x => x.ferma); if (ferma) return avviso(ferma.t, 'errore'); Lab.salvaSubito(); const testo = W.richiesta(p, s, E);
+      try { await navigator.clipboard.writeText(testo); avviso('Richiesta copiata: incollala a Claude'); }
+      catch { const a = h('textarea', { rows: 8, readonly: '', 'aria-label': 'La richiesta per Claude' }); a.value = testo; Lab.foglio(chiudi => [h('h2', { 'data-primo': '', tabindex: '-1' }, 'Copia questo testo'), h('p.nota', 'Il browser non mi lascia copiare da solo. Tocca il testo, copialo tutto e incollalo a Claude.'), a, h('div.pannello-azioni', h('button.btn', { onclick: () => a.select() }, 'Seleziona tutto'), h('button.btn.pri', { onclick: () => chiudi(null) }, 'Fatto'))]); } };
+    const metti = R => { const foto = JSON.stringify({ scene: p.scene, lore: p.lore }), r = W.applica(p, s, R, { id: () => uid('c'), scheda: n => { const c = Lab.nuovaScheda('personaggio', n); p.lore.push(c); return c; }, scena: o => Lab.nuovaScena(p, o) });
+      s.domande = R.domande; s.scritta = true; fatto(); avviso('Scena scritta' + (r.scene.length ? ', e ' + r.scene.length + (r.scene.length === 1 ? ' scena nuova collegata' : ' scene nuove collegate') : ''), null, { eti: 'Annulla', fai: () => { Object.assign(p, JSON.parse(foto)); fatto(); } }); };
+    const incolla = () => Lab.foglio(chiudi => { const a = h('textarea', { rows: 9, 'data-primo': '', 'data-g': 'cl-testo', placeholder: 'Incolla qui la risposta di Claude, tutta intera', 'aria-label': 'La risposta di Claude' }), box = h('div.cl-box'), err = h('p.nota', { role: 'alert' });
+      const chiede = () => box.replaceChildren(h('h2', 'Incolla la risposta'), a, err, h('div.pannello-azioni', h('button.btn', { onclick: () => chiudi(null) }, 'Annulla'), h('button.btn.pri', { onclick: guarda }, 'Leggi')));
+      const guarda = () => { const R = W.leggi(p, s, a.value); if (R.errore) { err.textContent = R.errore; return; }
+        box.replaceChildren(...[h('h2', { tabindex: '-1' }, 'Va bene così?'), h('div.cl-anteprima', R.righe.map(r => r.chi || r.nuovo ? h('p', h('b', r.chi ? T.nome(p, r.chi) : R.nuovi.find(n => n.toLowerCase() === r.nuovo) || r.nuovo), r.x) : h('p.gesto', r.x)),
+            R.scelte.length ? [h('div.eti', 'Che cosa può fare chi gioca'), R.scelte.map((c, i) => h('p', h('b', (i + 1) + '. ' + c.x), c.titolo ? 'Porta a «' + c.titolo + '». ' + c.momento : c.momento))] : null,
+            R.domande.length ? [h('div.eti', 'Claude ti chiede'), R.domande.map(d => h('p', d))] : null),
+          R.nuovi.length ? h('p.nota', (R.nuovi.length === 1 ? 'Parla qualcuno che non ha una scheda: ' : 'Parlano persone senza scheda: ') + R.nuovi.join(', ') + '. Se accetti, la scheda nasce adesso.') : null, (s.copione || []).some(r => (r.x || '').trim()) ? h('p.nota', 'Prende il posto del copione che c\'è. Subito dopo puoi annullare.') : null,
+          h('div.pannello-azioni', h('button.btn', { onclick: () => { chiede(); err.textContent = ''; } }, 'Indietro'), h('button.btn.pri', { onclick: () => { chiudi(null); metti(R); } }, 'Metti nella scena'))].filter(Boolean)); const pan = box.closest('.pannello'); if (pan) pan.scrollTop = 0; box.querySelector('h2').focus({ preventScroll: true }); };
+      chiede(); return [box]; });
+    return Lab.sez('Falla scrivere a Claude', null, h('div', { 'data-g': 'cl' }, h('p.nota', { style: 'margin-top:0' }, 'Dialoghi, gesti' + (W.vuoleScelte(s) ? ', scelte e scene che ne nascono' : '') + '. Copi la richiesta, la incolli in una chat con Claude e riporti qui la risposta. Leggi prima di accettare.'),
+      utile.length ? h('p.nota', 'Verrebbe meglio sapendo: ' + utile.slice(0, 4).map(x => x.t).join(' ')) : null,
+      h('div.fila', { style: 'margin-top:12px;flex-wrap:wrap' }, h('button.btn.pri', { 'data-g': 'cl-copia', onclick: copia }, icona('copia', 'p'), '1. Copia la richiesta'), h('a.btn', { href: 'https://claude.ai/new', target: '_blank', rel: 'noopener noreferrer' }, 'Apri Claude'), h('button.btn', { 'data-g': 'cl-incolla', onclick: incolla }, icona('giu', 'p'), '2. Incolla la risposta')),
+      (s.domande || []).length ? h('div', { style: 'margin-top:16px' }, h('div.eti', 'Claude ti chiede'), s.domande.map((d, i) => h('p.nota.cl-dom', h('span', d), h('button.altro', { 'aria-label': 'Togli la domanda ' + (i + 1), onclick: () => { s.domande.splice(i, 1); fatto(); } }, icona('chiudi', 'p')))), h('p.nota', 'Scrivi le risposte nella scena o nelle schede, poi chiedi di nuovo.')) : null));
+  }
+
   // ---------- interruttore fra le due facce di una scena ----------
-  const facce = (p, s, ora) => h('div.segmento.tr-facce', { role: 'group', 'aria-label': 'Che cosa vedi di questa scena' }, [['regia', 'Regia'], ['scena', 'Idee: 3 strade']].map(([r, n]) => h('button', { 'aria-pressed': String(r === ora), onclick: () => { if (r !== ora) { Lab.salvaSubito(); Lab.vai(base(p) + r + '/' + s.id, true); } } }, n)));
+  const facce = (p, s, ora) => h('div.segmento.tr-facce', { role: 'group', 'aria-label': 'Che cosa vedi di questa scena' }, [['regia', 'Regia'], ['scena', 'Appunti']].map(([r, n]) => h('button', { 'aria-pressed': String(r === ora), onclick: () => { if (r !== ora) { Lab.salvaSubito(); Lab.vai(base(p) + r + '/' + s.id, true); } } }, n)));
 
   // =====================================================================
   //  LA MAPPA DEI RAMI E IL CONTROLLO
@@ -262,6 +286,7 @@
       Lab.sez('Dove', (s.luogo || {}).nome ? h('button', { onclick: () => { s.luogo = { t: 'libero', id: null, nome: '' }; fatto(); } }, 'Togli') : null, h('button.luogo-scelto', { 'aria-expanded': String(!!ui.rLuogo), onclick: () => { ui.rLuogo = !ui.rLuogo; ridisegna(); } }, icona('mappa'), h('span.corpo', (s.luogo || {}).nome ? h('b', s.luogo.nome) : h('b.vuoto-t', 'Scegli dove si svolge'), h('small', 'Dalla mappa, dalla Lore o a parole tue')), icona(ui.rLuogo ? 'su' : 'giu')), ui.rLuogo ? Lab.pannelloLuogo(p, x => { s.luogo = x; ui.rLuogo = false; fatto(); }) : null),
       Lab.sez('Chi c\'è', null, chips, intenti),
       poss.length ? Lab.sez('Se qualcuno manca', null, h('p.nota', { style: 'margin:0 0 10px' }, 'Su qualche strada si arriva qui senza di loro. Che cosa fa la scena?'), h('div', { 'data-g': 'tr-senza' }, poss.map(senza))) : null,
+      daClaude(p, s, E),
       Lab.sez('Copione', null, s.copione.length ? h('div.tr-copione', s.copione.map(riga)) : h('p.nota', { style: 'margin-top:0' }, 'Quello che si vede e quello che si dice, riga per riga.'), h('div.fila', { style: 'margin-top:12px' }, h('button.btn.piccolo', { onclick: () => aggiungi(prossimo()) }, icona('dialogo', 'p'), 'Battuta'), h('button.btn.piccolo', { onclick: () => aggiungi('') }, icona('occhio', 'p'), 'Quello che si vede'), ramo && (ramo.dialoghi || []).length && !s.copione.length ? h('button.btn.piccolo', { onclick: daRamo }, 'Porta qui la strada ' + s.scelta) : null)),
       banco(p, s, E),
       Lab.sez('Che cosa cambia qui', null, h('div', { 'data-g': 'tr-cambia' }, effetti(p, s, s)), viaQui.length ? viaQui.map(c => h('div.tr-lascia', h('h3', 'Senza ' + eti(c)), h('p.nota', { style: 'margin:2px 0 10px' }, T.dipendenti(p, c.id).length ? 'Quello che dipendeva da «' + eti(c) + '», e come finisce:' : 'Che cosa si porta via? Missioni, eventi, oggetti: legali qui.'), legami(p, c), T.scheda(p, c.id).tipo === 'personaggio' ? dueLinee(p, c) : null)) : null),
@@ -281,7 +306,7 @@
     P.passi = P.passi.slice(0, G.via.length - 1); const q = G.ora, s = q.s, st = q.st, su = () => setTimeout(() => scrollTo({ top: 0 }), 0), vai = k => { P.passi.push(k); ridisegna(); su(); };
     const ev = [...(q.primaEv || []), ...q.ev], persone = lista(p, 'personaggio').filter(c => p.scene.some(x => (x.personaggi || []).includes(c.id))), miss = lista(p, 'missione').filter(c => st.aperte[c.id] || st.fatte[c.id] || st.via[c.id]);
     const cose = Object.keys(st.via).map(x => T.scheda(p, x)).filter(c => c && !['personaggio', 'missione'].includes(c.tipo)), fatti = trama(p).fatti.filter(f => st.fatti[f.id]);
-    const main = h('main.tr-prova', h('div.testa', h('p.eti', s.finale ? 'Finale' : 'Scena ' + G.via.length), h('h1.titolone', T.titolo(p, s)), h('p.sotto', [(s.luogo || {}).nome, s.momento].filter(Boolean).join('. '))),
+    const main = h('main.tr-prova', h('div.testa', h('p.eti', s.finale ? 'Finale' : 'Scena ' + G.via.length), h('h1.titolone', T.titolo(p, s)), h('p.sotto', [(s.luogo || {}).nome, s.scritta && (s.copione || []).length ? '' : s.momento].filter(Boolean).join('. '))),
       q.scelta ? h('p.tr-hai', q.scelta.startsWith(T.SPADE) ? { Vinci: 'Hai vinto.', 'Vinci in tempo': 'Hai vinto in tempo.', Perdi: 'Hai perso.', Scappi: 'Sei scappato.' }[q.scelta.slice(T.SPADE.length)] : 'Hai scelto: ' + T.tra(q.scelta)) : null,
       q.assenti.filter(a => a.come === 'aperto').map(a => h('div.avvertenza', icona('avviso', 'p'), h('div', T.nome(p, a.id) + ' dovrebbe essere qui ma non c\'è più. ', h('a', { href: link(p, 'regia/' + s.id) }, 'Decidi che cosa succede')))),
       h('div.tr-letto', q.rientro ? h('p.visto', 'Si rientra qui, da dove eri partito.') : q.righe.length ? q.righe.map((r, i) => r.tolta ? null : [r.giro && r.giro !== (q.righe[i - 1] || {}).giro ? h('p.eti.tr-giro', T.SPADE + 'Giro ' + r.giro) : null, r.chi ? h('p.detto', h('b', T.nome(p, r.chi)), r.x) : h('p.visto', r.x)]) : h('p.nota', 'Questa scena non ha ancora un copione.')),

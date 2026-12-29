@@ -143,7 +143,7 @@
       h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: () => { const s = nuovaScena(p); Lab.vai(base(p) + pagS + s.id); } }, icona('piu'), 'Nuova scena'),
         p.scene.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selScene = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
       passi, p.scene.length ? h('div.lista', { style: 'margin-top:20px' }, p.scene.map(riga))
-        : passi ? null : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi che cosa succede, chi c\'è e che cosa può scegliere chi gioca. Se sei a corto di idee, dentro la scena «Idee: 3 strade» te ne propone tre.')),
+        : passi ? null : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi che cosa succede, chi c\'è e che cosa può scegliere chi gioca. I dialoghi li scrivi tu, o li fai scrivere a Claude.')),
       p.scene.length && !sel ? h('p.nota', 'Tieni premuta una scena, o tocca i tre puntini, per duplicarla, spostarla o eliminarla.') : null,
       vis.length ? Lab.sez('Continuità: flag attivi adesso', null, h('div.chips', vis.map(f => h('span.tag' + (f.m ? '.m' : ''), f.m ? icona('lucchetto') : null, f.t))), h('p.nota', 'Sono le conseguenze ancora aperte alla fine dell\'ultima scena.')) : null,
       sel ? barraSel(scelte.length, ['scena', 'scene'], [
@@ -191,38 +191,10 @@
       s.rami ? { eti: 'Elimina le tre strade', icona: 'chiudi', pericolo: true, fai: () => viaRami() } : null,
       { eti: 'Elimina la scena', icona: 'cestino', pericolo: true, fai: () => eliminaScene(p, [s], base(p) + 'scene') }], 'Scena ' + (idx + 1) + ' di ' + p.scene.length);
 
-    // --- lettura della scena e stato dei quattro pilastri ---
     // Senza una scelta a mano valgono solo le conseguenze che c'entrano con questa scena: stessi personaggi, stesso luogo o stesso argomento.
     const usati = () => s.flagUsati == null ? Motore.flagPertinenti(p, s, ereditati).map(f => f.t) : s.flagUsati, usato = f => usati().includes(f.t);
-    const pilastri = h('div.pilastri'), letta = h('div.lettura');
-    const selInt = h('select', { 'aria-label': 'Tipo di scena', onchange: () => { s.intento = selInt.value || null; tocca(); aggPil(); } },
-      h('option', { value: '' }, 'Automatico: lo legge dal testo'), Motore.INTENTI.map(([id, n]) => h('option', { value: id, selected: s.intento === id }, n)));
-    const pLett = piega('lettura', 'Lettura', '', false, letta, Lab.campo('Tipo di scena', selInt, 'di solito basta l\'automatico'));
     let accendiFlag = () => { };
-    const aggPil = () => { accendiFlag(); const x = Motore.pilastri(p, s), nf = ereditati.filter(usato).length;
-      pilastri.replaceChildren(
-        h('div' + (x.lore ? '.ok' : ''), h('b', 'Lore'), x.lore ? p.lore.length + ' schede' : 'vuota'),
-        h('div' + (x.mappa ? '.ok' : ''), h('b', 'Mappa'), !x.mappa ? 'non caricata' : x.mappaLuogo ? 'luogo agganciato' : 'caricata'),
-        h('div' + (nf ? '.ok' : ''), h('b', 'Flag'), nf ? nf + (nf === 1 ? ' attivo' : ' attivi') : 'nessuno'),
-        h('div' + (x.input ? '.ok' : ''), h('b', 'Testo'), x.input ? 'scritto' : 'da scrivere'));
-      if (!x.input) { pLett.stato('scrivi la scena'); letta.replaceChildren(h('p.nota', { style: 'margin-top:0' }, 'Quando scrivi cosa succede, qui vedi come viene letta la scena: che tipo di momento è, se c\'è un conflitto in corso, chi parla con chi.')); return; }
-      const L = Motore.lettura(p, s), P = L.protagonista, riga = (k, v) => v ? [h('dt', k), h('dd', v)] : null;
-      const stesso = L.intento.nome.toLowerCase() === L.livelloNome.toLowerCase(), daConto = !!(L.conto && L.conto.attivo);
-      pLett.stato(stesso ? L.intento.nome : L.intento.nome + ' · ' + L.livelloNome);
-      letta.replaceChildren(
-        h('div.chips', h('span.tag.a', L.intento.nome + (L.forzato ? ' (scelto da te)' : '')), stesso ? null : h('span.tag' + (L.livello >= 2 ? '.m' : ''), L.livelloNome), h('span.tag', 'epoca ' + L.epoca.nome.toLowerCase())),
-        h('dl', riga('Chi', P ? [P.nome, P.eta ? P.eta + ' anni' : null, P.natura || null].filter(Boolean).join(', ') : 'nessun nome riconosciuto'),
-          riga('Popolo', P && P.razza ? [P.sottorazza ? P.sottorazza + ' (' + P.razza + ')' : P.razza, P.naturaPopolo ? 'natura ' + P.naturaPopolo : null, P.longevita ? 'longevità ' + P.longevita : null, P.fase ? ({ giovane: 'giovane per i suoi', pieno: 'nel pieno', anziano: 'anziano anche per i suoi' })[P.fase] : null].filter(Boolean).join(' · ') : null),
-          riga('Oggi', P && P.oggi), riga('Passato', P && P.passato ? P.passato + ' (memoria, non innesco)' : null),
-          riga('Fatto', L.caso ? L.caso.cose.join(', ') : null), riga('Accusato', L.caso && L.caso.accusato ? L.caso.accusato + (L.caso.dice ? ': «' + L.caso.dice + '»' : '') : null),
-          riga('Con', L.controparte ? L.controparte.nome + (L.controparte.implicita ? ' (implicita)' : '') : null), riga('Chi è morto', [...L.morti.map(x => x.nome + (x.ora ? '' : ' (tempo fa)')), L.mortoIgnoto ? (L.mortoIgnoto === 'senza nome' ? 'una persona senza nome' : 'la morte ' + L.mortoIgnoto) : null].filter(Boolean).map((x, i, a) => i === a.length - 1 ? x + (L.morti.length ? ' · non parla in scena' : '') : x).join(', ')), riga("C'è anche", L.presenti.length ? L.presenti.join(', ') : null),
-          riga('Conto aperto', L.conto ? L.conto.tra.join(' e ') + ': «' + L.conto.fatto + '» (' + L.conto.fonte + ')' + (L.conto.attivo ? '' : ' · resta sullo sfondo') : null), riga('Dove', L.luogo ? L.luogo.nome + (L.luogo.dalTesto ? ' (dal testo)' : '') : null)),
-        h('p.nota', L.caso && L.caso.pieno ? 'Nel testo ci sono un fatto, una prova o una spiegazione, e qualcuno a cui chiederne conto: le tre strade usano quegli oggetti, e chi è accusato parla in tutte e tre.' : daConto ? (L.conto.dalleSchede ? 'Tra i due c\'è un conto aperto scritto nelle schede: le tre strade nascono da lì, a parole e senza scontri.' : 'Il testo mette i due davanti a un conto aperto: le tre strade nascono da lì, a parole e senza scontri.')
-          : L.livello >= 2 ? 'Nel testo c\'è una minaccia o uno scontro in atto: le strade ne tengono conto.' : 'Nessuna minaccia in atto nel testo: le tre strade restano su parole, cautela e scelte, senza scontri.' + (L.memoria ? ' Il passato citato pesa come sottotesto.' : '')),
-        // Parla solo chi ha una scheda Personaggio o è stato scelto: un nome senza scheda viene mostrato qui, con il modo più corto per farlo entrare.
-        ...L.senzaScheda.map(n => h('p.nota.senza-scheda', h('span', '«' + n + '» è nel testo ma non ha una scheda Personaggio: in scena non parla.'), ' ',
-          h('button.btn.piccolo', { onclick: () => { const c = nuovaScheda('personaggio', n); p.lore.push(c); if (!s.personaggi.includes(c.id)) s.personaggi.push(c.id); tocca(); avviso('Scheda di ' + n + ' creata e messa in scena'); ridisegna(); } }, 'Crea la scheda'))));
-    };
+    const aggPil = () => accendiFlag();
 
     // --- personaggi ---
     const inScena = () => s.personaggi.filter(id => p.lore.some(c => c.id === id)).length;
@@ -291,26 +263,15 @@
         h('p.nota', 'Resta allegata alla scena come riferimento visivo.'))); }
     const pFoto = piega('foto', 'Immagini di riferimento', foto.length ? foto.length + (foto.length === 1 ? ' allegata' : ' allegate') : 'nessuna', false, fotoGr, fotoDet, foto.length ? h('p.nota', 'Tieni premuta un\'immagine per modificarne la nota o eliminarla.') : null);
 
-    // --- generazione ---
-    const haTesto = () => (s.momento || '').trim().length > 0;
-    const prima = async () => !(s.rami && (s.scelta || 'ABC'.split('').some(k => s.rami[k] && s.rami[k].modificato)))
-      || Lab.conferma({ titolo: 'Sostituire le tre strade?', testo: 'Quelle attuali lasciano il posto alle nuove, comprese le tue modifiche e la scelta fatta. Subito dopo puoi ancora annullare.', ok: 'Sostituisci', pericolo: false });
+    // --- le tre strade delle versioni vecchie: si leggono e si tolgono, non se ne fanno piu' ---
     const azzera = () => { s.scelta = null; ui.ramo = 'A'; s.flagSet = s.flagSet.filter(f => !f.daRamo); s.flagClear = []; };
-    const scorri = () => setTimeout(() => { const cima = document.querySelector('.col-rami .rami'); if (cima && innerWidth < 960) scrollTo({ top: cima.getBoundingClientRect().top + scrollY - 128, behavior: 'smooth' }); }, 60);
-    const generaLocale = async () => { if (!haTesto()) return avviso('Scrivi prima cosa sta succedendo.', 'errore'); if (!await prima()) return;
-      const fai = () => { s.variante = s.rami ? (s.variante || 0) + 1 : 0; s.rami = Motore.genera(p, s, s.variante, true); s.varianti = { A: s.variante, B: s.variante, C: s.variante }; azzera(); };
-      if (s.rami) conAnnulla('Tre strade rigenerate', fai); else { fai(); tocca(); ridisegna(); } scorri(); };
     const viaRami = () => elimina(p, { titolo: 'Eliminare le tre strade?', testo: 'La scena resta, con il suo testo e le immagini. Spariscono le tre proposte, i dialoghi, la scelta fatta e i flag che ne venivano.', fai: () => { s.rami = null; azzera(); }, fatto: 'Strade eliminate' });
 
     aggPil();
     const colForm = h('div.col-form', S.master ? Lab.TramaViste.facce(p, s, 'scena') : null,
       Lab.campo('Titolo della scena', Lab.testo(s.titolo, v => { s.titolo = v; tocca(); }, { cls: '.grande', ph: 'Scena ' + (idx + 1) })),
       segna(Lab.campo('Cosa sta succedendo in questo momento?', Lab.area(s.momento, v => { s.momento = v; tocca(); aggPil(); }, { cls: '.prosa', righe: 4, ph: 'Due o tre frasi: chi fa cosa, cosa c\'è in gioco. Nomina luoghi, fazioni e personaggi: vengono riconosciuti.' })), 'momento'),
-      h('div.pieghe', segna(pLett, 'lettura'), segna(pPg, 'personaggi'), pLuogo, pTono, segna(pFlag, 'ereditati'), pFoto),
-      pilastri,
-      h('div.genera',
-        h('button.btn.pri.largo', { 'data-g': 'genera', onclick: generaLocale }, icona('rigenera'), s.rami ? 'Rigenera le 3 strade' : 'Genera le 3 strade'),
-        h('p.nota', { style: 'margin-top:2px' }, 'Motore locale: nessuna rete, nessun costo. Incrocia Lore, mappa, flag e il tuo testo.')));
+      h('div.pieghe', segna(pPg, 'personaggi'), pLuogo, pTono, segna(pFlag, 'ereditati'), pFoto));
 
     // --- colonna delle strade ---
     const colRami = h('div.col-rami');
@@ -320,8 +281,6 @@
         if (s.scelta === k) { s.scelta = null; avviso('Scelta annullata'); }
         else { s.scelta = k; for (const f of r.set || []) if (f.t.trim()) s.flagSet.push({ t: f.t.trim(), m: !!f.m, daRamo: true }); s.flagClear = [...(r.clear || [])]; avviso('Strada ' + k + ' scelta: flag salvati'); }
         tocca(); ridisegna(); };
-      const rigenera = async k => { if (s.rami[k].modificato && !await Lab.conferma({ titolo: 'Sostituire la strada ' + k + '?', testo: 'Contiene tue modifiche. Subito dopo puoi ancora annullare.', ok: 'Sostituisci', pericolo: false })) return;
-        conAnnulla('Strada ' + k + ' rigenerata', () => { s.varianti = s.varianti || { A: 0, B: 0, C: 0 }; s.varianti[k] = (s.varianti[k] || 0) + 1; s.rami[k] = Motore.rigeneraUno(p, s, k, s.varianti[k], true); sciogli(k); }); };
       const tabs = h('div.segmento.rami-nav', { role: 'tablist', id: 'rami' }, 'ABC'.split('').map(k => h('button', { role: 'tab', 'aria-selected': String(ui.ramo === k), onclick: () => { ui.ramo = k; colRami.querySelectorAll('.ramo').forEach(e => e.classList.toggle('attivo', e.dataset.k === k)); tabs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String('ABC'[i] === k))); Lab.cresciTutte(colRami); const cima = colRami.querySelector('.rami'); if (cima && innerWidth < 960 && cima.getBoundingClientRect().top < 120) scrollTo(0, cima.getBoundingClientRect().top + scrollY - 128); } },
         k + ' · ' + Motore.APPROCCI[k].nome, s.scelta === k ? h('span.scelta-p', { title: 'Scelta' }) : null)));
       const ramo = k => { const r = s.rami[k], seg = () => { r.modificato = true; tocca(); }, ag = r.agganci || {};
@@ -336,8 +295,7 @@
             h('button.x', { 'aria-label': 'Togli la battuta ' + (i + 1) + ' della strada ' + k, onclick: () => { const [via] = r.dialoghi.splice(i, 1); seg(); disDial();
               if ((via.x || '').trim()) avviso('Battuta tolta', null, { eti: 'Annulla', fai: () => { r.dialoghi.splice(Math.min(i, r.dialoghi.length), 0, via); tocca(); ridisegna(); } }); } }, icona('chiudi', 'p')),
             Lab.area(d.x, v => { d.x = v; seg(); }, { cls: '.prosa', righe: 1, ph: 'Che cosa dice', aria: 'Battuta ' + (i + 1) + ' della strada ' + k }))),
-            h('div.fila', h('button.btn.nudo.piccolo', { onclick: () => { const n = r.dialoghi.length; r.dialoghi.push({ chi: n >= 2 ? r.dialoghi[n - 2].chi : '', x: '' }); seg(); disDial(); const campi = dial.querySelectorAll('.battuta'), u = campi[campi.length - 1]; if (u) u.querySelector(r.dialoghi[n].chi ? 'textarea' : 'input').focus(); } }, icona('piu', 'p'), 'Aggiungi una battuta'),
-              r.dialoghi.length ? null : h('button.btn.nudo.piccolo', { onclick: () => { const d = Motore.rigeneraUno(p, s, k, (s.varianti || {})[k] || s.variante || 0, true).dialoghi || []; if (!d.length) return avviso('Servono almeno due voci in scena: nomina chi parla nel testo.', 'errore'); r.dialoghi = d; seg(); disDial(); Lab.cresciTutte(dial); } }, icona('rigenera', 'p'), 'Proponi i dialoghi')));
+            h('div.fila', h('button.btn.nudo.piccolo', { onclick: () => { const n = r.dialoghi.length; r.dialoghi.push({ chi: n >= 2 ? r.dialoghi[n - 2].chi : '', x: '' }); seg(); disDial(); const campi = dial.querySelectorAll('.battuta'), u = campi[campi.length - 1]; if (u) u.querySelector(r.dialoghi[n].chi ? 'textarea' : 'input').focus(); } }, icona('piu', 'p'), 'Aggiungi una battuta')));
           Lab.cresciTutte(dial); };
         disDial();
         return h('article.ramo' + (ui.ramo === k ? '.attivo' : '') + (s.scelta === k ? '.scelto' : ''), { dataset: { k } },
@@ -350,15 +308,14 @@
           chiude.length ? h('div', { style: 'margin-top:16px' }, h('div.eti', { style: 'margin-bottom:8px' }, 'Flag che questa strada chiude'), h('div.chips', chiude.map(f => h('button.chip' + (f.m ? '.m' : ''), { 'aria-pressed': String((r.clear || []).includes(f.t)), onclick: e => { r.clear = r.clear || []; const i = r.clear.indexOf(f.t); if (i >= 0) r.clear.splice(i, 1); else r.clear.push(f.t); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); if (s.scelta === k) s.flagClear = [...r.clear]; seg(); } }, f.t)))) : null,
           h('div.agganci.se-master', riga('Lore', ag.lore), riga('Mappa', ag.mappa), riga('Flag', ag.flag), riga('Testo', ag.input)),
           h('p.fonte', icona(r.fonte === 'ai' ? 'scintilla' : 'documento'), r.fonte === 'ai' ? 'Scritta dall\'AI' + (r.modello ? ' (' + r.modello + ')' : '') : 'Motore locale', r.modificato ? ' · modificata da te' : ''),
-          h('div.azioni', h('button.btn' + (s.scelta === k ? '' : '.pri'), { onclick: () => scegli(k) }, s.scelta === k ? icona('spunta') : null, s.scelta === k ? 'Strada scelta' : 'Scegli la strada ' + k),
-            h('button.btn', { 'aria-label': 'Rigenera solo questa strada', title: 'Rigenera solo questa strada (motore locale)', onclick: () => rigenera(k) }, icona('rigenera'))),
+          h('div.azioni', h('button.btn' + (s.scelta === k ? '' : '.pri'), { onclick: () => scegli(k) }, s.scelta === k ? icona('spunta') : null, s.scelta === k ? 'Strada scelta' : 'Scegli la strada ' + k)),
           h('button.btn.nudo.piccolo', { style: 'margin-top:6px;padding-left:0', onclick: () => elimina(p, { titolo: 'Svuotare la strada ' + k + '?', testo: 'Titolo, testo, dialoghi, note e flag di questa strada vengono cancellati, per riscriverla da zero.', ok: 'Svuota',
             fai: () => { Object.assign(r, { titolo: '', testo: '', master: '', set: [], clear: [], dialoghi: [], postura: '', rischio: '', agganci: { lore: [], mappa: [], flag: [], input: [] }, fonte: 'locale', modificato: true }); sciogli(k); }, fatto: 'Strada ' + k + ' svuotata' }) }, icona('penna', 'p'), 'Riscrivi da zero'));
       };
-      colRami.append(tabs, h('div.rami', ramo('A'), ramo('B'), ramo('C')),
+      colRami.append(h('div.avvertenza', { style: 'margin:0 0 18px' }, icona('avviso'), h('div', 'Queste tre strade le aveva composte una versione vecchia dell\'app, da frasi già pronte: non sono dialoghi scritti per la tua scena.', h('div', { style: 'margin-top:10px' }, h('a.btn.piccolo.pri', { href: '#/' + base(p) + 'regia/' + s.id }, 'Falla scrivere davvero')))), tabs, h('div.rami', ramo('A'), ramo('B'), ramo('C')),
         h('div.fila.fine', { style: 'margin-top:14px' }, h('button.btn.nudo.piccolo.rosso', { onclick: viaRami }, icona('cestino', 'p'), 'Elimina le tre strade')));
     } else {
-      colRami.append(h('div.vuoto', { id: 'rami' }, h('h2', 'Tre strade'), h('p', 'A è la via diretta, B quella tattica, C l\'imprevisto. Ognuna nasce dalla scena che hai scritto e cambia postura, rischio e conseguenze; se in scena ci sono almeno due voci, porta con sé i dialoghi. Puoi sceglierne una, modificarla o riscriverla.')));
+      colRami.append(h('div.vuoto', { id: 'rami' }, h('h2', 'Il copione sta nella Regia'), h('p', 'Lì scrivi i dialoghi, oppure li fai scrivere a Claude. Qui tieni il tono, le immagini e gli appunti.'), h('a.btn.pri', { style: 'margin-top:14px', href: '#/' + base(p) + 'regia/' + s.id }, 'Vai alla Regia')));
     }
 
     // esito e continuita'
