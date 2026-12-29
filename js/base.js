@@ -2,9 +2,10 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.3';
+  Lab.VERSIONE = '1.24.4';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Chiese, templi e teatri: altare, santuario e palco stanno dritti in fondo alla sala.',
     '«Scrivi il posto» capisce una trentina di parole in più: studio medico, garage, barbiere, mercato, posta, campeggio, rifugio…',
     'Se scrivi «con seminterrato», il seminterrato c\'è sempre, anche in case, negozi e cliniche. Vale anche per due piani sotto terra.',
     'Livelli 2.5D: chi passa una porta di fondo resta allo stesso piano.',

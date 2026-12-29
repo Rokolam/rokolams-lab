@@ -1,0 +1,52 @@
+// Le tracce per intero: da un indizio al successivo, lungo porte, corridoi e scale vere, girando attorno a muri e mobili.
+(function (root) {
+  'use strict';
+  const L = root.Luoghi, N = L.nuovo = L.nuovo || {}, Q = 0.2, r2 = v => Math.round(v * 100) / 100, D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  // la strada che costa meno su una griglia di celle: 0 = muro. Torna i punti dove si svolta
+  function cerca(C, W, H, da, a) {
+    const cel = p => { const x = Math.min(W - 1, Math.max(0, p[0] / Q | 0)), y = Math.min(H - 1, Math.max(0, p[1] / Q | 0)); if (C[y * W + x]) return y * W + x; let b = -1, m = 1e9; for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const u = x + i, v = y + j; if (u >= 0 && v >= 0 && u < W && v < H && C[v * W + u] && i * i + j * j < m) { m = i * i + j * j; b = v * W + u; } } return b; }, s = cel(da), t = cel(a); if (s < 0 || t < 0) return null;
+    const G = new Float64Array(W * H).fill(1e18), P = new Int32Array(W * H).fill(-1), h = [[0, s]]; G[s] = 0;
+    const su = i => { while (i) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }, giu = () => { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= h.length) break; if (k + 1 < h.length && h[k + 1][0] < h[k][0]) k++; if (h[i][0] <= h[k][0]) break; [h[k], h[i]] = [h[i], h[k]]; i = k; } }, tx = t % W, ty = t / W | 0;
+    while (h.length) { const [f, u] = h[0], z = h.pop(); if (h.length) { h[0] = z; giu(); } if (u === t) break; const x = u % W, y = u / W | 0; if (f > G[u] + Math.hypot(x - tx, y - ty) + 1e-6) continue; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { if (!i && !j) continue; const a_ = x + i, b_ = y + j; if (a_ < 0 || b_ < 0 || a_ >= W || b_ >= H) continue; const v = b_ * W + a_; if (!C[v] || (i && j && (!C[y * W + a_] || !C[b_ * W + x]))) continue; const g = G[u] + (i && j ? 1.4142 : 1) * C[v]; if (g < G[v] - 1e-9) { G[v] = g; P[v] = u; h.push([g + Math.hypot(a_ - tx, b_ - ty), v]); su(h.length - 1); } } }
+    if (G[t] > 1e17) return null; const v = []; for (let u = t; u >= 0; u = P[u]) v.unshift(u); const pt = u => [(u % W + 0.5) * Q, ((u / W | 0) + 0.5) * Q];
+    // si tagliano gli angoli finché la linea dritta non passa su niente di più caro
+    const linea = (i, k) => { const p = pt(v[i]), q = pt(v[k]), n = Math.ceil(D2(p, q) / (Q / 2)); let m = 0; for (let j = i; j <= k; j++) m = Math.max(m, C[v[j]]); for (let j = 1; j < n; j++) { const c = C[((p[1] + (q[1] - p[1]) * j / n) / Q | 0) * W + ((p[0] + (q[0] - p[0]) * j / n) / Q | 0)]; if (!c || c > m) return false; } return true; };
+    const out = [pt(v[0])]; let i = 0; while (i < v.length - 1) { let k = i + 1; for (let j = Math.min(v.length - 1, i + 90); j > i + 1; j--) if (linea(i, j)) { k = j; break; } out.push(pt(v[k])); i = k; } return out;
+  }
+  const riempi = (C, W, H, R, f) => { for (let y = Math.max(0, Math.floor(R.y / Q)); y < Math.min(H, Math.ceil((R.y + R.h) / Q)); y++) for (let x = Math.max(0, Math.floor(R.x / Q)); x < Math.min(W, Math.ceil((R.x + R.w) / Q)); x++) { const a = (x + 0.5) * Q, b = (y + 0.5) * Q; if (a > R.x && a < R.x + R.w && b > R.y && b < R.y + R.h) C[y * W + x] = f(C[y * W + x], a, b); } };
+  const varco = (q, m, ox, oy) => q.dir === 'v' ? { x: q.c - m + (ox || 0), y: q.da + 0.12 + (oy || 0), w: 2 * m, h: q.l - 0.24 } : { x: q.da + 0.12 + (ox || 0), y: q.c - m + (oy || 0), w: q.l - 0.24, h: 2 * m };
+  // un piano: si cammina nelle stanze, i mobili si aggirano, vicino al muro si passa malvolentieri
+  function piano(h, P, C, W, H, ox, oy) {
+    const sp = r => ({ x: r.x + ox, y: r.y + oy, w: r.w, h: r.h });
+    for (const z of P.stanze) if (!z.murata && !(z.vuoto && P.liv)) { const t = N.netto(h, z), d = 0.3; riempi(C, W, H, sp(t), (c, a, b) => { const k = Math.min(a - t.x - ox, t.x + t.w + ox - a, b - t.y - oy, t.y + t.h + oy - b); return k < d ? 2.2 : 1; }); }
+    // una parete sottile può cadere fra due celle: si chiude tutto il bordo, poi le porte lo riaprono
+    for (const z of P.stanze) { const g = 0.11, R = sp(z.r); for (const b of [{ x: R.x - g, y: R.y - g, w: 2 * g, h: R.h + 2 * g }, { x: R.x + R.w - g, y: R.y - g, w: 2 * g, h: R.h + 2 * g }, { x: R.x - g, y: R.y - g, w: R.w + 2 * g, h: 2 * g }, { x: R.x - g, y: R.y + R.h - g, w: R.w + 2 * g, h: 2 * g }]) riempi(C, W, H, b, () => 0); }
+    if (h.edificio === 'mercato_m') for (const z of P.stanze) if (z.tipo === 'corte') riempi(C, W, H, sp({ x: z.r.x + 0.5, y: z.r.y + 0.5, w: z.r.w - 1, h: z.r.h - 1 }), c => c && 6); // i banchi del mercato
+    for (const a of P.arredi) if (!a.tolta) riempi(C, W, H, sp(a.r), c => c ? 40 : 0); for (const c of P.crolli || []) riempi(C, W, H, { x: c.x - c.r + ox, y: c.y - c.r + oy, w: 2 * c.r, h: 2 * c.r }, (v, a, b) => N.nelPoligono(c.poly, a - ox, b - oy) ? (c.che === 'vuoto' ? 0 : v && 5) : v);
+    if (h.scala) riempi(C, W, H, sp(h.scala.r), () => 0); for (const q of P.porte) if (!q.sbarrata && !q.murata && !q.bloccata) riempi(C, W, H, varco(q, (h.muro || 0.3) + 0.25, ox, oy), (c, a, b) => c && c < 3 ? 1 : c || 1);
+  }
+  N.rottaPiano = function (h, i, da, a) { const W = Math.ceil(h.W / Q) + 6, H = Math.ceil(h.D / Q) + 6, C = new Float32Array(W * H); piano(h, h.piani[i], C, W, H, 0, 0); return cerca(C, W, H, da, a); };
+  N.rottaSito = function (S, da, a) {
+    const W = Math.ceil(S.W / Q), H = Math.ceil(S.H / Q), C = new Float32Array(W * H).fill(S.base ? 0 : 1.3), ce = c => (S.edifici || []).find(e => e.id === c.id);
+    if (S.base) { for (const c of S.cose) if (['cupola', 'tunnel'].includes(c.che)) riempi(C, W, H, c.che === 'cupola' ? { x: c.r.x - 0.2, y: c.r.y - 0.2, w: c.r.w + 0.4, h: c.r.h + 0.4 } : { x: c.r.x - 0.3, y: c.r.y - 0.3, w: c.r.w + 0.6, h: c.r.h + 0.6 }, (v, x, y) => c.che === 'cupola' && Math.hypot((x - c.r.x) / c.r.w - 0.5, (y - c.r.y) / c.r.h - 0.5) > 0.53 ? v : 1); }
+    else { for (const v of S.vie || []) for (let k = 1; k < v.pts.length; k++) { const [p, q] = [v.pts[k - 1], v.pts[k]], n = Math.ceil(D2(p, q) / Q); for (let j = 0; j <= n; j++) { const x = p[0] + (q[0] - p[0]) * j / n, y = p[1] + (q[1] - p[1]) * j / n; riempi(C, W, H, { x: x - 0.4, y: y - 0.4, w: 0.8, h: 0.8 }, () => 1); } }
+      for (const c of S.cose) if (!ce(c) && !['piazzola', 'piazza', 'recinto_fuoco', 'portico', 'terra_battuta', 'campo'].includes(c.che) && !c.passa) riempi(C, W, H, { x: c.r.x - 0.2, y: c.r.y - 0.2, w: c.r.w + 0.4, h: c.r.h + 0.4 }, () => 0); for (const t of S.alberi || []) riempi(C, W, H, { x: t.x - 0.4, y: t.y - 0.4, w: 0.8, h: 0.8 }, () => 0); for (const R of N.muriSito(S)) riempi(C, W, H, { x: R.x - 0.1, y: R.y - 0.1, w: R.w + 0.2, h: R.h + 0.2 }, () => 0); }
+    for (const e of S.edifici || []) { riempi(C, W, H, { x: e.x - 0.1, y: e.y - 0.1, w: e.h.W + 0.2, h: e.h.D + 0.2 }, () => 0); piano(e.h, e.h.piani[0], C, W, H, e.x, e.y); }
+    if (S.base) for (const c of S.cose) if (c.che === 'tunnel') riempi(C, W, H, c.r, () => 1); return cerca(C, W, H, da, a);
+  };
+  // si parte e ci si ferma un poco prima dei due segni, per non coprirli
+  const accorcia = (v, k) => { v = v.map(p => p.slice()); let r = k; while (v.length > 1 && r > 0) { const l = D2(v[0], v[1]); if (l <= r) { v.shift(); r -= l; } else { const t = r / l; v[0] = [v[0][0] + (v[1][0] - v[0][0]) * t, v[0][1] + (v[1][1] - v[0][1]) * t]; r = 0; } } return v; };
+  N.taglia = (v, a, b) => { if (!v) return null; const q = accorcia(accorcia(v, a).reverse(), b).reverse(); let l = 0; for (let i = 1; i < q.length; i++) l += D2(q[i - 1], q[i]); return q.length > 1 && l > 0.4 ? q.map(p => p.map(r2)) : null; };
+  // il segno a terra lungo tutta la strada, con una punta ogni tanto e una alla fine
+  N.rottaSvg = function (X, Y, U, g) {
+    const n1 = v => Math.round(v * 10) / 10, v = g.pts, T = []; let tot = 0; for (let i = 1; i < v.length; i++) { const l = D2(v[i - 1], v[i]); T.push({ da: tot, l, p: v[i - 1], a: Math.atan2(v[i][1] - v[i - 1][1], v[i][0] - v[i - 1][0]) }); tot += l; } const a = d => { const t = T.find(t => d <= t.da + t.l + 1e-6) || T[T.length - 1], k = d - t.da; return [t.p[0] + Math.cos(t.a) * k, t.p[1] + Math.sin(t.a) * k, t.a]; };
+    const orla = '#fffdf6', fila = (passo, f) => { let s = ''; for (let d = 0, i = 0; d <= tot; d += passo, i++) { const [x, y, r] = a(d); s += f(x, y, r, i); } return s; }, pun = (x, y, r, k, c) => `<circle cx="${n1(X(x - Math.sin(r) * k))}" cy="${n1(Y(y + Math.cos(r) * k))}" r="${n1(c * U)}"`, via = 'M' + v.map(p => `${n1(X(p[0]))} ${n1(Y(p[1]))}`).join('L'); let s = '';
+    if (g.che === 'orme') s = fila(0.45, (x, y, r, i) => { const k = i % 2 ? 0.1 : -0.1, u = X(x - Math.sin(r) * k), w = Y(y + Math.cos(r) * k); return `<ellipse cx="${n1(u)}" cy="${n1(w)}" rx="${n1(.12 * U)}" ry="${n1(.055 * U)}" fill="#6b4526" stroke="#fbf3e0" stroke-width=".8" transform="rotate(${n1(r * 57.3)} ${n1(u)} ${n1(w)})"/>`; });
+    else if (g.che === 'sangue') s = fila(0.55, (x, y, r, i) => pun(x, y, r, [.06, -.05, .02][i % 3], .05 + .02 * (i % 3)) + ' fill="#a3231a" stroke="#fbeee6" stroke-width=".6"/>'); else if (g.che === 'briciole') s = fila(0.4, (x, y, r, i) => pun(x, y, r, [.05, -.07, .02][i % 3], i % 2 ? .045 : .06) + ` fill="#c9862f" stroke="#3a2f22" stroke-width=".5"/>`);
+    else if (g.che === 'polvere') s = `<path d="${via}" fill="none" stroke="#8b8676" stroke-width="${n1(.13 * U)}" stroke-dasharray="${n1(.2 * U)} ${n1(.12 * U)}" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${via}" fill="none" stroke="#fff" stroke-width="${n1(.09 * U)}" stroke-dasharray="${n1(.2 * U)} ${n1(.12 * U)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else s = `<path d="${via}" fill="none" stroke="${orla}" stroke-width="${n1(.26 * U)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="${via}" fill="none" stroke="#b09a68" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    const punta = d => { let [x, y, r] = a(d); if (g.torna) r += Math.PI; const q = (l, k) => `${n1(X(x + Math.cos(r) * l - Math.sin(r) * k))} ${n1(Y(y + Math.sin(r) * l + Math.cos(r) * k))}`; return `<path d="M${q(-.08, -.14)}L${q(.08, 0)}L${q(-.08, .14)}" fill="none" stroke="#7a1f16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; }; for (let d = tot; d > 0.3; d -= 4) s += punta(g.torna ? tot - d : d);
+    return `<g data-rotta="${g.da}">${s}</g>`;
+  };
+  if (typeof module !== 'undefined') module.exports = N;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
