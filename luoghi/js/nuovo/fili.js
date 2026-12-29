@@ -1,7 +1,7 @@
 // Gli indizi degli edifici con molte stanze, e i segni che ogni minaccia lascia dovunque. Solo cose che si vedono: chi è stato e perché lo decide chi scrive la storia.
 (function (root) {
   'use strict';
-  const L = root.Luoghi, N = L.nuovo = L.nuovo || {}, SONNO = ['matrimoniale', 'doppia', 'singola'], TAV = ['tavolo', 'tavolata'], LETTI = ['matrimoniale', 'letto', 'cuccetta', 'stuoia', 'branda', 'barella'], PIENI = ['armadio', 'armadietto', 'cassapanca', 'libreria', 'scrivania', 'scaffale', 'credenza', 'casse'], FUOCHI = ['fornelli', 'stufa', 'focolare'];
+  const L = root.Luoghi, N = L.nuovo = L.nuovo || {}, SONNO = ['matrimoniale', 'doppia', 'singola'], TAV = ['tavolo', 'tavolata'], LETTI = ['matrimoniale', 'letto', 'cuccetta', 'stuoia', 'branda', 'barella'], PIENI = ['armadio', 'armadietto', 'cassapanca', 'libreria', 'scrivania', 'scaffale', 'credenza', 'casse'], FUOCHI = ['stufa', 'focolare'];
   const PAS = ['corridoio', 'atrio', 'ingresso', 'portineria', 'sala_attesa'], LAV = ['ufficio', 'studio', 'direzione', 'archivio', 'segreteria', 'sala_riunioni', 'biblioteca', 'sala_mappe', 'sala_insegnanti', 'open_space', 'sala_guardie', 'biglietteria', 'laboratorio', 'soggiorno'], DEP = ['magazzino', 'deposito_b', 'dispensa', 'ripostiglio', 'carico', 'deposito', 'cantina', 'archivio', 'deposito_libri'], DOR = ['dormitorio', 'camera', 'camera_ospite', 'camera_padronale', 'stanza_servitu', 'cella_monaco', 'stanza_paziente', 'corsia', ...SONNO], MAN = ['mensa', 'sala_pranzo', 'sala_ristorante', 'refettorio', 'sala_comune', 'sala_taverna', 'bancone_bar', 'cucina', 'grande', 'pranzo'], ACQ = ['bagno', 'latrina', 'lavanderia', 'cucina', 'grande'], CUC = ['cucina', 'grande', 'soggiorno', 'fucina'];
   N.FILI_EDIFICIO = {
     fuga: [

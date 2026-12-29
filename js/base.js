@@ -2,9 +2,11 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.1';
+  Lab.VERSIONE = '1.24.2';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Tribunale: i giudici entrano dal lato del banco, il pubblico dal fondo, e le celle stanno accanto alla guardia.',
+    'Luoghi: cambiando piano, gli indizi riprendono davanti alle scale.',
     'La pianta segue l\'epoca: portici e cortile nel condominio romano, sala grande nella locanda e nel saloon. Dietro le città antiche non ci sono più i palazzoni.',
     'Nelle locande grandi, di lato, non compare più un magazzino che sulla pianta non c\'era.',
     'Livelli 2.5D: nemici, indizi e nascondigli li mette l\'app, seguendo il ritmo della paura. Puoi spegnere tutto, oppure solo una delle tre cose.',

@@ -4,7 +4,7 @@
   'use strict';
   const L = root.Luoghi, N = L.nuovo;
   // cambia ogni volta che lo stesso seme può dare una mappa diversa: 1 = commit c7a662c
-  N.VERSIONE = 7;
+  N.VERSIONE = 8;
 
   const BUSSOLA = { su: 0, destra: 90, giu: 180, sinistra: 270 };
   // da che parte sta il nord sul foglio, in gradi in senso orario: 0 = in alto
