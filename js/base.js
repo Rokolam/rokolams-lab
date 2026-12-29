@@ -2,9 +2,12 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.23.1';
+  Lab.VERSIONE = '1.24.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Livelli 2.5D: nemici, indizi e nascondigli li mette l\'app, seguendo il ritmo della paura. Puoi spegnere tutto, oppure solo una delle tre cose.',
+    'Quello che metti o sposti tu resta tuo: l\'app ci lavora attorno. Con «Questa stanza la riempio io» in quella stanza non entra.',
+    'La pianta dall\'alto si disegna molto più in fretta.',
     'Le case del Medioevo e dell\'Ottocento hanno la loro pianta dall\'alto, col focolare, la dispensa e la stalla, e si fanno in un attimo.',
     'L\'appartamento ha una porta di casa sola e attorno non c\'è più il prato.',
     'Regista della storia: le storie molto grandi si controllano fino in fondo, perché l\'app non percorre più due volte strade uguali. Se una storia è davvero troppo grande lo dice, invece di mostrare la spunta verde.',

@@ -19,6 +19,8 @@
 .su-esito li.avv button, .su-esito li.avv > span { background: var(--master-fondo); color: var(--master); }
 .su-esito li button .ico { width: 17px; height: 17px; flex: none; } .su-esito li button span:nth-child(2) { flex: 1; }
 .su-stanza { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.su-paura { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--linea); } .su-paura h2 { font: 500 21px/1.2 var(--serif); margin-bottom: 12px; } .su-paura .campo { margin-top: 14px; } .su-paura .chip { min-width: 46px; justify-content: center; } .su-paura .fila { margin-top: 16px; flex-wrap: wrap; } .su-paura .fila .btn { flex: 1 1 45%; } .su-paura .nota { margin-top: 12px; }
+.su-cose { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
 .su-stanza h2 { font: 500 24px/1.15 var(--serif); letter-spacing: -0.01em; }
 .su-stanza h2 + small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--testo-3); }
 .su-stanza h3.eti { margin: 22px 0 9px; }
