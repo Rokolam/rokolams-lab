@@ -2,9 +2,12 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.2';
+  Lab.VERSIONE = '1.24.3';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    '«Scrivi il posto» capisce una trentina di parole in più: studio medico, garage, barbiere, mercato, posta, campeggio, rifugio…',
+    'Se scrivi «con seminterrato», il seminterrato c\'è sempre, anche in case, negozi e cliniche. Vale anche per due piani sotto terra.',
+    'Livelli 2.5D: chi passa una porta di fondo resta allo stesso piano.',
     'Tribunale: i giudici entrano dal lato del banco, il pubblico dal fondo, e le celle stanno accanto alla guardia.',
     'Luoghi: cambiando piano, gli indizi riprendono davanti alle scale.',
     'La pianta segue l\'epoca: portici e cortile nel condominio romano, sala grande nella locanda e nel saloon. Dietro le città antiche non ci sono più i palazzoni.',

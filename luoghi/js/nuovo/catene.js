@@ -7,7 +7,7 @@
   const amici = {}; for (const [a, b] of OVUNQUE) { (amici[a] = amici[a] || []).push(b); (amici[b] = amici[b] || []).push(a); }
   N.vicini = (tipo, id) => amici[id] || [];
   // le stanze che a quel luogo servono e nel catalogo non ci sono
-  N.IN_PIU_LUOGO = { palazzo_m: [['archivio', 1, 1], ['studio', 1, 2]], fattoria: [['stalla', 1, 1]], cura_t: [['stanza_paziente', 1, 1]], lab_segreto: [['camera', 1, 1]], forte: [['mensa', 1, 1]], terme: [['palestra_int', 0, 1], ['biblioteca', 0, 1, ['roma']], ['magazzino', 0, 1]], scrivani: [['open_space', 1, 1]], prigione: [['dormitorio', 1, 1]], castello: [['dormitorio', 1, 1]], tribunale: [['sala_riunioni', 1, 1]], negozio_t: [['laboratorio', 1, 1], ['cucina', 0, 1]], panificio: [['cucina', 0, 1]], farmacia: [['cucina', 0, 1]], fucina_t: [['cucina', 0, 1]] };
+  N.IN_PIU_LUOGO = { clinica: [['cucina', 1, 1]], palazzo_m: [['archivio', 1, 1], ['studio', 1, 2]], fattoria: [['stalla', 1, 1]], cura_t: [['stanza_paziente', 1, 1]], lab_segreto: [['camera', 1, 1]], forte: [['mensa', 1, 1]], terme: [['palestra_int', 0, 1], ['biblioteca', 0, 1, ['roma']], ['magazzino', 0, 1]], scrivani: [['open_space', 1, 1]], prigione: [['dormitorio', 1, 1]], castello: [['dormitorio', 1, 1]], tribunale: [['sala_riunioni', 1, 1]], negozio_t: [['laboratorio', 1, 1], ['cucina', 0, 1]], panificio: [['cucina', 0, 1]], farmacia: [['cucina', 0, 1]], fucina_t: [['cucina', 0, 1]] };
   // botteghe dove chi lavora abita: se c'è il letto c'è anche dove cucinare
   N.ALLOGGIO = new Set(['negozio_t', 'panificio', 'farmacia', 'fucina_t']);
   // la stessa stanza, in un altro luogo, si chiama e si arreda in un altro modo
@@ -18,6 +18,8 @@
   // stanze che stanno sempre sotto terra; luoghi dove la scala che scende sta dietro una parete che si apre; luoghi con l'ascensore quando il mondo ha la corrente
   N.SOTTO_LUOGO = { lab_segreto: ['laboratorio_alchemico', 'sala_pozioni', 'gabbia_c'], laboratorio_t: ['laboratorio', 'celle_campioni', 'sala_operatoria', 'isolamento', 'sala_server', 'camera_stagna'] }; N.SCALA_SEGRETA = new Set(['lab_segreto', 'laboratorio_t']); N.ASCENSORE = new Set('ospizio clinica ospedale manicomio hotel uffici grattacielo condominio centro_commerciale universita tribunale municipio'.split(' '));
   N.STANZA_LUOGO = {
+    // prima del Novecento a scuola non c'era la palestra: ci si riuniva tutti in una sala, e all'ingresso si lasciavano i mantelli
+    scuola: { palestra_int: { nome: { a: 'Sala comune', m: 'Palestra' }, arredi: { a: 'panca*8!4 leggio', m: 'attrezzo*10!4 panca*4' } }, spogliatoio: { nome: { a: 'Guardaroba', m: 'Spogliatoio' }, arredi: { a: 'attaccapanni*5!2 panca*2', m: 'armadietti*5!2 panca*2 doccia*3' } } },
     negozio_t: { negozio: { mq: [24, 44] }, magazzino: { mq: [9, 20], arredi: 'scaffale*3!1 casse*3!1' }, laboratorio: { nome: 'Laboratorio', mq: [12, 26], lato: 'a', rango: 1, accanto: ['magazzino'] }, camera: { mq: [10, 18] }, cucina: { mq: [10, 18] } },
     panificio: { negozio: { mq: [18, 34] }, magazzino: { nome: 'Magazzino della farina', mq: [10, 20], arredi: 'pallet*2!1 scaffale*2 casse' }, camera: { mq: [10, 18] }, cucina: { mq: [10, 18] } }, farmacia: { negozio: { mq: [22, 44] }, magazzino: { mq: [9, 18] }, cucina: { mq: [10, 18] } },
     laboratorio_t: { camera_stagna: { nome: 'Decontaminazione', arredi: 'doccia*2! tute', lato: 'c', rango: 0 }, mensa: { mq: [24, 40], arredi: 'TAVOLI:8*4!2' } },
@@ -69,7 +71,8 @@
   N.OBBLIGO = { reggia: { sala_trono: 1 }, mercato_m: { negozio: 3 }, chiesetta: { sagrestia: 1 }, villa: { camera_ospite: 2, stanza_servitu: 1 }, castello: { cappella: 1 }, prigione: { infermeria_c: 1 }, sartoria: { camerino: 1 } };
   // dove passa tanta gente la latrina ha molti posti; altrove ne bastano due
   // chi ci va resta poco e sono in pochi: una panca di latrina per volta
-  N.POCHI = new Set('tribunale palazzo_m municipio biblioteca_t sala_armi locanda'.split(' '));
+  N.CATALOGO.stanze.farmacia_int.serve = 'Le medicine stanno in armadi chiusi a chiave'; N.CATALOGO.stanze.pannelli.nome = 'Pannelli solari';
+  N.POCHI = new Set('rifugio_monte tribunale palazzo_m municipio biblioteca_t sala_armi locanda'.split(' '));
   N.TANTA_GENTE = new Set('accademia_magia universita scuola ospedale_m ospizio terme anfiteatro teatro castello forte monastero locanda hotel manicomio orfanotrofio prigione reggia sala_armi palazzo_m opificio_m tribunale fabbrica stazione_treni base_militare caserma biblioteca_t universita municipio stadio'.split(' '));
   N.DUE_SCALE = new Set('reggia universita scuola ospedale ospedale_m clinica hotel manicomio orfanotrofio tribunale municipio uffici grattacielo condominio centro_commerciale ospizio'.split(' '));
   // al massimo quante, anche se il catalogo ne ammette di più
