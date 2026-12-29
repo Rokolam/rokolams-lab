@@ -264,7 +264,7 @@
       return [h('h2', { 'data-primo': '', tabindex: '-1' }, 'Adesso tocca alla tua'), h('p', C.fine), nome,
         h('div.pannello-azioni', h('button.btn', { onclick: () => chiudi('prova') }, 'Resto qui'), h('button.btn.pri', { onclick: () => chiudi('mia') }, 'Comincia'))]; });
     if (v !== 'mia') return avviso('La storia di prova resta fra i tuoi progetti');
-    const mio = Lab.nuovoProgetto(nome.value.trim() || 'La mia storia'); await Archivio.salvaProgetto(mio); Archivio.proteggi(); Lab.vai('p/' + mio.id + '/' + C.dopo);
+    const mio = Lab.nuovoProgetto(nome.value.trim() || 'La mia storia'); await Archivio.salvaProgetto(mio); Archivio.proteggi(); Lab.vai('p/' + mio.id + '/' + Lab.casaDi(mio));
   }
 
   // ---------- durante il tutorial si tocca solo il riquadro acceso: il resto è spento, ma scorre ----------
@@ -294,35 +294,41 @@
     h('li', h('b', 'Scrivi una scena'), h('p.prosa', '«La barca della locanda è sparita. Bruno giura che è affondata, ma i suoi vestiti sono asciutti.»')),
     h('li', h('b', 'Scegli una strada'), h('ul', [['A', 'Le prove sul tavolo'], ['B', 'Prima rimediare, poi giudicare'], ['C', 'Il motivo pesa più della colpa']].map(([l, t], i) => h('li' + (i ? '' : '.presa'), h('span.L', l), t)))),
     h('li', h('b', 'La storia se ne ricorda'), h('p', 'Nella scena dopo torna ', h('span.tag.a', 'Prove contro Bruno mostrate a tutti'))));
+  const giroTrama = () => h('ol.gd-giro',
+    h('li', h('b', 'Scrivi una scena'), h('p.prosa', '«La torta di quattro piani è sul pavimento. Lello è l\'unico con le scarpe pulite.»')),
+    h('li', h('b', 'Dai le scelte a chi gioca'), h('ul', ['Bisogna dirlo a sua madre', 'Abbiamo venti minuti'].map((x, i) => h('li' + (i ? '' : '.presa'), h('span.L', i ? '↳' : '↳'), x)))),
+    h('li', h('b', 'Quello che succede resta'), h('p', 'Se qualcuno muore o se ne va, tutto quello che dipendeva da lui ', h('span.tag.a', 'fallisce, cambia o passa a un altro'))),
+    h('li', h('b', 'L\'app percorre tutte le strade'), h('p', 'Ti dice dove la storia si ferma, quali finali si raggiungono e da dove non si torna più indietro.')));
   const DURATA = 'Circa quattro minuti, con una storia già pronta.';
   const parte = k => () => inCorso(k) ? riprendi(k) : comincia(k);
   const tastoTutorial = () => h('button.btn.pri', { onclick: parte('storia') }, icona('freccia'), inCorso('storia') ? 'Riprendi il tutorial' : memoria('storia').finito ? 'Rifai il tutorial' : 'Impara provando');
   const daCapo = () => inCorso('storia') ? h('p.nota', 'Eri al passo ' + aPasso('storia') + '. ', h('button.gd-testuale', { onclick: () => comincia('storia') }, 'Ricomincia da capo')) : h('p.nota', DURATA);
-  const dellaTrama = () => { const c = inCorso('trama'); return Lab.sez('La Trama, passo passo', null, h('p', { style: 'margin:0 0 14px' }, 'Bivi, qualcuno che muore, due linee temporali, uno scontro, due finali. Con una storia da finire.'), h('div.fila', h('button.btn', { onclick: parte('trama') }, icona('trama'), c ? 'Riprendi' : memoria('trama').finito ? 'Rifallo' : 'Impara la Trama')), c ? h('p.nota', 'Eri al passo ' + aPasso('trama') + '. ', h('button.gd-testuale', { onclick: () => comincia('trama') }, 'Ricomincia da capo')) : null); };
-  const benvenuto = () => h('section.gd-benvenuto', h('h2', 'Racconti che cosa succede. L\'app ti propone come può andare avanti.'), giro(), h('div.fila', tastoTutorial(), h('a.btn', { href: '#/guida' }, 'Leggi la guida')), daCapo());
+  const tastoTrama = pri => h('button.btn' + (pri ? '.pri' : ''), { onclick: parte('trama') }, icona('trama'), inCorso('trama') ? 'Riprendi' : memoria('trama').finito ? 'Rifallo' : 'Impara la Trama');
+  const dopoTrama = () => inCorso('trama') ? h('p.nota', 'Eri al passo ' + aPasso('trama') + '. ', h('button.gd-testuale', { onclick: () => comincia('trama') }, 'Ricomincia da capo')) : h('p.nota', 'Si impara facendo, con una storia da finire. Ti fermi quando vuoi.');
+  const benvenuto = () => h('section.gd-benvenuto', h('h2', 'La tua storia a bivi, dalla prima scena ai finali.'), giroTrama(), h('div.fila', tastoTrama(true), h('a.btn', { href: '#/guida' }, 'Leggi la guida')), dopoTrama());
   // Per chi ha già dei progetti: una riga sola, che si toglie per sempre.
   function invito() {
-    const m = memoria('storia'); if (!m.corso && (m.finito || m.visto)) return null;
-    return h('div.gd-riga', h('span', h('b', m.corso ? 'Tutorial in pausa' : 'Prima volta col Regista?'), h('small', m.corso ? 'Passo ' + aPasso('storia') : DURATA)), h('button.btn.piccolo.pri', { onclick: parte('storia') }, m.corso ? 'Riprendi' : 'Impara'),
-      h('button.gd-x', { 'aria-label': 'Nascondi', onclick: e => { ricorda({ visto: true, corso: false }, 'storia'); e.currentTarget.closest('.gd-riga').remove(); } }, icona('chiudi', 'p')));
+    const m = memoria('trama'); if (!m.corso && (m.finito || m.visto)) return null;
+    return h('div.gd-riga', h('span', h('b', m.corso ? 'Tutorial in pausa' : 'Prima volta col Regista?'), h('small', m.corso ? 'Passo ' + aPasso('trama') : 'Bivi, morti e finali, con una storia da finire')), h('button.btn.piccolo.pri', { onclick: parte('trama') }, m.corso ? 'Riprendi' : 'Impara'),
+      h('button.gd-x', { 'aria-label': 'Nascondi', onclick: e => { ricorda({ visto: true, corso: false }, 'trama'); e.currentTarget.closest('.gd-riga').remove(); } }, icona('chiudi', 'p')));
   }
 
   // =====================================================================
   //  PRIMI PASSI NEL PROPRIO PROGETTO
   // =====================================================================
-  // breve = la riga sola del passo di adesso, per la Lore: chi ha appena creato una scheda vede che cosa viene dopo.
-  function primiPassi(p, breve) {
-    if (p.guida || p.id === 'p_demo' || memoria('storia').passiVia) return null;
-    const pg = p.lore.filter(c => c.tipo === 'personaggio' && (c.nome || '').trim()), piene = p.scene.filter(testoDi), vuota = p.scene.find(s => !testoDi(s));
-    if (p.scene.length > 1 && (p.scene.some(s => s.scelta) && piene.length > 1 || Lab.Trama && Lab.Trama.usaTrama(p))) return null;      // storia già avviata: niente da insegnare
-    const apri = s => () => Lab.vai('p/' + p.id + '/scena/' + (s || Lab.nuovaScena(p)).id);
+  // Il giro del regista: premessa, scena, scelte, finale, prova. Sparisce quando la storia sta in piedi da sola.
+  function primiPassi(p) {
+    if (p.guida || p.id === 'p_demo' || p.id === 'p_esempio' || memoria('storia').passiVia || Lab.casaDi(p) === 'scene') return null;
+    const t = p.trama || {}, piena = s => testoDi(s) || (s.copione || []).some(r => (r.x || '').trim()), bivio = s => s.scontro || (s.scelte || []).filter(c => c.verso).length > 1, finale = p.scene.find(s => s.finale), ultima = p.scene[p.scene.length - 1];
+    if (p.scene.length > 3 && finale) return null;
+    const regia = s => () => Lab.vai('p/' + p.id + '/regia/' + (s || Lab.nuovaScena(p)).id), come = s => () => { regia(s)(); setTimeout(() => { const e = document.querySelector('[data-g=tr-continua]'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 350); };
     const voci = [
-      { t: 'Crea due personaggi', d: 'Un nome, come parla, che cosa vuole.' + (pg.length === 1 ? ' Ne manca uno.' : ''), ok: pg.length >= 2, eti: pg.length ? 'Crea il secondo' : 'Crea il primo', fai: () => { const c = p.lore.find(x => x.tipo === 'personaggio' && !(x.nome || '').trim()) || Lab.nuovaScheda('personaggio', ''); if (!p.lore.includes(c)) p.lore.push(c); Lab.tocca(); Lab.vai('p/' + p.id + '/scheda/' + c.id); } },
-      { t: 'Scrivi la prima scena', d: 'Chi vuole che cosa, e che cosa si mette in mezzo.', ok: piene.length > 0, eti: 'Scrivi', fai: apri(vuota) },
-      { t: 'Genera le tre strade e scegline una', d: 'Dalla scelta nascono le conseguenze.', ok: p.scene.some(s => s.scelta), eti: 'Vai alla scena', fai: apri(piene[0] || vuota) },
-      { t: 'Passa alla scena dopo', d: 'Lì vedi tornare quello che hai deciso.', ok: piene.length > 1, eti: 'Continua', fai: apri(vuota) }];
+      { t: 'Di\' in una riga di che parla', d: 'Chi vuole che cosa, e che cosa glielo impedisce.', ok: !!(t.premessa || '').trim(), eti: 'Scrivi la premessa', fai: async () => { const v = await Lab.chiedi({ titolo: 'Chi vuole che cosa, e che cosa glielo impedisce?', valore: '', ph: 'Ada vuole aprire la diga, ma il fratello dorme a valle' }); if (v && v.trim()) { p.trama = Object.assign(p.trama || {}, { premessa: v.trim() }); Lab.tocca(); Lab.ridisegna(); } } },
+      { t: 'Scrivi la prima scena', d: 'Che cosa succede e chi c\'è. Le battute possono aspettare.', ok: p.scene.some(piena), eti: 'Scrivi', fai: regia(p.scene[0]) },
+      { t: 'Dai due scelte a chi gioca', d: 'In fondo alla scena, «Sceglie chi gioca»: ogni scelta porta a una scena nuova.', ok: p.scene.some(bivio), eti: 'Vai alle scelte', fai: come(p.scene.find(piena)) },
+      { t: 'Segna dove finisce', d: 'Apri una delle scene nuove e in fondo tocca «Finisce qui».', ok: !!finale, eti: 'Apri l\'ultima scena', fai: come(ultima) },
+      { t: 'Prova la storia', d: 'La giochi una scelta alla volta. Quello che manca lo trovi in «Controllo».', ok: memoria('trama').provata === p.id, eti: 'Prova', fai: () => { ricorda({ provata: p.id }, 'trama'); Lab.vai('p/' + p.id + '/prova'); } }];
     const ora = voci.findIndex(v => !v.ok), conto = 'Primi passi · ' + voci.filter(v => v.ok).length + ' di ' + voci.length; if (ora < 0) return null;
-    if (breve) return ora > 1 ? null : h('div.gd-riga.sotto', h('span', h('b', voci[ora].t), h('small', conto)), h('button.btn.pri.piccolo', { onclick: voci[ora].fai }, voci[ora].eti));
     return h('section.gd-passi', { 'aria-label': 'Primi passi' },
       h('div.gd-testa', h('span.eti', conto), h('button.gd-x', { 'aria-label': 'Nascondi i primi passi', onclick: () => { ricorda({ passiVia: true }, 'storia'); Lab.ridisegna(); avviso('Primi passi nascosti'); } }, icona('chiudi', 'p'))),
       h('ol', voci.map((v, i) => h('li' + (v.ok ? '.ok' : i === ora ? '.ora' : ''), h('span.segno', v.ok ? icona('spunta', 'p') : String(i + 1)), h('div', h('b', v.t), i === ora ? [h('small', v.d), h('button.btn.pri.piccolo', { onclick: v.fai }, v.eti)] : null)))));
@@ -376,8 +382,9 @@
     ['Come la faccio leggere a qualcuno?', 'Da Esporta apri l\'anteprima di stampa e salva il PDF. La versione Giocatore non contiene i segreti.'],
     ['Devo per forza usare una mappa?', 'No, il luogo puoi scriverlo a parole. La mappa serve quando la storia attraversa un mondo grande: la crei col Simulatore e la carichi nella pagina Mappa.']];
   function pagina() {
-    const main = h('main.gd-guida', h('div.testa', h('h1.titolone', 'Guida al Regista'), h('p.sotto', 'Racconti che cosa succede, scegli fra tre modi di andare avanti, e la storia si ricorda delle tue scelte.')),
-      giro(), h('div.fila', { style: 'margin-top:20px' }, tastoTutorial(), h('a.btn', { href: '#/story' }, 'Vai ai progetti')), daCapo(), dellaTrama(),
+    const main = h('main.gd-guida', h('div.testa', h('h1.titolone', 'Guida al Regista'), h('p.sotto', 'Scrivi le scene, dai le scelte, decidi chi può morire. L\'app percorre ogni strada e ti dice che cosa manca.')),
+      giroTrama(), h('div.fila', { style: 'margin-top:20px' }, tastoTrama(true), h('a.btn', { href: '#/story' }, 'Vai ai progetti')), dopoTrama(),
+      Lab.sez('Se non sai come andare avanti', null, h('p', { style: 'margin:0 0 14px' }, 'In ogni scena, «Idee: 3 strade» legge quello che hai scritto e ti propone tre modi di continuare. Li scegli, li cambi o li ignori.'), giro(), h('div.fila', { style: 'margin-top:20px' }, tastoTutorial()), daCapo()),
       Lab.sez('Domande', null, h('div.gd-domande', DOMANDE.map(([d, r]) => h('details', h('summary', h('span', d), icona('giu', 'p')), h('div', typeof r === 'string' ? h('p', r) : r()))))),
       Lab.sez('Le parole del Regista', null, voci(PAROLE)));
     return { barra: Lab.barra({ titolo: 'Guida', sotto: 'Regista della storia', indietro: () => Lab.indietro('story') }), main };

@@ -134,7 +134,7 @@
           h('span.stato', nSu + nSc ? (nSu + nSc === 1 ? '1 mappa salvata' : (nSu + nSc) + ' mappe salvate') : 'Nessuna mappa ancora', h('span.apri', nSu + nSc ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.gruppi',
         h('section', h('h2.eti.gruppo', 'Storie'), h('div.moduli',
-        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/scene' : '#/story' }, h('span.n', '05'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'Scrivi una scena e scegli fra tre strade: la storia si ricorda delle tue scelte.'),
+        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/' + Lab.casaDi(ult) : '#/story' }, h('span.n', '05'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'La tua storia a bivi: scene, scelte, chi muore e chi vive, finali. Controlla che ogni strada arrivi in fondo.'),
           h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))))),
         h('section', h('h2.eti.gruppo', 'Strumenti'), h('div.moduli',
         h('a.modulo', { href: '#/volto' }, h('span.n', '06'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
@@ -163,7 +163,7 @@
       p.id = uid('p'); p.titolo += ' (ripristinato)'; }
     p.aggiornato = new Date().toISOString();
     for (const i of imgs) { i.progetto = p.id; await Archivio.salvaImmagine(i); }
-    await Archivio.salvaProgetto(p); avviso('Backup ripristinato: ' + p.titolo); vai('p/' + p.id + '/scene');
+    await Archivio.salvaProgetto(p); avviso('Backup ripristinato: ' + p.titolo); vai('p/' + p.id + '/' + Lab.casaDi(p));
   }
   Lab.importaBackup = importaBackup;
 
@@ -174,6 +174,14 @@
     for (const s of p.scene) if (s.scelta || tutte) { s.rami = Lab.Motore.genera(p, s, 0, true); s.varianti = { A: 0, B: 0, C: 0 }; }
     return p;
   }
+  // Dove si apre un progetto: nella Trama, tranne quelli nati con le tre strade e mai collegati a bivi.
+  Lab.casaDi = p => p.guida === true || (p.scene || []).some(s => s.rami || s.scelta) && !Lab.Trama.usaTrama(p) ? 'scene' : 'trama';
+  // «Due torte», la storia a bivi già finita: si riapre com'e' rimasta, o da capo.
+  async function esempioStoria() {
+    if (await Archivio.progetto('p_esempio') && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_esempio/trama');
+    const p = Object.assign(JSON.parse(JSON.stringify(Lab.ESEMPIO_STORIA)), { aggiornato: new Date().toISOString() }); if (S.p && S.p.id === p.id) { S.sporco = false; S.p = null; } await Archivio.salvaProgetto(p); vai('p/p_esempio/trama');
+  }
+  Lab.esempioStoria = esempioStoria;
   async function caricaEsempio() {
     const esiste = await Archivio.progetto('p_demo');
     if (esiste && !await Lab.conferma({ titolo: 'Riportare l\'esempio allo stato iniziale?', testo: 'L\'esempio esiste già: se lo riporti all\'inizio, le modifiche che gli hai fatto vanno perse.', ok: 'Ripristina', annulla: 'Aprilo com\'è', pericolo: false })) return vai('p/p_demo/scene');
@@ -213,7 +221,7 @@
 
   async function paginaStory(errore) {
     const prog = await elenca(), sel = S.selProg || null;
-    const dove = p => 'p/' + p.id + (S.cattura ? '/mappa' : '/scene');
+    const dove = p => 'p/' + p.id + '/' + (S.cattura ? 'mappa' : Lab.casaDi(p));
     const menuProg = p => Lab.menu(p.titolo, [
       { eti: 'Apri', icona: 'freccia', fai: () => vai(dove(p)) },
       { eti: 'Modifica il titolo', icona: 'penna', fai: () => rinominaProgetto(p) },
@@ -226,7 +234,7 @@
       return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + dove(p), draggable: 'false' }, ...testi), h('span.fine', Lab.tastoAltro(p.titolo, () => menuProg(p)))), () => menuProg(p)); };
     const scelti = sel ? prog.filter(p => sel.has(p.id)) : [], fine = () => { S.selProg = null; disegna(true); };
     const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
-    const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai('p/' + p.id + (S.cattura ? '/mappa' : '/scene')); };
+    const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai(dove(p)); };
     const main = h('main',
       h('div.testa', h('h1.titolone', prog.length ? 'Progetti' : 'Regista della storia'), prog.length ? h('p.sotto', 'Ogni progetto è una storia, con le sue scene, le sue schede e la sua mappa.') : null),
       Lab.CervelloViste.disponibile() && !sel && !S.cattura ? h('div.lista', { style: 'margin-bottom:22px' }, h('div.riga', h('a.corpo', { href: '#/cervello' }, h('b', 'Banco di scrittura'), h('small', 'Le scene scritte per i tuoi giochi: approva, correggi, boccia')), h('span.fine', icona('freccia', 'p')))) : null,
@@ -237,7 +245,7 @@
         : S.cattura ? null : Lab.Guida.benvenuto(),
       Lab.sez(prog.length || S.cattura ? 'Nuovo progetto' : 'Oppure comincia subito il tuo', null, h('div.fila', h('div.cresce', nome), h('button.btn.pri', { onclick: crea }, icona('piu'), 'Crea'))),
       Lab.sez('Altro', null, h('div.fila',
-        h('button.btn', { onclick: caricaEsempio }, icona('stella'), 'Apri l\'esempio'),
+        h('button.btn', { onclick: esempioStoria }, icona('stella'), 'Apri l\'esempio'), h('button.btn', { onclick: caricaEsempio }, icona('mappa'), 'Esempio con la mappa'),
         Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))),
       sel ? Lab.barraSel(scelti.length, ['progetto', 'progetti'], [
         h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], fine) : null);

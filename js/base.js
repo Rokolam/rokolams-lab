@@ -2,9 +2,12 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.20.2';
+  Lab.VERSIONE = '1.21.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Regista della storia: chi comincia arriva subito dove la storia si costruisce, con cinque passi da seguire: di che parla, la prima scena, due scelte, un finale, la prova.',
+    'Nuovo esempio da aprire, «Due torte»: otto scene, tre finali, finito e giocabile. Si può cambiare senza paura.',
+    'Il controllo distingue quello che manca ancora («da finire») da quello che è sbagliato. Una storia appena cominciata non risulta più rotta.',
     'Luoghi coi filtri: se una storia non sta in piedi in quel luogo ne racconta un\'altra, così nessun luogo resta senza indizi; nelle tende non si parla più di serrature.',
     'Corretto: la pianta dall\'alto di case, capanne e appartamenti non si apriva. Vale anche per quelli già salvati.',
     'Piante: un lucchetto dove una porta è chiusa a chiave, bagni più spesso uno sopra l\'altro, case del futuro che prima non riuscivano.',

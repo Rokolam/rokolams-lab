@@ -82,7 +82,7 @@
 
   function nav(p, att) {
     const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null, 'data-g': 'nav-' + r }, icona(ic), n);
-    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('scene', 'Scene', 'scene'), voce('trama', 'Trama', 'trama'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
+    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('trama', 'Trama', 'trama'), voce('scene', 'Scene', 'scene'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
   }
   const barraP = (p, sotto, indietro, azioni, aiuto) => Lab.barra({ titolo: p.titolo, sotto, indietro: indietro || (() => Lab.vai('story')), vista: true, azioni: [Lab.Guida.tasto(aiuto || sotto.toLowerCase()), azioni] });
 
@@ -119,7 +119,7 @@
     const spostaA = (scene, inizio) => { const via = new Set(scene.map(s => s.id)), resto = p.scene.filter(s => !via.has(s.id)); p.scene = inizio ? [...scene, ...resto] : [...resto, ...scene]; tocca(); ridisegna(); };
     const rinomina = async s => { const v = await Lab.chiedi({ titolo: 'Titolo della scena', valore: s.titolo, ph: titoloScena(p, s) }); if (v == null) return; s.titolo = v.trim(); tocca(); ridisegna(); };
     const menuScena = (s, i) => Lab.menu(titoloScena(p, s), [
-      { eti: 'Apri', icona: 'freccia', fai: () => Lab.vai(base(p) + 'scena/' + s.id) },
+      { eti: 'Apri', icona: 'freccia', fai: () => Lab.vai(base(p) + (Lab.casaDi(p) === 'trama' ? 'regia/' : 'scena/') + s.id) },
       { eti: 'Modifica il titolo', icona: 'penna', fai: () => rinomina(s) },
       { eti: 'Duplica', icona: 'copia', fai: () => { duplicaScena(p, s); avviso('Scena duplicata'); ridisegna(); } },
       { eti: "Sposta all'inizio", icona: 'su', spento: i === 0, fai: () => spostaA([s], true) },
@@ -132,19 +132,18 @@
       if (sel) { const su = sel.has(s.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(s.id); else sel.add(s.id); ridisegna(); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi)); }
       return Lab.pressione(h('div.riga',
         h('span.num', String(i + 1).padStart(2, '0')),
-        h('a.corpo', { href: '#/' + base(p) + 'scena/' + s.id, draggable: 'false' }, ...testi),
+        h('a.corpo', { href: '#/' + base(p) + pagS + s.id, draggable: 'false' }, ...testi),
         h('span.fine', s.scelta ? h('span.lettera', { title: 'Strada scelta' }, s.scelta) : null,
           h('span.sposta', h('button', { 'aria-label': 'Sposta su', disabled: i === 0, onclick: () => sposta(i, -1) }, icona('su')), h('button', { 'aria-label': 'Sposta giù', disabled: i === p.scene.length - 1, onclick: () => sposta(i, 1) }, icona('giu'))),
           tastoAltro(titoloScena(p, s), () => menuScena(s, i)))), () => menuScena(s, i)); };
     const scelte = sel ? p.scene.filter(s => sel.has(s.id)) : [], fine = () => { ui.selScene = null; ridisegna(); };
-    const passi = sel ? null : Lab.Guida.primiPassi(p);
+    const passi = sel ? null : Lab.Guida.primiPassi(p), pagS = Lab.casaDi(p) === 'trama' ? 'regia/' : 'scena/';
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Scene'), h('p.sotto', p.scene.length ? 'In ordine di storia. Ogni scena riceve le conseguenze di quelle prima.' : 'La storia si costruisce un pezzo alla volta.')),
-      h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: () => { const s = nuovaScena(p); Lab.vai(base(p) + 'scena/' + s.id); } }, icona('piu'), 'Nuova scena'),
+      h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: () => { const s = nuovaScena(p); Lab.vai(base(p) + pagS + s.id); } }, icona('piu'), 'Nuova scena'),
         p.scene.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selScene = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
       passi, p.scene.length ? h('div.lista', { style: 'margin-top:20px' }, p.scene.map(riga))
-        : passi ? null : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi cosa sta succedendo, scegli chi c\'è e dove, e fatti proporre tre strade: diretta, tattica, imprevista. Conviene prima mettere due o tre schede nella Lore e caricare una mappa: le proposte si agganciano a quelle.'),
-          h('div.fila', h('a.btn', { href: '#/' + base(p) + 'lore' }, 'Apri la Lore'), h('a.btn', { href: '#/' + base(p) + 'mappa' }, 'Apri la Mappa'))),
+        : passi ? null : h('div.vuoto', h('h2', 'Nessuna scena'), h('p', 'Scrivi che cosa succede, chi c\'è e che cosa può scegliere chi gioca. Se sei a corto di idee, dentro la scena «Idee: 3 strade» te ne propone tre.')),
       p.scene.length && !sel ? h('p.nota', 'Tieni premuta una scena, o tocca i tre puntini, per duplicarla, spostarla o eliminarla.') : null,
       vis.length ? Lab.sez('Continuità: flag attivi adesso', null, h('div.chips', vis.map(f => h('span.tag' + (f.m ? '.m' : ''), f.m ? icona('lucchetto') : null, f.t))), h('p.nota', 'Sono le conseguenze ancora aperte alla fine dell\'ultima scena.')) : null,
       sel ? barraSel(scelte.length, ['scena', 'scene'], [
@@ -413,11 +412,10 @@
       tocca(); avviso(n ? n + ' schede create dalla mappa' : 'Le schede dei regni e delle razze ci sono già'); ridisegna(); };
     dis();
     const scelte = sel ? p.lore.filter(c => sel.has(c.id)) : [], fine = () => { ui.selLore = null; ridisegna(); };
-    const passi = sel ? null : Lab.Guida.primiPassi(p, true);
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Lore'), h('p.sotto', 'Il mondo in schede collegate. Le scene pescano da qui.')),
-      h('div.fila', h('button.btn.cresce' + (passi ? '' : '.pri'), { onclick: crea }, icona('piu'), 'Nuova scheda'), p.mappa ? h('button.btn', { onclick: daMappa, title: 'Crea le schede di regni e razze dalla mappa' }, icona('mappa'), 'Dalla mappa') : null,
-        vis.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selLore = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null), passi,
+      h('div.fila', h('button.btn.cresce.pri', { onclick: crea }, icona('piu'), 'Nuova scheda'), p.mappa ? h('button.btn', { onclick: daMappa, title: 'Crea le schede di regni e razze dalla mappa' }, icona('mappa'), 'Dalla mappa') : null,
+        vis.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selLore = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
       vis.length ? h('div', { style: 'margin-top:20px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista,
         sel ? null : h('p.nota', 'Tieni premuta una scheda, o tocca i tre puntini, per duplicarla, spostarla o eliminarla.'))
         : h('div.vuoto', h('h2', 'La Lore è vuota'), h('p', 'Comincia da poco: un personaggio con il suo modo di parlare, una fazione che vuole qualcosa, una regola del mondo. Bastano tre schede perché le scene abbiano materiale vero.')),
