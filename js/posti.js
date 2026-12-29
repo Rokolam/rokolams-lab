@@ -335,5 +335,7 @@
   function insegna(nome, somiglia, elencoStanze, soloQuelle) {
     const B = TIPI[somiglia] || TIPI.casa, st = elencoStanze.map(x => ({ id: x.id, nome: x.nome, corpo: false, deve: true, fino: x.n || 1 })), base = soloQuelle ? [B.stanze[0]].filter(Boolean) : B.stanze; return Object.assign(copia(B), { id: 'mio_' + chiave(nome).replace(/ /g, '_'), nome: maiu(nome.trim()), nomi: [nome.trim()], interno: false, mio: true, idea: '', stanze: base.concat(st.filter(x => !base.some(y => y.id === x.id) && S[x.id].piano !== 'f')), fuori: B.fuori.concat(st.filter(x => S[x.id].piano === 'f' && !B.fuori.some(y => y.id === x.id))) });
   }
-  Lab.Posti = { MEZZI, FORMATO, VERSIONE, EPOCHE, STATI, TAGLIE, ORE, AMBIENTI, FATTI, SERVIZI, capisci, crea, controlla, spiega, insegna, rete, passi, strada, norma, chiave, nomeDi, risolvi, SOTTO, SOSPESO, largo, strato, quanto, APERTE };
+  // Il disegno della pianta, uguale per la pagina e per le prove. Nelle case `giro` e' il numero di tentativi del costruttore, non una rotazione: senza terreno la pianta non si gira mai.
+  const disegnaPianta = (m, piano) => { const A = Object.assign(JSON.parse(JSON.stringify(m.pianta)), { giro: 0 }), i = A.piani.findIndex(q => q.liv === piano); return root.Luoghi.nuovo.immagine(A, { vista: i < 0 ? 'tetto' : 'p' + i }); };
+  Lab.Posti = { disegnaPianta, MEZZI, FORMATO, VERSIONE, EPOCHE, STATI, TAGLIE, ORE, AMBIENTI, FATTI, SERVIZI, capisci, crea, controlla, spiega, insegna, rete, passi, strada, norma, chiave, nomeDi, risolvi, SOTTO, SOSPESO, largo, strato, quanto, APERTE };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -44,7 +44,7 @@ cucina|16-36|a2|luce|fornelli+fornelli+lavello+piano! piano+piano frigo! scaffal
 dormitorio|28-64|b3|luce|cuccetta*12!4 armadietti*3
 veterinario_box|14-28|a2|poca|gabbia*6!3 lavello
 negozio|18-54|c0|luce|BANCONE:2! scaffale*8!2
-magazzino|18-60|a3|0|scaffale*6!2 casse*4 pallet*2||portone:la merce entra dal retro
+magazzino|18-60|a3|0|scaffale*6!2 casse*4 pallet*2||portone:la merce entra di qui
 camera|11-22|b3|luce|matrimoniale! armadietto!
 soggiorno|18-40|c2|luce|divano! poltrona*2 libreria
 camera_padronale|18-32|b4|luce|matrimoniale! armadio! scrivania poltrona
@@ -53,7 +53,7 @@ sala_pranzo|20-44|c2|luce|TAVOLI:8! credenza*2|cucina
 studio|11-24|b1|luce|scrivania! libreria*3 poltrona
 cantina|12-34|a4|0|botte*6!2 scaffale*2
 soffitta|12-34|b5|piccola|casse*3! cassapanca*2 scaffale
-garage|20-36|a4|poca|mezzo! scaffale||portone:il mezzo esce dal retro
+garage|20-36|a4|poca|mezzo! scaffale||portone:il mezzo esce di qui
 ripostiglio|5-12|a2|0|scaffale*2!
 sala_focolare|24-50|c0|luce|focolare! TAVOLI:6! panca*2
 dispensa|6-16|a3|0|scaffale*3! botte*2|cucina
@@ -151,8 +151,8 @@ fucina|28-56|c1|luce|forno! INCUDINE*1! banco*2|
 caseificio_lab|14-30|a2|luce|calderone! banco! scaffale*2
 fienile|20-60|a5|0|fieno*8!3
 rimessa|24-50|a5|poca|carro! banco||portone:carri e attrezzi escono di qui
-porcile|14-30|a5|poca|mangiatoia*3! fieno
-pollaio|10-22|a5|poca|scaffale*3!
+porcile|14-30|a5|poca|mangiatoia*3! fieno||servizio:i maiali escono di qui, senza passare fra le altre bestie
+pollaio|10-22|a5|poca|scaffale*3!||servizio:le galline escono la mattina e tornano la sera
 ossario|10-24|a5|0|scaffale*4!
 abluzioni|14-34|c0|luce|lavatoio*4!2 panca*2
 vestibolo_tempio|18-44|c0|luce|braciere*2! statua*2
@@ -197,7 +197,7 @@ deposito_attrezzi|10-20|a3|0|scaffale*3! casse
 frantoio_sala|50-110|c0|poca|CENTRO:macina! banco*2 botte*6!2`;
   const P = N.PIANTE = {}; for (const riga of T.trim().split('\n')) { const [id, mq, lato, luce, arredi, accanto, fuori] = riga.split('|'), f = fuori && fuori.split(':'); P[id] = { mq: mq.split('-').map(Number), lato: lato[0], rango: +lato.slice(1), fin: luce === '0' ? 0 : luce, arredi: arredi.trim(), accanto: accanto ? accanto.trim().split(' ').filter(Boolean) : [], fuori: f && f[0], perche_fuori: f && f[1] }; }
   // com'è fatta la pianta. Un tipo può averne più di una: decide il seme. «sala» dice quale stanza è quella grande, in mezzo
-  const S = { chiesa: 'navata', chiesetta: 'navata', moschea: 'sala_preghiera', tempio: 'sala_sacra', teatro: 'platea', cinema: 'sala_cinema', discoteca: 'pista_ballo', palestra: 'palestra_int', piscina_t: 'piscina_sala', supermercato: 'corsie', magazzino_t: 'magazzino_g', fabbrica: 'reparto_macchine', officina: 'officina_int', segheria: 'falegnameria', sartoria: 'filanda', birrificio: 'sala_tini', macello: 'macello_sala', salina_t: 'vasche_sale', pompieri: 'autorimessa_mezzi', biblioteca_t: 'biblioteca', museo: 'sala_esposizione', casino: 'sala_casino', ristorante: 'sala_ristorante', negozio_t: 'negozio', panificio: 'negozio', anfiteatro: 'arena_sala', stadio: 'arena_sala', centrale: 'sala_turbine', fucina_t: 'fucina', aeroporto: 'sala_imbarchi', frantoio: 'frantoio_sala', serra: 'serra_int', banca: 'sportelli', stalla_t: 'stalla', bar: 'bancone_bar', farmacia: 'negozio' };
+  const S = { chiesa: 'navata', chiesetta: 'navata', moschea: 'sala_preghiera', tempio: 'sala_sacra', teatro: 'platea', cinema: 'sala_cinema', discoteca: 'pista_ballo', palestra: 'palestra_int', piscina_t: 'piscina_sala', supermercato: 'corsie', magazzino_t: 'magazzino_g', fabbrica: 'reparto_macchine', officina: 'officina_int', segheria: 'falegnameria', sartoria: 'filanda', birrificio: 'sala_tini', macello: 'macello_sala', salina_t: 'vasche_sale', pompieri: 'autorimessa_mezzi', biblioteca_t: 'biblioteca', museo: 'sala_esposizione', casino: 'sala_casino', ristorante: 'sala_ristorante', anfiteatro: 'arena_sala', stadio: 'arena_sala', centrale: 'sala_turbine', fucina_t: 'fucina', aeroporto: 'sala_imbarchi', frantoio: 'frantoio_sala', serra: 'serra_int', banca: 'sportelli', stalla_t: 'stalla', bar: 'bancone_bar' };
   Object.assign(S, { opificio_m: 'filanda', sala_armi: 'arena_sala' });
   const C = 'ospedale_m monastero universita orfanotrofio manicomio forte base_militare reggia castello domus accademia_magia prigione mercato_m terme'.split(' '), solo = 'monastero domus mercato_m'.split(' ');
   N.SCHEMI = t => S[t] ? ['sala'] : solo.includes(t) ? ['chiostro'] : C.includes(t) ? ['chiostro', 'spina'] : ['spina']; N.SALA = t => S[t];

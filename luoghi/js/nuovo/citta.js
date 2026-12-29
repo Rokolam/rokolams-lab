@@ -97,5 +97,6 @@
     if (r.prob(0.5) && S.terreno === 'citta') C.albero(r.reale(1.1, 1.6), { vieta: R => R.x < xL || R.x + R.w > xR || R.y < yb || R.y + R.h > oy - 0.5 || C.cose.some(c => N.dista(R, c.r) < 0.2) });
     return Object.assign(S, { cose: C.cose, vie: C.vie, recinti: C.recinti, alberi: C.alberi, usi: U.map(u => ({ tipo: u.q.tipo, uso: u.uso })) });
   };
+  N.VICINI_CASA = VICINI;
   if (typeof module !== 'undefined') module.exports = N;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
