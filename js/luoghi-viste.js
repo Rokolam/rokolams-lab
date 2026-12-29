@@ -17,6 +17,8 @@
 
   // ---------- archivio ----------
   let cache = null; const tutti = async () => cache || (cache = ((await Archivio.leggi(CHIAVE)) || []).filter(x => x && x.id && x.scelte)), salva = async () => { await Archivio.scrivi(CHIAVE, cache); Archivio.proteggi(); };
+  // Una cosa arrivata dall'altro dispositivo (js/cassetto.js): entra nell'elenco gia' aperto, senza riscrivere quello che c'era.
+  const mettiDaFuori = async (id, v) => { const l = await tutti(), i = l.findIndex(x => x.id === id); if (v) { if (i >= 0) l[i] = v; else l.unshift(v); } else if (i >= 0) l.splice(i, 1); await salva(); };
   const DI = { casa: 'Casa', accampamento: 'Accampamento', avamposto: 'Avamposto', citta: 'Città' }, sotto = x => x.nome === x.titolo ? DI[x.scelte.tipo] || 'Luogo' : x.titolo || 'Luogo';
   const uguali = (a, b) => { const k = s => JSON.stringify(Object.entries(s).filter(([n]) => n !== 'vista').map(([n, v]) => [n, String(v)]).sort()); return k(a) === k(b); };
   async function rinomina(x) { const n = await Lab.chiedi({ titolo: 'Nome del luogo', ph: x.nome, valore: x.nome }); if (n == null || !n.trim()) return; x.nome = n.trim(); x.aggiornato = ora(); await salva(); Lab.ridisegna(); }
@@ -47,5 +49,5 @@
     const el = N.pagina({ scelte, cambia: s => { ora_ = s; if (!x) S.ui0Luoghi = Object.assign({}, s); segna(); }, pronto: (k, s) => { m = k; ora_ = Object.assign({}, s); segna(); } });
     return { barra: Lab.barra({ titolo: x ? x.nome : 'Luogo nuovo', sotto: 'Luoghi', indietro: () => Lab.vai('luoghi'), azioni: h('div.fila', { style: 'gap:4px;flex:none' }, tasto, x ? Lab.tastoAltro(x.nome, () => menu(x, true)) : null) }), main: h('main.largo.luogo', el), classe: 'largo', dopo: () => { const q = el.querySelector('h1'); if (q && x) q.textContent = x.nome; } };
   }
-  Lab.LuoghiViste = { pagina: async r => r[0] ? paginaLuogo(r[0]) : paginaElenco(), conta: async () => (await tutti()).length, dimentica: () => { cache = null; }, carica };
+  Lab.LuoghiViste = { metti: mettiDaFuori, pagina: async r => r[0] ? paginaLuogo(r[0]) : paginaElenco(), conta: async () => (await tutti()).length, dimentica: () => { cache = null; }, carica };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

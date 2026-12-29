@@ -2,17 +2,18 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.18.0';
+  Lab.VERSIONE = '1.19.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Scrivi il posto: ora rispetta l\'epoca. «Ospedale medievale» ha corsia, spezieria e cappella, non la risonanza; e se in quell\'epoca il posto aveva un altro nome te lo dice.',
+    'Livelli per Sutura: strade più lunghe (da 8 a 26 stanze), mai più di tre stanze di pericolo di fila, diciotto stanze nuove, arredi, muri e creature nuovi del gioco. I mobili non si accavallano più. Lo stesso seme adesso dà un livello diverso; quelli già salvati non cambiano.',
+    'Livelli per Sutura: il tasto «Specchia» scambia destra e sinistra.',
     'Nuovo: scrivi il posto e l\'app lo costruisce. «Ospedale abbandonato con seminterrato», «paese sicuro in montagna», «nuraghe con tre capanne»: ogni stanza sta lì per un motivo, e i piani combaciano a blocchi. Si trova in Mappe 2.5D e in Luoghi.',
     'L\'app ti mostra che cosa ha capito della frase. Se una parola non la conosce te lo chiede: gliela spieghi una volta e se la ricorda.',
     'Luoghi sicuri: case, rifugi e paesi interi con chi ci vive e i servizi che servono.',
     'Porte sullo sfondo: tocca una stanza e apri una porta verso un\'altra stanza, solo dove c\'è posto dentro la sagoma dell\'edificio. Oppure una porta verso un altro scenario, da cui si torna indietro.',
     'Ogni posto si guarda dentro, dietro, da fuori e dall\'alto, e con un tocco diventa un livello 2.5D.',
-    'Nuovo: Luoghi. Case, accampamenti, avamposti e rovine, dentro e fuori, in tanti mondi diversi. Tocca una stanza per sapere perché sta lì. I luoghi salvati si riaprono sempre uguali, anche senza rete.',
-    'La pagina iniziale è divisa in tre gruppi: mappe, storie, strumenti.',
-    'Regista della storia: il controllo si accorge anche di chi, da morto, fa ancora qualcosa in una riga raccontata. E un progetto ripristinato con la storia già scritta non ti chiede più di scrivere la prima scena.'
+    'La pagina iniziale è divisa in tre gruppi: mappe, storie, strumenti.'
   ];
 
   // ---------- DOM ----------

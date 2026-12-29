@@ -64,7 +64,7 @@ appartamento|Appartamento,interno|3|+|c|1|2-|divano tavolo cucina letto|Dietro q
 accettazione|Accettazione,reception,banco informazioni,segreteria|0|0|p|1|2-|bancone sedie monitor bacheca|Chi arriva dice chi è, e da qui viene mandato nel posto giusto|ingresso atrio
 sala_attesa|Sala d'attesa,sala d'aspetto|0|0|p|1|2-|sedie pianta distributore orologio|Si aspetta il proprio turno, seduti e sotto gli occhi di chi lavora|accettazione
 pronto_soccorso|Pronto soccorso,triage,sala emergenze|1|0|p|1|3-|barella flebo tenda monitor|I feriti gravi arrivano da fuori e non hanno tempo per le scale § sta a terra, vicino all'entrata|accettazione sala_operatoria
-corsia|Corsia,reparto,degenza,camerata dei malati|1|+|p|2||letto flebo tenda letto pagliericcio|I malati stanno dove medici e infermieri passano di continuo|sala_infermieri
+corsia|Corsia,reparto,degenza,camerata dei malati|1|+|p|2||letto flebo tenda letto pagliericcio|I malati stanno dove chi li cura passa di continuo|sala_infermieri
 stanza_paziente|Stanza dei pazienti,camera di degenza,camera ospedaliera|1|+|c|1|2-|letto flebo sedia rotelle|Un malato riposa qui con la porta chiusa|sala_infermieri corsia
 sala_infermieri|Sala infermieri,infermieri,guardia medica|2|+|p|1|2-|scrivania medicine sedia orologio|Da qui chi è di turno sente subito se un malato chiama|corsia stanza_paziente
 sala_operatoria|Sala operatoria,sala chirurgica,chirurgia|3|=|c|1||lampada_op barella monitor lavabo tavolo_anat catino tavolo|Si opera a porte chiuse, lontano da chi passa|sterilizzazione terapia_intensiva pronto_soccorso
@@ -222,7 +222,7 @@ sala_gladiatori|Sala dei gladiatori|2|-|p|1|0-1|panca armi scudi|È l'ultima sta
 imbocco|Imbocco,bocca della miniera|0|0|p|1||puntelli attrezzi casse|È il confine fra il giorno e il buio|
 pozzo_miniera|Pozzo d'estrazione|2|=|p|1|2-|argano vagoncino|Uomini e minerale passano tutti da qui|
 fronte_scavo|Fronte di scavo,vena del minerale|3|-|c|1||minerale puntelli carrello|È il punto dove la galleria finisce, per ora|galleria
-deposito_attrezzi|Deposito degli attrezzi|2|=|c|1||attrezzi casse banco|Si prende il piccone all'andata e si lascia al ritorno|imbocco
+deposito_attrezzi|Deposito degli attrezzi|2|=|c|1||attrezzi casse banco|Gli attrezzi si prendono all'andata e si lasciano al ritorno|imbocco
 sala_grotta|Sala della grotta,caverna,antro|1|-|p|2||stalagmiti roccia roccia|L'acqua ha impiegato millenni a farla così|
 lago_sotterraneo|Lago sotterraneo|1|-|p|2||stagno stalagmiti|L'acqua si raccoglie nel punto più basso|sala_grotta
 cunicolo_grotta|Strettoia|2|-|p|1||roccia|Si passa uno alla volta|

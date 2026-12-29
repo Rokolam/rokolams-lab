@@ -20,6 +20,8 @@
   const tutti = async () => cache || (cache = ((await Archivio.leggi(CHIAVE)) || []).filter(x => x && x.id && x.par));
   const salva = async () => { await Archivio.scrivi(CHIAVE, cache); if (Archivio.proteggi) Archivio.proteggi(); };
   const salvaPiano = Lab.antirimbalzo(() => { salva(); }, 450);
+  // Una cosa arrivata dall'altro dispositivo (js/cassetto.js): entra nell'elenco gia' aperto, senza riscrivere quello che c'era.
+  const metti = async (id, v) => { const l = await tutti(), i = l.findIndex(x => x.id === id); if (v) { if (i >= 0) l[i] = v; else l.unshift(v); } else if (i >= 0) l.splice(i, 1); await salva(); };
   const nuovo = (nome, par, origine) => ({ id: 'd_' + Lab.uid(), nome: nome || 'Dungeon', par: Object.assign({}, par), origine: origine || null, nomi: {}, note: {}, creato: ora(), aggiornato: ora() });
   const copia = x => JSON.parse(JSON.stringify(x));
 
@@ -366,5 +368,5 @@
     return r[1] === 'stampa' ? paginaStampa(x, r[2] !== 'giocatore') : paginaDungeon(x);
   }
   const conta = async () => (await tutti()).length;
-  Lab.DungeonViste = { pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, daPunto, daZona, caricaZona, parDaPunto, apriPunto: (p, pt) => { S.ui.dg = Object.assign(S.ui.dg || { ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2, seme: '', civilta: '', q: '' }, { gr: 'punto', prog: p.id, pt: Object.assign({ prog: p.id, lat: null, lon: null, km: 0 }, pt || {}) }); Lab.vai('dungeon'); }, svuotaCache: () => { cache = null; } };
+  Lab.DungeonViste = { metti, pagina, conta, dipingi, comeJson, documento, tutti, crea, daLuogo, daPunto, daZona, caricaZona, parDaPunto, apriPunto: (p, pt) => { S.ui.dg = Object.assign(S.ui.dg || { ambiente: 'chiuso', taglia: 'medio', strato: 'fantasy', pericolo: 2, seme: '', civilta: '', q: '' }, { gr: 'punto', prog: p.id, pt: Object.assign({ prog: p.id, lat: null, lon: null, km: 0 }, pt || {}) }); Lab.vai('dungeon'); }, svuotaCache: () => { cache = null; } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

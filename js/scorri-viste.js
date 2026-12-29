@@ -77,6 +77,8 @@
   // ---------- archivio ----------
   let cache = null; const fatte = new Map();
   const tutte = async () => cache || (cache = ((await Archivio.leggi(CHIAVE)) || []).filter(x => x && x.id && x.par)), salva = async () => { await Archivio.scrivi(CHIAVE, cache); if (Archivio.proteggi) Archivio.proteggi(); }, salvaPiano = Lab.antirimbalzo(() => { salva(); }, 450);
+  // Una cosa arrivata dall'altro dispositivo (js/cassetto.js): entra nell'elenco gia' aperto, senza riscrivere quello che c'era.
+  const metti = async (id, v) => { const l = await tutte(), i = l.findIndex(x => x.id === id); if (v) { if (i >= 0) l[i] = v; else l.unshift(v); } else if (i >= 0) l.splice(i, 1); await salva(); };
   const copia = x => JSON.parse(JSON.stringify(x));
   async function genera(x) { const k = JSON.stringify(C.normalizza(x.par)); let m = fatte.get(k); if (!m) { avviso('Costruisco e collaudo la mappa…'); await new Promise(ok => setTimeout(ok, 40)); m = C.genera(x.par); if (fatte.size > 5) fatte.clear(); fatte.set(k, m); } return m; }
   const conNomi = (m, x) => Object.assign({}, m, { stanze: m.stanze.map(s => x.nomi && x.nomi[s.id] ? Object.assign({}, s, { nome: x.nomi[s.id] }) : s) });
@@ -162,5 +164,5 @@
       if (ui.centra !== false && (ui.centra || !ui.visto)) { const c = cScala; ui.sx = (s.x + s.w / 2) * MW * c + 6 * c - finestra.clientWidth / 2; ui.sy = (s.y + s.h / 2) * MH * c + 6 * c - finestra.clientHeight / 2; if (ui.centra) { const y = main.querySelector('.sc-stanza').getBoundingClientRect().top; scrollBy({ top: y - 66, behavior: 'smooth' }); } } ui.centra = false; ui.visto = true; finestra.scrollLeft = ui.sx; finestra.scrollTop = ui.sy; } };
   }
   async function pagina(r) { if (!r.length) return paginaElenco(); const x = (await tutte()).find(q => q.id === r[0]); return x ? paginaMappa(x) : paginaElenco('Quella mappa non c\'è più su questo dispositivo.'); }
-  Lab.ScorriViste = { pagina, conta: async () => (await tutte()).length, crea, json, tutte };
+  Lab.ScorriViste = { metti, pagina, conta: async () => (await tutte()).length, crea, json, tutte };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

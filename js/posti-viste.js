@@ -7,6 +7,9 @@
 
   // ---------- archivio ----------
   let cache = null, miei = null; const tutti = async () => { if (!miei) miei = (await Archivio.leggi(MIEI)) || {}; return cache || (cache = ((await Archivio.leggi(CHIAVE)) || []).filter(x => x && x.id && x.mappa && Array.isArray(x.mappa.stanze))); }, salva = async () => { await Archivio.scrivi(CHIAVE, cache); if (Archivio.proteggi) Archivio.proteggi(); };
+  // Una cosa arrivata dall'altro dispositivo (js/cassetto.js): entra nell'elenco gia' aperto, senza riscrivere quello che c'era.
+  const metti = async (id, v) => { const l = await tutti(), i = l.findIndex(x => x.id === id); if (v) { if (i >= 0) l[i] = v; else l.unshift(v); } else if (i >= 0) l.splice(i, 1); await salva(); };
+  const mettiMio = async (id, v) => { await tutti(); if (v) miei[id] = v; else delete miei[id]; await Archivio.scrivi(MIEI, miei); };
   const chiusi = m => m.stanze.filter(z => z.id !== 'davanti').length, sotto = x => [(miei && miei[x.mappa.tipo] || TIPI[x.mappa.tipo] || {}).nome || 'Posto', P.EPOCHE[x.mappa.epoca], quanti(chiusi(x.mappa), 'stanza', 'stanze'), x.mappa.sicuro ? 'luogo sicuro' : ''].filter(Boolean).join(' · ');
   async function crea(testo, vista) {
     testo = String(testo || '').trim(); if (!testo) { avviso('Scrivi prima che posto ti serve', 'errore'); return; } await tutti(); const r = P.capisci(testo, miei); if (!r.tipo && !r.sicuro) return nonSo(testo, r, vista); const seme = caso(), m = P.crea(r, seme, miei); if (!m) return nonSo(testo, r, vista);
@@ -97,5 +100,5 @@
   }
   async function pagina(r) { const l = await tutti(); if (!r.length) return paginaElenco(); const x = l.find(q => q.id === r[0]); return x ? paginaPosto(x) : paginaElenco('Quel posto non c\'è più su questo dispositivo.'); }
   addEventListener('resize', Lab.antirimbalzo(() => { if (document.querySelector('.po-mappa') && !document.querySelector('.po textarea:focus')) Lab.ridisegna(); }, 200));
-  Lab.PostiViste = { pagina, crea, casella, salvati, conta: async () => (await tutti()).length, tutti, dimentica: () => { cache = null; miei = null; } };
+  Lab.PostiViste = { metti, mettiMio, pagina, crea, casella, salvati, conta: async () => (await tutti()).length, tutti, dimentica: () => { cache = null; miei = null; } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

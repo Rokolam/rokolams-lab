@@ -59,7 +59,7 @@
       else if (r[0] === 'story') pagina = await paginaStory();
       else if (r[0] === 'cervello') { pagina = await Lab.CervelloViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'guida') pagina = Lab.Guida.pagina();
-      else if (r[0] === 'impostazioni') pagina = paginaImpostazioni();
+      else if (r[0] === 'impostazioni') { pagina = await paginaImpostazioni(); if (mio !== giro) return; }
       else if (r[0] === 'luoghi') { pagina = await Lab.LuoghiViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'volto') { pagina = await Lab.VoltoViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'posti') { pagina = await Lab.PostiViste.pagina(r.slice(1)); if (mio !== giro) return; }
@@ -303,12 +303,13 @@
   }
 
   // ---------- impostazioni ----------
-  function paginaImpostazioni() {
+  async function paginaImpostazioni() {
+    const uguale = Lab.Cassetto ? await Lab.Cassetto.sezione() : null;
     const spazio = h('p.nota', ''); Archivio.spazio().then(s => { if (s) spazio.textContent = 'Spazio usato su questo dispositivo: ' + (s.usato / 1048576).toFixed(1) + ' MB.'; });
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Impostazioni')),
       Lab.sez('Sul telefono', null,
-        h('p.sotto', 'Su iPhone apri l\'indirizzo dell\'hub in Safari, tocca Condividi e poi «Aggiungi alla schermata Home»: si apre a tutto schermo come un\'app. I dati restano nel telefono: usa il backup per spostarli.')),
+        h('p.sotto', 'Su iPhone apri l\'indirizzo dell\'hub in Safari, tocca Condividi e poi «Aggiungi alla schermata Home»: si apre a tutto schermo come un\'app. I dati restano nel telefono: ' + (uguale ? 'per averli anche sul computer usa la sezione qui sotto.' : 'usa il backup per spostarli.'))), uguale,
       Lab.sez('Dati', null, spazio,
         h('div.fila', { style: 'margin-top:12px' }, h('a.btn', { href: '#/story' }, 'Progetti e backup'))),
       Lab.sez('Novità della ' + Lab.VERSIONE, null, h('ul.novita', { style: 'margin:0;padding-left:20px;color:var(--testo-2);font-size:14.5px;line-height:1.5' }, (Lab.NOVITA || []).map(x => h('li', { style: 'margin:0 0 7px' }, x)))),
@@ -320,6 +321,7 @@
   // Si guarda se c'e' una versione nuova all'apertura, quando si torna sull'app e, se resta davanti, ogni mezz'ora. Se nessuno sta facendo qualcosa si ricarica da sola; altrimenti lo dice, e decide chi la usa.
   const Agg = { nato: Date.now(), via: 0, ultimo: 0, toccato: false, OGNI: 30 * 60000, FERMO: 60000 };
   const occupato = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.velo.aperto, .visore, .gd-carta, .su-provando') || document.documentElement.classList.contains('su-provando') || /^(cervello|simulatore)|\/prova$/.test(rotta().join('/')); };
+  Lab.occupato = occupato;
   async function ricarica(v) {
     Lab.salvaSubito(); try { sessionStorage.setItem('lab.agg', v); } catch { return; }   // una volta sola per versione: se qualcosa va storto non gira in tondo
     // I file nuovi si chiedono tutti prima di ricaricare: il browser li tiene in tasca dieci minuti, e meta' vecchi e meta' nuovi non vanno d'accordo.
