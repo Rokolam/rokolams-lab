@@ -81,7 +81,7 @@ segreta|7-12|b4|piccola|branda! wc
 sala_torture|16-30|b5|0|lettino! gabbia braciere
 sala_guerra|22-44|b2|luce|TAVOLI:8! libreria*2
 caveau|10-24|a5|0|cassaforte*3! scaffale*2
-aula|34-60|b1|luce|lavagna! FILE:banchi*16!6 CENTRO:cattedra:fondo libreria
+aula|34-60|b1|luce|lavagna! FILE:banchi*16!6 CENTRO:cattedra:fondo! libreria
 presidenza|14-26|a1|luce|scrivania! libreria*2 poltrona*2
 infermeria_c|12-24|a2|luce|lettino*2! lavabo! scaffale
 cella_isolamento|6-10|b5|0|branda! wc
@@ -145,7 +145,7 @@ rifugio|14-34|a3|0|branda*4!2 scaffale taniche!
 celle_campioni|18-40|b3|0|teca*4! gabbia*3 frigo
 generatore_c|10-22|a5|0|generatore! taniche quadro_el||servizio:la nafta non passa dentro
 deposito_sale|18-50|a3|0|casse*8!3
-essiccatoio|16-40|a3|poca|scaffale*8!3 stufa
+essiccatoio|16-40|a3|poca|stufa! scaffale*8!3
 imbottigliamento|24-54|a2|poca|ISOLE:macchina*3!1 casse*3
 fucina|28-56|c1|luce|forno! INCUDINE*1! banco*2|
 caseificio_lab|14-30|a2|luce|calderone! banco! scaffale*2

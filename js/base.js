@@ -2,9 +2,12 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.24.6';
+  Lab.VERSIONE = '1.24.7';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Luoghi: letti, tavoli e bagni in numero giusto nei posti grandi, e frasi corrette dove dicevano una cosa che sulla mappa non c\'era.',
+    'Ogni mondo ha i suoi segni sulla mappa: si capisce anche senza leggere il titolo.',
+    'Al cinema lo schermo sta sempre davanti alle poltrone; museo e salina grandi hanno le due scale anche di lato.',
     'Ogni posto ha le sue cose: ponte e attrezzi in officina, slot e roulette al casinò, ring in palestra. Un centinaio di oggetti nuovi nella pianta.',
     'Teatri, musei, biblioteche, casinò e altri posti con una sala grande: ora hanno piani di sopra veri, col ballatoio.',
     'Nei posti grandi le due scale ci sono anche di lato e nei livelli 2.5D.',

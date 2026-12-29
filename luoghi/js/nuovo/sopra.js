@@ -8,10 +8,15 @@
   const personale = st('Stanza di chi lavora', [18, 36], 'TAVOLI:4*3!1 credenza', 'Si mangia e ci si riposa a turno', 1, LAVORO), sopra = k => st('Magazzino di sopra', [18, 44], 'scaffale*5!2 casse*3', 'Quello che pesa poco si tiene in alto', k, { ...LAVORO, fin: 'piccola', lato: 'a' });
   const casa = k => [['camera', [12, 22], { al_massimo: k }], st('Stanza di casa', [18, 34], 'TAVOLI:4!1 credenza cassapanca', 'La famiglia mangia qui, sopra il lavoro', 1, LAVORO), ['ripostiglio', [6, 12], { al_massimo: 1 }]];
   const fabbrica = [...conti(3), personale, sopra(3), ['spogliatoio', [12, 24], { al_massimo: 1 }], ['archivio', [10, 22], { al_massimo: 1 }, 'medievale fantasy ' + CARTA + ' ' + OGGI]], bottega = [...casa(3), ...conti(1), sopra(1)];
+  // dove si dorme in tanti non si ripetono camerate all'infinito: ci si lava, ci si cambia, si passa il tempo
+  const lava = st('Lavatoio', [12, 24], 'lavabo*4!2 doccia*3!1', 'Ci si lava a turni, prima di scendere', 1, { fin: 'piccola' }), giorno = (nome, serve) => st(nome, [26, 48], 'TAVOLI:6*4!2 panca*2', serve, 1), roba = (nome, serve) => st(nome, [12, 26], 'armadietti*4!2 scaffale*3', serve, 1, { fin: 'piccola' });
+  const truppa = [['dormitorio', [28, 60], { al_massimo: 2 }], giorno('Sala della truppa', 'Fuori servizio si mangia, si gioca e si scrive a casa'), lava, roba('Vestiario', 'Divise, coperte e stivali di ricambio'), ['camera', [12, 20], { al_massimo: 2, nome: 'Stanza dell\'ufficiale' }], ['ripostiglio', [6, 12], { al_massimo: 1 }]];
   const D = {
+    forte: truppa, base_militare: truppa,
+    orfanotrofio: [['dormitorio', [28, 60], { al_massimo: 2 }], ['aula', [30, 54], { al_massimo: 2 }], giorno('Stanza dei giochi', 'Quando piove si sta tutti qui'), lava, roba('Guardaroba', 'I vestiti passano dai grandi ai piccoli'), ['camera', [12, 20], { al_massimo: 1, nome: 'Stanza di chi sorveglia' }], ['ripostiglio', [6, 12], { al_massimo: 1 }]],
     biblioteca_t: [st('Sala di lettura', [18, 40], 'TAVOLI:4*4!1 libreria*2', 'Si legge in silenzio, lontano da chi va e viene', 4), ['studio', [11, 22], { al_massimo: 2 }, TUTTI], st('Libri rari', [12, 24], 'teca*3!1 scaffale*3', 'I libri che non si prestano si guardano solo qui', 1, { ...LAVORO, fin: 'piccola' }), st('Restauro dei libri', [14, 26], 'banco*2!1 scaffale*2', 'Si ricuciono le pagine che si staccano', 1, LAVORO)],
     museo: [['sala_esposizione', [30, 60], { al_massimo: 5 }], st('Restauro', [16, 30], 'cavalletto*2!1 banco scaffale', 'Quello che si rovina si aggiusta qui, prima di tornare in mostra', 1, LAVORO), ['studio', [11, 22], { al_massimo: 1 }, TUTTI], st('Sala dei disegni', [16, 30], 'teca*4!2 panca', 'La luce è poca, per non rovinare la carta', 2, { fin: 'piccola' })],
-    casino: [['camera_ospite', [14, 28], { al_massimo: 6 }], st('Sala privata', [22, 40], 'roulette! panca*2', 'Chi gioca forte non vuole essere guardato', 2, null, CARTA + ' ' + OGGI), st('Sala privata', [20, 38], 'dadi! panca*2', 'Chi gioca forte non vuole essere guardato', 2, null, VECCHI), ...conti(1)],
+    casino: [['camera_ospite', [14, 28], { al_massimo: 4 }], st('Salotto', [20, 36], 'panca*3!1 credenza', 'Chi ha smesso di giocare aspetta qui gli altri', 1), st('Sala privata', [22, 40], 'roulette! panca*2', 'Chi gioca forte non vuole essere guardato', 2, null, CARTA + ' ' + OGGI), st('Sala privata', [20, 38], 'dadi! panca*2', 'Chi gioca forte non vuole essere guardato', 2, null, VECCHI), ...conti(1)],
     ristorante: [st('Saletta privata', [16, 30], 'TAVOLI:6*2!1 credenza', 'Si apparecchia per chi vuole stare per conto suo', 3), ['camera', [12, 22], { al_massimo: 2 }], ['ripostiglio', [6, 12], { al_massimo: 1 }], ...conti(1)],
     bar: casa(3),
     palestra: [st('Sala dei corsi', [30, 60], 'specchio*2!1 stuoia*8!3', 'Si lavora a corpo libero, davanti allo specchio', 2, null, OGGI), st('Sala dei pesi', [26, 50], 'attrezzo*6!3 panca', 'Chi solleva sta lontano da chi corre', 1, null, OGGI), st('Sala degli esercizi', [28, 56], 'fantoccio*2!1 rastrelliera panca*2', 'Ci si prova a due a due, prima di scendere in sala', 2, null, VECCHI + ' ' + CARTA), ['spogliatoio', [12, 24], { al_massimo: 1 }], ...conti(2)],
@@ -28,6 +33,12 @@
   Object.assign(N.RIEMPI_LUOGO, D);
   // come si chiama il giro attorno alla sala
   N.NOME_GIRO = { teatro: 'Galleria', biblioteca_t: 'Loggiato', museo: 'Loggiato', banca: 'Loggiato', casino: 'Loggiato', ...Object.fromEntries('fabbrica birrificio salina_t macello opificio_m frantoio segheria centrale magazzino_t officina'.split(' ').map(t => [t, 'Passerella'])) };
+  // chi si allena nell'olio e nella polvere poi si lava
+  N.STANZA_LUOGO.sala_armi = { ...N.STANZA_LUOGO.sala_armi, spogliatoio: { nome: { a: 'Spogliatoio con la vasca', m: 'Spogliatoio' }, arredi: { a: 'vasca! catino*2!1 attaccapanni*3 panca*2', m: 'armadietti*5!2 panca*2 doccia*3' } }, camera: { nome: { a: 'Camera del maestro', m: 'Camera del maestro' } } };
+  // dove si vive c'è sempre una latrina, anche in un monastero piccolo
+  N.IN_PIU_LUOGO.monastero = (N.IN_PIU_LUOGO.monastero || []).concat([['bagno', 1, 1]]);
+  // chi viene a messa entra dalla chiesa, non dalla portineria
+  for (const t of ['monastero', 'missione']) { const C = N.STANZA_LUOGO[t] = N.STANZA_LUOGO[t] || {}; C.navata = { ...C.navata, fuori: 'servizio', perche_fuori: 'chi viene a messa entra di qui e non attraversa il chiostro' }; }
   // la roulette arriva tardi: prima si gioca a dadi e a carte
   { const C = N.STANZA_LUOGO.casino = N.STANZA_LUOGO.casino || {}; C.sala_casino = { ...C.sala_casino, nome: { a: 'Sala dei dadi', m: 'Sala delle roulette', s: 'Sala da gioco' } }; }
   // queste stanze possono salire: chi le usa non ha bisogno della strada

@@ -178,6 +178,8 @@
         if (!sue.has(p)) { if (c >= fine) continue; const x = dentro && !dentro.scala ? dentro : [a, b].find(y => y && !y.scala && y.s.passa); if (!x) return null; piu.push([p, 'larga', x]); costo += 1.5; continue; }
         // sotto terra ci sono una o due stanze: fra le due scale si scava un corridoio, e quelle stanze si aprono in fondo
         if (p < 0 && (c > fine || c === fine && !(a && a.s.passa && !a.scala) || dentro && !taglia(dentro, c) || a && b && !a.s.passa)) { piu.push([p, 'scava']); costo += 1 + 1.2 * (c - cs - 1); continue; }
+        // di sopra il piano e' piu' corto di quello che lo regge: l'ultima sala si allunga fino alle scale, o ci arriva un corridoio se ci sono solo una o due stanze chiuse
+        if (p > 0 && c > fine) { const u = v[v.length - 1], oltre = v.filter(x => x.c > cs); if (u.s.passa && !u.scala && c - fine <= 2) { lungo.set(p, c + 1); piu.push([p, 'allunga', u]); costo += 2 * (c - fine); continue; } if (oltre.length && fine - cs - 1 <= 2 && !oltre.some(x => x.s.passa)) { lungo.set(p, fine + c - cs); piu.push([p, 'scava']); costo += 3 + 0.5 * (c - cs - 1); continue; } }
         // la sala unica non si taglia in due: le scale di servizio ne prendono il fondo, se li' dietro non c'e' gia' una stanza
         if (dentro && !taglia(dentro, c) && dentro.s.passa && !dentro.scala && dentro === v[v.length - 1] && !foglie(dentro).some(f => f.c + f.w > c)) { lungo.set(p, c + 1); piu.push([p, 'accorcia', dentro]); costo += p === 0 && destra ? 5 : 2.5; continue; }
         // la stanza in fondo al ballatoio si apre sul ballatoio, che arriva fino alle scale
@@ -189,7 +191,7 @@
       return { c, costo, piu }; };
     let m = null; for (let c = cs + 2; c <= E.w; c++) { const q = prova(c); if (q && c === cs + 2) q.costo += 6; if (q && (!m || q.costo < m.costo)) m = q; } if (!m) return;
     const c = m.c, nuove = []; for (const [p, come, x, k, l] of m.piu) {
-      if (come === 'accorcia') x.w = c - x.c; if (come === 'rientra') { k.w = c - k.c; x.c = l; x.dietro = true; x.ospite = k; }
+      if (come === 'accorcia' || come === 'allunga') x.w = c - x.c; if (come === 'rientra') { k.w = c - k.c; x.c = l; x.dietro = true; x.ospite = k; }
       if (come === 'scava') { for (const y of E.stanze) if (y.p === p && y.c > cs) y.c += c - cs - 1; nuove.push({ id: 'corridoio', s: S.corridoio, w: c - cs - 1, p, c: cs + 1, messo: true, pianta: [] }); }
       if (come === 'taglia') { const y = Object.assign({}, x, { c, w: x.c + x.w - c, pianta: (x.pianta || []).slice() }); delete y.entra; x.w = c - x.c; for (const f of foglie(x)) if (f.c >= c) f.ospite = y; nuove.push(y); }
       if (come !== 'larga') { const s = { id: 'scale', s: S.scale, w: 1, p, c: -1, scala: true, servizio: true, pianta: [sue.get(p)] }; nuove.push(s); for (const q of princ) if (q.p === p) q.pianta = (q.pianta || []).filter(i => i !== sue.get(p)); } else x.w++; }
