@@ -1,0 +1,49 @@
+// Rokolam's Lab: il modulo «Luoghi». Il generatore sta in luoghi/ (copiato da tools/luoghi.mjs, non si modifica qui) e si carica la prima volta che serve.
+// Di un luogo si salvano le scelte E la mappa intera: si riapre uguale anche quando il generatore cambia, e sul telefono senza rifare i conti.
+(function (root) {
+  'use strict';
+  const Lab = root.Lab, { h, icona, avviso, Archivio } = Lab, S = Lab.S, CHIAVE = 'luoghi', ora = () => new Date().toISOString(), copia = x => JSON.parse(JSON.stringify(x));
+
+  // ---------- il generatore, a richiesta ----------
+  let pronto = null, versione = '', originale = null;
+  const metti = (el) => new Promise((ok, ko) => { el.onload = ok; el.onerror = () => ko(new Error('Il generatore dei luoghi non si è caricato. Riprova con la rete.')); document.head.append(el); });
+  function carica() {
+    return pronto || (pronto = (async () => {
+      const e = await (await fetch('luoghi/elenco.json')).json(); versione = e.versione;
+      await Promise.all([...e.css.map(f => metti(h('link', { rel: 'stylesheet', href: 'luoghi/' + f }))), ...e.js.map(f => { const s = h('script', { src: 'luoghi/' + f }); s.async = false; return metti(s); })]);   // async = false: si scaricano insieme ma partono in ordine
+      const N = root.Luoghi.nuovo; originale = N.genera; return N;
+    })().catch(e => { pronto = null; throw e; }));
+  }
+
+  // ---------- archivio ----------
+  let cache = null; const tutti = async () => cache || (cache = ((await Archivio.leggi(CHIAVE)) || []).filter(x => x && x.id && x.scelte)), salva = async () => { await Archivio.scrivi(CHIAVE, cache); Archivio.proteggi(); };
+  const DI = { casa: 'Casa', accampamento: 'Accampamento', avamposto: 'Avamposto', citta: 'Città' }, sotto = x => x.nome === x.titolo ? DI[x.scelte.tipo] || 'Luogo' : x.titolo || 'Luogo';
+  const uguali = (a, b) => { const k = s => JSON.stringify(Object.entries(s).filter(([n]) => n !== 'vista').map(([n, v]) => [n, String(v)]).sort()); return k(a) === k(b); };
+  async function rinomina(x) { const n = await Lab.chiedi({ titolo: 'Nome del luogo', ph: x.nome, valore: x.nome }); if (n == null || !n.trim()) return; x.nome = n.trim(); x.aggiornato = ora(); await salva(); Lab.ridisegna(); }
+  async function duplica(x) { const l = await tutti(), y = copia(x); Object.assign(y, { id: 'l_' + Lab.uid(), nome: x.nome + ' (copia)', creato: ora(), aggiornato: ora() }); l.unshift(y); await salva(); avviso('Copia creata'); Lab.ridisegna(); }
+  async function elimina(x, dopo) { if (!await Lab.conferma({ titolo: 'Eliminare «' + x.nome + '»?', testo: 'Sparisce dall\'elenco. Subito dopo puoi ancora annullare.' })) return; await tutti(); const prima = cache.slice(); cache = cache.filter(q => q.id !== x.id); await salva(); if (dopo) dopo(); else Lab.ridisegna(); avviso('Luogo eliminato', '', { eti: 'Annulla', fai: async () => { cache = prima; await salva(); Lab.ridisegna(); } }); }
+  const menu = (x, dentro) => Lab.menu(x.nome, [dentro ? null : { eti: 'Apri', icona: 'freccia', fai: () => Lab.vai('luoghi/' + x.id) }, { eti: 'Modifica il nome', icona: 'penna', fai: () => rinomina(x) }, { eti: 'Duplica', icona: 'copia', fai: () => duplica(x) }, { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => elimina(x, dentro ? () => Lab.vai('luoghi') : null) }].filter(Boolean), sotto(x));
+
+  // ---------- pagine ----------
+  async function paginaElenco(errore) {
+    const lista = await tutti();
+    return { barra: Lab.barra({ titolo: 'Luoghi', sotto: "Rokolam's Lab", indietro: () => Lab.vai('') }), main: h('main',
+      h('div.testa', h('h1.titolone', 'Luoghi'), h('p.sotto', 'Case, accampamenti, avamposti e rovine, dentro e fuori. Ogni stanza sta lì per un motivo, e ogni volta la mappa è nuova.')),
+      errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
+      h('div.fila', h('a.btn.pri', { href: '#/luoghi/nuovo' }, icona('piu'), 'Crea un luogo')),
+      lista.length ? Lab.sez('Salvati', null, h('div.lista', lista.map(x => Lab.pressione(h('div.riga', h('a.corpo', { href: '#/luoghi/' + x.id, draggable: 'false' }, h('b', x.nome), h('small', sotto(x) + ' · ' + Lab.dataBreve(x.aggiornato))), h('span.fine', Lab.tastoAltro(x.nome, () => menu(x)))), () => menu(x))))) : h('p.nota', 'I luoghi che salvi restano qui, e si riaprono anche senza rete.')) };
+  }
+  async function paginaLuogo(id) {
+    const x = id === 'nuovo' ? null : (await tutti()).find(q => q.id === id); if (!x && id !== 'nuovo') return paginaElenco('Luogo non trovato su questo dispositivo.');
+    const N = await carica(), scelte = Object.assign({}, x ? x.scelte : S.ui0Luoghi || { seme: String(1 + Math.floor(Math.random() * 99999)) }); let m = null, ora_ = scelte;
+    // Con le scelte di un luogo salvato si dà la mappa salvata, non una rifatta.
+    N.genera = s => x && x.luogo && uguali(s, x.scelte) ? copia(x.luogo) : originale(s);
+    const tasto = h('button.btn.piccolo.pri', { disabled: true, onclick: () => tieni() }, 'Salva'), segna = () => { const uguale = !!x && uguali(ora_, x.scelte); tasto.disabled = !m || uguale; tasto.textContent = uguale ? 'Salvato' : 'Salva'; };
+    async function nuovo() { const t = N.titolo(ora_), n = await Lab.chiedi({ titolo: 'Come si chiama questo luogo?', ph: t }); if (n == null) return; const l = await tutti(), y = { id: 'l_' + Lab.uid(), nome: n.trim() || t, titolo: t, scelte: copia(ora_), luogo: copia(m), versione, creato: ora(), aggiornato: ora() }; l.unshift(y); await salva(); S.ui0Luoghi = null; avviso('Luogo salvato'); Lab.vai('luoghi/' + y.id); }
+    async function sopra() { Object.assign(x, { titolo: N.titolo(ora_), scelte: copia(ora_), luogo: copia(m), versione, aggiornato: ora() }); await salva(); segna(); avviso('«' + x.nome + '» aggiornato'); }
+    const tieni = () => !m ? null : !x ? nuovo() : Lab.menu('Salvare questa mappa?', [{ eti: 'Come luogo nuovo', icona: 'piu', fai: nuovo }, { eti: 'Al posto di «' + x.nome + '»', icona: 'penna', fai: sopra }], 'Quella di prima resta, se ne fai uno nuovo.');
+    const el = N.pagina({ scelte, cambia: s => { ora_ = s; if (!x) S.ui0Luoghi = Object.assign({}, s); segna(); }, pronto: (k, s) => { m = k; ora_ = Object.assign({}, s); segna(); } });
+    return { barra: Lab.barra({ titolo: x ? x.nome : 'Luogo nuovo', sotto: 'Luoghi', indietro: () => Lab.vai('luoghi'), azioni: h('div.fila', { style: 'gap:4px;flex:none' }, tasto, x ? Lab.tastoAltro(x.nome, () => menu(x, true)) : null) }), main: h('main.largo.luogo', el), classe: 'largo', dopo: () => { const q = el.querySelector('h1'); if (q && x) q.textContent = x.nome; } };
+  }
+  Lab.LuoghiViste = { pagina: async r => r[0] ? paginaLuogo(r[0]) : paginaElenco(), conta: async () => (await tutti()).length, dimentica: () => { cache = null; }, carica };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

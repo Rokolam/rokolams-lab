@@ -1,0 +1,12 @@
+/* Il generatore: stessa pelle della suite (classe .lm), qui solo quello che serve in piu' */
+.lm .scelte { display: grid; gap: 12px; margin-top: 14px; } .lm .scelte h3 { font-size: 14px; font-weight: 600; color: var(--t2); margin: 0 0 6px; }
+.lm .pulsanti { display: flex; flex-wrap: wrap; gap: 6px; } .lm .pulsanti button { padding: 8px 13px; } .lm .pulsanti button[aria-pressed="true"] { background: var(--af); border-color: var(--a); color: var(--a); font-weight: 600; }
+.lm .numero { display: flex; align-items: center; gap: 8px; } .lm .numero button { width: 48px; padding: 0; font-size: 22px; text-align: center; } .lm .numero output { min-width: 74px; text-align: center; font: 500 21px/1 var(--se); }
+.lm .due .lato .scelte { margin-top: 0; } .lm .ancora { display: flex; gap: 8px; margin: 12px 0; } .lm .ancora .forte { flex: 1; font-size: 18px; min-height: 52px; } .lm .tavola { background: #efe9da; } .lm .tavola.aspetta > svg { opacity: .35; } .lm .tavola .dico { position: absolute; inset: auto 12px 12px; background: #f7f3e8; color: #23211c; border-radius: 10px; padding: 10px 14px; font-weight: 600; box-shadow: 0 2px 10px #0005; }
+.lm .tavola .foglietto { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: 460px; background: #fffdf6; color: #23211c; border-radius: 12px; padding: 12px 52px 12px 16px; box-shadow: 0 4px 18px #0006; font-size: 16px; } .lm .foglietto h3 { font: 600 19px/1.2 var(--se); margin: 0 0 4px; } .lm .foglietto p + p { margin-top: 5px; } .lm .foglietto .tenue { color: #5c5546; } .lm .tavola .foglietto button { position: absolute; right: 6px; top: 6px; width: 44px; padding: 0; background: none; border: 0; color: #23211c; font-size: 22px; }
+.lm .tavola [data-cosa], .lm .tavola [data-stanza] { cursor: pointer; } .lm .racconto li { padding: 7px 0; border-top: 1px solid var(--li); } .lm .racconto li:first-child { border-top: 0; } .lm .piedi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .lm .piedi button { flex: 1 1 auto; }
+@media (max-width: 999px) { .lm .due { display: flex; flex-direction: column; } .lm .due > div:first-child { display: block; } .lm.gen .tavola { height: 58vh; } }
+.lm.gen .tavola .intera { min-height: 44px; }
+.gen .tracce { margin: 6px 0 4px; padding-left: 22px; }
+.gen .tracce li { margin: 5px 0; }
+.gen .tracce li::marker { color: #b3402b; font-weight: 700; }

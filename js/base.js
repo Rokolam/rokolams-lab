@@ -2,9 +2,11 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.16.4';
+  Lab.VERSIONE = '1.17.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Nuovo: Luoghi. Case, accampamenti, avamposti e rovine, dentro e fuori, in tanti mondi diversi. Tocca una stanza per sapere perché sta lì. I luoghi salvati si riaprono sempre uguali, anche senza rete.',
+    'La pagina iniziale è divisa in tre gruppi: mappe, storie, strumenti.',
     'Regista della storia: il controllo si accorge anche di chi, da morto, fa ancora qualcosa in una riga raccontata. E un progetto ripristinato con la storia già scritta non ti chiede più di scrivere la prima scena.',
     'L\'app si aggiorna da sola, sul telefono e sul computer: quando la riapri o ci torni sopra. Se stai scrivendo non ti interrompe: te lo dice e aggiorni tu.',
     'Regista della storia: la Trama. Scene collegate in una mappa dei rami, scelte con conseguenze, finali, missioni, eventi e oggetti. Funziona anche dal telefono e senza rete.',

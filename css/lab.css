@@ -731,3 +731,12 @@ body.con-nav .gd-sosta { bottom: calc(var(--nav) + var(--sb) + 10px); }
   .gd-azioni { margin-top: 7px; min-height: 44px; }
   .gd-azioni .btn { min-height: 44px; }
 }
+
+/* Home a gruppi: mappe, storie, strumenti */
+.hub h2.gruppo { margin: 26px 0 0; font: 600 13px/1.2 var(--sans); letter-spacing: 0.02em; color: var(--testo-2); }
+.hub .gruppi { display: grid; gap: 0 22px; }
+.hub .gruppi .moduli { grid-template-columns: 1fr; }
+@media (min-width: 760px), (orientation: landscape) and (min-width: 600px) { .hub .moduli { grid-template-columns: 1fr 1fr; } .hub .gruppi { grid-template-columns: 1fr 1fr; } .hub .gruppi > section { display: flex; flex-direction: column; } .hub .gruppi .moduli { grid-template-columns: 1fr; flex: 1; } }
+
+/* Luoghi: la pagina del generatore ha i suoi stili (luoghi/css), qui solo il margine. */
+main.luogo { padding-top: 14px; }
