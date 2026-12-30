@@ -4,7 +4,7 @@
   'use strict';
   const L = root.Luoghi, N = L.nuovo;
   // cambia ogni volta che lo stesso seme può dare una mappa diversa: 1 = commit c7a662c
-  N.VERSIONE = 13;
+  N.VERSIONE = 14;
   // «cantina 2 e cantina 1»: le numerate si dicono in ordine, una dopo l'altra, dove compare la prima
   N.inFila = v => { const base = n => n.replace(/ \d+$/, ''), num = n => +(n.match(/ (\d+)$/) || [0, 0])[1], fatte = new Set(), w = []; for (const n of v) { const b = base(n); if (!num(n)) { w.push(n); continue; } if (fatte.has(b)) continue; fatte.add(b); w.push(...v.filter(q => num(q) && base(q) === b).sort((x, y) => num(x) - num(y))); } return w; };
  

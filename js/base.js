@@ -2,9 +2,11 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.25.0';
+  Lab.VERSIONE = '1.25.1';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Luoghi: molto più veloci le case con l\'aria avvelenata e gli accampamenti grandi, che prima ti lasciavano ad aspettare anche dieci secondi.',
+    'Luoghi: «senza seminterrato» non mette più niente sotto; il trono sta in fondo alla sala e il centro commerciale ha i suoi negozi.',
     'Regista: i dialoghi li scrive Claude. Nella Regia copi la richiesta, la incolli in una chat con Claude e riporti la risposta: diventa copione, scelte e scene nuove già collegate.',
     'Regista: tolte le tre strade fatte di frasi pronte, col loro tutorial. Quelle che avevi già restano leggibili.',
     'Luoghi: letti, tavoli e bagni in numero giusto nei posti grandi, e frasi corrette dove dicevano una cosa che sulla mappa non c\'era.',
