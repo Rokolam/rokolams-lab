@@ -101,7 +101,7 @@
   }
 
   // ---------- la storia nel gioco: un file coi dati e uno che li fa andare avanti ----------
-  function perGodot(p, C) {
+  function perGodot(p, C = T.controlla(p)) {
     const rotte = C.voci.filter(v => v.liv === 'errore').length, dec = C.voci.filter(v => v.liv === 'decidi').length, n = Lab.nomeFile(p.titolo);
     Lab.menu('Porta in Godot', [
       { eti: 'La storia: ' + n + '.regia.json', icona: 'giu', fai: () => { Lab.scarica(n + '.regia.json', JSON.stringify(T.esporta(p), null, 1), 'application/json'); avviso('Mettila nel progetto Godot, per esempio in res://storie/'); } },
@@ -193,7 +193,47 @@
     const s = v.scena && T.scena(p, v.scena), a = v.che === 'legame' ? 'scheda/' + v.da : s ? 'regia/' + s.id : v.id ? 'scheda/' + v.id : null, corpo = [h('span.corpo', s ? h('b', T.titolo(p, s)) : null, h('span', v.testo), strada(p, v) ? h('small', strada(p, v)) : null), a ? icona('freccia', 'p') : null];
     return a ? h('a.tr-voce.' + liv, { href: link(p, a) }, ...corpo) : h('div.tr-voce.' + liv, ...corpo);
   }
+  // ---------- la storia intera, scritta da Claude ----------
+  async function copiaTesto(testo) {
+    try { await navigator.clipboard.writeText(testo); avviso('Richiesta copiata: ora incollala a Claude'); }
+    catch { const a = h('textarea', { rows: 8, readonly: '', 'aria-label': 'La richiesta per Claude' }); a.value = testo; Lab.foglio(chiudi => [h('h2', { 'data-primo': '', tabindex: '-1' }, 'Copia questo testo'), h('p.nota', 'Il browser non mi lascia copiare da solo. Tocca il testo, copialo tutto e incollalo a Claude.'), a, h('div.pannello-azioni', h('button.btn', { onclick: () => a.select() }, 'Seleziona tutto'), h('button.btn.pri', { onclick: () => chiudi(null) }, 'Fatto'))]); }
+  }
+  function incollaStoria(p) {
+    const W = Lab.ScriviStoria, vuota = !p.scene.length;
+    Lab.foglio(chiudi => { const a = h('textarea', { rows: 9, 'data-primo': '', 'data-g': 'st-testo', placeholder: 'Incolla qui la risposta di Claude, tutta intera', 'aria-label': 'La risposta di Claude' }), box = h('div.cl-box'), err = h('p.nota', { role: 'alert' }), pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+      const metti = R => { const foto = JSON.stringify({ titolo: p.titolo, trama: p.trama, lore: p.lore, scene: p.scene, idea: p.idea, domande: p.domande }); W.applica(p, R); chiudi(null); fatto(); scrollTo(0, 0); avviso(vuota ? 'La storia è pronta: provala' : 'Storia cambiata', null, { eti: 'Annulla', fai: () => { Object.assign(p, JSON.parse(foto)); fatto(); } }); };
+      const chiede = () => box.replaceChildren(h('h2', { style: 'margin-bottom:12px' }, 'Incolla la risposta'), a, err, h('div.pannello-azioni', h('button.btn', { onclick: () => chiudi(null) }, 'Annulla'), h('button.btn.pri', { onclick: guarda }, 'Leggi')));
+      const guarda = () => { const R = W.leggi(a.value); if (R.errore) { err.textContent = R.errore; return; }
+        const prova = W.applica(JSON.parse(JSON.stringify({ titolo: p.titolo, trama: p.trama || {}, lore: p.lore, scene: p.scene })), R), C = T.controlla(prova), rotti = C.voci.filter(v => v.liv === 'errore'), gente = R.lore.filter(c => c.tipo === 'personaggio'), morti = [...C.E.morti.keys()].filter(x => gente.some(c => c.id === x)), righe = R.scene.reduce((n, s) => n + s.copione.length, 0);
+        box.replaceChildren(...[h('h2', { tabindex: '-1' }, R.titolo || p.titolo), R.trama.premessa ? h('p', R.trama.premessa) : null,
+          h('p.nota', [pl(R.scene.length, 'scena', 'scene'), pl(righe, 'riga di copione', 'righe di copione'), pl(R.scene.filter(s => s.scelte.length > 1).length, 'bivio', 'bivi'), pl(R.scene.filter(s => s.finale).length, 'finale', 'finali')].join(' · ')),
+          h('p', h('b', 'Persone: '), gente.map(c => c.nome).join(', ') || 'nessuna'), morti.length ? h('p', h('b', 'Può morire o andarsene: '), morti.map(x => gente.find(c => c.id === x).nome).join(', ')) : null,
+          h('p.tr-esito' + (rotti.length ? '.errore' : '.bene'), icona(rotti.length ? 'avviso' : 'spunta', 'p'), h('span', rotti.length ? 'La storia si rompe in ' + pl(rotti.length, 'punto', 'punti') : 'Percorse tutte le strade: arrivano in fondo.', rotti.length ? h('small', 'Puoi metterla lo stesso: ti dico dove, e la richiesta per farla aggiustare è già pronta.') : null)),
+          R.avvisi.length ? h('p.nota', R.avvisi.slice(0, 4).join(' ')) : null, vuota ? null : h('p.nota', 'Prende il posto della storia di adesso. Subito dopo puoi annullare.'),
+          h('div.pannello-azioni', h('button.btn', { onclick: () => { chiede(); err.textContent = ''; } }, 'Indietro'), h('button.btn.pri', { onclick: () => metti(R) }, vuota ? 'Usa questa storia' : 'Sostituisci'))].filter(Boolean)); const pan = box.closest('.pannello'); if (pan) pan.scrollTop = 0; box.querySelector('h2').focus({ preventScroll: true }); };
+      chiede(); return [box]; });
+  }
+  const tastiClaude = (p, prepara) => h('ol.st-passi', h('li', h('button.btn.pri', { 'data-g': 'st-copia', onclick: () => { const r = prepara(); if (r) { Lab.salvaSubito(); copiaTesto(r); } } }, icona('copia', 'p'), 'Copia la richiesta')), h('li', h('a.btn', { href: 'https://claude.ai/new', target: '_blank', rel: 'noopener noreferrer' }, 'Apri Claude'), h('small', 'Incollala in una chat nuova e aspetta che finisca.')), h('li', h('button.btn', { 'data-g': 'st-incolla', onclick: () => incollaStoria(p) }, icona('giu', 'p'), 'Incolla la risposta'), h('small', 'Copia tutto il riquadro col codice.')));
+  // Un progetto senza scene ha una pagina sola: l'idea e le due strade per farne una storia. Niente mappa vuota, niente moduli.
+  function paginaIdea(p, pezzi) {
+    const W = Lab.ScriviStoria, t = trama(p), ui = S.ui, tg = ui.stTaglia || 'media', prima = async () => { const s = Lab.nuovaScena(p, { titolo: '', personaggi: [], luogo: { t: 'libero', id: null, nome: '' }, linea: '' }); Lab.salvaSubito(); Lab.vai(base(p) + 'regia/' + s.id); };
+    const main = h('main', h('div.testa', h('h1.titolone', 'La tua idea'), h('p.sotto', 'Più cose decidi tu qui, più la storia è tua. Quello che manca lo propone Claude, e poi lo cambi.')),
+      Lab.area(t.premessa || '', v => { t.premessa = v; tocca(); }, { righe: 6, aria: 'La tua idea', ph: 'Chi c\'è, dove, che cosa vuole, chi può morire, come vorresti che finisse…' }),
+      h('div.eti', { style: 'margin:22px 0 10px' }, 'Quanto lunga'), h('div.segmento', { role: 'group', 'aria-label': 'Quanto lunga' }, Object.entries(W.TAGLIE).map(([k, v]) => h('button', { 'aria-pressed': String(k === tg), onclick: () => { ui.stTaglia = k; ridisegna(); } }, v[0]))), h('p.nota', W.TAGLIE[tg][1].replace('fra ', 'Fra ') + '. Si gioca in ' + W.TAGLIE[tg][2] + ' circa.'),
+      Lab.sez('Falla scrivere a Claude', null, h('p.nota', { style: 'margin-top:0' }, 'Persone, scene coi dialoghi, bivi, morti e finali. L\'app non parla con Claude da sola: fai tu il copia e incolla, col tuo abbonamento e senza altri costi.'), tastiClaude(p, () => { if ((t.premessa || '').trim().length < 12) { avviso('Scrivi prima la tua idea: bastano due righe.', 'errore'); return null; } return W.richiesta(p, { taglia: tg }); })),
+      Lab.sez('Oppure scrivila tu', null, h('div.fila', h('button.btn', { 'data-g': 'st-mia', onclick: prima }, icona('penna', 'p'), 'Scrivi la prima scena'))));
+    return { barra: pezzi.barra(p, 'Idea'), main, nav: null };
+  }
+  // «Cambiala»: la storia c'e' gia', si dice a parole che cosa deve cambiare.
+  function cambiala(p, C, rotti) {
+    const W = Lab.ScriviStoria, ui = S.ui, a = Lab.area(ui.stCambia || '', v => { ui.stCambia = v; }, { righe: 3, aria: 'Che cosa cambiare', ph: 'Per esempio: Berto muore già nella terza scena, e il faro lo riaccende sua figlia' });
+    return Lab.sez('Cambiala con Claude', null, h('div', { 'data-g': 'st-cambia' }, h('p.nota', { style: 'margin-top:0' }, 'Di\' a parole che cosa deve cambiare. Riscrive lui tutto quello che ne dipende.'), a,
+      rotti.length ? h('div.fila', { style: 'margin-top:8px' }, h('button.btn.piccolo', { onclick: () => { ui.stCambia = 'Aggiusta questi punti in cui la storia si rompe:\n' + rotti.slice(0, 12).map(v => '- ' + (v.scena ? 'scena «' + T.titolo(p, T.scena(p, v.scena)) + '»: ' : '') + v.testo).join('\n'); ridisegna(); } }, icona('avviso', 'p'), 'Scrivi i ' + rotti.length + ' punti rotti')) : null,
+      (p.domande || []).length ? h('div', { style: 'margin-top:16px' }, h('div.eti', 'Claude ti chiede'), p.domande.map((d, i) => h('p.nota.cl-dom', h('span', d), h('button.altro', { 'aria-label': 'Togli la domanda ' + (i + 1), onclick: () => { p.domande.splice(i, 1); fatto(); } }, icona('chiudi', 'p'))))) : null,
+      tastiClaude(p, () => { if ((ui.stCambia || '').trim().length < 4) { avviso('Scrivi prima che cosa cambiare.', 'errore'); a.focus(); return null; } return W.richiesta(p, { cambia: ui.stCambia }); })));
+  }
   function pagina(p, pezzi) {
+    if (!p.scene.length && !p.guida) return paginaIdea(p, pezzi);
     const t = trama(p), C = esito(p), E = C.E, V = C.V || { punti: new Map(), decide: new Set(), siUniscono: [] }, ui = S.ui, 
       // Una scelta senza meta in una storia che si sta scrivendo non e' un guasto: e' lavoro da finire. Si chiama rotto solo quello che resta rotto a storia chiusa.
       ape = new Set(C.voci.filter(v => ['aperta', 'scelta', 'finale'].includes(v.che) && v.liv === 'errore')), daFin = v => ape.has(v) || ape.size > 0 && v.che === 'mai', mete = new Set([...ape].map(v => v.scena)),
@@ -205,7 +245,7 @@
     const fattiEl = t.fatti.map(f => h('span.chip', h('span', f.nome + (f.conto ? ' (conto)' : '')), h('button.x', { 'aria-label': 'Rinomina ' + f.nome, onclick: async () => { const n = await Lab.chiedi({ titolo: 'Rinomina', valore: f.nome }); if (n && n.trim()) { f.nome = n.trim(); fatto(); } } }, icona('penna')),
       h('button.x', { 'aria-label': 'Elimina ' + f.nome, onclick: () => Lab.elimina(p, { titolo: 'Eliminare «' + f.nome + '»?', testo: 'Sparisce anche dalle condizioni e dalle conseguenze che lo usano.', fai: () => { t.fatti = t.fatti.filter(x => x !== f); }, fatto: 'Eliminato' }) }, icona('chiudi'))));
     const main = h('main', h('div.testa', h('h1.titolone', 'Trama'), h('p.sotto', 'Le strade della storia, chi le percorre fino in fondo e chi no.')),
-      h('div.fila', p.scene.length ? h('a.btn.cresce' + (passi ? '' : '.pri'), { 'data-g': 'tr-prova', href: link(p, 'prova') }, icona('occhio'), 'Prova la storia') : null, h('button.btn' + (p.scene.length ? '' : '.cresce'), { onclick: nuova }, icona('piu'), 'Scena')), passi,
+      h('div.fila', p.scene.length ? h('a.btn.cresce' + (passi ? '' : '.pri'), { 'data-g': 'tr-prova', href: link(p, 'prova') }, icona('occhio'), 'Prova la storia') : null, h('button.btn' + (p.scene.length ? '' : '.cresce'), { onclick: nuova }, icona('piu'), 'Scena')), p.scritta || p.scene.some(s => s.scritta) ? null : passi,
       !p.scene.length ? passi ? null : h('div.vuoto', h('h2', 'Comincia dalla prima scena'), h('p', 'Scrivi che cosa succede, chi c\'è e che cosa può rispondere chi gioca. Da ogni risposta nasce una strada.')) : [
         !legata && p.scene.length > 1 ? h('div.avvertenza', icona('collega'), h('div', 'Queste scene non sono ancora collegate fra loro.', h('div', { style: 'margin-top:10px' }, h('button.btn.piccolo', { onclick: collega }, 'Collegale in ordine')))) : null,
         Lab.sez('Mappa dei rami', null, disegnaMappa(p, C.voci.map(v => daFin(v) ? Object.assign({}, v, { liv: 'decidi' }) : v), V.decide), h('p.nota', 'Tocca una scena per aprirla. ' + (E.morti.size ? '† qui qualcuno può mancare. ' : '') + (p.scene.some(s => s.scontro) ? T.SPADE + 'si combatte. ' : '') + (V.decide.size ? '⚑ punto di non ritorno. ' : '') + (t.linee.length ? 'Angoli tondi: storia secondaria.' : ''))),
@@ -215,11 +255,13 @@
           return h('a.riga', { href: link(p, 'regia/' + s.id) }, h('span.corpo', h('b', T.titolo(p, s)), h('small.due', !f ? E.troncato ? 'Non l\'ho ancora incontrato: il controllo si è fermato prima' : 'Non si raggiunge mai' : 'Per esempio: ' + (f.strada.filter(x => x.x).map(x => T.tra(x.x)).join(' › ') || 'andando avanti') + (via.length ? '. Senza ' + via.map(x => T.nome(p, x)).join(', ') : '')), f && finali.length > 1 ? h('small.due.tr-ponr', (V.punti.get(s.id) || []).length ? '⚑ ' + V.punti.get(s.id).map(x => 'da «' + T.titolo(p, T.scena(p, x.scena)) + '»' + (x.x ? ', ' + T.presa(x.x) : '')).join('; ') : V.dallInizio ? 'Deciso già dall\'inizio' : '') : null), icona('freccia', 'p')); })) : h('p.nota', { style: 'margin-top:0' }, 'Nessun finale. Apri una scena e in fondo scegli «Finisce qui».')),
         gente.length ? Lab.sez('Chi vive e chi no', null, h('div.lista', gente.map(c => { const m = E.morti.get(c.id), n = T.dipendenti(p, c.id).length, sempre = m && E.finali.size && [...E.finali.values()].every(f => f.st.via[c.id]);
           return h('a.riga', { href: link(p, 'scheda/' + c.id) }, h('span.corpo', h('b', eti(c)), h('small.due', (m ? (sempre ? 'Non c\'è più, a quanto si vede in ogni finale' : 'Può mancare') + ': in «' + T.titolo(p, T.scena(p, m.scena)) + '»' : E.troncato ? 'Nei passaggi guardati c\'è sempre' : 'Arriva in fondo su ogni strada') + (n ? '. ' + n + (n === 1 ? ' cosa dipende' : ' cose dipendono') + ' da qui' : ''))), h('span.tag' + (m ? '.m' : '.a'), m ? 'rischia' : E.troncato ? 'finora sì' : 'vive')); }))) : null],
+      p.scene.length && !p.guida ? cambiala(p, C, per('errore').concat(per('finire'))) : null,
       p.scene.length ? Lab.sez('Storie secondarie', h('button', { onclick: () => apriSecondaria(p) }, 'Aggiungi'), t.linee.length ? h('div.lista', t.linee.map(l => { const sue = p.scene.filter(s => s.linea === l.id), da = p.scene.filter(s => s.linea !== l.id && (s.scelte || []).some(c => sue.some(x => x.id === c.verso)) || (s.linea !== l.id && sue.some(x => x.id === s.poi))), es = sue.filter(s => s.torna || s.finale).length;
         return h('div.riga', h(sue.length ? 'a.corpo' : 'div.corpo', sue.length ? { href: link(p, 'regia/' + sue[0].id) } : null, h('b', l.nome), h('small.due', (da.length ? 'Si apre da ' + da.map(s => T.titolo(p, s)).join(', ') : 'Non si apre da nessuna scena') + '. ' + sue.length + (sue.length === 1 ? ' scena, ' : ' scene, ') + es + (es === 1 ? ' esito' : ' esiti'))), h('span.fine', Lab.tastoAltro(l.nome, () => Lab.menu(l.nome, [{ eti: 'Rinomina', icona: 'penna', fai: async () => { const n = await Lab.chiedi({ titolo: 'Nome della storia secondaria', valore: l.nome }); if (n && n.trim()) { l.nome = n.trim(); fatto(); } } },
           { eti: 'Falla diventare parte della principale', icona: 'collega', fai: () => { t.linee = t.linee.filter(x => x !== l); for (const s of sue) { s.linea = ''; s.torna = false; } fatto(); avviso('Le sue scene ora sono della storia principale'); } }])))); })) : h('p.nota', { style: 'margin-top:0' }, 'Una storia più piccola, con i suoi rami: chi gioca ci entra da una scena, ne esce dove era partito, e quello che ci è successo resta vero nella principale.')) : null,
-      Lab.sez('La storia in breve', null, Lab.campo('Genere', Lab.testo(t.genere || '', v => { t.genere = v; tocca(); }, { ph: 'Giallo, commedia, avventura…' })), Lab.campo('Tono', Lab.testo(t.tono || '', v => { t.tono = v; tocca(); }, { ph: 'Asciutto, tenero, feroce…' })), Lab.campo('Premessa', Lab.area(t.premessa || '', v => { t.premessa = v; tocca(); }, { righe: 3, ph: 'Chi vuole che cosa, e che cosa glielo impedisce.' })), Lab.campo('La domanda che tiene chi legge', Lab.testo(t.domanda || '', v => { t.domanda = v; tocca(); }, { ph: 'Per esempio: chi ha chiuso la porta?' }))),
-      Lab.sez('Fatti e conti', null, fattiEl.length ? h('div.chips', fattiEl) : h('p.nota', { style: 'margin-top:0' }, 'Nascono quando dici che una scelta lascia un segno. Li ritrovi qui.')),
+      h('details.piega.st-altro', { open: !!ui.stAltro, ontoggle: e => { ui.stAltro = e.currentTarget.open; } }, h('summary', h('span.eti', 'Genere, premessa e fatti'), h('span.stato'), icona('giu')),
+        Lab.sez('La storia in breve', null, Lab.campo('Genere', Lab.testo(t.genere || '', v => { t.genere = v; tocca(); }, { ph: 'Giallo, commedia, avventura…' })), Lab.campo('Tono', Lab.testo(t.tono || '', v => { t.tono = v; tocca(); }, { ph: 'Asciutto, tenero, feroce…' })), Lab.campo('Premessa', Lab.area(t.premessa || '', v => { t.premessa = v; tocca(); }, { righe: 3, ph: 'Chi vuole che cosa, e che cosa glielo impedisce.' })), Lab.campo('La domanda che tiene chi legge', Lab.testo(t.domanda || '', v => { t.domanda = v; tocca(); }, { ph: 'Per esempio: chi ha chiuso la porta?' }))),
+        Lab.sez('Fatti e conti', null, fattiEl.length ? h('div.chips', fattiEl) : h('p.nota', { style: 'margin-top:0' }, 'Nascono quando dici che una scelta lascia un segno. Li ritrovi qui.'))),
       p.scene.length ? h('div.fila', { 'data-g': 'tr-fuori', style: 'margin-top:28px' }, h('button.btn', { onclick: () => Lab.scarica(Lab.nomeFile(p.titolo) + '-sceneggiatura.txt', T.testo(p), 'text/plain;charset=utf-8') }, icona('documento'), 'Scarica la sceneggiatura'), h('button.btn', { onclick: () => perGodot(p, C) }, icona('collega'), 'Porta in Godot')) : null);
     return { barra: pezzi.barra(p, 'Trama'), main, nav: pezzi.nav(p, 'trama') };
   }
@@ -283,7 +325,7 @@
       h('p.nota.tr-arriva', s === i ? 'La storia comincia qui.' : arriva.length ? ['Ci si arriva da ', arriva.map((da, n) => [n ? ', ' : '', h('a', { href: link(p, 'regia/' + da) }, T.titolo(p, T.scena(p, da)))])] : ['Nessuna scena porta ancora qui. ', h('button.tr-link', { onclick: () => { trama(p).inizio = s.id; fatto(); } }, 'Falla diventare l\'inizio')]),
       diLinea,
       Lab.campo('Che cosa succede', Lab.area(s.momento, v => { s.momento = v; tocca(); }, { cls: '.prosa', righe: 3, ph: 'Il fatto, in due righe: chi fa che cosa e che cosa c\'è in gioco.' })),
-      Lab.sez('Dove', (s.luogo || {}).nome ? h('button', { onclick: () => { s.luogo = { t: 'libero', id: null, nome: '' }; fatto(); } }, 'Togli') : null, h('button.luogo-scelto', { 'aria-expanded': String(!!ui.rLuogo), onclick: () => { ui.rLuogo = !ui.rLuogo; ridisegna(); } }, icona('mappa'), h('span.corpo', (s.luogo || {}).nome ? h('b', s.luogo.nome) : h('b.vuoto-t', 'Scegli dove si svolge'), h('small', 'Dalla mappa, dalla Lore o a parole tue')), icona(ui.rLuogo ? 'su' : 'giu')), ui.rLuogo ? Lab.pannelloLuogo(p, x => { s.luogo = x; ui.rLuogo = false; fatto(); }) : null),
+      Lab.sez('Dove', (s.luogo || {}).nome ? h('button', { onclick: () => { s.luogo = { t: 'libero', id: null, nome: '' }; fatto(); } }, 'Togli') : null, h('button.luogo-scelto', { 'aria-expanded': String(!!ui.rLuogo), onclick: () => { ui.rLuogo = !ui.rLuogo; ridisegna(); } }, icona('mappa'), h('span.corpo', (s.luogo || {}).nome ? h('b', s.luogo.nome) : h('b.vuoto-t', 'Scegli dove si svolge'), h('small', 'Dalla mappa, dalle schede o a parole tue')), icona(ui.rLuogo ? 'su' : 'giu')), ui.rLuogo ? Lab.pannelloLuogo(p, x => { s.luogo = x; ui.rLuogo = false; fatto(); }) : null),
       Lab.sez('Chi c\'è', null, chips, intenti),
       poss.length ? Lab.sez('Se qualcuno manca', null, h('p.nota', { style: 'margin:0 0 10px' }, 'Su qualche strada si arriva qui senza di loro. Che cosa fa la scena?'), h('div', { 'data-g': 'tr-senza' }, poss.map(senza))) : null,
       daClaude(p, s, E),
@@ -320,5 +362,5 @@
     return { barra: pezzi.barra(p, 'Prova', torna), main, nav: pezzi.nav(p, 'trama') };
   }
 
-  Lab.TramaViste = { pagina, regia, prova, sezScheda, facce };
+  Lab.TramaViste = { pagina, regia, prova, sezScheda, facce, perGodot };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -24,6 +24,8 @@
   Lab.area = (valore, suCambio, o = {}) => { const t = h('textarea' + (o.cls || ''), { rows: o.righe || 2, placeholder: o.ph || '', 'aria-label': o.aria || null, oninput: () => { suCambio(t.value); cresce(t); } }); t.value = valore || ''; return t; };
   Lab.testo = (valore, suCambio, o = {}) => { const t = h('input' + (o.cls || ''), { type: o.tipo || 'text', placeholder: o.ph || '', 'aria-label': o.aria || null, autocomplete: 'off', oninput: () => suCambio(t.value) }); t.value = valore || ''; return t; };
   Lab.campo = (eti, el, aiuto) => h('label.campo', h('span', eti, aiuto ? h('small', '  ' + aiuto) : null), el);
+  const aperte = {};
+  Lab.altre = (k, ...figli) => h('details.piega.altre-scelte', { open: !!aperte[k], ontoggle: e => { aperte[k] = e.currentTarget.open; } }, h('summary', h('span.eti', 'Altre scelte'), h('span.stato', 'se non le tocchi va bene così'), icona('giu')), h('div.piega-corpo', figli));
   Lab.sez = (eti, azione, ...figli) => h('section.sez', h('div.eti', h('span', eti), azione || null), ...figli);
 
   function barra({ titolo, sotto, indietro, vista, azioni }) {
@@ -82,9 +84,7 @@
   addEventListener('resize', antirimbalzo(() => Lab.cresciTutte(), 150));
 
   // ---------- Home dell'hub ----------
-  const ARTE_DUNGEON = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="38" height="28" rx="2"/><rect x="72" y="20" width="34" height="24" rx="2" fill="currentColor" fill-opacity=".14"/><rect x="20" y="72" width="30" height="32" rx="2"/><rect x="68" y="66" width="40" height="38" rx="2"/><path d="M52 28h20M34 42v30M88 44v22M50 88h18" stroke-dasharray="3 4"/><circle cx="33" cy="28" r="6" fill="currentColor" fill-opacity=".2"/><path d="M79 78l6 6m0-6l-6 6"/><path d="M95 86l5 5-5 5-5-5z" fill="currentColor" fill-opacity=".3"/><path d="M4 28h10"/><path d="M8 24l-4 4 4 4"/></svg>';
   const ARTE_LUOGO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20h88v80H70M54 100H16z" fill="currentColor" fill-opacity=".08"/><path d="M16 20h88v80H70M54 100H16V20M16 56h30M58 56h46M62 20v14M62 46v10M74 56v20M74 88v12"/><path d="M54 100a16 16 0 0 1 16-16" opacity=".55"/><rect x="23" y="27" width="20" height="13" rx="2"/><circle cx="84" cy="38" r="7"/><path d="M84 72h13v20" opacity=".55"/><path d="M36 108v6M88 108v6" opacity=".4"/></svg>';
-  const ARTE_SCORRI = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 46h44V14h24v32h32v28H78v32H28V74H10z" fill="currentColor" fill-opacity=".07"/><path d="M10 74h18M54 46v0M78 74h32M28 106h50"/><path d="M58 30h12M64 60h14M34 92h14M56 82h14"/><rect x="88" y="54" width="14" height="20"/><path d="M88 54l4 5h6l4-5M92 59v15M98 59v15"/><circle cx="20" cy="63" r="3" fill="currentColor"/><path d="M20 66v8"/><path d="M36 60h10m-4-4l4 4-4 4"/></svg>';
   const ARTE_VOLTO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46c0-22 13-34 30-34s30 12 30 34c0 14-3 26-9 37-6 10-13 18-21 18s-15-8-21-18c-6-11-9-23-9-37z" fill="currentColor" fill-opacity=".08"/><path d="M39 52c4-5 11-5 15 0-4 4-11 4-15 0zM66 52c4-5 11-5 15 0-4 4-11 4-15 0z"/><path d="M58 55l-4 15c2 3 10 3 12 0"/><path d="M48 83c5-4 9-3 12-1 3-2 7-3 12 1-7 6-17 6-24 0z" fill="currentColor" fill-opacity=".16"/><path d="M60 6v108M20 52h80" stroke-dasharray="2 5" opacity=".6"/><g fill="var(--bg-2)"><circle cx="39" cy="52" r="3"/><circle cx="81" cy="52" r="3"/><circle cx="48" cy="83" r="3"/><circle cx="72" cy="83" r="3"/><circle cx="60" cy="101" r="3"/></g></svg>';
   const ARTE_GLOBO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="60" cy="60" r="43"/><ellipse cx="60" cy="60" rx="19" ry="43" opacity=".55"/><path d="M17 60h86M24 38h72M24 82h72" opacity=".55"/><path d="M40 44c5-6 13-7 18-3 4 3 9 2 12 6 3 5-1 9-6 10-5 2-6 8-12 9-7 1-9-6-13-9-4-4-3-9 1-13z" fill="currentColor" fill-opacity=".16"/><path d="M72 72c4-2 9-1 11 3s-2 8-6 8-8-6-5-11z" fill="currentColor" fill-opacity=".16"/><circle cx="52" cy="52" r="2.2" fill="currentColor" stroke="none"/><circle cx="79" cy="77" r="1.8" fill="currentColor" stroke="none"/><path d="M52 52q12 14 27 25" stroke-dasharray="2 4"/><path d="M8 78c18 26 78 32 104 -6" opacity=".3" stroke-dasharray="1 5"/></svg>';
   const ARTE_BIVI = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 60h26"/><circle cx="40" cy="60" r="4.5" fill="currentColor" fill-opacity=".2"/><path d="M44 58C62 50 62 26 84 24"/><path d="M45 60h39"/><path d="M44 62c18 8 18 32 40 34"/><circle cx="96" cy="24" r="11"/><circle cx="96" cy="60" r="11" fill="currentColor" fill-opacity=".16"/><circle cx="96" cy="96" r="11"/><g fill="currentColor" stroke="none" font-family="Georgia, serif" font-size="13" text-anchor="middle"><text x="96" y="28.6">A</text><text x="96" y="64.6">B</text><text x="96" y="100.6">C</text></g><path d="M14 44h14M14 76h10" opacity=".4"/></svg>';
@@ -115,7 +115,7 @@
   Lab.apriMondo = apriMondo;
 
   async function paginaHub() {
-    const [prog, sim, nLu, nDg, nVo, nSc, nSu0, nPo] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0), Lab.PostiViste.conta().catch(() => 0)]), nSu = nSu0 + nPo;
+    const [prog, sim, nLu, nDg, nVo, nSc, nSu, nPo] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0), Lab.PostiViste.conta().catch(() => 0)]), nMappe = nLu + nDg + nSc + nSu + nPo;
     const ult = prog.find(p => !p.guida) || prog[0];
     const main = h('main.hub',
       h('div.marchio', h('span.eti', 'Hub Suite'), h('span.eti', { style: 'color:var(--testo-3)' }, 'v' + Lab.VERSIONE)),
@@ -126,21 +126,17 @@
       h('div.moduli',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
-        h('a.modulo', { href: '#/luoghi' }, h('span.n', '02'), h('span.arte', { html: ARTE_LUOGO }), h('h2', 'Luoghi'), h('p', 'Scrivi che posto ti serve, dall\'ospedale al paese sicuro: lo costruisce stanza per stanza.'),
-          h('span.stato', nLu ? (nLu === 1 ? '1 luogo salvato' : nLu + ' luoghi salvati') : 'Nessun luogo ancora', h('span.apri', nLu ? 'Apri' : 'Comincia', icona('freccia')))),
-        h('a.modulo', { href: '#/dungeon' }, h('span.n', '03'), h('span.arte', { html: ARTE_DUNGEON }), h('h2', 'Dungeon di Zona'), h('p', 'Piante da un seme per ogni ambiente, con schede tattiche e vista Master o Giocatore.'),
-          h('span.stato', nDg ? (nDg === 1 ? '1 dungeon salvato' : nDg + ' dungeon salvati') : 'Nessun dungeon ancora', h('span.apri', nDg ? 'Apri' : 'Comincia', icona('freccia')))),
-        h('a.modulo', { href: '#/posti' }, h('span.n', '04'), h('span.arte', { html: ARTE_SCORRI }), h('h2', 'Mappe 2.5D'), h('p', 'Un posto visto di lato, a blocchi: piani, scale e porte sullo sfondo. Poi diventa un livello del gioco.'),
-          h('span.stato', nSu + nSc ? (nSu + nSc === 1 ? '1 mappa salvata' : (nSu + nSc) + ' mappe salvate') : 'Nessuna mappa ancora', h('span.apri', nSu + nSc ? 'Apri' : 'Comincia', icona('freccia'))))),
+        h('a.modulo', { href: '#/luoghi' }, h('span.n', '02'), h('span.arte', { html: ARTE_LUOGO }), h('h2', 'Luoghi'), h('p', 'Scrivi che posto ti serve, dall\'ospedale alla nave. Lo vedi dall\'alto, di lato e da fuori.'),
+          h('span.stato', nMappe ? (nMappe === 1 ? '1 luogo salvato' : nMappe + ' luoghi salvati') : 'Nessun luogo ancora', h('span.apri', nMappe ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.gruppi',
         h('section', h('h2.eti.gruppo', 'Storie'), h('div.moduli',
-        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/' + Lab.casaDi(ult) : '#/story' }, h('span.n', '05'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'La tua storia a bivi: scene, scelte, chi muore e chi vive, finali. Controlla che ogni strada arrivi in fondo.'),
-          h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessun progetto ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))))),
+        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/' + Lab.casaDi(ult) : '#/story' }, h('span.n', '03'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'La tua storia a bivi: scene, scelte, chi muore e chi vive, finali. Controlla che ogni strada arrivi in fondo.'),
+          h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessuna storia ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))))),
         h('section', h('h2.eti.gruppo', 'Strumenti'), h('div.moduli',
-        h('a.modulo', { href: '#/volto' }, h('span.n', '06'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
+        h('a.modulo', { href: '#/volto' }, h('span.n', '04'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
           h('span.stato', nVo ? (nVo === 1 ? '1 volto salvato' : nVo + ' volti salvati') : 'Nessun volto ancora', h('span.apri', nVo ? 'Apri' : 'Comincia', icona('freccia'))))))),
       h('div.piede',
-        prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutti i progetti', h('small', prog.length === 1 ? '1 progetto' : prog.length + ' progetti')) : null,
+        prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutte le storie', h('small', prog.length === 1 ? '1 storia' : prog.length + ' storie')) : null,
         h('a', { href: '#/guida' }, icona('aiuto'), 'Guida al Regista', h('small', 'Tutorial e domande')),
         h('a', { href: '#/impostazioni' }, icona('ingranaggio'), 'Impostazioni', h('small', 'Versione, novità e dati'))),
       h('p.versione', 'Funziona per intero senza rete e senza AI.'));
@@ -198,10 +194,10 @@
     p.id = uid('p'); p.titolo = (p.titolo || 'Progetto') + ' (copia)'; p.creato = p.aggiornato = new Date().toISOString();
     for (const i of imgs) { const n = uid('i'); nuovi[i.id] = n; i.id = n; i.progetto = p.id; await Archivio.salvaImmagine(i); }
     for (const s of p.scene || []) s.immagini = (s.immagini || []).map(x => nuovi[x]).filter(Boolean);
-    await Archivio.salvaProgetto(p); avviso('Progetto duplicato'); disegna(true);
+    await Archivio.salvaProgetto(p); avviso('Storia duplicata'); disegna(true);
   }
   async function rinominaProgetto(v) {
-    const n = await Lab.chiedi({ titolo: 'Titolo del progetto', valore: v.titolo, ph: 'Titolo' }); if (n == null || !n.trim()) return;
+    const n = await Lab.chiedi({ titolo: 'Titolo della storia', valore: v.titolo, ph: 'Titolo' }); if (n == null || !n.trim()) return;
     const p = await interoDi(v); if (!p) return; p.titolo = n.trim(); p.aggiornato = new Date().toISOString(); await Archivio.salvaProgetto(p); disegna(true);
   }
   // Toglie i progetti dal dispositivo tenendone una copia in memoria finche' resta a schermo «Annulla».
@@ -210,13 +206,13 @@
     for (const v of lista) { const p = await interoDi(v); if (!p) continue; tenuti.push([JSON.parse(JSON.stringify(p)), await Archivio.immaginiDi(p.id)]);
       if (S.p && S.p.id === p.id) { S.sporco = false; S.p = null; } await Archivio.eliminaProgetto(p.id); }
     if (!tenuti.length) return;
-    avviso(tenuti.length === 1 ? 'Progetto eliminato' : tenuti.length + ' progetti eliminati', null, { eti: 'Annulla', fai: async () => {
+    avviso(tenuti.length === 1 ? 'Storia eliminata' : tenuti.length + ' storie eliminate', null, { eti: 'Annulla', fai: async () => {
       for (const [p, imgs] of tenuti) { await Archivio.salvaProgetto(p); for (const i of imgs) await Archivio.salvaImmagine(i); }
       avviso('Ripristinato'); disegna(true); } });
   }
   Lab.eliminaProgetti = eliminaProgetti;
   const chiediElimina = lista => Lab.conferma({ titolo: lista.length === 1 ? 'Eliminare il progetto «' + lista[0].titolo + '»?' : 'Eliminare ' + lista.length + ' progetti?',
-    testo: (lista.length === 1 ? 'Viene tolto' : 'Vengono tolti') + ' da questo dispositivo con Lore, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si ' + (lista.length === 1 ? 'recupera.' : 'recuperano.') })
+    testo: (lista.length === 1 ? 'Viene tolto' : 'Vengono tolti') + ' da questo dispositivo con schede, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si ' + (lista.length === 1 ? 'recupera.' : 'recuperano.') })
     .then(async ok => { if (ok) { await eliminaProgetti(lista); S.selProg = null; disegna(true); } return ok; });
 
   async function paginaStory(errore) {
@@ -227,27 +223,25 @@
       { eti: 'Modifica il titolo', icona: 'penna', fai: () => rinominaProgetto(p) },
       { eti: 'Duplica', icona: 'copia', fai: () => duplicaProgetto(p) },
       { eti: 'Scarica il backup', icona: 'esporta', fai: async () => { const x = await caricaProgetto(p.id); if (x) Lab.scaricaBackup(x); } },
-      prog.length > 1 ? { eti: 'Seleziona più progetti', icona: 'spunta', fai: () => { S.selProg = new Set([p.id]); disegna(true); } } : null,
+      prog.length > 1 ? { eti: 'Seleziona più storie', icona: 'spunta', fai: () => { S.selProg = new Set([p.id]); disegna(true); } } : null,
       { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => chiediElimina([p]) }], (p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene') + ' · ' + (p.lore || []).length + ' schede');
     const rigaProg = p => { const testi = [h('b', p.titolo), h('small', [(p.scene || []).length + ((p.scene || []).length === 1 ? ' scena' : ' scene'), (p.lore || []).length + ' schede', p.mappa ? 'mappa del seme ' + p.mappa.fonte.seme : 'senza mappa', Lab.dataBreve(p.aggiornato)].join(' · '))];
       if (sel) { const su = sel.has(p.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(p.id); else sel.add(p.id); disegna(true); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi)); }
       return Lab.pressione(h('div.riga', h('a.corpo', { href: '#/' + dove(p), draggable: 'false' }, ...testi), h('span.fine', Lab.tastoAltro(p.titolo, () => menuProg(p)))), () => menuProg(p)); };
     const scelti = sel ? prog.filter(p => sel.has(p.id)) : [], fine = () => { S.selProg = null; disegna(true); };
-    const nome = h('input', { type: 'text', placeholder: 'Titolo del nuovo progetto', 'aria-label': 'Titolo del nuovo progetto', autocomplete: 'off', onkeydown: e => { if (e.key === 'Enter') crea(); } });
-    const crea = async () => { const p = nuovoProgetto(nome.value.trim()); await Archivio.salvaProgetto(p); Archivio.proteggi(); vai(dove(p)); };
+    const idea = h('textarea', { rows: 4, placeholder: 'Il guardiano di un museo scopre che ogni mattina, nei quadri, c\'è una persona in più', 'aria-label': 'La tua idea', oninput: () => { S.ui.stIdea = idea.value; } }); idea.value = S.ui.stIdea || '';
+    const titoloDa = x => { const t = x.split(/[.!?\n,;:]/)[0].trim().split(/\s+/), n = t.slice(0, 6); while (n.length > 1 && t.length > n.length && n.at(-1).length < 4) n.pop(); return n.join(' ') + (t.length > n.length ? '…' : ''); };
+    const crea = async () => { const x = idea.value.trim(); if (!x && !S.cattura) { avviso('Scrivi prima la tua idea, anche in una riga.', 'errore'); return idea.focus(); } const p = nuovoProgetto(titoloDa(x)); p.trama = { genere: '', tono: '', premessa: x, domanda: '', inizio: null, fatti: [], linee: [] }; S.ui.stIdea = ''; await Archivio.salvaProgetto(p); Archivio.proteggi(); vai(dove(p)); };
     const main = h('main',
-      h('div.testa', h('h1.titolone', prog.length ? 'Progetti' : 'Regista della storia'), prog.length ? h('p.sotto', 'Ogni progetto è una storia, con le sue scene, le sue schede e la sua mappa.') : null),
-      Lab.CervelloViste.disponibile() && !sel && !S.cattura ? h('div.lista', { style: 'margin-bottom:22px' }, h('div.riga', h('a.corpo', { href: '#/cervello' }, h('b', 'Banco di scrittura'), h('small', 'Le scene scritte per i tuoi giochi: approva, correggi, boccia')), h('span.fine', icona('freccia', 'p')))) : null,
+      sel ? h('div.testa', h('h1.titolone', 'Le tue storie')) : h('div', h('div.testa', h('h1.titolone', 'Che storia vuoi raccontare?'), h('p.sotto', 'Scrivi l\'idea a parole tue. Diventa una storia a bivi: persone, scene coi dialoghi, scelte, chi muore e chi vive, finali.')), idea, h('div.fila', { style: 'margin-top:10px' }, h('button.btn.pri', { 'data-g': 'st-crea', onclick: crea }, 'Comincia'))),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
-      S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri il progetto che deve riceverla.' : '. Crea un progetto qui sotto: la trovi subito nella sua scheda Mappa.')) : null,
-      prog.length && !sel ? Lab.Guida.invito() : null,
-      prog.length ? h('div', h('div.lista', prog.map(rigaProg)), sel ? null : h('p.nota', 'Tieni premuto un progetto, o tocca i tre puntini, per duplicarlo, rinominarlo o eliminarlo.'))
-        : S.cattura ? null : Lab.Guida.benvenuto(),
-      Lab.sez(prog.length || S.cattura ? 'Nuovo progetto' : 'Oppure comincia subito il tuo', null, h('div.fila', h('div.cresce', nome), h('button.btn.pri', { onclick: crea }, icona('piu'), 'Crea'))),
-      Lab.sez('Altro', null, h('div.fila',
+      S.cattura ? h('div.avvertenza', { style: 'background:var(--accento-fondo);color:var(--accento)' }, icona('mappa'), h('span', 'Dal simulatore è pronta una mappa: ', h('b', S.cattura.nome), prog.length ? '. Apri la storia che deve riceverla.' : '. Scrivi qui sopra di che storia si tratta: la trovi nella sua scheda Mappa.')) : null,
+      prog.length ? Lab.sez('Le tue storie', null, h('div.lista', prog.map(rigaProg))) : null,
+      Lab.CervelloViste.disponibile() && !sel && !S.cattura ? h('div.lista', { style: 'margin-top:28px' }, h('div.riga', h('a.corpo', { href: '#/cervello' }, h('b', 'Banco di scrittura'), h('small', 'Le scene scritte per i tuoi giochi: approva, correggi, boccia')), h('span.fine', icona('freccia', 'p')))) : null,
+      sel ? null : Lab.sez('Altro', null, h('div.fila', h('a.btn', { href: '#/guida' }, icona('aiuto'), 'Come funziona'),
         h('button.btn', { onclick: esempioStoria }, icona('stella'), 'Apri l\'esempio'), h('button.btn', { onclick: caricaEsempio }, icona('mappa'), 'Esempio con la mappa'),
         Lab.tastoFile('.btn', '.json,application/json', false, importaBackup, icona('esporta'), 'Ripristina un backup'))),
-      sel ? Lab.barraSel(scelti.length, ['progetto', 'progetti'], [
+      sel ? Lab.barraSel(scelti.length, ['storia', 'storie'], [
         h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], fine) : null);
     return { barra: barra({ titolo: 'Regista della storia', sotto: "Rokolam's Lab", indietro: () => vai(''),
       azioni: !prog.length ? null : [sel ? null : h('a.altro.gd-tasto', { href: '#/guida', 'aria-label': 'Guida al Regista' }, icona('aiuto')), prog.length < 2 ? null : h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selProg = sel ? null : new Set(); disegna(true); } }, sel ? 'Fine' : 'Seleziona')] }), main, classe: sel ? 'con-sel' : '' };

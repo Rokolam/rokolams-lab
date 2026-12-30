@@ -118,3 +118,15 @@
 .cl-anteprima .eti { margin-top: 20px; }
 .cl-dom { display: flex; gap: 8px; align-items: flex-start; }
 .cl-dom span { flex: 1; }
+
+/* la storia scritta da Claude: tre passi numerati, uno sotto l'altro */
+.st-passi { list-style: none; counter-reset: st; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.st-passi li { counter-increment: st; display: grid; grid-template-columns: 30px auto 1fr; gap: 4px 12px; align-items: center; }
+.st-passi li::before { content: counter(st); width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--linea-2, #55534c); display: grid; place-items: center; font: 600 13px/1 var(--sans); color: var(--testo-2); }
+.st-passi small { color: var(--testo-3); font-size: 13.5px; line-height: 1.4; }
+.st-passi .btn { justify-self: start; min-width: 190px; }
+@media (max-width: 560px) { .st-passi li { grid-template-columns: 30px 1fr; } .st-passi .btn { justify-self: stretch; } .st-passi small { grid-column: 2; } }
+.cl-box > h2 + p, .cl-box > p + p { margin-top: 10px; }
+.st-altro { margin-top: 28px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.st-altro[open] { padding-bottom: 18px; }
+.st-altro .chip { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: left; line-height: 1.3; }

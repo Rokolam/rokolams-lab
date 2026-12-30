@@ -117,6 +117,7 @@ input::placeholder, textarea::placeholder { color: var(--testo-3); opacity: 1; }
 
 /* ---------- elenchi ---------- */
 .lista { border-top: 1px solid var(--linea); }
+.sez > .eti + .lista { border-top: 0; margin-top: -12px; }
 .riga { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 12px 2px; border-bottom: 1px solid var(--linea); text-decoration: none; color: inherit; }
 .riga:active { background: var(--bg-2); }
 .riga .num { font: 500 22px/1 var(--serif); color: var(--testo-3); width: 30px; flex: none; text-align: center; font-variant-numeric: tabular-nums; }
@@ -741,3 +742,4 @@ body.con-nav .gd-sosta { bottom: calc(var(--nav) + var(--sb) + 10px); }
 /* Luoghi: la pagina del generatore ha i suoi stili (luoghi/css), qui solo il margine. */
 main.luogo { padding-top: 14px; }
 .luogo-porta { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.altre-scelte { margin-top: 20px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }

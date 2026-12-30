@@ -18,7 +18,7 @@
     // --- Lore ---
     if (o.lore && lore.length) {
       const gruppi = TIPI.map(([t, nome]) => [nome, lore.filter(c => c.tipo === t).sort((a, b) => a.nome.localeCompare(b.nome, 'it'))]).filter(g => g[1].length);
-      capitolo('lore', 'Lore', gruppi.map(g => g[0] + ' (' + g[1].length + ')'), gruppi.map(([nome, el]) => h('div.gruppo', h('h3', nome), el.map(c => { const leg = (c.collegamenti || []).map(id => p.lore.find(x => x.id === id)).filter(x => x && (master || !eSegreta(x))).map(x => x.nome);
+      capitolo('lore', 'Persone e mondo', gruppi.map(g => g[0] + ' (' + g[1].length + ')'), gruppi.map(([nome, el]) => h('div.gruppo', h('h3', nome), el.map(c => { const leg = (c.collegamenti || []).map(id => p.lore.find(x => x.id === id)).filter(x => x && (master || !eSegreta(x))).map(x => x.nome);
         const luogo = c.mappa && M ? Mappa.perId(M, c.mappa) : null;
         return h('article.voce', h('h4', c.nome || 'Senza nome', master && eSegreta(c) ? h('span.marca', 'solo master') : null),
           c.sommario ? h('p.sommario', c.sommario) : null,
@@ -94,7 +94,7 @@
       h('section.copertina', h('div.cop-marchio', h('span', "Rokolam's Lab"), h('span', 'Regista della storia')),
         h('div.cop-centro', h('p.cop-sopra', master ? 'Copia del master' : 'Copia dei giocatori'), h('h1', p.titolo || 'Senza titolo'), p.sottotitolo ? h('p.cop-sotto', p.sottotitolo) : null),
         h('div.cop-piede', h('div.cop-vista' + (master ? '.m' : ''), master ? 'Versione Master · riservata' : 'Versione Giocatore'),
-          h('dl', p.autore ? [h('dt', 'Autore'), h('dd', p.autore)] : null, h('dt', 'Data'), h('dd', oggi), M ? [h('dt', 'Mondo'), h('dd', 'seme ' + M.fonte.seme)] : null, h('dt', 'Contenuto'), h('dd', [p.scene.length + (p.scene.length === 1 ? ' scena' : ' scene'), lore.length + ' schede di Lore', sv.length + ' flag'].join(', '))))),
+          h('dl', p.autore ? [h('dt', 'Autore'), h('dd', p.autore)] : null, h('dt', 'Data'), h('dd', oggi), M ? [h('dt', 'Mondo'), h('dd', 'seme ' + M.fonte.seme)] : null, h('dt', 'Contenuto'), h('dd', [p.scene.length + (p.scene.length === 1 ? ' scena' : ' scene'), lore.length + ' schede', sv.length + ' flag'].join(', '))))),
       h('section.indice', h('h2', 'Indice'), h('ol', indice.map(v => h('li', h('a', { href: '#' + v.id, onclick: e => { e.preventDefault(); const el = document.getElementById(v.id); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }, h('span.i-n', String(v.n).padStart(2, '0')), h('span.i-t', v.titolo)), v.sotto && v.sotto.length ? h('ul', v.sotto.map(x => h('li', x))) : null)))),
       sezioni,
       h('footer.colofone', "Composto con Rokolam's Lab · " + oggi + (master ? ' · Copia riservata al master' : '')));

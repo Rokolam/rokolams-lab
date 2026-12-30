@@ -22,6 +22,7 @@ palco:Palco:palco:4.6:.6|sipario:Sipario:sipario:4.4:3.1:1-:a|platea:Poltrone in
 binario:Binario:binario:5.4:.15:2-|treno:Vagone:vagone:5.2:2.6:2-|sedili:Sedili:sedili:3.2:1.1:2-|sedile_guida:Posto di guida:sedili:1:1.2:3-|tabellone:Tabellone:schermi:2.2:.9:3-:m|panchina:Panchina:panca:1.6:.85:2-|auto:Automobile:auto:4:1.45:3-|camion:Camion:camion:5.4:2.6:3-|ambulanza:Ambulanza:camion:4.8:2.3:3-|autopompa:Autopompa:camion:5.5:2.6:3-|moto:Motocicletta:moto:1.9:1.1:3-|carro:Carro:carro:3.2:1.7:-2|carrozza:Carrozza:carro:3.2:2:1-2|trattore:Trattore:trattore:3.2:2.3:3-|aratro:Aratro:aratro:1.8:.9:-2|barca:Barca:barca:4:1.2|scialuppa:Scialuppa:barca:3:1|gru:Gru:gru:4:6.5:2-|elicottero:Elicottero:elicottero:5.2:2.3:3-|aereo:Aereo:aereo:5.6:2.3:3-|navetta:Navetta:aereo:5.4:2.6:4-|navetta_att:Navetta agganciata allo scafo:aereo:5.4:2.6:4-:e|hangar_aereo:Hangar con un aereo dentro:hangar:11:5.6:3-|timone:Timone:timone:1.1:1.6|albero_nave:Albero con la vela:vela:4:6.5:-2|ancora:Ancora:ancora:1:1.3|periscopio:Periscopio:tubo:.5:3.2:3-|siluri:Siluri:siluri:3:1.2:3-|amache:Amache:amache:2:1.4|pompa_benzina:Pompe di benzina:frigo:1:1.7:3-|lente:Grande lampada:lente:1.6:2.6:1-|antenna:Antenna:antenna:1.4:5:3-|parabola:Parabola:parabola:1.8:2.2:3-
 albero:Albero:albero:2.4:4.2|sughera:Sughera:albero:3:4.6|ulivo:Ulivo:ulivo:2.6:3|abete:Abete:abete:2:5|cipresso:Cipresso:cipresso:.9:4.8|palma:Palma:palma:2.2:4.6|alberello:Alberello da frutto:albero:1.6:2.4|secco:Albero secco:secco:2:3.8|cespuglio:Cespuglio:cespuglio:1.4:.9|siepe:Siepe:siepe:2.6:1.1|fiori:Fiori:fiori:1.8:.5|erba:Erba alta:erba:2.4:.6|pianta:Pianta in vaso:pianta:.7:1.4|funghi:Funghi:funghi:1.2:.7|canne:Canne:canne:1.8:1.7|roccia:Rocce:roccia:1.8:1.1|roccia_g:Roccione:roccia:3:2.3|stalagmiti:Stalagmiti:stalagmiti:2.2:1.8|cristalli:Cristalli:cristalli:1.3:1.5|dune:Dune:mucchio:4.6:1|ombrellone:Ombrellone:ombrellone:1.9:2.2:2-|stagno:Acqua:acqua:4:.25
 grano:Grano:grano:5:1.05|mais:Granturco:mais:5:2|vite:Filari di vite:vite:5:1.5|ortaggi:File di ortaggi:ortaggi:4.4:.45|covoni:Covoni:covoni:2.2:1.4|fieno:Balle di fieno:fieno:1.9:1.3|spaventapasseri:Spaventapasseri:spaventa:1.3:2|recinto:Recinto:recinto:4:1.1|mangiatoia:Mangiatoia:mangiatoia:1.6:.8|nido:Nidi delle galline:nidi:1.3:1.3|arnie:Arnie:arnie:2:.9|zangola:Zangola:barile:.5:1:-2|tini:Tini:serbatoio:1.6:2|bancali:Bancali di piantine:bancale:2.4:1
+antenna_g:Traliccio:antenna:2.4:8:3-|cascata_c:Cascata:cascata:4.6:5.2|igloo_c:Igloo:igloo:4.4:2.5|eolica:Pala eolica:eolica:3.6:7.4:3-|pali:Pali piantati nell'acqua:pali:4.6:2.5|casello_c:Cabina con la sbarra:casello:4.2:2.4:3-|muro_diga:Muro della diga:diga:11.4:6:2-|gradoni:Gradoni di roccia:gradoni:5.2:4.2|ghiaccio:Pista di ghiaccio:ghiaccio:5:.5:3-|corsia_b:Pista da bowling:bowling:4.6:1:3-|rete_t:Rete da tennis:rete_t:4.4:1.1:2-|bandierina:Bandierina della buca:bandierina:.9:2.2:2-|arcata:Arcata del ponte:arcata:11.8:4.2|arcata_a:Arcate dell'acquedotto:arcata:5.8:5.2|mongolf:Mongolfiera:mongolf:4.6:7:2-|yurta:Tenda rotonda:yurta:4.4:3.2
 tenda_campo:Tenda:tendina:3:2.1|falo:Fuoco da campo:focolare:1.3:.7|palizzata:Palizzata:palizzata:4.8:2.5|torretta:Torretta di guardia:torretta:1.8:4.6|cancello:Cancello:cancello:2.4:2.4|lampione:Lampione:lampione:.5:3.6:2-|bandiera:Bandiera:bandiera:1.1:4.4|bancarella:Bancarella:bancarella:2.3:2.3|insegna:Insegna:insegna:1.1:2.1|tomba:Tombe:tombe:2.4:1|croci:Croci:tombe:2.4:1.1|muretto:Muretto a secco:muretto:3.6:.9|menhir:Pietre ritte:menhir:2.8:2.4:-1|esedra:Stele e pietre ad arco:esedra:5:3:0-0|macerie:Macerie:macerie:2.2:.9|cassonetto:Cassonetti:cassonetti:1.6:1.2:3-|altalena:Altalena:altalena:2.2:2.3:2-|scivolo:Scivolo:scivolo:2.2:1.9:3-|porta_calcio:Porta:porta_calcio:2.8:1.9:3-|ponteggio:Ponteggio:ponteggio:3.4:5:3-|betoniera:Betoniera:motore:1.4:1.4:3-|tendone:Tendone:tendone:5.4:4.6|passerella:Passerella:palco:3:.8|boa:Boe e reti:cesti:1.2:.7|reti:Reti stese:reti:2.2:1.6|tesoro:Mucchio d'oro:mucchio:2.4:1|uova:Uova grandi:uova:1.6:.9|ragnatele:Ragnatele:ragnatela:1.4:1.2::m|cerchio_mag:Cerchio disegnato a terra:cerchio:2.8:.12:-2|portale:Arco di pietra:portale:2.2:2.9|sfera:Sfera di cristallo:globo:.7:1.1:-2|calderone:Calderone:paiolo:1.2:1.2:-2|leva:Leva:leva:.5:1|trappola:Lame dal pavimento:lame:1.8:.9`;
 
   const STANZE = `
@@ -32,7 +33,7 @@ portineria|Portineria,guardiola,portierato|0|0|p|1|2-|scrivania sedia telefono b
 corridoio|Corridoio,disimpegno,galleria di passaggio|1|=|p|1||quadro torcia|Serve a raggiungere le altre stanze senza attraversarle|
 pianerottolo|Pianerottolo|1|+|p|1||pianta|Ci si arriva dalle scale e da qui partono le porte del piano|scale
 scale|Scale,vano scala,scalinata|1|=|p|1|||Unisce i piani: sta nello stesso punto a ogni piano|
-galleria|Galleria,cunicolo,passaggio sotterraneo,tunnel|2|-|p|1||puntelli|È il passaggio più stretto e più buio: serve solo ad andare da una parte all'altra|
+galleria|Galleria,galleria nella roccia,cunicolo,passaggio sotterraneo,tunnel|2|-|p|1||puntelli|È il passaggio più stretto e più buio: serve solo ad andare da una parte all'altra|
 portico|Portico,porticato,loggia|0|0|p|1||colonna panca|Coperto ma aperto: ci si ripara dal sole e dalla pioggia|cortile
 passaggio_segreto|Passaggio segreto,stanza segreta,nascondiglio|3|=|c|1||cassa candele|Non compare su nessuna pianta: chi l'ha voluto non l'ha detto a tutti|biblioteca studio
 # casa
@@ -89,7 +90,7 @@ sala_ristorante|Sala del ristorante,sala clienti|0|0|p|2||tavolo sedia tavolo se
 sala_taverna|Sala della taverna,sala comune della locanda|0|0|p|2|-2|tavolo panca camino barile tavolo|Si beve, si mangia e si sentono le notizie di chi viaggia|cucina bancone_bar
 bancone_bar|Bancone,bar interno,mescita|0|0|p|1||bancone sgabello scaffale barile|Si ordina e si paga qui|sala_ristorante sala_taverna
 pizzeria_forno|Forno delle pizze,banco della pizza|2|0|p|1||forno bancone legna|Il forno sta in vista e non si spegne mai durante il servizio|cucina sala_ristorante
-camera_ospite|Camera degli ospiti,camera d'albergo,stanza della locanda|3|+|c|1||letto armadio catino sedia|Chi è di passaggio dorme qui e chiude a chiave|corridoio pianerottolo
+camera_ospite|Camera degli ospiti,camera d'albergo,stanza d'albergo,camera d'hotel,stanza d'hotel,stanza della locanda|3|+|c|1||letto armadio catino sedia|Chi è di passaggio dorme qui e chiude a chiave|corridoio pianerottolo
 suite|Suite,camera di lusso|3|^|c|1|2-|letto divano specchio vasca|È la camera più cara § sta in alto, dove la vista è migliore|corridoio
 dormitorio|Dormitorio,camerata,dormitori|3|=|c|2||castello_letti pagliericcio baule castello_letti|Si dorme in tanti nella stessa stanza|bagno
 cella_frigo|Cella frigorifera,frigo grande|2|-|c|1|3-|carcasse scaffale|Tiene la carne sotto zero|cucina
@@ -105,7 +106,7 @@ spogliatoio|Spogliatoio,spogliatoi|2|=|c|1||armadietti panca doccia baule|Ci si 
 biblioteca|Biblioteca,sala lettura,scriptorium|1|=|p|1|1-|libreria tavolo leggio libreria|Si legge in silenzio|studio
 deposito_libri|Deposito dei libri,archivio dei libri,libri proibiti|3|-|c|1|1-|libreria libreria casse|Ci stanno i libri che non si danno a tutti § sta sotto, al chiuso|biblioteca
 archivio|Archivio,archivi,sala dei documenti|3|-|c|1|1-|archivio scaffale archivio|Le carte vecchie si tengono finché qualcuno non le chiede § stanno sotto, dove non prendono luce|ufficio studio
-sala_esposizione|Sala d'esposizione,sala del museo,galleria d'arte|0|=|p|2||teca statua quadro teca vaso|I visitatori girano attorno alle cose senza toccarle|atrio sala_esposizione
+sala_esposizione|Sala d'esposizione,sala del museo|0|=|p|2||teca statua quadro teca vaso|I visitatori girano attorno alle cose senza toccarle|atrio sala_esposizione
 sala_fossili|Sala dei fossili,sala dei dinosauri|0|=|p|2|2-|scheletro teca|È la sala per cui la gente viene|sala_esposizione
 deposito_opere|Deposito delle opere,caveau del museo,restauro|3|-|c|1|1-|casse statua banco|Quello che si vede nelle sale è solo una parte: il resto sta qui|sala_esposizione
 platea|Platea,sala del teatro,sala degli spettatori|0|0|p|2||platea sedie quadro panca|Il pubblico guarda tutto nella stessa direzione|atrio palcoscenico
@@ -158,6 +159,28 @@ sala_stampa|Sala di stampa,rotativa|2|0|p|1|1-|stampa casse banco|Qui la carta d
 laboratorio|Laboratorio,laboratorio di ricerca|3|=|c|1|2-|microscopio alambicchi monitor|Quello che si prova qui non deve uscire|magazzino
 camera_stagna|Camera stagna,decontaminazione,airlock|2|0|p|1|3-|doccia armadietti quadro_el|Le due porte non si aprono mai insieme|ingresso
 celle_campioni|Sala dei campioni,celle dei soggetti|3|-|c|1|3-|capsula gabbia monitor|Quello che c'è qui dentro viene guardato giorno e notte|laboratorio
+banco_orafo|Banco dell'orafo,laboratorio dell'orafo|2|0|c|1||banco scrivania teca|Si lavora con la luce addosso e la porta chiusa|negozio
+sala_libri|Sala dei libri,reparto libri|0|0|p|2|1-|libreria tavolo libreria poltrona|Si gira fra gli scaffali e nessuno mette fretta|negozio
+sala_videogiochi|Sala dei videogiochi,sala giochi,sala biliardo,sala dei biliardi,flipper|0|0|p|2|3-|slot slot biliardo slot|Le luci delle macchine bastano a illuminare tutto|bancone_bar
+piste_bowling|Piste da bowling,piste|0|0|p|2|3-|corsia_b corsia_b|Le piste finiscono contro il muro in fondo, dove nessuno passa|bancone_bar
+pista_ghiaccio|Pista di ghiaccio,pista del ghiaccio|0|0|p|2|3-|ghiaccio panca|Sotto il ghiaccio passano i tubi che lo tengono freddo|noleggio_pattini
+noleggio_pattini|Noleggio dei pattini|0|0|p|1|3-|bancone scaffale panca|Si lasciano le scarpe e si prendono i pattini|pista_ghiaccio
+studio_radio|Studio radio,sala della diretta|1|0|c|1|3-|microfono console casse_audio|Quando la luce rossa è accesa non si parla|regia
+sala_colonne|Sala delle colonne,sala ipostila|0|0|p|2|-1|colonna statua colonna|Le colonne sono così fitte che la luce non arriva a terra|vestibolo_tempio
+sala_preghiera_s|Sala dei rotoli|0|0|p|2||panca leggio armadio candelabro panca|I rotoli stanno nell'armadio in fondo, e tutti sono rivolti lì|
+lavaggio_int|Tunnel di lavaggio,lavaggio|0|0|p|2|3-|auto tubi serbatoio|Le macchine entrano da un lato ed escono dall'altro|
+posti_auto|Posti auto,piano dei posti auto|0|=|p|2|3-|auto auto|Ogni piano è uguale all'altro, e infatti ci si perde|
+vasche_acqua|Vasche di decantazione|2|0|p|2|2-|vasche pompa vasche|L'acqua sta ferma finché lo sporco non va a fondo|camera_pompe
+forno_grande|Sala del forno|2|0|p|2|2-|fornace tubi console|Il fuoco non si spegne mai: riaccenderlo costa troppo|sala_controllo
+sala_lavatrici|Sala delle lavatrici|0|0|p|2|2-|lavatrice lavatrice panca|Si aspetta seduti davanti al proprio bucato|
+sala_tatuaggi|Sala dei tatuaggi,cabina trattamenti,sala trattamenti|1|0|c|1|3-|poltrona specchio scaffale|Si entra uno per volta|accettazione
+sala_enigmi|Stanza degli enigmi|0|0|p|1|3-|baule cassaforte quadro orologio|La porta si chiude, e per aprirla bisogna capire|sala_enigmi
+sotto_pali|Sotto i pali|2|0|p|1||barca|L'acqua passa sotto casa, e le bestie restano fuori|
+sala_palafitta|Stanza sopra l'acqua,sala della palafitta|1|+|p|1||focolare pagliericcio reti giara|Si cucina e si dorme nella stessa stanza § sta in alto, dove l'acqua non arriva|
+piedi_albero|Ai piedi dell'albero|0|0|p|1||cespuglio|La scala si tira su la sera|
+sala_albero|Stanza fra i rami|1|+|p|1||branda baule casse|Da qui si vede chi arriva prima che lui veda te § sta fra i rami|
+cunicolo_igloo|Cunicolo d'entrata|0|0|p|1||cesto|Si entra strisciando, così il freddo resta in basso|sala_igloo
+sala_igloo|Stanza di neve|1|0|c|1||pagliericcio pagliericcio focolare|Il fiato di chi dorme basta a scaldarla|cunicolo_igloo
 # legge e guerra
 sala_guardie|Corpo di guardia,sala delle guardie,posto di guardia|2|0|p|1||tavolo sgabello armi panca|Chi vuole entrare passa prima davanti a loro|ingresso
 armeria|Armeria,deposito delle armi|3|=|c|1||armi casse munizioni scudi|Le armi stanno sotto chiave, vicino a chi le deve prendere in fretta|sala_guardie
@@ -353,11 +376,37 @@ vasche_fuori|Saline,vasche all'aperto|2|f|p|2||vasche sale vasche|Il sole fa met
 catasta|Catasta di legname,deposito di tronchi|2|f|p|1||legna legna|I tronchi asciugano all'aperto|
 legnaia|Legnaia|2|f|p|1||legna attrezzi_t|La legna si taglia un anno prima di bruciarla|
 discarica|Discarica,sfasciacarrozze|2|f|p|2|3-|macerie auto gomme|Quello che gli altri buttano, qui ha ancora un prezzo|
+lago_f|Riva del lago|0|f|p|2||stagno barca canne|L'acqua è ferma e fa da specchio|
+canneto_f|Canneto|1|f|p|1||canne canne|Si sente muovere qualcosa, e non si vede che cosa|
+antenna_f|Antenna|2|f|p|1|3-|antenna_g|I cavi che la tengono dritta fischiano col vento|
+vicolo_f|Vicolo,vicolo cieco,stradina|1|f|p|2||lampione cassonetto casse|È così stretto che in due non ci si passa|strada
+brughiera_f|Brughiera,landa|0|f|p|2||roccia_g cespuglio erba|Il vento qui non trova niente che lo fermi|
+cascata_f|Cascata,salto d'acqua|0|f|p|2||cascata_c roccia|Il rumore copre i passi di chi arriva|ruscello
+neve_f|Distesa di neve,ghiacciaio|0|f|p|2||roccia abete|Le tracce restano finché non nevica di nuovo|
+igloo_f|Igloo|3|f|p|2||igloo_c|È fatto di neve, e dentro si sta al caldo|neve_f
+parco_eolico_f|Pale eoliche|2|f|p|2|3-|eolica|Stanno dove il vento non si ferma mai|
+pista_casello|Pista del casello|0|f|p|2|3-|casello_c lampione|Ogni macchina si ferma un momento e paga|strada
+corona_diga|Corona della diga,muro della diga|1|f|p|2|2-|muro_diga|Da una parte c'è il lago, dall'altra il vuoto|lago_diga
+lago_diga|Lago della diga|0|f|p|2|2-|stagno boa|Sotto quest'acqua una volta c'era una valle|corona_diga
+gradone_f|Gradoni della cava|1|f|p|2||gradoni roccia_g|Si taglia dall'alto verso il basso, un gradino alla volta|
+campata_f|Campata del ponte|0|f|p|2||arcata|È l'unico modo di passare dall'altra parte|
+piazzola_eli|Pista degli elicotteri|1|f|p|2|3-|elicottero lampione|Deve restare libera anche quando non si aspetta nessuno|
+campo_tennis_f|Campo da tennis|0|f|p|2|2-|rete_t panca|Si gioca da una parte e dall'altra della rete|
+buca_golf|Buca del campo da golf,buca|0|f|p|2|2-|erba bandierina alberello|Il prato è rasato, e intorno c'è l'erba alta che si mangia le palline|
+tribuna_f|Tribuna|0|f|p|2|2-|gradinate|Si guarda dai lati, seduti|
+pista_corsa_f|Pista da corsa,tracciato|0|f|p|2|2-|muretto bandiera|Gira in tondo e torna dove è cominciata|tribuna_f
+ombrelloni_f|Ombrelloni,file di ombrelloni|0|f|p|2|2-|ombrellone ombrellone ombrellone|Ogni famiglia ha la sua fila, anno dopo anno|spiaggia_t
+tenda_grande|Tenda grande,tenda rotonda|1|f|p|2||yurta cesto|Si smonta in un'ora e si carica sugli animali|fuoco_campo
+decollo_f|Prato del decollo|0|f|p|2|2-|mongolf cesto|Si parte all'alba, quando il vento è fermo|
+baracche_f|Baracche|3|f|p|2|2-|capanna_l cassonetto taniche|Sono fatte con quello che è avanzato alla città|
+galleria_auto|Tunnel della galleria|0|f|p|2|3-|auto lampione|Non si vede l'uscita, solo le luci in fila|
+arcate_acq|Arcate dell'acquedotto|0|f|p|2||arcata_a arcata_a|L'acqua ci corre sopra, sempre un po' in discesa|
+bancali_bus|Pensiline degli autobus|0|f|p|2|3-|camion panchina tabellone|Ogni corsa ha la sua pensilina|
 ingresso_monumentale|Viale d'ingresso,viale|0|f|p|2||cipresso statua cipresso|Serve a far capire dove si sta entrando|`;
 
   const VARIE = { cattedra: 'scrivania', stuoia_t: 'tappeti', lampada_t: 'braciere', attrezzi_t: 'cesto', antenna_int: 'telefono', capanna_t: 0, pannelli_t: 0 };
   const epoca = t => { if (!t) return [0, 4]; const m = /^(\d?)-(\d?)$/.exec(t); return m ? [m[1] === '' ? 0 : +m[1], m[2] === '' ? 4 : +m[2]] : [+t, +t]; };
-  const cose = { capanna_t: { nome: 'Capanna', forma: 'capanna', w: 3.4, h: 2.9, ep: [0, 1] }, pannelli_t: { nome: 'Pannelli solari', forma: 'pannelli', w: 4.6, h: 1.5, ep: [3, 4] } };
+  const cose = { capanna_l: { nome: 'Baracca', forma: 'capanna', w: 3.2, h: 2.4, ep: [2, 4] }, capanna_t: { nome: 'Capanna', forma: 'capanna', w: 3.4, h: 2.9, ep: [0, 1] }, pannelli_t: { nome: 'Pannelli solari', forma: 'pannelli', w: 4.6, h: 1.5, ep: [3, 4] } };
   for (const r of COSE.trim().split(/[|\n]/)) { const [id, nome, forma, w, h, ep, dove] = r.trim().split(':'); cose[id] = { nome, forma, w: +w, h: +h, ep: epoca(ep) }; if (dove) cose[id].dove = dove; }
   const stanze = {};
   for (const r of STANZE.trim().split('\n')) { if (r[0] === '#') continue; const [id, nomi, z, piano, t, w, ep, c, perche, vic] = r.split('|'), [serve, sta] = perche.split('§').map(x => x.trim()); stanze[id] = { id, nomi: nomi.split(','), nome: nomi.split(',')[0], z: +z, piano, passa: t === 'p', w: +w, ep: epoca(ep), cose: c.split(' ').filter(Boolean).map(x => VARIE[x] || x), serve, sta: sta || '', vicino: (vic || '').split(' ').filter(Boolean) }; }

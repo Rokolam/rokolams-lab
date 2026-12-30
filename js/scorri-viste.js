@@ -99,13 +99,13 @@
     const seme = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'vuoto = a caso', 'aria-label': 'Seme', oninput: () => { st.seme = seme.value; } }); seme.value = st.seme || '';
     return h('div.dg-form',
       blocco('Grandezza', gruppo(TAGLIE, 'taglia', 'Grandezza')),
-      blocco('Piani di profondità', gruppo(num(1, C.MAX_PIANI), 'piani', 'Piani di profondità'), 'con 2 o 3 si entra nei corridoi sullo sfondo'),
-      blocco('Paesi sicuri (hub)', gruppo(num(1, C.MAX_HUB), 'hub', 'Paesi sicuri'), 'si parte sempre da uno'),
-      blocco('Varchi da sbloccare', gruppo(num(0, C.MAX_VARCHI), 'varchi', 'Varchi'), 'zone chiuse finché non trovi l\'abilità'),
       h('label.campo', h('span', 'Ambientazione'), tema),
       blocco('Pericolo', gruppo(PERICOLI, 'pericolo', 'Pericolo')),
+      Lab.altre('salti', blocco('Piani di profondità', gruppo(num(1, C.MAX_PIANI), 'piani', 'Piani di profondità'), 'con 2 o 3 si entra nei corridoi sullo sfondo'),
+      blocco('Paesi sicuri (hub)', gruppo(num(1, C.MAX_HUB), 'hub', 'Paesi sicuri'), 'si parte sempre da uno'),
+      blocco('Varchi da sbloccare', gruppo(num(0, C.MAX_VARCHI), 'varchi', 'Varchi'), 'zone chiuse finché non trovi l\'abilità'),
       h('details.sc-salto', h('summary', 'Salto del personaggio'), h('p.nota', 'In caselle da 1 metro. Mettici i numeri del tuo gioco: piattaforme e varchi si misurano su questi. Il corpo occupa 1 × 2 caselle.'), blocco('Altezza', gruppo(num(3, 5), 'salto', 'Altezza del salto')), blocco('Lunghezza', gruppo(num(5, 9), 'lungo', 'Lunghezza del salto'))),
-      blocco('Seme', h('div.fila', h('div.cresce', seme), h('button.btn', { type: 'button', onclick: () => { seme.value = st.seme = semeACaso(); } }, icona('rigenera'), 'Tira')), 'stesso seme, stessa mappa'));
+      blocco('Seme', h('div.fila', h('div.cresce', seme), h('button.btn', { type: 'button', onclick: () => { seme.value = st.seme = semeACaso(); } }, icona('rigenera'), 'Tira')), 'stesso seme, stessa mappa')));
   }
   const parDa = st => Object.assign({}, st, { seme: String(st.seme || '').trim() || semeACaso() });
 
@@ -113,7 +113,7 @@
     const lista = await tutte(), ui = S.ui.sc = S.ui.sc || Object.assign(C.normalizza({}), { seme: '' });
     const menu = x => Lab.menu(x.nome, [{ eti: 'Apri', icona: 'freccia', fai: () => Lab.vai('scorri/' + x.id) }, { eti: 'Modifica il nome', icona: 'penna', fai: () => rinomina(x) }, { eti: 'Duplica', icona: 'copia', fai: () => duplica(x) }, { eti: 'Scarica il JSON', icona: 'esporta', fai: () => scaricaJson(x, S.master) }, { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => elimina(x) }], sotto(x));
     const nome = h('input', { type: 'text', placeholder: 'Nome (facoltativo)', 'aria-label': 'Nome della nuova mappa', autocomplete: 'off' });
-    return { barra: Lab.barra({ titolo: 'Mappe 2.5D', sotto: "Rokolam's Lab", indietro: () => Lab.vai(''), vista: true }), main: h('main', Lab.SuturaViste.cambioStile('scorri'),
+    return { barra: Lab.barra({ titolo: 'Mappe a salti', sotto: 'Luoghi', indietro: () => Lab.vai('luoghi'), vista: true }), main: h('main', 
       h('div.testa', h('h1.titolone', 'Mappe a salti'), h('p.sotto', 'Mondi a scorrimento visti di lato: pozzi, cunicoli, saloni, stanze segrete, paesi sicuri e corridoi che vanno verso lo sfondo.')),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
       lista.length ? h('div.lista', lista.map(x => Lab.pressione(h('div.riga', h('a.corpo', { href: '#/scorri/' + x.id, draggable: 'false' }, h('b', x.nome), h('small', sotto(x) + ' · ' + Lab.dataBreve(x.aggiornato))), h('span.fine', Lab.tastoAltro(x.nome, () => menu(x)))), () => menu(x)))) : null,

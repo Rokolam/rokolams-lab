@@ -104,10 +104,10 @@
     return h('div.dg-form',
       blocco('Ambiente', gruppo(D.AMBIENTI.map(a => [a[0], a[1]]), 'ambiente', 'Ambiente')), descr,
       blocco('Taglia', gruppo(TAGLIE, 'taglia', 'Taglia')), piani,
-      h('label.campo', h('span', 'Epoca', h('small', '  decide presenze, trappole e bottino')), strato),
-      h('label.campo', h('span', 'Civiltà che lo presidia', h('small', '  facoltativa')), civ),
       blocco('Pericolo', gruppo(PERICOLI, 'pericolo', 'Pericolo')),
-      blocco('Seme', h('div.fila', h('div.cresce', seme), h('button.btn', { type: 'button', onclick: () => { seme.value = st.seme = semeACaso(); } }, icona('rigenera'), 'Tira')), 'stesso seme, stessa pianta'));
+      Lab.altre('dungeon', h('label.campo', h('span', 'Epoca', h('small', '  decide presenze, trappole e bottino')), strato),
+      h('label.campo', h('span', 'Civiltà che lo presidia', h('small', '  facoltativa')), civ),
+      blocco('Seme', h('div.fila', h('div.cresce', seme), h('button.btn', { type: 'button', onclick: () => { seme.value = st.seme = semeACaso(); } }, icona('rigenera'), 'Tira')), 'stesso seme, stessa pianta')));
   }
   const parDa = st => { const p = { seme: String(st.seme == null ? '' : st.seme).trim() || semeACaso(), ambiente: st.ambiente, taglia: st.taglia, strato: st.strato, pericolo: st.pericolo }; const c = String(st.civilta || '').trim(); if (c) p.civilta = c; if (D.pianiDi({ ambiente: p.ambiente, piani: st.piani }) > 1) p.piani = D.pianiDi({ ambiente: p.ambiente, piani: st.piani }); return p; };
 
@@ -200,13 +200,13 @@
     const nome = h('input', { type: 'text', placeholder: 'Nome (facoltativo)', 'aria-label': 'Nome del nuovo dungeon', autocomplete: 'off' });
     const generaNuovo = () => { const par = parDa(ui); ui.seme = ''; crea(nome.value.trim() || AMB[par.ambiente][1] + ' ' + par.seme, par, null); };
     const main = h('main',
-      h('div.testa', h('h1.titolone', 'Dungeon di zona'), h('p.sotto', 'Piante generate da un seme: ogni ambiente ha la sua geometria, ogni zona la sua scheda tattica.')),
+      h('div.testa', h('h1.titolone', 'Dungeon di zona'), h('p.sotto', 'Scegli l\'ambiente e tocca «Genera»: esce la pianta, con una scheda per ogni zona.')),
       errore ? h('div.avvertenza.err', icona('avviso'), errore) : null,
       lista.length ? h('div', h('div.lista', lista.map(riga)), sel ? null : h('p.nota', 'Tieni premuto un dungeon, o tocca i tre puntini, per duplicarlo, rinominarlo o eliminarlo.')) : null,
       Lab.sez(lista.length ? 'Nuovo dungeon' : 'Il primo dungeon', null, formPar(ui), h('div.fila', { style: 'margin-top:18px' }, h('div.cresce', nome), h('button.btn.pri', { onclick: generaNuovo }, icona('piu'), 'Genera'))),
       await sezMappa(ui),
       sel ? Lab.barraSel(scelti.length, ['dungeon', 'dungeon'], [h('button.btn.piccolo.peri', { disabled: !scelti.length, onclick: () => chiediElimina(scelti) }, icona('cestino', 'p'), 'Elimina')], () => { S.selDg = null; Lab.ridisegna(); }) : null);
-    return { barra: Lab.barra({ titolo: 'Dungeon di zona', sotto: "Rokolam's Lab", indietro: () => Lab.vai(''), vista: true,
+    return { barra: Lab.barra({ titolo: 'Dungeon di zona', sotto: 'Luoghi', indietro: () => Lab.vai('luoghi'), vista: true,
       azioni: lista.length > 1 ? h('button.btn.piccolo.nudo', { 'aria-pressed': String(!!sel), onclick: () => { S.selDg = sel ? null : new Set(); Lab.ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null }), main, classe: sel ? 'con-sel' : '' };
   }
 

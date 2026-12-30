@@ -82,7 +82,7 @@
 
   function nav(p, att) {
     const voce = (r, n, ic) => h('a', { href: '#/' + base(p) + r, 'aria-current': att === r ? 'page' : null, 'data-g': 'nav-' + r }, icona(ic), n);
-    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('trama', 'Trama', 'trama'), voce('scene', 'Scene', 'scene'), voce('lore', 'Lore', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
+    return h('nav.schede', { 'aria-label': 'Sezioni del progetto' }, voce('trama', 'Trama', 'trama'), voce('scene', 'Scene', 'scene'), voce('lore', 'Mondo', 'lore'), voce('mappa', 'Mappa', 'mappa'), voce('esporta', 'Esporta', 'esporta'));
   }
   const barraP = (p, sotto, indietro, azioni, aiuto) => Lab.barra({ titolo: p.titolo, sotto, indietro: indietro || (() => Lab.vai('story')), vista: true, azioni: [Lab.Guida.tasto(aiuto || sotto.toLowerCase()), azioni] });
 
@@ -159,7 +159,7 @@
     const riempi = () => { const t = q.value.trim().toLowerCase(), out = [];
       const passa = n => !t || n.toLowerCase().includes(t);
       if (!soloMappa && q.value.trim()) out.push(h('button', { onclick: () => suScelta({ t: 'libero', id: null, nome: q.value.trim() }) }, h('b', 'Usa «' + q.value.trim() + '»'), h('small', 'Luogo libero, non sulla mappa')));
-      if (!soloMappa) { const lu = p.lore.filter(c => c.tipo === 'luogo' && (S.master || !eSegreta(c)) && passa(c.nome)); if (lu.length) { out.push(h('div.gruppo.eti', 'Dalla Lore')); for (const c of lu.slice(0, 20)) out.push(h('button', { onclick: () => suScelta({ t: 'lore', id: c.id, nome: c.nome }) }, h('b', c.nome), h('small', c.sommario || 'Scheda luogo'))); } }
+      if (!soloMappa) { const lu = p.lore.filter(c => c.tipo === 'luogo' && (S.master || !eSegreta(c)) && passa(c.nome)); if (lu.length) { out.push(h('div.gruppo.eti', 'Dalle tue schede')); for (const c of lu.slice(0, 20)) out.push(h('button', { onclick: () => suScelta({ t: 'lore', id: c.id, nome: c.nome }) }, h('b', c.nome), h('small', c.sommario || 'Scheda luogo'))); } }
       if (p.mappa) { const v = Mappa.voci(p.mappa, S.master).filter(x => x.id[0] === 's' && passa(x.nome)); if (v.length) { out.push(h('div.gruppo.eti', 'Dalla mappa')); for (const x of v.slice(0, 60)) out.push(h('button', { onclick: () => suScelta({ t: 'mappa', id: x.id, nome: x.nome }) }, h('b', x.nome, x.segreto ? ' ' : null, x.segreto ? h('span.tag.m', icona('lucchetto'), 'segreto') : null), h('small', x.sotto))); } }
       if (!out.length) out.push(h('div.gruppo', { style: 'color:var(--testo-3);font-size:14px;padding:14px' }, p.mappa ? 'Nessun luogo con questo nome.' : soloMappa ? 'Nessuna mappa caricata.' : 'Scrivi il nome di un luogo. Con una mappa caricata puoi scegliere tra i suoi insediamenti.'));
       esiti.replaceChildren(...out); };
@@ -210,14 +210,14 @@
       const ok = () => { const n = i.value.trim(); ui.nuovoPg = false; if (n) { const c = nuovaScheda('personaggio', n); p.lore.push(c); s.personaggi.push(c.id); tocca(); avviso('Personaggio aggiunto alla Lore'); } ridisegna(); };
       i.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); setTimeout(() => i.focus(), 30);
       return h('div.fila', { style: 'margin-top:10px' }, h('div.cresce', i), h('button.btn.piccolo.pri', { onclick: ok }, 'Aggiungi')); })() : null;
-    const pPg = piega('pg', 'Personaggi in scena', '', false, selPg, nuovoPg, h('p.nota', pgs.length ? 'Tocca per metterlo in scena. Tieni premuto un nome per aprire la scheda, duplicarla o eliminarla.' : 'Nessun personaggio nella Lore: aggiungine uno qui, poi completalo nella scheda.'));
+    const pPg = piega('pg', 'Personaggi in scena', '', false, selPg, nuovoPg, h('p.nota', pgs.length ? 'Tocca per metterlo in scena. Tieni premuto un nome per aprire la scheda, duplicarla o eliminarla.' : 'Nessun personaggio ancora: aggiungine uno qui, poi completalo nella scheda.'));
     const statoPg = () => { const n = inScena(); pPg.stato(n ? n + (n === 1 ? ' scelto' : ' scelti') : 'nessuno'); };
     statoPg();
 
     // --- luogo e tono ---
     const lu = s.luogo || {}, voce = lu.t === 'mappa' && p.mappa ? Mappa.voci(p.mappa, true).find(v => v.id === lu.id) : null;
     const luogoBtn = h('button.luogo-scelto', { 'aria-expanded': String(!!ui.luogo), onclick: () => { ui.luogo = !ui.luogo; ridisegna(); } }, icona('mappa'),
-      h('span.corpo', lu.nome ? h('b', lu.nome) : h('b.vuoto-t', 'Scegli dove si svolge'), h('small', !lu.nome ? 'Dalla mappa, dalla Lore o a parole tue' : voce ? voce.sotto : lu.t === 'lore' ? 'Scheda della Lore' : lu.t === 'mappa' ? 'Luogo non più presente sulla mappa' : 'Luogo libero')), icona(ui.luogo ? 'su' : 'giu'));
+      h('span.corpo', lu.nome ? h('b', lu.nome) : h('b.vuoto-t', 'Scegli dove si svolge'), h('small', !lu.nome ? 'Dalla mappa, dalle schede o a parole tue' : voce ? voce.sotto : lu.t === 'lore' ? 'Dalle tue schede' : lu.t === 'mappa' ? 'Luogo non più presente sulla mappa' : 'Luogo libero')), icona(ui.luogo ? 'su' : 'giu'));
     const luogoPan = ui.luogo ? pannelloLuogo(p, scelta => { s.luogo = scelta; ui.luogo = false; tocca(); ridisegna(); }) : null;
     const pLuogo = piega('luogo', 'Luogo', lu.nome || 'da scegliere', false, luogoBtn, luogoPan,
       lu.nome ? h('button.btn.nudo.piccolo', { style: 'margin-top:6px;padding-left:0', onclick: () => { s.luogo = { t: 'libero', id: null, nome: '' }; ui.luogo = false; tocca(); ridisegna(); } }, icona('chiudi', 'p'), 'Togli il luogo') : null);
@@ -306,7 +306,7 @@
           h('div.solo-master', h('div.eti', icona('lucchetto'), 'Solo master'), Lab.area(r.master, v => { r.master = v; seg(); }, { righe: 2, ph: 'Colpi di scena, luoghi segreti, verità dietro le quinte.', aria: 'Note master della strada ' + k })),
           h('div', { style: 'margin-top:18px' }, h('div.eti', 'Conseguenze: flag proposti'), editorFlag(r.set, () => { seg(); if (s.scelta === k) { s.flagSet = s.flagSet.filter(f => !f.daRamo).concat(r.set.filter(f => f.t.trim()).map(f => ({ t: f.t.trim(), m: !!f.m, daRamo: true }))); } })),
           chiude.length ? h('div', { style: 'margin-top:16px' }, h('div.eti', { style: 'margin-bottom:8px' }, 'Flag che questa strada chiude'), h('div.chips', chiude.map(f => h('button.chip' + (f.m ? '.m' : ''), { 'aria-pressed': String((r.clear || []).includes(f.t)), onclick: e => { r.clear = r.clear || []; const i = r.clear.indexOf(f.t); if (i >= 0) r.clear.splice(i, 1); else r.clear.push(f.t); e.currentTarget.setAttribute('aria-pressed', String(i < 0)); if (s.scelta === k) s.flagClear = [...r.clear]; seg(); } }, f.t)))) : null,
-          h('div.agganci.se-master', riga('Lore', ag.lore), riga('Mappa', ag.mappa), riga('Flag', ag.flag), riga('Testo', ag.input)),
+          h('div.agganci.se-master', riga('Mondo', ag.lore), riga('Mappa', ag.mappa), riga('Flag', ag.flag), riga('Testo', ag.input)),
           h('p.fonte', icona(r.fonte === 'ai' ? 'scintilla' : 'documento'), r.fonte === 'ai' ? 'Scritta dall\'AI' + (r.modello ? ' (' + r.modello + ')' : '') : 'Motore locale', r.modificato ? ' · modificata da te' : ''),
           h('div.azioni', h('button.btn' + (s.scelta === k ? '' : '.pri'), { onclick: () => scegli(k) }, s.scelta === k ? icona('spunta') : null, s.scelta === k ? 'Strada scelta' : 'Scegli la strada ' + k)),
           h('button.btn.nudo.piccolo', { style: 'margin-top:6px;padding-left:0', onclick: () => elimina(p, { titolo: 'Svuotare la strada ' + k + '?', testo: 'Titolo, testo, dialoghi, note e flag di questa strada vengono cancellati, per riscriverla da zero.', ok: 'Svuota',
@@ -351,13 +351,13 @@
         { eti: 'Sposta in un altro tipo', icona: 'lore', fai: () => cambiaTipo(p, [c]) },
         { eti: 'Seleziona più schede', icona: 'spunta', fai: () => { ui.selLore = new Set([c.id]); ridisegna(); } },
         { eti: 'Elimina', icona: 'cestino', pericolo: true, fai: () => eliminaSchede(p, [c]) }], tipoNome(c.tipo) + (usi ? ' · in ' + usi + (usi === 1 ? ' scena' : ' scene') : '')); };
-    const riga = c => { const testi = [h('b', c.nome || 'Senza nome'), h('small.due', c.sommario || 'Scheda da completare')], madreC = c.tipo === 'razza' && c.madre ? p.lore.find(x => x.id === c.madre && x.tipo === 'razza') : null, tag = eSegreta(c) ? h('span.tag.m', icona('lucchetto'), 'master') : h('span.tag', madreC ? 'Sottorazza · ' + madreC.nome : tipoNome(c.tipo));
+    const riga = c => { const testi = [h('b', c.nome || 'Senza nome'), h('small.due', c.sommario || c.ruolo || c.obiettivo || c.testo || 'Ancora da raccontare')], madreC = c.tipo === 'razza' && c.madre ? p.lore.find(x => x.id === c.madre && x.tipo === 'razza') : null, tag = eSegreta(c) ? h('span.tag.m', icona('lucchetto'), 'master') : h('span.tag', madreC ? 'Sottorazza · ' + madreC.nome : tipoNome(c.tipo));
       if (sel) { const su = sel.has(c.id); return h('button.riga.selez', { role: 'checkbox', 'aria-checked': String(su), onclick: () => { if (su) sel.delete(c.id); else sel.add(c.id); ridisegna(); } }, h('span.casella', su ? icona('spunta', 'p') : null), h('span.corpo', ...testi), h('span.fine', tag)); }
       return Lab.pressione(h('div.riga', { 'data-scheda': c.id }, h('a.corpo', { href: '#/' + base(p) + 'scheda/' + c.id, draggable: 'false' }, ...testi), h('span.fine', tag, tastoAltro(c.nome || 'la scheda', () => menuScheda(c)))), () => menuScheda(c)); };
     const dis = () => { const el = filtrate(); lista.replaceChildren(...(el.length ? el.map(riga) : [h('p.nota', { style: 'padding:18px 2px' }, vis.length ? 'Nessuna scheda corrisponde.' : '')])); };
-    const filtri = h('div.chips.scorri', [['tutte', '', 'Tutte'], ...TIPI].filter(t => S.master || !riservato(t[0])).map(t => { const n = t[0] === 'tutte' ? vis.length : vis.filter(c => c.tipo === t[0]).length;
+    const filtri = h('div.chips.scorri', [['tutte', '', 'Tutte'], ...TIPI].filter(t => (S.master || !riservato(t[0])) && (t[0] === 'tutte' || t[0] === 'personaggio' || t[0] === ui.loreTipo || vis.some(c => c.tipo === t[0]))).map(t => { const n = t[0] === 'tutte' ? vis.length : vis.filter(c => c.tipo === t[0]).length;
       return h('button.chip', { 'aria-pressed': String(ui.loreTipo === t[0]), onclick: e => { ui.loreTipo = t[0]; filtri.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, t[2] + (n ? ' ' + n : '')); }));
-    const q = h('input', { type: 'search', placeholder: 'Cerca nella Lore', 'aria-label': 'Cerca nella Lore', autocomplete: 'off', oninput: () => { ui.loreQ = q.value; dis(); } }); q.value = ui.loreQ;
+    const q = h('input', { type: 'search', placeholder: 'Cerca nel mondo', 'aria-label': 'Cerca nel mondo', autocomplete: 'off', oninput: () => { ui.loreQ = q.value; dis(); } }); q.value = ui.loreQ;
     const crea = () => { const tipo = ui.loreTipo === 'tutte' ? 'personaggio' : ui.loreTipo, c = nuovaScheda(tipo, ''); if (riservato(tipo)) c.soloMaster = true; p.lore.push(c); tocca(); Lab.vai(base(p) + 'scheda/' + c.id); };
     const daMappa = () => { let n = 0; const ha = nome => p.lore.some(c => c.nome.toLowerCase() === nome.toLowerCase());
       for (const r of p.mappa.regni) if (!ha(r.nome)) { const cap = p.mappa.luoghi.find(l => l.sid === r.capitale); p.lore.push(nuovaScheda('fazione', r.nome, { sommario: r.profilo + (cap ? ', con capitale a ' + cap.nome : '') + '.', mappa: cap ? cap.id : null })); n++; }
@@ -370,7 +370,7 @@
     dis();
     const scelte = sel ? p.lore.filter(c => sel.has(c.id)) : [], fine = () => { ui.selLore = null; ridisegna(); };
     const main = h('main',
-      h('div.testa', h('h1.titolone', 'Lore'), h('p.sotto', 'Il mondo in schede collegate. Le scene pescano da qui.')),
+      h('div.testa', h('h1.titolone', 'Persone e mondo'), h('p.sotto', 'Chi c\'è nella storia e che cosa esiste. Le scene pescano da qui.')),
       h('div.fila', h('button.btn.cresce.pri', { onclick: crea }, icona('piu'), 'Nuova scheda'), p.mappa ? h('button.btn', { onclick: daMappa, title: 'Crea le schede di regni e razze dalla mappa' }, icona('mappa'), 'Dalla mappa') : null,
         vis.length ? h('button.btn', { 'aria-pressed': String(!!sel), onclick: () => { ui.selLore = sel ? null : new Set(); ridisegna(); } }, sel ? 'Fine' : 'Seleziona') : null),
       vis.length ? h('div', { style: 'margin-top:20px' }, filtri, h('div.cerca', { style: 'margin:10px 0 14px' }, icona('cerca'), q), lista,
@@ -380,11 +380,11 @@
         h('button.btn.piccolo', { onclick: () => { for (const c of filtrate()) sel.add(c.id); ridisegna(); } }, 'Tutte'),
         h('button.btn.piccolo', { disabled: !scelte.length, onclick: () => cambiaTipo(p, scelte) }, 'Sposta'),
         h('button.btn.piccolo.peri', { disabled: !scelte.length, onclick: () => eliminaSchede(p, scelte).then(ok => { if (ok) fine(); }) }, icona('cestino', 'p'), 'Elimina')], fine) : null);
-    return { barra: barraP(p, 'Lore'), main, nav: nav(p, 'lore'), classe: sel ? 'con-sel' : '' };
+    return { barra: barraP(p, 'Mondo', null, null, 'lore'), main, nav: nav(p, 'lore'), classe: sel ? 'con-sel' : '' };
   }
 
   function vistaScheda(p, c) {
-    if (!S.master && eSegreta(c)) return { barra: barraP(p, 'Lore', () => Lab.vai(base(p) + 'lore')), nav: nav(p, 'lore'), main: h('main', h('div.vuoto', h('h2', 'Scheda riservata'), h('p', 'Questa scheda è solo per il master. Torna alla vista Master per aprirla.'))) };
+    if (!S.master && eSegreta(c)) return { barra: barraP(p, 'Mondo', () => Lab.vai(base(p) + 'lore'), null, 'lore'), nav: nav(p, 'lore'), main: h('main', h('div.vuoto', h('h2', 'Scheda riservata'), h('p', 'Questa scheda è solo per il master. Torna alla vista Master per aprirla.'))) };
     const ui = S.ui; if (ui.scheda !== c.id) { ui.scheda = c.id; ui.collega = false; ui.luogoM = false; }
     c.collegamenti = c.collegamenti || [];
     const per = c.tipo === 'personaggio', rz = c.tipo === 'razza';
@@ -493,7 +493,7 @@
       lista.replaceChildren(...(el.length ? el.flatMap(v => { const aperta = ui.mappaSel === v.id, out = [h('button.riga', { 'aria-expanded': String(aperta), dataset: { id: v.id }, onclick: () => { ui.mappaSel = aperta ? null : v.id; dis(); ridis(); } }, h('div.corpo', h('b', v.nome), h('small', v.sotto)), h('span.fine', v.segreto ? h('span.tag.m', icona('lucchetto'), 'segreto') : null, icona(aperta ? 'su' : 'giu')))];
         if (aperta) { const sc = Mappa.scheda(M, v.id, S.master); out.push(h('div.scheda-luogo', sc ? h('dl', sc.righe.flatMap(([k, val]) => [h('dt', k), h('dd' + (k === 'Segreto' ? '.m' : ''), val)])) : h('p.nota', v.sotto),
           v.id[0] === 's' ? h('div.fila', h('button.btn.piccolo.pri', { onclick: () => { const s = Lab.nuovaScena(p, { luogo: { t: 'mappa', id: v.id, nome: v.nome }, personaggi: [] }); Lab.vai(base(p) + 'scena/' + s.id); } }, icona('piu', 'p'), 'Nuova scena qui'),
-            h('button.btn.piccolo', { onclick: () => { let k = p.lore.find(x => x.mappa === v.id && x.tipo === 'luogo'); if (!k) { const l = Mappa.perId(M, v.id); k = nuovaScheda('luogo', v.nome, { sommario: l.descr ? l.descr[0].toUpperCase() + l.descr.slice(1) + '.' : '', mappa: v.id, soloMaster: !!l.nascosto }); p.lore.push(k); tocca(); } Lab.vai(base(p) + 'scheda/' + k.id); } }, icona('lore', 'p'), 'Scheda nella Lore'),
+            h('button.btn.piccolo', { onclick: () => { let k = p.lore.find(x => x.mappa === v.id && x.tipo === 'luogo'); if (!k) { const l = Mappa.perId(M, v.id); k = nuovaScheda('luogo', v.nome, { sommario: l.descr ? l.descr[0].toUpperCase() + l.descr.slice(1) + '.' : '', mappa: v.id, soloMaster: !!l.nascosto }); p.lore.push(k); tocca(); } Lab.vai(base(p) + 'scheda/' + k.id); } }, icona('lore', 'p'), 'Fanne una scheda'),
             Lab.DungeonViste ? h('button.btn.piccolo', { onclick: () => Lab.DungeonViste.daLuogo(p, Mappa.perId(M, v.id)) }, icona('mappa', 'p'), 'Dungeon qui') : null) : null)); }
         return out; }) : [h('p.nota', { style: 'padding:18px 2px' }, 'Niente con questo nome.')])); };
     const filtri = h('div.chips.scorri', GR.map(g => h('button.chip' + (g[0] === 'caverne' ? '.m' : ''), { 'aria-pressed': String(ui.mappaGr === g[0]), onclick: e => { ui.mappaGr = g[0]; ui.mappaQ = ''; q.value = ''; filtri.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); dis(); } }, g[1] + ' ' + voci.filter(v => v.gruppo === g[0]).length)));
@@ -542,21 +542,21 @@
     const seg = h('div.segmento', ['master', 'giocatore'].map(v => h('button', { 'aria-pressed': String(ui.pdfVista === v), onclick: () => { ui.pdfVista = v; ridisegna(); } }, icona(v === 'master' ? 'lucchetto' : 'occhio', 'p'), v === 'master' ? 'Master' : 'Giocatore')));
     const main = h('main',
       h('div.testa', h('h1.titolone', 'Esporta')),
-      Lab.sez('Copertina', null,
-        Lab.campo('Titolo del progetto', Lab.testo(p.titolo, v => { p.titolo = v; tocca(); }, { cls: '.grande' })),
-        Lab.campo('Sottotitolo', Lab.testo(p.sottotitolo, v => { p.sottotitolo = v; tocca(); }, { ph: 'Campagna, stagione, capitolo' })),
-        Lab.campo('Autore', Lab.testo(p.autore, v => { p.autore = v; tocca(); }, { ph: 'Compare in copertina' }))),
-      Lab.sez('Ambientazione', null,
-        Lab.campo('Epoca del mondo', (() => { const e = h('select', { 'aria-label': 'Epoca del mondo', onchange: () => { p.epoca = e.value || null; tocca(); } }, h('option', { value: '' }, 'Automatica: dal testo e dalla Lore'), Motore.EPOCA_ID.map(([id, n]) => h('option', { value: id, selected: p.epoca === id }, n))); return e; })(), 'facoltativa'),
-        h('p.nota', 'Decide oggetti e modi di dire nelle scene: una guardia con la lanterna o con la radio. Se una scena nomina un\'altra epoca, vince la scena.')),
-      Lab.sez('Documento PDF', null, seg,
+      p.scene.length && Lab.casaDi(p) === 'trama' ? Lab.sez('La storia', null, h('div.fila', h('button.btn.pri', { onclick: () => Lab.scarica(Lab.nomeFile(p.titolo) + '-sceneggiatura.txt', Lab.Trama.testo(p), 'text/plain;charset=utf-8') }, icona('documento'), 'Scarica la sceneggiatura'), h('button.btn', { onclick: () => Lab.TramaViste.perGodot(p) }, icona('collega'), 'Porta in Godot'))) : null,
+      Lab.sez('Copia di sicurezza', null, h('p.sotto', { style: 'margin-top:0' }, 'Un file con tutto dentro. Serve per mettere al sicuro la storia e per spostarla tra telefono e computer.'),
+        h('div.fila', { style: 'margin-top:14px' }, h('button.btn', { onclick: () => scaricaBackup(p) }, icona('esporta'), 'Scarica il backup'), Lab.CervelloViste.disponibile() ? h('button.btn', { onclick: () => Lab.CervelloViste.porta({ tipo: 'rokolams-lab-backup', versione: 1, progetto: p }).catch(e => avviso(e.message, 'errore')) }, icona('scintilla'), 'Porta nel banco di scrittura') : null, Lab.tastoFile('.btn', '.json,application/json', false, Lab.importaBackup, 'Ripristina da file'))),
+      Lab.sez('PDF da stampare', null, seg,
         h('p.nota', ui.pdfVista === 'master' ? 'Versione completa: segreti, note del master, luoghi nascosti e tutte e tre le strade.' : 'Versione da dare ai giocatori: niente segreti, niente note del master, niente luoghi nascosti. Delle scene chiuse resta solo la strada scelta.'),
-        sp('lore', 'Lore'), sp('mappa', 'Luoghi della mappa', 'Regni, insediamenti, rovine e guerre'), sp('immagini', 'Immagini di riferimento'), ui.pdfVista === 'master' ? sp('alternative', 'Strade non scelte', 'Anche le alternative scartate') : null,
+        sp('lore', 'Persone e mondo'), sp('mappa', 'Luoghi della mappa', 'Regni, insediamenti, rovine e guerre'), sp('immagini', 'Immagini di riferimento'), ui.pdfVista === 'master' ? sp('alternative', 'Strade non scelte', 'Anche le alternative scartate') : null,
         h('a.btn.pri.largo', { href: '#/' + base(p) + 'stampa/' + ui.pdfVista, style: 'margin-top:16px' }, icona('stampa'), 'Apri l\'anteprima di stampa'),
         h('p.nota', 'Nell\'anteprima tocca «Stampa o salva PDF». Su iPhone: nella finestra di stampa allarga l\'anteprima con due dita, poi Condividi e «Salva su File». Su computer: scegli «Salva come PDF» come stampante.')),
-      Lab.sez('Backup del progetto', null, h('p.sotto', { style: 'margin-top:0' }, 'Un solo file JSON con Lore, mappa, scene, flag e immagini. Serve per mettere al sicuro il lavoro e per spostarlo tra telefono e computer.'),
-        h('div.fila', { style: 'margin-top:14px' }, h('button.btn', { onclick: () => scaricaBackup(p) }, icona('esporta'), 'Scarica il backup'), Lab.CervelloViste.disponibile() ? h('button.btn', { onclick: () => Lab.CervelloViste.porta({ tipo: 'rokolams-lab-backup', versione: 1, progetto: p }).catch(e => avviso(e.message, 'errore')) }, icona('scintilla'), 'Porta nel banco di scrittura') : null, Lab.tastoFile('.btn', '.json,application/json', false, Lab.importaBackup, 'Ripristina da file'))),
-      Lab.sez('Zona delicata', null, h('button.btn.peri', { onclick: async () => { if (!await Lab.conferma({ titolo: 'Eliminare il progetto «' + p.titolo + '»?', testo: 'Viene tolto da questo dispositivo con Lore, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si recupera.' })) return; await Lab.eliminaProgetti([p]); Lab.vai('story', true); } }, icona('cestino'), 'Elimina il progetto')));
+      h('details.sez.piega.st-altro', h('summary', h('span.eti', 'Titolo, autore ed epoca'), h('span.stato'), icona('giu')),
+        Lab.campo('Titolo', Lab.testo(p.titolo, v => { p.titolo = v; tocca(); }, { cls: '.grande' })),
+        Lab.campo('Sottotitolo', Lab.testo(p.sottotitolo, v => { p.sottotitolo = v; tocca(); }, { ph: 'Campagna, stagione, capitolo' })),
+        Lab.campo('Autore', Lab.testo(p.autore, v => { p.autore = v; tocca(); }, { ph: 'Compare in copertina' })),
+        Lab.campo('Epoca del mondo', (() => { const e = h('select', { 'aria-label': 'Epoca del mondo', onchange: () => { p.epoca = e.value || null; tocca(); } }, h('option', { value: '' }, 'Automatica: dal testo e dalle schede'), Motore.EPOCA_ID.map(([id, n]) => h('option', { value: id, selected: p.epoca === id }, n))); return e; })(), 'facoltativa'),
+        h('p.nota', 'Decide oggetti e modi di dire nelle scene: una guardia con la lanterna o con la radio. Se una scena nomina un\'altra epoca, vince la scena.')),
+      Lab.sez('Zona delicata', null, h('button.btn.peri', { onclick: async () => { if (!await Lab.conferma({ titolo: 'Eliminare la storia «' + p.titolo + '»?', testo: 'Viene tolto da questo dispositivo con schede, scene, mappa e immagini. Hai qualche secondo per annullare; dopo, senza un backup, non si recupera.' })) return; await Lab.eliminaProgetti([p]); Lab.vai('story', true); } }, icona('cestino'), 'Elimina la storia')));
     return { barra: barraP(p, 'Esporta'), main, nav: nav(p, 'esporta') };
   }
   Lab.scaricaBackup = scaricaBackup;

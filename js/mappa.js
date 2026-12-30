@@ -422,7 +422,7 @@
     }
     if (id[0] === 'f') { righe.push(['Fiume', kmTesto(x.lung) + ', ' + fineFiume(x)]);
       const t = x.tocca.map(i => perId(M, i)).filter(l => l && (master || !l.nascosto)); if (t.length) righe.push(['Bagna', t.map(l => l.nome).join(', ')]);
-      if (x.derivato) righe.push(['Nota', 'Questo file non dà un nome ai fiumi: è un nome di servizio, cambialo nella Lore se vuoi.']);
+      if (x.derivato) righe.push(['Nota', 'Questo file non dà un nome ai fiumi: è un nome di servizio, cambialo nelle schede se vuoi.']);
       return { titolo: x.nome, righe }; }
     if (id[0] === 'c') { const A = regno(M, x.att), D = regno(M, x.dif);
       righe.push(['Anno', x.al != null && x.al !== x.anno ? x.anno + '–' + x.al : String(x.anno)]); if (x.classe || x.esito) righe.push(['Esito', [x.classe, x.esito].filter(Boolean).join(', ')]); if (A) righe.push(['Attacca', A.nome]); if (D) righe.push(['Difende', D.nome]);

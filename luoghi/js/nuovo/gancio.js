@@ -14,7 +14,7 @@
   N.aggancia = function (Lab) {
     Lab.Conta = { si: 0, no: {} };
     Lab.Pianta = function (T, q, h, su, o, seme, dentro) {
-      const S = Lab.PostiDati.stanze, no = t => { const k = T.id + ': ' + t; Lab.Conta.no[k] = (Lab.Conta.no[k] || 0) + 1; return null; }; if (T.forma !== 'edificio' || !N.CATALOGO.tipi[T.id] && !CASE.has(T.id)) return null; dentro = dentro || [];
+      const S = Lab.PostiDati.stanze, no = t => { const k = T.id + ': ' + t; Lab.Conta.no[k] = (Lab.Conta.no[k] || 0) + 1; return null; }; if (T.forma !== 'edificio' || T.soloLato || N.SENZA_PIANTA.has(T.id) || !N.CATALOGO.tipi[T.id] && !CASE.has(T.id)) return null; dentro = dentro || [];
       for (const e of dentro) if (e.nome || !N.PIANTE[e.id]) return no('chiesta ' + e.id); const conCantina = CASE.has(T.id) && T.id !== 'appartamento_t' && dentro.length === 1 && dentro[0].id === 'cantina' && (dentro[0].n || 1) < 2; if (CASE.has(T.id) && dentro.length && !conCantina) return no('casa con stanze chieste');
       const evento = { epidemia: 'epidemia', presenza: 'orrore', rito: 'orrore' }[q.fatto] || 'niente', mondo = q.ambiente === 'spazio' || T.id === 'base_lunare' ? 'spazio' : MONDO[q.epoca], grande = { piccola: 1, media: 2, grande: 3 }[q.taglia];
       // un appartamento sta dentro un palazzo: si entra dal pianerottolo e basta. Se la prima pianta non ha tutto quello che il posto deve avere, si prende la prossima

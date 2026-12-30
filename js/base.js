@@ -2,9 +2,17 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.25.1';
+  Lab.VERSIONE = '1.26.0';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
+    'Regista: scrivi la tua idea in una casella e Claude ne fa una storia intera, con persone, scene, dialoghi, bivi, morti e finali. Copi la richiesta, incolli la risposta, e l\'app controlla tutte le strade prima di metterla.',
+    'Regista: «Cambiala con Claude». Dici a parole che cosa deve cambiare e lui riscrive tutto quello che ne dipende.',
+    'Luoghi: una voce sola invece di tre. Scrivi che posto ti serve e lo vedi dall\'alto, di lato e da fuori; i luoghi salvati stanno tutti in un elenco.',
+    'Luoghi: di lato si vedono subito le stanze, non i corridoi.',
+    'Luoghi: circa 55 posti nuovi, dalla diga all\'igloo, dal bowling alla palafitta. Se una parola non la conosce, te lo chiede invece di fare un altro posto.',
+    'Dungeon, mappe a salti e livelli: in vista solo le scelte che contano, il resto sta chiuso sotto «Altre scelte».',
+    'Luoghi: se chiedi una stanza sola, come un obitorio, si apre su quella e nella sua epoca. La pista di pattinaggio ha il ghiaccio.',
+    'Esporta: in cima la sceneggiatura e Godot. «Lore» adesso si chiama «Mondo».',
     'Luoghi: molto più veloci le case con l\'aria avvelenata e gli accampamenti grandi, che prima ti lasciavano ad aspettare anche dieci secondi.',
     'Luoghi: «senza seminterrato» non mette più niente sotto; il trono sta in fondo alla sala e il centro commerciale ha i suoi negozi.',
     'Regista: i dialoghi li scrive Claude. Nella Regia copi la richiesta, la incolli in una chat con Claude e riporti la risposta: diventa copione, scelte e scene nuove già collegate.',

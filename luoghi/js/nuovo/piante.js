@@ -37,7 +37,7 @@ direzione|16-32|a2|luce|scrivania! libreria*2 cassaforte poltrona*2
 lavanderia|10-24|a3|piccola|lavatrice*4!2 lavatoio! scaffale
 ambulatorio|12-22|b1|luce|lettino! scrivania! lavabo! scaffale
 ufficio|12-26|a1|luce|scrivania*2! schedario*2 libreria
-sala_comune|28-64|c2|luce|divano*2! TAVOLI:6*3!1 libreria*2
+sala_comune|28-64|c2|luce|divano*2! TAVOLI:6*3!1 libreria*2 bacheca
 cella_imbottita|7-11|b3|piccola|branda!
 sala_terapie|16-30|a3|0|lettino*2! vasca! scaffale
 cucina|16-36|a2|luce|fornelli+fornelli+lavello+piano! piano+piano frigo! scaffale*2|mensa sala_ristorante sala_pranzo|servizio:la roba da cucinare entra di qui e i rifiuti escono di qui
@@ -194,10 +194,26 @@ sala_sacra|90-240|c0|0|CENTRO:statua:fondo! COLONNE:3 braciere*4!2 panca*4
 portico|40-90|c0|luce|BANCONE:2 panca*4
 sala_mappe|18-32|b1|luce|TAVOLI:6! libreria*2
 deposito_attrezzi|10-20|a3|0|scaffale*3! casse
+banco_orafo|12-26|a1|luce|banco*2! scrivania cassaforte
+sala_libri|40-100|b1|luce|libreria*8!3 ISOLE:libreria*6!1 TAVOLI:2*2
+sala_videogiochi|50-130|c1|0|ISOLE:macchina*6!2 TAVOLI:4*2
+pista_ghiaccio|180-360|c0|luce|CENTRO:ghiaccio! panca*6
+noleggio_scarpe|18-40|c1|luce|BANCONE:3! scaffale*4!2 panca*2
+piste_bowling|120-260|c2|0|TAVOLI:4*4!1 panca*4
+noleggio_pattini|18-40|c1|luce|BANCONE:3! scaffale*4!2 panca*2
+studio_radio|16-34|b2|0|consolle! scrivania
+sala_colonne|80-200|c0|0|COLONNE:3 braciere*2
+sala_preghiera_s|90-220|c0|luce|FILE:panca_chiesa*24!4
+lavaggio_int|60-120|c0|poca|mezzo! serbatoio||portone:le macchine entrano di qui
+vasche_acqua|80-180|c1|poca|ISOLE:vasca_acqua*8!3
+forno_grande|50-110|a2|poca|forno*3!2 quadro_el
+sala_lavatrici|34-80|c0|luce|lavatrice*10!4 panca*3
+sala_tatuaggi|12-22|b1|luce|lettino! scrivania scaffale
+sala_enigmi|16-34|b1|0|cassaforte! tavolo scaffale
 frantoio_sala|50-110|c0|poca|CENTRO:macina! banco*2 botte*6!2`;
   const P = N.PIANTE = {}; for (const riga of T.trim().split('\n')) { const [id, mq, lato, luce, arredi, accanto, fuori] = riga.split('|'), f = fuori && fuori.split(':'); P[id] = { mq: mq.split('-').map(Number), lato: lato[0], rango: +lato.slice(1), fin: luce === '0' ? 0 : luce, arredi: arredi.trim(), accanto: accanto ? accanto.trim().split(' ').filter(Boolean) : [], fuori: f && f[0], perche_fuori: f && f[1] }; }
   // com'è fatta la pianta. Un tipo può averne più di una: decide il seme. «sala» dice quale stanza è quella grande, in mezzo
-  const S = { chiesa: 'navata', chiesetta: 'navata', moschea: 'sala_preghiera', tempio: 'sala_sacra', teatro: 'platea', cinema: 'sala_cinema', discoteca: 'pista_ballo', palestra: 'palestra_int', piscina_t: 'piscina_sala', supermercato: 'corsie', magazzino_t: 'magazzino_g', fabbrica: 'reparto_macchine', officina: 'officina_int', segheria: 'falegnameria', sartoria: 'filanda', birrificio: 'sala_tini', macello: 'macello_sala', salina_t: 'vasche_sale', pompieri: 'autorimessa_mezzi', biblioteca_t: 'biblioteca', museo: 'sala_esposizione', casino: 'sala_casino', ristorante: 'sala_ristorante', anfiteatro: 'arena_sala', stadio: 'arena_sala', centrale: 'sala_turbine', fucina_t: 'fucina', aeroporto: 'sala_imbarchi', frantoio: 'frantoio_sala', serra: 'serra_int', banca: 'sportelli', stalla_t: 'stalla', bar: 'bancone_bar' };
+  const S = { chiesa: 'navata', chiesetta: 'navata', moschea: 'sala_preghiera', tempio: 'sala_sacra', teatro: 'platea', cinema: 'sala_cinema', discoteca: 'pista_ballo', pista_ghiaccio_t: 'pista_ghiaccio', tempio_egizio: 'sala_colonne', sinagoga_t: 'sala_preghiera_s', autolavaggio_t: 'lavaggio_int', lavanderia_t: 'sala_lavatrici', palestra: 'palestra_int', piscina_t: 'piscina_sala', supermercato: 'corsie', magazzino_t: 'magazzino_g', fabbrica: 'reparto_macchine', officina: 'officina_int', segheria: 'falegnameria', sartoria: 'filanda', birrificio: 'sala_tini', macello: 'macello_sala', salina_t: 'vasche_sale', pompieri: 'autorimessa_mezzi', biblioteca_t: 'biblioteca', museo: 'sala_esposizione', casino: 'sala_casino', ristorante: 'sala_ristorante', anfiteatro: 'arena_sala', stadio: 'arena_sala', centrale: 'sala_turbine', fucina_t: 'fucina', aeroporto: 'sala_imbarchi', frantoio: 'frantoio_sala', serra: 'serra_int', banca: 'sportelli', stalla_t: 'stalla', bar: 'bancone_bar' };
   Object.assign(S, { opificio_m: 'filanda', sala_armi: 'arena_sala' });
   const C = 'ospedale_m monastero universita orfanotrofio manicomio forte base_militare reggia castello domus accademia_magia prigione mercato_m terme'.split(' '), solo = 'monastero domus mercato_m'.split(' ');
   // ogni epoca costruisce a modo suo. A Roma si gira attorno a un cortile; nel Medioevo c'e' la corte, o la sala comune con le stanze attorno; alla frontiera la
@@ -221,6 +237,8 @@ frantoio_sala|50-110|c0|poca|CENTRO:macina! banco*2 botte*6!2`;
     frontiera: 'condominio condominio_p uffici_p castello reggia museo accademia_magia stadio terme anfiteatro centro_commerciale cantiere frantoio serra moschea tempio base_militare universita palestra supermercato uffici casa_strega cura_t',
     moderno: 'cura_t condominio_p uffici_p casa_strega', futuro: 'cura_t condominio_p uffici_p casa_strega fucina_t frantoio locanda stalla_t reggia castello casa_stregata',
     spazio: 'manicomio veterinario villa condominio_p grattacielo locanda rifugio_monte castello reggia monastero universita museo accademia_magia teatro discoteca casino casa_stregata casa_strega stadio acquario_t panificio banca tribunale redazione_t cantiere macello salina_t birrificio segheria sartoria fucina_t frantoio fattoria stalla_t chiesa moschea tempio forte stazione_treni uffici_p cura_t'
-  }).map(([m, v]) => [m, new Set((v + ' rovine').split(' '))]));
+  }).map(([m, v]) => [m, new Set((v + ' rovine' + (/moderno|futuro/.test(m) ? '' : ' gioielleria_t libreria_t tipografia_t sala_giochi_t bowling_t pista_ghiaccio_t radio_t autolavaggio_t lavanderia_t centro_estetico escape_t crematorio_t inceneritore_t depuratore_t centrale_idro centro_acc osservatorio_t cantina_vini') + ' tempio_egizio palafitta casa_albero igloo_p spogliatoi_p cantiere_np rifugio_gal casello_p bus_p discarica_p cava_p eli_p cabina_e baracca_b funivia_p stanza_sola').split(' '))]));
+  // Pezzi di un posto piu' grande, o case sospese: non si propongono mai da soli e qui non hanno una pianta. L'app li disegna con le sue caselle.
+  N.SENZA_PIANTA = new Set('palafitta casa_albero igloo_p spogliatoi_p cantiere_np rifugio_gal casello_p discarica_p cava_p cabina_e baracca_b funivia_p'.split(' '));
   if (typeof module !== 'undefined') module.exports = N;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
