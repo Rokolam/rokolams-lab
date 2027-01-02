@@ -88,8 +88,12 @@
       for (const j of ce) { aM[j] = 2; livello[j] = su; }
       for (const j of ce) { const a = j % W, b = (j / W) | 0; if (v[j - 1] && v[j + 1] && v[j - W] && v[j + W]) continue; M.timbro(a, b, 6, k => { if (v[k] || aM[k]) return; const d = ip(k % W - a, ((k / W) | 0) - b), lo = su + 0.9 - Math.max(0, d - 2) * 0.5, hi = su + 0.5 + d * 0.55; if (alt[k] < lo) alt[k] = lo; else if (alt[k] > hi) alt[k] = hi; }); }
       M.laghi.push({ x: ce.reduce((s, j) => s + j % W, 0) / ce.length, y: ce.reduce((s, j) => s + ((j / W) | 0), 0) / ce.length, quota: su, celle: ce.length, perche: MOTIVI[P.ambiente] || MOTIVI.valle }); }
-    for (const v of M.vulcani) { const x = Math.round(v.x * Q), y = Math.round(v.y * Q); if (!dentro(x, y)) continue; const su = alt[I(x, y)] + 3.6; M.timbro(x, y, 9, i => { if (alt[i] < su) { aM[i] = 2; livello[i] = su; } }); v.X = x; v.Y = y; }
+    for (const v of M.vulcani) { const x = Math.round(v.x * Q), y = Math.round(v.y * Q); if (!dentro(x, y)) continue; v.X = x; v.Y = y; const ce = I(x, y), R = 9;
+      // il cratere si riempie fino a dove il bordo tiene: se il livello trabocca, si abbassa
+      for (let su = alt[ce] + 3.6; su > alt[ce] + 0.3; su -= 0.3) { const q = [ce], visto = new Set(q); let fuori = false; for (let k = 0; k < q.length && !fuori; k++) { const a = q[k] % W, b = (q[k] / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + dx, Y = b + dy, j = I(X, Y); if (!dentro(X, Y) || ip(X - x, Y - y) > R) { fuori = true; break; } if (!visto.has(j) && alt[j] < su) { visto.add(j); q.push(j); } } } if (fuori) continue; for (const j of q) { aM[j] = 2; livello[j] = su; } v.quota = su; break; } }
 
+    // in riva al mare un fiume non scende sotto il mare
+    if (A.mare) for (const f of M.fiumi) f.quota = f.quota.map(v => Math.max(0, v));
     // i fiumi si scavano il letto: il pelo dell'acqua non risale mai
     for (const f of M.fiumi) f.via.forEach((c, k) => { const R = f.largo[k], big = f.grande[k], su = f.quota[k], riva = big ? 7 : 3.5; M.timbro(c[0], c[1], R + riva, i => { if (aM[i] === 1 || aM[i] === 2) return; const d = ip(i % W - c[0], ((i / W) | 0) - c[1]); if (d <= R) { if (big) aM[i] = 3; else if (!aM[i]) rus[i] = 1; livello[i] = Math.min(livello[i], su); } const m = su + 0.3 + (alt[i] - su) * liscio(R - 0.5, R + riva, d); if (alt[i] > m && m > su) alt[i] = m; else if (alt[i] < su + 0.25 && d > R) alt[i] = su + 0.25; }); });
     // la foce: il fiume si apre nel mare
@@ -133,6 +137,10 @@
 
     // letti e fondali, e un po' di grana sul terreno
     const fondo = distanza(W, H, i => B[i] !== 2 && S[i] !== SUOLO.guado); for (let i = 0; i < N; i++) { const x = i % W, y = (i / W) | 0; if (S[i] === SUOLO.guado) alt[i] = Math.min(alt[i], livello[i] < 1e5 ? livello[i] - 0.4 : alt[i]); else if (B[i] === 2) alt[i] = livello[i] - 0.5 - Math.min(3.4, fondo[i] * 0.55); else if (S[i] === SUOLO.ruscello) alt[i] = Math.min(alt[i], livello[i] - 0.15); else alt[i] += (n1(x / 7, y / 7, 2) - 0.5) * (B[i] === 1 ? 2.6 : 0.35 + pend[i] * 1.2); }
+    // le rive stanno sempre sopra l'acqua che toccano, e scendono piano verso l'esterno; fuori dal mare niente resta sotto il mare
+    { const bagnata = i => B[i] === 2 || S[i] === SUOLO.guado || S[i] === SUOLO.ruscello, alza = new Map(); let giro = []; for (let i = 0; i < N; i++) if (B[i] === 2 && livello[i] < 1e5) giro.push([i, livello[i] + 0.9]);
+      for (let g = 0; g < 7 && giro.length; g++) { const poi = []; for (const [i, l] of giro) { const x = i % W, y = (i / W) | 0, vuole = l - 0.75; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, j = I(X, Y); if (!dentro(X, Y) || bagnata(j) || alt[j] >= vuole || (alza.get(j) || -1e9) >= vuole) continue; alza.set(j, vuole); poi.push([j, vuole]); } } giro = poi; }
+      for (const [i, v] of alza) alt[i] = Math.max(alt[i], v); if (A.mare) for (let i = 0; i < N; i++) if (!bagnata(i) && alt[i] < 0.15) alt[i] = 0.15; }
     pendenza(); M.acqua = aM; M.livello = livello;
     M.quota = (x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const a = x | 0, b = y | 0, f = x - a, g = y - b, i = I(a, b); return (alt[i] * (1 - f) + alt[i + 1] * f) * (1 - g) + (alt[i + W] * (1 - f) + alt[i + W + 1] * f) * g; };
     return M;
