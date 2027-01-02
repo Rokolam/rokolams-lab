@@ -67,6 +67,7 @@
       else if (r[0] === 'posti') { pagina = await Lab.PostiViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'sutura') { pagina = await Lab.SuturaViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'scorri') { pagina = await Lab.ScorriViste.pagina(r.slice(1)); if (mio !== giro) return; }
+      else if (r[0] === 'scenari') { pagina = await Lab.ScenariViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'dungeon') { pagina = await Lab.DungeonViste.pagina(r.slice(1)); if (mio !== giro) return; }
       else if (r[0] === 'simulatore') { await statoSim(); if (mio !== giro) return; pagina = paginaSimulatore(r[1]); }
       else pagina = await paginaHub();
@@ -84,6 +85,7 @@
   addEventListener('resize', antirimbalzo(() => Lab.cresciTutte(), 150));
 
   // ---------- Home dell'hub ----------
+  const ARTE_SCENARI = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 92l24-44 15 24 13-18 26 38z" fill="currentColor" fill-opacity=".08"/><path d="M14 92l24-44 15 24 13-18 26 38z"/><path d="M31 61l7 6 6-8" opacity=".55"/><path d="M10 104c18-7 30 6 48 0s30-7 52-1" opacity=".55"/><path d="M26 40V16l16 6-16 6M96 84V56l-16 6 16 6"/><circle cx="96" cy="88" r="3.5"/><circle cx="26" cy="43" r="3"/></svg>';
   const ARTE_LUOGO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20h88v80H70M54 100H16z" fill="currentColor" fill-opacity=".08"/><path d="M16 20h88v80H70M54 100H16V20M16 56h30M58 56h46M62 20v14M62 46v10M74 56v20M74 88v12"/><path d="M54 100a16 16 0 0 1 16-16" opacity=".55"/><rect x="23" y="27" width="20" height="13" rx="2"/><circle cx="84" cy="38" r="7"/><path d="M84 72h13v20" opacity=".55"/><path d="M36 108v6M88 108v6" opacity=".4"/></svg>';
   const ARTE_VOLTO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46c0-22 13-34 30-34s30 12 30 34c0 14-3 26-9 37-6 10-13 18-21 18s-15-8-21-18c-6-11-9-23-9-37z" fill="currentColor" fill-opacity=".08"/><path d="M39 52c4-5 11-5 15 0-4 4-11 4-15 0zM66 52c4-5 11-5 15 0-4 4-11 4-15 0z"/><path d="M58 55l-4 15c2 3 10 3 12 0"/><path d="M48 83c5-4 9-3 12-1 3-2 7-3 12 1-7 6-17 6-24 0z" fill="currentColor" fill-opacity=".16"/><path d="M60 6v108M20 52h80" stroke-dasharray="2 5" opacity=".6"/><g fill="var(--bg-2)"><circle cx="39" cy="52" r="3"/><circle cx="81" cy="52" r="3"/><circle cx="48" cy="83" r="3"/><circle cx="72" cy="83" r="3"/><circle cx="60" cy="101" r="3"/></g></svg>';
   const ARTE_GLOBO = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="60" cy="60" r="43"/><ellipse cx="60" cy="60" rx="19" ry="43" opacity=".55"/><path d="M17 60h86M24 38h72M24 82h72" opacity=".55"/><path d="M40 44c5-6 13-7 18-3 4 3 9 2 12 6 3 5-1 9-6 10-5 2-6 8-12 9-7 1-9-6-13-9-4-4-3-9 1-13z" fill="currentColor" fill-opacity=".16"/><path d="M72 72c4-2 9-1 11 3s-2 8-6 8-8-6-5-11z" fill="currentColor" fill-opacity=".16"/><circle cx="52" cy="52" r="2.2" fill="currentColor" stroke="none"/><circle cx="79" cy="77" r="1.8" fill="currentColor" stroke="none"/><path d="M52 52q12 14 27 25" stroke-dasharray="2 4"/><path d="M8 78c18 26 78 32 104 -6" opacity=".3" stroke-dasharray="1 5"/></svg>';
@@ -115,7 +117,7 @@
   Lab.apriMondo = apriMondo;
 
   async function paginaHub() {
-    const [prog, sim, nLu, nDg, nVo, nSc, nSu, nPo] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0), Lab.PostiViste.conta().catch(() => 0)]), nMappe = nLu + nDg + nSc + nSu + nPo;
+    const [prog, sim, nLu, nDg, nVo, nSc, nSu, nPo, nSn] = await Promise.all([elenca(), statoSim(), Lab.LuoghiViste.conta().catch(() => 0), Lab.DungeonViste.conta().catch(() => 0), Lab.VoltoViste.conta().catch(() => 0), Lab.ScorriViste.conta().catch(() => 0), Lab.SuturaViste.conta().catch(() => 0), Lab.PostiViste.conta().catch(() => 0), Lab.ScenariViste.conta().catch(() => 0)]), nMappe = nLu + nDg + nSc + nSu + nPo;
     const ult = prog.find(p => !p.guida) || prog[0];
     const main = h('main.hub',
       h('div.marchio', h('span.eti', 'Hub Suite'), h('span.eti', { style: 'color:var(--testo-3)' }, 'v' + Lab.VERSIONE)),
@@ -123,17 +125,19 @@
       h('p.sotto', 'Mondi da costruire, storie da raccontare. Tutto resta su questo dispositivo.'),
       h('div.filo'),
       h('h2.eti.gruppo', 'Mappe'),
-      h('div.moduli',
+      h('div.moduli.tre',
         h('a.modulo', { href: '#/simulatore' }, h('span.n', '01'), h('span.arte', { html: ARTE_GLOBO }), h('h2', 'Simulatore di Mappe'), h('p', 'Pianeti, regni, fiumi e guerre generati da un seme. Esporta il mondo in JSON.'),
           h('span.stato', sim.ok ? (/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.host) || location.protocol === 'file:' ? 'Pronto su questo computer' : 'Pronto, anche sul telefono') : 'Si apre dal computer dove è installato', h('span.apri', 'Apri', icona('freccia')))),
         h('a.modulo', { href: '#/luoghi' }, h('span.n', '02'), h('span.arte', { html: ARTE_LUOGO }), h('h2', 'Luoghi'), h('p', 'Scrivi che posto ti serve, dall\'ospedale alla nave. Lo vedi dall\'alto, di lato e da fuori.'),
-          h('span.stato', nMappe ? (nMappe === 1 ? '1 luogo salvato' : nMappe + ' luoghi salvati') : 'Nessun luogo ancora', h('span.apri', nMappe ? 'Apri' : 'Comincia', icona('freccia'))))),
+          h('span.stato', nMappe ? (nMappe === 1 ? '1 luogo salvato' : nMappe + ' luoghi salvati') : 'Nessun luogo ancora', h('span.apri', nMappe ? 'Apri' : 'Comincia', icona('freccia')))),
+        h('a.modulo', { href: '#/scenari' }, h('span.n', '03'), h('span.arte', { html: ARTE_SCENARI }), h('h2', 'Scenari RTS'), h('p', 'Campi di battaglia per un gioco di strategia, da 2 a 8 giocatori o per una campagna.'),
+          h('span.stato', nSn ? (nSn === 1 ? '1 scenario salvato' : nSn + ' scenari salvati') : 'Nessuno scenario ancora', h('span.apri', nSn ? 'Apri' : 'Comincia', icona('freccia'))))),
       h('div.gruppi',
         h('section', h('h2.eti.gruppo', 'Storie'), h('div.moduli',
-        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/' + Lab.casaDi(ult) : '#/story' }, h('span.n', '03'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'La tua storia a bivi: scene, scelte, chi muore e chi vive, finali. Controlla che ogni strada arrivi in fondo.'),
+        h('a.modulo', { href: ult ? '#/p/' + ult.id + '/' + Lab.casaDi(ult) : '#/story' }, h('span.n', '04'), h('span.arte', { html: ARTE_BIVI }), h('h2', 'Regista della storia'), h('p', 'La tua storia a bivi: scene, scelte, chi muore e chi vive, finali. Controlla che ogni strada arrivi in fondo.'),
           h('span.stato', ult ? 'Riprendi: ' + ult.titolo : 'Nessuna storia ancora', h('span.apri', ult ? 'Continua' : 'Comincia', icona('freccia')))))),
         h('section', h('h2.eti.gruppo', 'Strumenti'), h('div.moduli',
-        h('a.modulo', { href: '#/volto' }, h('span.n', '04'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
+        h('a.modulo', { href: '#/volto' }, h('span.n', '05'), h('span.arte', { html: ARTE_VOLTO }), h('h2', 'Misura Volto'), h('p', 'Ritaglia le viste di un volto, segna le linee sulla foto e confrontale con il modello.'),
           h('span.stato', nVo ? (nVo === 1 ? '1 volto salvato' : nVo + ' volti salvati') : 'Nessun volto ancora', h('span.apri', nVo ? 'Apri' : 'Comincia', icona('freccia'))))))),
       h('div.piede',
         prog.length ? h('a', { href: '#/story' }, icona('documento'), 'Tutte le storie', h('small', prog.length === 1 ? '1 storia' : prog.length + ' storie')) : null,
@@ -322,12 +326,12 @@
   // ---------- aggiornamento automatico ----------
   // Si guarda se c'e' una versione nuova all'apertura, quando si torna sull'app e, se resta davanti, ogni mezz'ora. Se nessuno sta facendo qualcosa si ricarica da sola; altrimenti lo dice, e decide chi la usa.
   const Agg = { nato: Date.now(), via: 0, ultimo: 0, toccato: false, OGNI: 30 * 60000, FERMO: 60000 };
-  const occupato = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.velo.aperto, .visore, .gd-carta, .su-provando') || document.documentElement.classList.contains('su-provando') || /^(cervello|simulatore)|\/prova$/.test(rotta().join('/')); };
+  const occupato = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.velo.aperto, .visore, .gd-carta, .su-provando, .sn-attesa') || document.documentElement.classList.contains('su-provando') || /^(cervello|simulatore)|\/prova$/.test(rotta().join('/')); };
   Lab.occupato = occupato;
   async function ricarica(v) {
     Lab.salvaSubito(); try { sessionStorage.setItem('lab.agg', v); } catch { return; }   // una volta sola per versione: se qualcosa va storto non gira in tondo
     // I file nuovi si chiedono tutti prima di ricaricare: il browser li tiene in tasca dieci minuti, e meta' vecchi e meta' nuovi non vanno d'accordo.
-    const pag = await (await fetch('index.html', { cache: 'reload' })).text(), file = [...pag.matchAll(/(?:src|href)="((?:js|css|demo)\/[^"]+)"/g)].map(m => m[1]).concat('js/posti-lavoro.js');
+    const pag = await (await fetch('index.html', { cache: 'reload' })).text(), file = [...pag.matchAll(/(?:src|href)="((?:js|css|demo)\/[^"]+)"/g)].map(m => m[1]).concat('js/posti-lavoro.js', 'js/scenari-lavoro.js');
     // Il generatore dei luoghi si carica solo quando serve, quindi non sta in index.html: i suoi file sono in luoghi/elenco.json.
     try { const e = await (await fetch('luoghi/elenco.json', { cache: 'reload' })).json(); file.push(...[...e.js, ...e.css].map(f => 'luoghi/' + f)); } catch { /* si aggiorna alla prossima apertura */ }
     const esiti = await Promise.all(file.map(f => fetch(f, { cache: 'reload' }).then(r => r.ok))); if (!esiti.every(Boolean)) { sessionStorage.removeItem('lab.agg'); return; }

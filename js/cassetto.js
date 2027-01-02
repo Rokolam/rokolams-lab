@@ -22,7 +22,7 @@
 
   // ---------- che cosa si tiene uguale ----------
   // Restano fuori i mondi del simulatore e i volti: i primi si rifanno dal seme, i secondi sono foto di persone e non escono dal dispositivo.
-  const LISTE = { dungeon: () => Lab.DungeonViste, scorri: () => Lab.ScorriViste, sutura: () => Lab.SuturaViste, luoghi: () => Lab.LuoghiViste, posti: () => Lab.PostiViste }, PROVA = /^p_(prova|prova_trama|demo)$/;
+  const LISTE = { dungeon: () => Lab.DungeonViste, scorri: () => Lab.ScorriViste, scenari: () => Lab.ScenariViste, sutura: () => Lab.SuturaViste, luoghi: () => Lab.LuoghiViste, posti: () => Lab.PostiViste }, PROVA = /^p_(prova|prova_trama|demo)$/;
   // Chi ha appena toccato qualcosa ha forse una modifica che si sta ancora salvando: si aspetta.
   let tocco = 0; for (const e of ['pointerdown', 'keydown', 'input']) root.addEventListener(e, () => { tocco = Date.now(); }, true); const occupato = () => Lab.occupato() || S.sporco || Date.now() - tocco < 2500;
   const impronta = (nome, o) => nome[0] === 'i' && nome[1] === '/' ? sha(JSON.stringify([o.progetto, o.nome, o.nota, o.spunti, o.descr, o.w, o.h, (o.data || '').length, (o.mini || '').length])) : sha(JSON.stringify(o));

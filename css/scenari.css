@@ -1,0 +1,29 @@
+/* Scenari RTS: mappa grande da toccare, attesa, obiettivi e luoghi. Il resto riusa le classi comuni. */
+.sn-form .nota { min-height: 0; }
+.sn-mappa { display: block; width: 100%; padding: 0; border: 1px solid var(--linea-2); border-radius: var(--r); overflow: hidden; line-height: 0; cursor: zoom-in; background: var(--bg-3); }
+.sn-mappa img { width: 100%; height: auto; display: block; }
+.sn-sotto { justify-content: space-between; margin-top: 10px; }
+.sn-destra { margin-top: 20px; min-width: 0; }
+.sn-apertura { margin-top: 14px; font: 400 17.5px/1.5 var(--serif); max-width: 62ch; }
+.sn-obiettivi, .sn-eventi { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.sn-obiettivi { counter-reset: o; }
+.sn-obiettivi li { position: relative; padding-left: 36px; color: var(--testo-2); font-size: 15.5px; line-height: 1.45; }
+.sn-obiettivi li::before { content: '+'; position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--linea-2); font: 600 13px/1 var(--sans); color: var(--testo-3); }
+.sn-obiettivi li.prima { color: var(--testo); } .sn-obiettivi li.prima::before { counter-increment: o; content: counter(o); background: var(--accento); border-color: var(--accento); color: var(--su-accento); }
+.sn-obiettivi small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--testo-3); }
+.sn-eventi b { display: block; font-weight: 600; } .sn-eventi span { color: var(--testo-2); font-size: 15px; line-height: 1.45; }
+.sn .sc-elenco summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; font-weight: 600; } .sn .sc-elenco summary::after { content: ""; width: 8px; height: 8px; border: solid var(--testo-3); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); margin: -4px 6px 0 auto; transition: transform .18s; } .sn .sc-elenco[open] summary::after { transform: rotate(225deg); margin-top: 4px; } .sn-quanti { color: var(--testo-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.sn .sc-elenco .riga { min-height: 56px; text-align: left; }
+.sn .dg-verifica { margin-top: 26px; }
+.sn-vicino { margin-top: 12px; border-radius: var(--r); overflow: hidden; background: var(--bg-3); aspect-ratio: 1 / 0.72; display: grid; place-items: center; line-height: 0; } .sn-vicino .nota { line-height: 1.4; margin: 0; } .sn-vicino img { width: 100%; height: 100%; object-fit: cover; }
+.sn-serve { margin: 14px 0 4px; }
+.sn-attesa { min-height: 62dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.sn-attesa h2 { font: 500 27px/1.15 var(--serif); } .sn-attesa p { color: var(--testo-2); } .sn-attesa small { color: var(--testo-3); min-height: 1.4em; font-variant-numeric: tabular-nums; } .sn-attesa .btn { margin-top: 14px; }
+.sn-onda { display: flex; gap: 8px; align-items: flex-end; height: 40px; margin-bottom: 10px; } .sn-onda i { width: 0; height: 0; border: 14px solid transparent; border-top: 0; border-bottom: 24px solid var(--accento); opacity: 0.3; animation: sn-onda 1.5s ease-in-out infinite; } .sn-onda i:nth-child(2) { border-bottom-width: 36px; animation-delay: 0.2s; } .sn-onda i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes sn-onda { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sn-onda i { animation: none; opacity: 0.7; } }
+@media (min-width: 960px) { body.sn-largo .sn:not(:has(.sn-attesa, .vuoto)) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 34px; align-items: start; } .sn-sinistra { position: sticky; top: 76px; } .sn-mappa img { max-height: calc(100dvh - 170px); object-fit: contain; } .sn-destra { margin-top: 0; } }
+@media (orientation: landscape) and (max-height: 540px) { .sn-mappa img { max-height: 78dvh; object-fit: contain; } }
+/* Pagina iniziale: le tre mappe in fila quando c'e' posto */
+@media (min-width: 960px) { .hub .moduli.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hub .moduli.tre .arte { width: 88px; height: 88px; } .hub .moduli.tre h2 { font-size: 25px; } }
+@media (min-width: 600px) and (max-width: 959px) { .hub .moduli.tre > .modulo:nth-child(3):last-child { grid-column: 1 / -1; } }
