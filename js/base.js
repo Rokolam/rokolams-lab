@@ -2,12 +2,13 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  Lab.VERSIONE = '1.27.1';
+  Lab.VERSIONE = '1.27.2';
   // Che cosa cambia in questa versione, in parole semplici: si legge in Impostazioni. Quando cambia un motore (scene, dungeon) va scritto qui.
   Lab.NOVITA = [
     'Nuovo: Scenari RTS. Campi di battaglia per un gioco di strategia, con monti, fiumi, miniere, villaggi, nemici e obiettivi. Per la campagna scegli la missione; per la schermaglia i giocatori, da 2 a 8, e la grandezza: compatta, normale o ampia.',
     'Scenari RTS: tocca un luogo per vederlo da vicino e sapere perché sta lì, guarda le rocce sotto il terreno, scarica la mappa come immagine o come file per il gioco.',
     'Scenari RTS: il file per il gioco ora dice a che altezza sta l\'acqua in ogni punto, e le rive non restano più sotto l\'acqua.',
+    'Scenari RTS: i guadi si passano sempre a piedi, e alberi, mura e porte non finiscono più nel fiume.',
     'Regista: scrivi la tua idea in una casella e Claude ne fa una storia intera, con persone, scene, dialoghi, bivi, morti e finali. Copi la richiesta, incolli la risposta, e l\'app controlla tutte le strade prima di metterla.',
     'Regista: «Cambiala con Claude». Dici a parole che cosa deve cambiare e lui riscrive tutto quello che ne dipende.',
     'Luoghi: una voce sola invece di tre. Scrivi che posto ti serve e lo vedi dall\'alto, di lato e da fuori; i luoghi salvati stanno tutti in un elenco.',

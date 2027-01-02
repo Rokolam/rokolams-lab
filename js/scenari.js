@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const Lab = root.Lab = root.Lab || {};
-  const VERSIONE = 3, C = 2;
+  const VERSIONE = 4, C = 2;
 
   // ---------- caso e rumore (sequenze nostre: stesso seme, stesso scenario, su ogni macchina) ----------
   function impronta(s) { let a = 2166136261; for (const c of String(s)) { a ^= c.codePointAt(0); a = Math.imul(a, 16777619); } return a >>> 0; }
